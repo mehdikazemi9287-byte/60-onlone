@@ -11,6 +11,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     title: p.title_fa + " | شصت‌آنلاین",
     description: p.description_fa || d.seo?.meta_description || "مشخصات، فروشندگان و استعلام شرایط تأمین " + p.title_fa,
     alternates: { canonical: site + "/products/" + encodeURIComponent(p.slug) },
+    // Outside the launch sale categories: page stays reachable but is not indexed until it goes on sale.
+    ...(d.noindex ? { robots: { index: false, follow: true } } : {}),
   };
 }
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {

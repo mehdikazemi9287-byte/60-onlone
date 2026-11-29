@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 
 from app.core.errors import NotFoundError, ValidationError
 from app.services import sale_eligibility as se
+from app.services import sale_category_policy as scp
 from app.services import product_channel_policy as policy
 from app.services import text_norm as tn
 
@@ -216,6 +217,11 @@ def availability_map(conn, sku_ids) -> dict[int, tuple[str, int | None]]:
                 .replace("ORDER BY so.selling_price_minor ASC, so.id ASC\nLIMIT 1", "")
             for r in conn.execute(f"SELECT product_id, MIN(selling_price_minor) FROM ({sql.replace('SELECT so.id,', 'SELECT so.product_id, so.id,', 1)}) GROUP BY product_id", chunk):
                 out[r[0]] = ("purchasable", int(r[1]))
+        if scp.active():
+            allowed = {r[0] for r in conn.execute(f"SELECT id FROM products WHERE id IN ({marks})" + scp.sql_condition("id"), chunk)}
+            for i in chunk:
+                if i not in allowed:
+                    out[i] = ("coming_soon", None)
     return out
 
 
@@ -242,6 +248,8 @@ def list_price_map(conn, sku_ids) -> dict[int, dict]:
 
 
 def _availability(conn, sku_id: int) -> tuple[str, int | None]:
+    if not scp.product_allowed(conn, sku_id):
+        return "coming_soon", None  # LAUNCH V1 category lock: outside SALE_CATEGORY_ALLOWLIST
     offer = se.eligible_offer_conn(conn, sku_id)
     if offer is not None and offer["id"]:
         return "purchasable", int(offer["selling_price_minor"])
@@ -274,7 +282,8 @@ def _card(conn, group: list[Sku], cats: dict, avail: dict | None = None, lists: 
         "price_minor": min(prices) if prices else None, "price_from": len(prices) > 1, "currency": "IRR",
         "image_url": image, "image_emoji": None, "rating": None,
         "in_stock": purchasable, "purchasable": purchasable, "quantity_available": None,
-        "availability": "purchasable" if purchasable else ("quote" if any(st == "quote" for _, st, _ in states) else "no_offer"),
+        "availability": "purchasable" if purchasable else ("quote" if any(st == "quote" for _, st, _ in states)
+                         else "coming_soon" if states and all(st == "coming_soon" for _, st, _ in states) else "no_offer"),
         "inquiry_only": not purchasable, "price_status": "verified" if prices else "pending",
         "provenance": rep.provenance,
         # Latest known supplier/list price — informational, not a sale price (see list_price_map).
@@ -317,6 +326,19 @@ def _score(s: Sku, q_tokens: list[str], q_compact: str) -> int:
     return score
 
 
+def _hide_locked() -> bool:
+    """SALE_CATEGORY_HIDE_OTHERS=1 also hides locked categories from search/listing. Off by default:
+    it changes what the protected homepage shows, so it needs the owner's explicit approval first."""
+    import os
+    try:
+        from flask import current_app, has_app_context
+        if has_app_context() and current_app.config.get("SALE_CATEGORY_HIDE_OTHERS") is not None:
+            return bool(current_app.config.get("SALE_CATEGORY_HIDE_OTHERS"))
+    except ImportError:  # pragma: no cover
+        pass
+    return os.environ.get("SALE_CATEGORY_HIDE_OTHERS") == "1"
+
+
 def search(conn, *, q=None, category=None, brand=None, availability=None, sort="relevance", page=1, page_size=24,
            group: str = "family", size=None, min_price=None, max_price=None, filters: dict | None = None) -> dict:
     if page < 1 or not 1 <= page_size <= MAX_PAGE_SIZE:
@@ -329,6 +351,9 @@ def search(conn, *, q=None, category=None, brand=None, availability=None, sort="
     pool = data["skus"]
     if q_tokens:
         pool = [data["by_id"][i] for i in sorted(_candidates(data, q_tokens))]
+    if scp.active() and _hide_locked():
+        allowed_cats = scp.allowed_category_ids(conn) or set()
+        pool = [s for s in pool if s.category_id in allowed_cats]
     size_pool = []
     for s in pool:
         if category and category not in s.search["path_slugs"]:
@@ -472,6 +497,8 @@ def product(conn, slug: str, *, viewer_org_ids: tuple = ()) -> dict:
     lp = list_price_map(conn, [s.id]).get(s.id)
     if state == "purchasable":
         cta, blocker = "add_to_cart", None
+    elif state == "coming_soon":
+        cta, blocker = "coming_soon", "category_not_on_sale"
     else:
         cta = "request_quote"
         blocker = "no_verified_offer" if state == "no_offer" else "offer_needs_quote"
@@ -503,6 +530,8 @@ def product(conn, slug: str, *, viewer_org_ids: tuple = ()) -> dict:
         "price_incl_vat_minor": _gross(price, offers[0]["vat_bps"] if offers else 0),
         "vat_bps": offers[0]["vat_bps"] if offers else 0,
         "cta": cta, "sale_blocker": blocker, "sales_enabled": se.sales_enabled(),
+        # Outside the launch category allowlist: page stays reachable (links/SEO) but should be noindex.
+        "noindex": state == "coming_soon",
         "list_price_minor": lp["price"] if lp else None, "list_price_at": lp["at"] if lp else None,
         "org_only": s.supply_channel=="organization", "supply_channel":s.supply_channel,"allowed_channels":list(policy.channels(s.supply_channel)),
         "related": cards(related), "alternatives": cards(alternatives),

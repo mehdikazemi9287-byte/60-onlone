@@ -6,6 +6,7 @@ from app.core.deps import authenticate_request, client_ip, current_user, get_db,
 from app.core.errors import ApiError, PermissionError_, ValidationError
 from app.services import catalog_metrics, catalog_structure_service, marketplace_offer_service as offers
 from app.services import audit_service, pack_catalog, pack_service, storefront_service as store
+from app.services import sale_category_policy
 from app.services.access_admin_service import current_supplier_id
 
 bp = Blueprint("marketplace", __name__, url_prefix="/api/v1")
@@ -50,6 +51,13 @@ def _viewer_orgs() -> tuple:
 def taxonomy():
     with get_db().read_transaction() as conn:
         return jsonify({"items": store.taxonomy(conn)})
+
+
+@bp.get("/storefront/sale-categories")
+def sale_categories():
+    """LAUNCH V1: which categories are currently on sale (SALE_CATEGORY_ALLOWLIST). active=false = no lock."""
+    with get_db().read_transaction() as conn:
+        return jsonify(sale_category_policy.public_state(conn))
 
 
 @bp.get("/storefront/brands")

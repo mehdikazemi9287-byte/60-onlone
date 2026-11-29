@@ -233,6 +233,9 @@ def _ineligible_reasons(conn, o, ctx: dict, quantity: int, now: _dt.datetime) ->
         reasons.append("pricing_mode")
     if ctx["channel"] not in policy.channels(policy.effective(conn, o["product_id"], o["channel"])):
         reasons.append("channel_unavailable")
+    from app.services import sale_category_policy
+    if not sale_category_policy.product_allowed(conn, int(o["product_id"])):
+        reasons.append("category_not_on_sale")
     if o["valid_until"] and str(o["valid_until"])[:10] < now.date().isoformat():
         reasons.append("offer_expired")
     if int(o["selling_price_minor"]) <= 0:

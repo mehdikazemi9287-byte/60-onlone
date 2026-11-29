@@ -31,7 +31,7 @@ export type ProductPage = {
     description_fa: string; images: string[]; variant_label: string | null; attributes: Record<string, unknown>; specs: { label: string; value: unknown }[];
     provenance: string; master_product_id: number; unit?: string | null; package_quantity?: number | null };
   breadcrumbs: { slug: string; name_fa: string; level: string }[];
-  variants: Variant[]; offers: Offer[]; availability: string; price_minor: number | null; price_incl_vat_minor?: number | null; vat_bps?: number; cta: "add_to_cart" | "request_quote";
+  variants: Variant[]; offers: Offer[]; availability: string; price_minor: number | null; price_incl_vat_minor?: number | null; vat_bps?: number; cta: "add_to_cart" | "request_quote" | "coming_soon"; noindex?: boolean;
   spec_groups?: SpecGroup[]; unit_price?: UnitPrice | null; seo?: ProductSeo;
   sale_blocker: string | null; sales_enabled: boolean; list_price_minor?: number | null; list_price_at?: string | null; org_only?: boolean; related: Card[]; alternatives: Card[];
 };
@@ -57,6 +57,7 @@ export const storefront = {
 export const SALE_BLOCKER_FA: Record<string, string> = {
   no_verified_offer: "قیمت روز این کالا را برایتان استعلام می‌کنیم؛ درخواست را ثبت کنید تا قیمت و زمان تحویل اعلام شود.",
   offer_needs_quote: "قیمت این کالا بر اساس تعداد و شرایط شما اعلام می‌شود؛ درخواست استعلام را ثبت کنید.",
+  category_not_on_sale: "این کالا به‌زودی در شصت‌آنلاین عرضه می‌شود. فعلاً فروش ما روی آجیل و خشکبار است.",
 };
 export const PRICING_MODE_FA: Record<string, string> = { fixed: "قیمت ثابت", bulk: "قیمت پلکانی عمده", contract: "قیمت قراردادی",
   rfq_only: "فقط استعلام", out_of_stock: "ناموجود", unavailable: "غیرفعال" };
