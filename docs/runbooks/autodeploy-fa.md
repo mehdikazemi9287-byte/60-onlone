@@ -128,3 +128,16 @@
 - `deploy/release.sh` — انتشار عمومی (جایگزین `release-YYYYMMDD.sh` که برای سابقه نگه داشته شده‌اند)
 - `deploy/sqlite-upgrade.sh` — stage/switch/rollback (بدون پاک کردن، با `GIT_SHA`)
 - `backend/app/api/v1/health.py` — فیلد `build_sha`؛ تست: `backend/tests/test_health_build_sha.py`
+
+## پیوست — ابزار کنسول بدون علامت (۸ آذر ۱۴۰۵)
+کنسول وب آروان کلید Shift را برای علامت‌ها نمی‌فرستد (`:` می‌شود `;`، `|` می‌شود `\`، `_` می‌شود `-`، و همین‌طور `$ ? " ( ) { } < > & * %`؛ حروف بزرگ درست‌اند). همچنین `raw.githubusercontent.com` از سرور باز نمی‌شود ولی `github.com` باز است.
+راه‌حل: ابزار `deploy/console/c.sh` که همهٔ کارها را با دستورهای بدون علامت Shift‌دار انجام می‌دهد:
+```
+mkdir -p /root/c
+curl -fsSL -m 120 -o /root/c.tgz github.com/mehdikazemi9287-byte/60-onlone/archive/<COMMIT>.tar.gz
+tar xzf /root/c.tgz -C /root/c --strip-components 1
+bash /root/c/deploy/console/c.sh check        # دسترسی‌ها، دیسک، سلامت سایت (فقط‌خواندنی)
+bash /root/c/deploy/console/c.sh inventory    # فهرست پشتیبان‌ها و فایل‌های بزرگ (فقط‌خواندنی؛ چیزی پاک نمی‌کند)
+bash /root/c/deploy/console/c.sh install d0c2924ce790ab390357b0ebec448134824492f9
+bash /root/c/deploy/console/c.sh status
+```
