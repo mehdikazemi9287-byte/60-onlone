@@ -126,6 +126,13 @@
   - هنوز `APP_ENV=staging` است. بعد از گرفتن ترمینال سپهر، به production تغییر کند.
 - مهاجرت به PostgreSQL و Caddy طبق `docs/DEPLOY.md` بعداً و جدا انجام می‌شود.
 
+## انتشار با تأیید در گیت‌هاب (از ۸ آذر ۱۴۰۵)
+
+- طبق تصمیم مالک D-2026-11-29-1، نسخهٔ تازه فقط با **ادغام یک Pull Request در شاخهٔ `deploy/production`** در گیت‌هاب روی سایت می‌رود (`deploy/stage` = آزمایش روی کپی دیتابیس). هیچ دستوری از مک اجرا نمی‌شود.
+- مأمور سرور (`deploy/autodeploy/`) هر ۳ دقیقه شاخه‌ها را از گیت‌هاب می‌خواند و `deploy/release.sh` را اجرا می‌کند؛ هیچ‌چیز روی سرور پاک نمی‌شود و کامیت ناموفق دوباره اجرا نمی‌شود.
+- نسخهٔ روی سایت: `build_sha` در `https://60online.ir/api/v1/health`.
+- راهنمای کامل (راه‌اندازی یک‌باره، تأیید، برگشت، لاگ، رفع اشکال): [docs/runbooks/autodeploy-fa.md](docs/runbooks/autodeploy-fa.md)
+
 ## اجرا
 
 - **محلی:** بک‌اند در `backend/` (وابستگی‌ها در `requirements.txt`) و فرانت در `frontend/` با `npm run dev`
