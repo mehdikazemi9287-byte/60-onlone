@@ -1,13 +1,14 @@
 import { Suspense } from "react";
-import { CatalogBrowser } from "@/components/catalog/CatalogBrowser";
+import { SearchCatalog } from "@/components/stitch/search/SearchCatalog";
+import { CatalogLoading } from "@/components/catalog/CatalogLoading";
 export const metadata = {
   title: "جستجوی کالا",
   robots: { index: false, follow: true },
 };
 export default function Search() {
   return (
-    <Suspense fallback={<p className="p-8">در حال دریافت…</p>}>
-      <CatalogBrowser />
+    <Suspense fallback={<div className="container-page py-8"><CatalogLoading /></div>}>
+      <SearchCatalog />
     </Suspense>
   );
 }
