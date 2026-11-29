@@ -33,16 +33,15 @@ def _opt_int(name):
 
 
 def _viewer_orgs() -> tuple:
-    """Organization ids of an optionally authenticated viewer (for organization/contract price tiers)."""
-    if not request.headers.get("Authorization"):
-        return ()
-    try:
-        authenticate_request()
-    except ApiError:
-        return ()
-    with get_db().read_transaction() as conn:
-        return tuple(r[0] for r in conn.execute(
-            "SELECT organization_id FROM organization_memberships WHERE user_id=? AND status='active'", (g.current_user["id"],)))
+    """PURCHASING organization ids of an optionally authenticated viewer (price_entitlement rule).
+
+    A plain ``employee`` membership is not enough for organization/contract price tiers (owner, 2026-11-29)."""
+    return _viewer().purchasing_org_ids
+
+
+def _viewer():
+    from app.services import price_entitlement
+    return price_entitlement.from_request()
 
 
 # ── Public storefront ──
@@ -68,19 +67,21 @@ def brands():
 
 @bp.get("/storefront/products")
 def products():
+    viewer = _viewer()
     with get_db().read_transaction() as conn:
         return jsonify(store.search(conn, q=request.args.get("q"), category=request.args.get("category") or None,
                                     brand=request.args.get("brand") or None, availability=request.args.get("availability") or None,
                                     sort=request.args.get("sort", "relevance"), page=_int("page", 1), page_size=_int("page_size", 24),
                                     group="sku" if request.args.get("group") == "sku" else "family", size=request.args.get("size") or None,
-                                    min_price=_opt_int("min_price"), max_price=_opt_int("max_price")))
+                                    min_price=_opt_int("min_price"), max_price=_opt_int("max_price"),
+                                    wholesale_viewer=viewer.wholesale))
 
 
 @bp.get("/storefront/products/<slug>")
 def product(slug: str):
-    orgs = _viewer_orgs()
+    viewer = _viewer()
     with get_db().read_transaction() as conn:
-        return jsonify(store.product(conn, slug, viewer_org_ids=orgs))
+        return jsonify(store.product(conn, slug, viewer=viewer))
 
 
 @bp.get("/storefront/packs")

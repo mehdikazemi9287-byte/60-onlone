@@ -84,3 +84,21 @@ def get_offer_summary(conn: sqlite3.Connection, *, product_id: int) -> dict:
         "best_offer": best,
         "offers": offers,
     }
+
+
+_PUBLIC_OFFER_KEYS = ("id", "supplier_id", "supplier_name", "city", "province", "pricing_mode", "min_order_quantity",
+                      "max_order_quantity", "lead_time_days", "valid_until", "selling_price_minor", "availability_state",
+                      "allowed_channels", "channel")
+
+
+def public_offer_summary(conn: sqlite3.Connection, *, product_id: int) -> dict:
+    """Projection of get_offer_summary for the PUBLIC catalog endpoint (GET /api/v1/products/<slug>/offers).
+
+    Only offers whose effective channel includes retail, and only public fields: never cost_price_minor, exact
+    stock/reservations, supplier SKUs or organization-channel (wholesale) offers (price_entitlement rule)."""
+    offers = [o for o in list_offers_for_product(conn, product_id=product_id) if "retail" in o["allowed_channels"]]
+    best = get_best_offer(conn, product_id=product_id)
+    pick = lambda o: {k: o.get(k) for k in _PUBLIC_OFFER_KEYS}  # noqa: E731
+    return {"offer_count": len(offers),
+            "available_offer_count": sum(1 for o in offers if o["availability_state"] == "available"),
+            "best_offer": pick(best) if best else None, "offers": [pick(o) for o in offers]}

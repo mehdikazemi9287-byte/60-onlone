@@ -202,7 +202,9 @@ def read_cart(conn: sqlite3.Connection, user_id: int, exponent: int = 0,
                 "image_emoji": r["image_emoji"],
                 "image_url": _first_image_url(r["image_urls_json"]),
                 "quantity": r["quantity"],
-                "quantity_available": int(offer["available"]),
+                # Capped at the line quantity: says "enough" or "only N left" without exposing the exact shared
+                # stock, which moves with organization reservations (price_entitlement).
+                "quantity_available": min(int(offer["available"]), int(r["quantity"])),
                 "offer_id": offer["id"] or None,
                 "lead_time_days": offer["lead_time_days"],
                 "unit_price": format_minor(r["unit_price_minor"], exponent),

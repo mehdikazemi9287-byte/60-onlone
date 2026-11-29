@@ -311,6 +311,13 @@ def _official(conn, s) -> bool:
         return False
 
 
+def _retail_offer_sql() -> str:
+    # Effective channel (offer ∩ product policy) must include retail: an organization-only product's offer
+    # carries the wholesale price, which a public shop page never shows (price_entitlement).
+    from app.services import product_channel_policy as policy
+    return policy.offer_sql("o.product_id", "o.channel", "retail")
+
+
 def public_shop(conn: sqlite3.Connection, slug: str, *, page: int = 1, size: int = 24) -> dict:
     s = conn.execute(
         "SELECT id FROM suppliers WHERE shop_slug=? AND status='active' AND onboarding_stage='approved' "
@@ -319,7 +326,7 @@ def public_shop(conn: sqlite3.Connection, slug: str, *, page: int = 1, size: int
         raise NotFoundError("غرفه یافت نشد یا فعال نیست")
     base = ("FROM seller_offers o JOIN products p ON p.id=o.product_id "
             "WHERE o.supplier_id=? AND o.status='active' AND o.provenance='real' AND p.is_active=1 "
-            "AND o.channel IN ('retail','both')")
+            "AND " + _retail_offer_sql())
     total = conn.execute("SELECT COUNT(*) " + base, (s["id"],)).fetchone()[0]
     rows = conn.execute(
         "SELECT p.slug, p.title_fa, o.selling_price_minor, o.pricing_mode, o.stock_quantity - o.stock_reserved AS available, "

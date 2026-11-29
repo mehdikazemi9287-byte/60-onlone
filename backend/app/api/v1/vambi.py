@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from flask import Blueprint, g, jsonify, request
 
-from app.api.v1.marketplace import _viewer_orgs
+from app.api.v1.marketplace import _viewer
 from app.core.deps import get_db
 from app.core.errors import ValidationError
 from app.services import storefront_service as store
@@ -37,13 +37,13 @@ def search():
         page = max(1, min(500, int(request.args.get("page", 1))))
     except ValueError:
         raise ValidationError("صفحه نامعتبر است") from None
-    orgs = _viewer_orgs()
+    viewer = _viewer()
     with get_db().read_transaction() as conn:
         res = store.search(conn, q=q or None, category=request.args.get("category") or None, group="sku",
                            sort="price_asc" if sort == "price_asc" else "relevance", page=page, page_size=PAGE_SIZE)
         items = []
         for c in res["items"]:
-            offers = store.offers_for(conn, c["id"], viewer_org_ids=orgs)
+            offers = store.offers_for(conn, c["id"], viewer=viewer)
             hidden = getattr(g, "price_hidden", False)
             rows = sorted(({"seller": o["seller"], "city": o["seller_city"], "price_incl_vat_minor": o["price_incl_vat_minor"],
                             "lead_time_days": o["lead_time_days"], "stock_state": o["stock_state"], "best": o["eligible"]}

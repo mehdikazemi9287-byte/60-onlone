@@ -84,6 +84,14 @@ class AppTestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.get_json())
         return response.get_json()["product"]
 
+    def stock_by_slug(self, slug: str) -> int | None:
+        """Exact sellable stock as platform staff sees it (public responses carry in_stock only — price_entitlement)."""
+        if not hasattr(self, "_staff_headers"):
+            self._staff_headers = self.admin_headers()
+        response = self.client.get(f"/api/v1/products/{slug}", headers=self._staff_headers)
+        self.assertEqual(response.status_code, 200, response.get_json())
+        return response.get_json()["product"]["quantity_available"]
+
     def set_stock(self, product_id: int, quantity: int) -> None:
         with self.db.write_transaction() as conn:
             conn.execute(
