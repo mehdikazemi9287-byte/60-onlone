@@ -1,0 +1,118 @@
+"use client";
+// Wishlist tab of Stitch screen 89. The wishlist is stored only in this browser (lib/wishlist.ts, localStorage);
+// each saved slug is resolved through the real catalog API. No backend wishlist exists, so share / "move all to cart" /
+// recurring baskets from Stitch are not rendered (see docs/design/stitch/impl/personal-tools/REPORT.md).
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { ArrowUpDown, Filter, Heart, Info } from "lucide-react";
+import { addresses as addressesApi, catalog } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
+import { ProductCard } from "@/components/product/ProductCard";
+import { useWishlist } from "@/lib/wishlist";
+import type { Product } from "@/lib/types";
+import { cn, toPersianNum } from "@/lib/utils";
+import { WishlistAddressFrame } from "./WishlistAddressFrame";
+import { pBtnPrimary, pCard } from "./PersonalShell";
+
+type FilterId = "all" | "discount" | "available";
+const FILTERS: { id: FilterId; label: string; test: (p: Product) => boolean }[] = [
+  { id: "all", label: "همهٔ اقلام", test: () => true },
+  { id: "discount", label: "دارای تخفیف", test: (p) => !!p.original_price_minor && p.price_minor != null && p.original_price_minor > p.price_minor },
+  { id: "available", label: "قابل خرید و موجود", test: (p) => !!p.purchasable && p.price_minor != null && p.stock !== 0 },
+];
+
+export function WishlistView() {
+  const wishlist = useWishlist();
+  const { token } = useAuth();
+  const [products, setProducts] = useState<Product[] | null>(null);
+  const [addrCount, setAddrCount] = useState<number | null>(null);
+  const [filter, setFilter] = useState<FilterId>("all");
+  const [sort, setSort] = useState<"newest" | "oldest">("newest");
+  const slugKey = wishlist.slugs.join("|");
+
+  useEffect(() => {
+    let cancelled = false;
+    if (wishlist.slugs.length === 0) { setProducts([]); return; }
+    setProducts(null);
+    Promise.all(wishlist.slugs.map((slug) => catalog.get(slug).then((res) => res.product).catch(() => null)))
+      .then((items) => { if (!cancelled) setProducts(items.filter((item): item is Product => item !== null)); });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slugKey]);
+
+  useEffect(() => {
+    if (!token) { setAddrCount(null); return; }
+    addressesApi.list(token).then((r) => setAddrCount(r.items.length)).catch(() => setAddrCount(null));
+  }, [token]);
+
+  const visible = useMemo(() => {
+    if (!products) return [];
+    const order = new Map(wishlist.slugs.map((s, i) => [s, i]));
+    const f = FILTERS.find((x) => x.id === filter)!;
+    return products.filter(f.test).sort((a, b) => {
+      const d = (order.get(a.slug) ?? 0) - (order.get(b.slug) ?? 0);
+      return sort === "newest" ? -d : d;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [products, filter, sort, slugKey]);
+
+  const counts = useMemo(() => Object.fromEntries(FILTERS.map((f) => [f.id, products ? products.filter(f.test).length : 0])), [products]);
+
+  return (
+    <WishlistAddressFrame active="wishlist" wishlistCount={wishlist.slugs.length} addressCount={addrCount}>
+      {products === null ? (
+        <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4" aria-label="در حال بارگذاری علاقه‌مندی‌ها">
+          {Array.from({ length: Math.min(Math.max(wishlist.slugs.length, 2), 4) }).map((_, i) => <div key={i} className="h-80 animate-pulse rounded-lg bg-black/5" />)}
+        </div>
+      ) : products.length === 0 ? (
+        <div className={cn(pCard, "px-6 py-16 text-center")}>
+          <Heart className="mx-auto mb-3 h-12 w-12 text-mm-muted/40" aria-hidden />
+          <p className="font-bold text-mm-text">علاقه‌مندی‌های شما خالی است</p>
+          <p className="mb-5 mt-1 text-sm text-mm-muted">با زدن نشان قلب روی هر کالا، آن را اینجا نگه دارید.</p>
+          <Link href="/category" className={pBtnPrimary}>مشاهدهٔ دسته‌بندی‌ها</Link>
+        </div>
+      ) : (
+        <>
+          {/* Filter bar */}
+          <div className={cn(pCard, "mb-4 flex flex-col gap-3 p-3 md:flex-row md:items-center md:justify-between md:px-4")}>
+            <div className="flex items-center gap-2 overflow-x-auto">
+              <span className="flex shrink-0 items-center gap-1 text-sm font-bold text-mm-text"><Filter className="h-4 w-4" aria-hidden />فیلتر کالاها:</span>
+              {FILTERS.map((f) => (
+                <button key={f.id} type="button" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}
+                  className={cn("min-h-9 shrink-0 rounded-full px-3 text-xs font-bold transition",
+                    filter === f.id ? "bg-mm-navy text-white" : "bg-[#EEF2F6] text-mm-navy hover:bg-[#E3E9F0]")}>
+                  {f.label} ({toPersianNum(counts[f.id] ?? 0)})
+                </button>
+              ))}
+            </div>
+            <label className="flex items-center gap-2 text-xs text-mm-muted">
+              <ArrowUpDown className="h-4 w-4" aria-hidden />مرتب‌سازی:
+              <select value={sort} onChange={(e) => setSort(e.target.value as "newest" | "oldest")}
+                className="min-h-9 rounded-lg border border-[#E3E8EE] bg-white px-2 text-xs font-bold text-mm-navy">
+                <option value="newest">جدیدترین نشان‌شده‌ها</option>
+                <option value="oldest">قدیمی‌ترین نشان‌شده‌ها</option>
+              </select>
+            </label>
+          </div>
+
+          {visible.length ? (
+            // Own grid (not ProductGrid): one column below 480px so the shared ProductCard's price + add-to-cart row is not clipped.
+            <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
+              {visible.map((p) => <ProductCard key={p.id} product={p} />)}
+            </div>
+          ) : (
+            <p className={cn(pCard, "p-8 text-center text-sm text-mm-muted")}>کالایی با این فیلتر در فهرست شما نیست.</p>
+          )}
+
+          {products.length < wishlist.slugs.length && (
+            <p className="mt-4 text-xs text-mm-muted">{toPersianNum(wishlist.slugs.length - products.length)} کالای نشان‌شده دیگر در کاتالوگ در دسترس نیست و نمایش داده نمی‌شود.</p>
+          )}
+          <p className="mt-4 flex items-start gap-2 rounded-lg bg-[#EEF2F6] p-3 text-xs leading-6 text-mm-muted">
+            <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            فهرست علاقه‌مندی فعلاً فقط روی همین مرورگر نگه داشته می‌شود و با ورود از دستگاه دیگر منتقل نمی‌شود.
+          </p>
+        </>
+      )}
+    </WishlistAddressFrame>
+  );
+}
