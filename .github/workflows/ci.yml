@@ -60,7 +60,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: Dependency vulnerability scan (pip-audit)
-        run: pip install pip-audit --quiet && pip-audit -r backend/requirements.txt --format=text
+        run: pip install pip-audit --quiet && pip-audit -r backend/requirements.txt --format columns
       - name: Secret scan (gitleaks)
         uses: gitleaks/gitleaks-action@v2
         env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
