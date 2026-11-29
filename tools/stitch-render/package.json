@@ -1,0 +1,13 @@
+{
+  "name": "stitch-render",
+  "private": true,
+  "description": "Offline renderer for Google Stitch HTML exports (docs/design/stitch/screens) -> PNG, for visual comparison with the live site.",
+  "type": "module",
+  "dependencies": {
+    "tailwindcss": "3.4.17",
+    "@tailwindcss/forms": "0.5.10",
+    "@tailwindcss/container-queries": "0.1.1",
+    "@fontsource/vazirmatn": "5.2.8",
+    "material-symbols": "0.31.9"
+  }
+}
