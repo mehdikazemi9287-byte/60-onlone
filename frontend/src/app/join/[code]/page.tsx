@@ -2,14 +2,17 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { apiRequest, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
+import { AuthAlert, AuthShell, authPrimaryBtn, authSecondaryBtn } from "@/components/stitch/auth/AuthShell";
 
 export default function JoinSellerPage({ params }: { params: Promise<{ code: string }> }) {
   const [code, setCode] = useState<string | null>(null);
   const [seller, setSeller] = useState<string | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "invalid" | "done" | "error">("loading");
   const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
   const { token } = useAuth();
   useEffect(() => { params.then((p) => setCode(p.code)); }, [params]);
   useEffect(() => {
@@ -19,24 +22,63 @@ export default function JoinSellerPage({ params }: { params: Promise<{ code: str
       .catch(() => setState("invalid"));
   }, [code]);
   const claim = async () => {
+    setBusy(true);
     try { await apiRequest(`/me/direct-invites/${encodeURIComponent(code!)}/claim`, { token: token!, method: "POST", body: "{}" }); setState("done"); }
     catch (e) { setMsg(e instanceof ApiError ? e.message : "ناموفق بود"); setState("error"); }
+    finally { setBusy(false); }
   };
+  const loginHref = code ? `/login?next=${encodeURIComponent(`/join/${code}`)}` : "/login";
+
+  const title =
+    state === "ready" || state === "error"
+      ? `${seller} شما را به خرید آنلاین دعوت کرده است`
+      : state === "done"
+        ? "دعوت پذیرفته شد"
+        : state === "invalid"
+          ? "دعوت نامعتبر"
+          : "بررسی دعوت";
+
   return (
-    <main className="mx-auto max-w-md px-4 py-16 text-center">
-      {state === "loading" && <p>در حال بررسی دعوت…</p>}
-      {state === "invalid" && <p>این دعوت معتبر نیست یا قبلاً استفاده شده است.</p>}
-      {(state === "ready" || state === "error") && (
-        <>
-          <h1 className="text-xl font-black">{seller} شما را به خرید آنلاین دعوت کرده است</h1>
-          <p className="mt-3 text-sm leading-7 text-neutral-600">با پذیرش، می‌توانید سفارش‌هایتان از این فروشنده را آنلاین ثبت کنید.</p>
-          {token
-            ? <button className="mt-6 rounded-full bg-ink px-6 py-3 font-bold text-white" onClick={claim}>می‌پذیرم</button>
-            : <Link className="mt-6 inline-block rounded-full bg-ink px-6 py-3 font-bold text-white" href="/login">ورود و پذیرش دعوت</Link>}
-          {state === "error" && <p role="alert" className="mt-4 text-sm text-red-700">{msg}</p>}
-        </>
+    <AuthShell title={title} showSwitch={false}>
+      {state === "loading" && (
+        <p className="flex items-center justify-center gap-2 text-sm text-mm-muted" role="status">
+          <Loader2 className="h-4 w-4 animate-spin" />
+          در حال بررسی دعوت…
+        </p>
       )}
-      {state === "done" && <p className="font-bold">انجام شد. حالا از <Link className="underline" href="/shops">غرفه‌ها</Link> سفارش دهید.</p>}
-    </main>
+      {state === "invalid" && (
+        <div className="space-y-4">
+          <AuthAlert>این دعوت معتبر نیست یا قبلاً استفاده شده است.</AuthAlert>
+          <Link href="/" className={authSecondaryBtn}>بازگشت به صفحهٔ اصلی</Link>
+        </div>
+      )}
+      {(state === "ready" || state === "error") && (
+        <div className="space-y-4 text-center">
+          <p className="text-sm leading-7 text-mm-muted">با پذیرش، می‌توانید سفارش‌هایتان از این فروشنده را آنلاین ثبت کنید.</p>
+          {token ? (
+            <button className={authPrimaryBtn} onClick={claim} disabled={busy}>
+              {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+              می‌پذیرم
+              {!busy && <ArrowLeft className="h-4 w-4" />}
+            </button>
+          ) : (
+            <Link className={authPrimaryBtn} href={loginHref}>
+              ورود و پذیرش دعوت
+              <ArrowLeft className="h-4 w-4" />
+            </Link>
+          )}
+          {state === "error" && <AuthAlert>{msg}</AuthAlert>}
+        </div>
+      )}
+      {state === "done" && (
+        <div className="space-y-4 text-center">
+          <AuthAlert tone="success">انجام شد. حالا از غرفه‌ها سفارش دهید.</AuthAlert>
+          <Link className={authPrimaryBtn} href="/shops">
+            رفتن به غرفه‌ها
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
+        </div>
+      )}
+    </AuthShell>
   );
 }
