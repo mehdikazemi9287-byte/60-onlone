@@ -3,9 +3,23 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { cn } from "@/lib/utils";
+import { ArrowLeft, Eye, EyeOff, KeyRound, Loader2, MessageSquareText, Pencil, Smartphone, Timer } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { ApiError, auth } from "@/lib/api";
+import {
+  AuthAlert,
+  AuthDivider,
+  AuthShell,
+  authInput,
+  authLabel,
+  authPrimaryBtn,
+  authSecondaryBtn,
+} from "@/components/stitch/auth/AuthShell";
+import { OtpCodeInput, toLatinDigits } from "@/components/stitch/auth/OtpCodeInput";
+
+// Stitch 73 (desktop) / 76 (mobile): one-time SMS code is the primary path; the fixed password
+// stays available as "another method" (and via ?method=password). Passkey from the design is not
+// shown because the backend has no WebAuthn endpoint.
 
 export default function LoginPage() {
   return (
@@ -18,13 +32,9 @@ export default function LoginPage() {
 function LoginPageInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { login } = useAuth();
-  const [tab, setTab] = useState<"password" | "otp">("password");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPass, setShowPass] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [method, setMethod] = useState<"otp" | "password">(
+    searchParams.get("method") === "password" ? "password" : "otp",
+  );
 
   const go = () => {
     const requested = searchParams.get("next") || "/";
@@ -33,13 +43,60 @@ function LoginPageInner() {
     router.push(destination);
   };
 
+  return (
+    <AuthShell
+      title="ورود یا ثبت‌نام در شصت‌آنلاین"
+      subtitle="خرید شخصی روزمره بدون نیاز به تأییدیه یا کد دعوت"
+      orgNote
+      footer={
+        <>
+          <p>
+            ورود شما به‌معنای پذیرش{" "}
+            <Link href="/terms" className="font-bold text-mm-blue underline underline-offset-2">شرایط و قوانین</Link>
+            {" "}و{" "}
+            <Link href="/privacy" className="font-bold text-mm-blue underline underline-offset-2">حریم خصوصی</Link>
+            {" "}است.
+          </p>
+          <p>
+            حساب با ایمیل می‌خواهید؟{" "}
+            <Link href="/register" className="font-bold text-mm-blue hover:underline">ثبت‌نام با ایمیل</Link>
+          </p>
+        </>
+      }
+    >
+      {method === "otp" ? <OtpForm onDone={go} /> : <PasswordForm onDone={go} />}
+
+      <AuthDivider label="یا استفاده از روش‌های دیگر" />
+      {method === "otp" ? (
+        <button type="button" className={authSecondaryBtn} onClick={() => setMethod("password")}>
+          <KeyRound className="h-5 w-5 text-mm-muted" strokeWidth={1.8} />
+          ورود با رمز عبور ثابت
+        </button>
+      ) : (
+        <button type="button" className={authSecondaryBtn} onClick={() => setMethod("otp")}>
+          <MessageSquareText className="h-5 w-5 text-mm-blue" strokeWidth={1.8} />
+          ورود با کد پیامکی
+        </button>
+      )}
+    </AuthShell>
+  );
+}
+
+function PasswordForm({ onDone }: { onDone: () => void }) {
+  const { login } = useAuth();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPass, setShowPass] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setLoading(true);
     try {
       await login(email, password);
-      go();
+      onDone();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "ورود ناموفق بود");
     } finally {
@@ -48,192 +105,41 @@ function LoginPageInner() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-160px)] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md">
-        {/* Card */}
-        <div className="card p-7 md:p-8">
-          {/* Logo */}
-          <div className="flex justify-center mb-6">
-            <div className="relative w-12 h-12 bg-primary-600 rounded-2xl flex items-center justify-center shadow-md">
-              <span className="text-white font-black text-2xl leading-none">
-                ۶۰
-              </span>
-              <div className="absolute -bottom-1 -left-1 w-4 h-4 bg-accent-500 rounded-full" />
-            </div>
-          </div>
-
-          <h1 className="text-xl font-black text-neutral-900 text-center mb-1">
-            ورود به 60Online
-          </h1>
-          <p className="text-sm text-neutral-500 text-center mb-6">
-            به بازار جامع هوشمند خوش آمدید
-          </p>
-
-          {/* Tab selector */}
-          <div className="flex rounded-xl bg-neutral-100 p-1 mb-6">
-            {(["password", "otp"] as const).map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => setTab(t)}
-                className={cn(
-                  "flex-1 py-2 rounded-lg text-sm font-medium transition-all",
-                  tab === t
-                    ? "bg-white text-neutral-900 shadow-sm"
-                    : "text-neutral-500 hover:text-neutral-700",
-                )}
-              >
-                {t === "password" ? "رمز عبور" : "کد پیامکی"}
-              </button>
-            ))}
-          </div>
-
-          {/* Password form */}
-          {tab === "password" && (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {error && (
-                <p className="text-sm text-center text-danger-600 bg-danger-50 rounded-xl p-3">
-                  {error}
-                </p>
-              )}
-              <div>
-                <label className="form-label">ایمیل</label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@example.com"
-                  required
-                  autoComplete="email"
-                  className="form-input mt-1"
-                  dir="ltr"
-                />
-              </div>
-              <div>
-                <div className="flex justify-between items-center mb-1">
-                  <label className="form-label">رمز عبور</label>
-                  <Link
-                    href="/forgot-password"
-                    className="text-xs text-primary-600 hover:text-primary-700"
-                  >
-                    فراموشی رمز؟
-                  </Link>
-                </div>
-                <div className="relative">
-                  <input
-                    type={showPass ? "text" : "password"}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="رمز عبور"
-                    required
-                    autoComplete="current-password"
-                    className="form-input pl-10"
-                    dir="ltr"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPass(!showPass)}
-                    className="absolute inset-y-0 left-3 flex items-center text-neutral-400 hover:text-neutral-600"
-                  >
-                    {showPass ? (
-                      <svg
-                        className="w-4 h-4"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={1.8}
-                          d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"
-                        />
-                      </svg>
-                    ) : (
-                      <svg
-                        className="w-4 h-4"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={1.8}
-                          d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"
-                        />
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={1.8}
-                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                        />
-                      </svg>
-                    )}
-                  </button>
-                </div>
-              </div>
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-3 rounded-xl bg-primary-600 text-white font-semibold text-sm hover:bg-primary-700 transition-colors flex items-center justify-center gap-2 disabled:opacity-70"
-              >
-                {loading ? (
-                  <svg
-                    className="w-4 h-4 animate-spin"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                  >
-                    <circle
-                      className="opacity-25"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                    />
-                    <path
-                      className="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8v8H4z"
-                    />
-                  </svg>
-                ) : null}
-                ورود
-              </button>
-            </form>
-          )}
-
-          {/* OTP form */}
-          {tab === "otp" && <OtpForm onDone={go} />}
-
-          {/* Divider */}
-          <div className="relative my-5">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-neutral-100" />
-            </div>
-            <div className="relative flex justify-center">
-              <span className="px-3 bg-white text-xs text-neutral-400">یا</span>
-            </div>
-          </div>
-
-          {/* Register link */}
-          <p className="text-center text-sm text-neutral-500">
-            حساب ندارید؟{" "}
-            <Link
-              href="/register"
-              className="text-primary-600 font-semibold hover:text-primary-700"
-            >
-              ثبت‌نام کنید
-            </Link>
-          </p>
+    <form onSubmit={handleSubmit} className="space-y-4">
+      {error && <AuthAlert>{error}</AuthAlert>}
+      <div className="space-y-1.5">
+        <label className={authLabel} htmlFor="login-email">ایمیل</label>
+        <input id="login-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)}
+          placeholder="name@example.com" required autoComplete="email" className={authInput} dir="ltr" />
+      </div>
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between">
+          <label className={authLabel} htmlFor="login-password">رمز عبور</label>
+          <Link href="/forgot-password" className="text-xs font-bold text-mm-blue hover:underline">فراموشی رمز؟</Link>
+        </div>
+        <div className="relative">
+          <input id="login-password" type={showPass ? "text" : "password"} value={password}
+            onChange={(e) => setPassword(e.target.value)} placeholder="رمز عبور" required
+            autoComplete="current-password" className={`${authInput} pl-11`} dir="ltr" />
+          <button type="button" onClick={() => setShowPass(!showPass)}
+            aria-label={showPass ? "پنهان کردن رمز" : "نمایش رمز"}
+            className="absolute inset-y-0 left-3 flex items-center text-mm-muted hover:text-mm-text">
+            {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
         </div>
       </div>
-    </div>
+      <button type="submit" disabled={loading} className={authPrimaryBtn}>
+        {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+        ورود به شصت‌آنلاین
+        {!loading && <ArrowLeft className="h-4 w-4" />}
+      </button>
+    </form>
   );
 }
 
 const FA = (n: number) => n.toLocaleString("fa-IR");
+const faClock = (s: number) =>
+  `${FA(Math.floor(s / 60)).padStart(2, "۰")}:${FA(s % 60).padStart(2, "۰")}`;
 
 function OtpForm({ onDone }: { onDone: () => void }) {
   const { loginWithOtp } = useAuth();
@@ -285,48 +191,68 @@ function OtpForm({ onDone }: { onDone: () => void }) {
     }
   };
 
+  const editPhone = () => { setStep("phone"); setCode(""); setNeedName(false); };
+
   return (
     <form onSubmit={verify} className="space-y-4">
-      {error && <p className="text-sm text-center text-danger-600 bg-danger-50 rounded-xl p-3" role="alert">{error}</p>}
-      <div>
-        <label className="form-label" htmlFor="otp-phone">شماره موبایل</label>
-        <input id="otp-phone" type="tel" inputMode="numeric" autoComplete="tel" value={phone} disabled={step === "code"}
-          onChange={(e) => setPhone(e.target.value)} placeholder="09xxxxxxxxx" required className="form-input mt-1" dir="ltr" />
+      {error && <AuthAlert>{error}</AuthAlert>}
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between">
+          <label className={authLabel} htmlFor="otp-phone">شماره موبایل</label>
+          <span className="text-xs text-mm-muted">ارسال کد یکبارمصرف</span>
+        </div>
+        <div className="relative">
+          <Smartphone className="pointer-events-none absolute right-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-mm-muted" strokeWidth={1.8} />
+          <input id="otp-phone" type="tel" inputMode="numeric" autoComplete="tel" value={phone} disabled={step === "code"}
+            onChange={(e) => setPhone(toLatinDigits(e.target.value))} placeholder="09xxxxxxxxx" required
+            className={`${authInput} pr-11 text-left text-lg font-bold tracking-wider`} dir="ltr" />
+        </div>
       </div>
+
       {step === "code" && (
-        <>
-          <div>
-            <div className="flex justify-between items-center mb-1">
-              <label className="form-label" htmlFor="otp-code">کد ۶ رقمی پیامک‌شده</label>
-              <button type="button" className="text-xs text-primary-600" onClick={() => { setStep("phone"); setCode(""); setNeedName(false); }}>
-                تغییر شماره
-              </button>
-            </div>
-            <input id="otp-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code}
-              onChange={(e) => setCode(e.target.value)} required className="form-input tracking-[0.5em] text-center" dir="ltr" />
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <label className={authLabel} htmlFor="otp-code">کد تأیید ۶ رقمی</label>
+            {wait > 0 && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-honey-tint px-2 py-0.5 text-xs font-black text-mm-navy" aria-live="polite">
+                <Timer className="h-3.5 w-3.5 text-honey-hover" />
+                {faClock(wait)}
+              </span>
+            )}
+          </div>
+          <OtpCodeInput id="otp-code" value={code} onChange={setCode} disabled={busy} />
+          <p id="otp-code-hint" className="sr-only">کد ۶ رقمی پیامک‌شده به {phone} را وارد کنید.</p>
+          <div className="flex items-center justify-between pt-0.5">
+            <button type="button" className="inline-flex items-center gap-1 text-xs font-bold text-mm-blue hover:underline" onClick={editPhone}>
+              <Pencil className="h-3.5 w-3.5" />
+              ویرایش شماره موبایل
+            </button>
+            <button type="button" disabled={wait > 0 || busy} onClick={send} className="text-xs font-medium text-mm-muted hover:text-mm-text disabled:cursor-not-allowed disabled:opacity-60">
+              {wait > 0 ? `ارسال دوباره تا ${FA(wait)} ثانیهٔ دیگر` : "ارسال دوبارهٔ کد"}
+            </button>
           </div>
           {needName && (
-            <div>
-              <label className="form-label" htmlFor="otp-name">نام و نام خانوادگی</label>
+            <div className="space-y-1.5 pt-2">
+              <label className={authLabel} htmlFor="otp-name">نام و نام خانوادگی</label>
               <input id="otp-name" value={name} onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={120}
-                autoComplete="name" className="form-input mt-1" />
-              <label className="mt-3 flex items-start gap-2 text-xs leading-6 text-neutral-600">
-                <input type="checkbox" required className="mt-1.5" checked={terms} onChange={(e) => setTerms(e.target.checked)} />
-                <span><a href="/terms" target="_blank" className="underline">شرایط استفاده</a> و <a href="/privacy" target="_blank" className="underline">حریم خصوصی</a> را می‌پذیرم.</span>
+                autoComplete="name" className={authInput} />
+              <label className="mt-2 flex items-start gap-2.5 text-xs leading-6 text-mm-muted">
+                <input type="checkbox" required className="mt-1 h-4 w-4 accent-mm-blue" checked={terms} onChange={(e) => setTerms(e.target.checked)} />
+                <span>
+                  <a href="/terms" target="_blank" className="font-bold text-mm-blue underline">شرایط استفاده</a> و{" "}
+                  <a href="/privacy" target="_blank" className="font-bold text-mm-blue underline">حریم خصوصی</a> را می‌پذیرم.
+                </span>
               </label>
             </div>
           )}
-        </>
+        </div>
       )}
-      <button type="submit" disabled={busy}
-        className="w-full py-3 rounded-xl bg-primary-600 text-white font-semibold text-sm hover:bg-primary-700 transition-colors disabled:opacity-70">
-        {step === "phone" ? "دریافت کد" : needName ? "ساخت حساب و ورود" : "ورود"}
+
+      <button type="submit" disabled={busy} className={authPrimaryBtn}>
+        {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+        {step === "phone" ? "دریافت کد تأیید" : needName ? "ساخت حساب و ورود" : "ورود به شصت‌آنلاین"}
+        {!busy && <ArrowLeft className="h-4 w-4" />}
       </button>
-      {step === "code" && (
-        <button type="button" disabled={wait > 0 || busy} onClick={send} className="w-full text-xs text-neutral-500 disabled:opacity-60">
-          {wait > 0 ? `ارسال دوباره تا ${FA(wait)} ثانیهٔ دیگر` : "ارسال دوبارهٔ کد"}
-        </button>
-      )}
     </form>
   );
 }
