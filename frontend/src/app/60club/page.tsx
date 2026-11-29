@@ -1,5 +1,5 @@
-import AccountPanel from "@/components/AccountPanel";
+import LoyaltyPage from "@/components/stitch/club-help/LoyaltyPages";
 export const metadata = { robots: { index: false, follow: false } };
 export default function Page() {
-  return <AccountPanel section="60club" />;
+  return <LoyaltyPage section="60club" />;
 }
