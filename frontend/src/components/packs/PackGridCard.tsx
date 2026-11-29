@@ -9,13 +9,14 @@ import { formatPrice, toPersianNum } from "@/lib/utils";
 import { packImages } from "./PackCard";
 import { btnPrimary, btnSecondary, card } from "./studio-ui";
 
-export function PackGridCard({ p, good, used, selected, onSelect, onCustomize, compare }: {
-  p: PackDetail; good: Set<string> | null; used?: Set<string>; selected: boolean;
+export function PackGridCard({ p, good, used, selected, onSelect, onCustomize, compare, orgBuyer = false }: {
+  p: PackDetail; good: Set<string> | null; used?: Set<string>; selected: boolean; orgBuyer?: boolean;
   onSelect: () => void; onCustomize: () => void; compare: { picked: boolean; onPick: () => void };
 }) {
   const pics = packImages(p, good, 3, used);
   const href = `/packs/${p.slug}`;
-  const orgChannel = p.allowed_channels?.includes("organization");
+  // «قیمت سازمانی» badge only for an active purchasing role (D-2026-11-29-2).
+  const orgChannel = orgBuyer && p.allowed_channels?.includes("organization");
   return (
     <article className={`${card} flex min-w-0 flex-col overflow-hidden transition hover:shadow-[0_8px_24px_rgba(17,45,70,0.08)] ${selected ? "ring-2 ring-[#034EA2]" : ""}`}>
       <Link href={href} aria-label={p.title_fa} className="relative block aspect-[4/3] bg-[#F3F4F6]">

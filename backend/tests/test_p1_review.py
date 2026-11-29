@@ -43,10 +43,11 @@ class ModeTaxExemptionTest(_Review):
         # staff mode is closed for a suspended organization …
         self.assertEqual(self.client.get("/api/v1/cart", headers={**auth, **STAFF}).get_json()["mode_access"]["allowed"],
                          False)
-        # … and the open «سازمانی و عمده» cart must not carry that organization's exemption either.
-        self.filled({**auth, **ORG})
-        q = self.quote({**auth, **ORG})
-        self.assertGreater(q["tax_minor"], 0, q)
+        # … and so is «سازمانی و عمده», even for its admin (D-2026-11-29-2: org mode needs a purchasing role in an
+        # ACTIVE organization), so no cart in that mode can carry the suspended organization's exemption.
+        for h in (auth, admin_headers):
+            r = self.add_to_cart({**h, **ORG}, self.product(PAPER)["id"], 1)
+            self.assertEqual((r.status_code, r.get_json()["error"]["code"]), (403, "shopping_mode_not_allowed"))
 
     def test_plain_employee_gets_no_org_exemption_in_buyer_paid_org_mode(self):
         org, admin_headers, _, emp = self.org_fixture(credit_minor=0)
@@ -54,21 +55,23 @@ class ModeTaxExemptionTest(_Review):
         auth = self.headers_of(emp)
         self.filled({**auth, **STAFF})
         self.assertEqual(self.quote({**auth, **STAFF})["tax_minor"], 0)  # staff purchase: unchanged behaviour
-        self.filled({**auth, **ORG})
-        self.assertGreater(self.quote({**auth, **ORG})["tax_minor"], 0)  # not an org buyer role in org mode
+        # a plain employee is not an org buyer role: since D-2026-11-29-2 org mode is closed to them entirely
+        r = self.add_to_cart({**auth, **ORG}, self.product(PAPER)["id"], 1)
+        self.assertEqual((r.status_code, r.get_json()["error"]["code"]), (403, "shopping_mode_not_allowed"))
         # an organization manager in org mode is the organization buying: exemption applies
         self.filled({**admin_headers, **ORG})
         self.assertEqual(self.quote({**admin_headers, **ORG})["tax_minor"], 0)
 
     def test_order_tax_matches_quote_in_org_mode(self):
+        # Since D-2026-11-29-2 only a purchasing role may use org mode, so the org buyer here is the admin.
         org, admin_headers, _, emp = self.org_fixture(credit_minor=0)
-        self.exempt(org["id"])
-        auth = self.headers_of(emp)
-        self.filled({**auth, **ORG})
+        self.filled({**admin_headers, **ORG})
+        q = self.quote({**admin_headers, **ORG})
         r = self.client.post("/api/v1/checkout", json={"shipping_address": self.DEFAULT_ADDRESS},
-                             headers={**auth, **ORG, "Idempotency-Key": uuid.uuid4().hex})
+                             headers={**admin_headers, **ORG, "Idempotency-Key": uuid.uuid4().hex})
         self.assertEqual(r.status_code, 201, r.get_json())
-        self.assertGreater(r.get_json()["order"]["tax_minor"], 0)
+        self.assertGreater(q["tax_minor"], 0, q)  # organization without exemption: VAT applies
+        self.assertEqual(r.get_json()["order"]["tax_minor"], q["tax_minor"])
 
 
 class ProformaBuyerTest(_Review):

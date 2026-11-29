@@ -5,9 +5,14 @@ Rules this module enforces on the SERVER (the client only says which mode it is 
 * ``personal`` is the default for everyone and is always allowed. A request that names no mode is personal,
   so an old client keeps working against the personal cart.
 * ``staff`` needs an active membership (any role) in an active organization.
-* ``org`` («سازمانی و عمده») is open to every signed-in buyer: hotels, mosques/heyats, ceremonies and charities
-  buy in bulk without being a member of a contracted organization (megamarket brief 2026-11-19). It is a
-  separate, buyer-paid cart; organization tools (RFQ, pro-forma approval, org credit) keep their own checks.
+* ``org`` («سازمانی و عمده») needs an active membership with a PURCHASING role — ``organization_admin``,
+  ``procurement_agent`` or ``organization_finance`` (``MANAGER_ROLES``) — in an active organization.
+  Owner decision D-2026-11-29-2 «پیش‌فرض شخصی؛ سازمانی بعد از ورود» replaces the earlier rule (2026-11-19)
+  that opened this mode to every signed-in buyer: visitors and ordinary customers shop personally only; a
+  hotel, mosque/heyat or charity without an organization account applies through ``/business`` first.
+  A plain ``employee`` buys for themselves in ``staff`` mode; ``SPENDING_ROLES`` (membership_service) is not
+  used here because it includes ``employee``. It is still a separate, buyer-paid cart; organization tools
+  (RFQ, pro-forma approval, org credit) keep their own checks.
 * Every mode has its own active cart (carts.shopping_mode, migration 0084). Items added in one mode never
   appear in, and are never checked out from, another mode's cart.
 * Employer money — organization credit allocations and the welfare wallet — is a staff benefit: it is applied
@@ -72,10 +77,32 @@ def access(conn: sqlite3.Connection, user_id: int, mode: str) -> dict:
     ).fetchone()
     if row is not None:
         return {"mode": mode, "allowed": True, "reason": None, "organization_id": int(row["organization_id"])}
-    if mode == ORG:
-        return {"mode": mode, "allowed": True, "reason": None, "organization_id": None}
+    if mode == ORG:  # fail closed (D-2026-11-29-2): no purchasing role in an active organization → not allowed
+        return {"mode": mode, "allowed": False, "organization_id": None,
+                "reason": "خرید سازمانی و عمده فقط برای مدیر، کارپرداز یا مسئول مالی فعال یک سازمان در دسترس است"}
     return {"mode": mode, "allowed": False, "organization_id": None,
             "reason": "خرید پرسنلی فقط برای عضو فعال یک سازمان طرف قرارداد در دسترس است"}
+
+
+def entitlements(conn: sqlite3.Connection, user_id: int) -> dict:
+    """One read-only answer for the client: which modes and panels this user may use right now.
+
+    Built from the same live membership rows as ``access`` (the server stays authoritative; the client only
+    hides what is not offered). ``organizations`` lists active memberships in active organizations only."""
+    modes = {m: {k: v for k, v in access(conn, user_id, m).items() if k != "mode"} for m in MODES}
+    rows = conn.execute(
+        """SELECT o.id, o.display_name, m.role FROM organization_memberships m
+           JOIN organizations o ON o.id = m.organization_id AND o.status = 'active'
+           WHERE m.user_id = ? AND m.status = 'active' ORDER BY m.id""", (user_id,)).fetchall()
+    orgs = [{"id": int(r["id"]), "display_name": r["display_name"], "role": r["role"],
+             "org_purchasing": r["role"] in MANAGER_ROLES} for r in rows]
+    return {
+        "default_mode": PERSONAL,
+        "modes": modes,
+        "allowed_modes": [m for m in MODES if modes[m]["allowed"]],
+        "organizations": orgs,
+        "panels": {"organization": modes[ORG]["allowed"], "benefits": modes[STAFF]["allowed"]},
+    }
 
 
 def require(conn: sqlite3.Connection, user_id: int, mode: str) -> dict:
@@ -91,7 +118,7 @@ def tax_organization_id(conn: sqlite3.Connection, user_id: int, mode: str) -> in
 
     personal → none (a personal purchase is not the organization's). staff → the active membership in an
     ACTIVE organization (same rule as access). org → only a manager role (admin/procurement/finance) of an
-    active organization; any other buyer in the open «سازمانی و عمده» cart pays VAT like a personal buyer.
+    active organization — since D-2026-11-29-2 that is also the only user who may use the org cart at all.
     A membership in a suspended organization never carries an exemption."""
     if mode == PERSONAL:
         return None

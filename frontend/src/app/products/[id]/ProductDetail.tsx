@@ -13,7 +13,7 @@ import { AlertTriangle, BadgeCheck, Building2, CheckCircle2, ChevronLeft, Clock,
 import { addProductToOrgDraft } from "@/lib/procurement/draft";
 import { apiRequest, cart as cartApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
-import { useShoppingMode } from "@/lib/shopping-mode";
+import { useModeAccess, useShoppingMode } from "@/lib/shopping-mode";
 import { useOrganization } from "@/components/organization/Dashboard";
 import { PRICING_MODE_FA, SALE_BLOCKER_FA, storefront, type Card, type Offer, type ProductPage } from "@/lib/storefront";
 import { cn, faDate, formatPrice, toPersianNum } from "@/lib/utils";
@@ -123,6 +123,9 @@ export default function ProductDetail({ initial }: { initial: ProductPage }) {
   const org = useOrganization(!!token);
   const inOrg = org.orgs.length > 0;
   const [globalMode] = useShoppingMode();
+  // D-2026-11-29-2: the organizational/bulk path (org card, org prices, OrgRequestBox) exists only for an active
+  // purchasing role; visitors and ordinary customers see personal buying alone.
+  const orgBuyer = useModeAccess().org;
 
   // Organization/contract tiers are only returned to signed-in organization members.
   useEffect(() => { if (token) storefront.product(p.slug, token).then(setD).catch(() => {}); }, [token, p.slug]);
@@ -130,7 +133,8 @@ export default function ProductDetail({ initial }: { initial: ProductPage }) {
 
   const comingSoon = d.cta === "coming_soon";
   const showPersonal = !comingSoon && (d.cta === "add_to_cart" || personalAllowed);
-  const showOrg = !comingSoon && orgAllowed;
+  const showOrg = !comingSoon && orgAllowed && orgBuyer;
+  const orgOnlyHidden = !comingSoon && !showPersonal && !showOrg;
   // Which purchase path is open: follows the header shopping mode, never changes it.
   const [picked, setPicked] = useState<"personal" | "org" | null>(null);
   const mode: "personal" | "org" = picked ?? (globalMode === "org" && showOrg ? "org" : showPersonal ? "personal" : "org");
@@ -217,9 +221,9 @@ export default function ProductDetail({ initial }: { initial: ProductPage }) {
                   </div>
                 ) : (
                   <>
-                    <div className="mb-3 flex items-center justify-between gap-2">
+                    {!orgOnlyHidden && <div className="mb-3 flex items-center justify-between gap-2">
                       <h2 className="flex items-center gap-2 text-sm font-black text-mm-text"><Layers className="h-4 w-4" aria-hidden="true" />انتخاب شیوهٔ خرید و ساختار قیمت</h2>
-                    </div>
+                    </div>}
                     <div role="radiogroup" aria-label="شیوهٔ خرید" className="space-y-2.5">
                       {showOrg && (
                         <ModeCard selected={mode === "org"} onSelect={() => setPicked("org")} title="خرید عمده و سازمانی"
@@ -233,8 +237,9 @@ export default function ProductDetail({ initial }: { initial: ProductPage }) {
                           price={personalPrice} priceNote={personalPriceNote} />
                       )}
                     </div>
-                    {!orgAllowed && <p className="mt-2 text-xs text-mm-muted">این کالا فقط برای خرید شخصی عرضه می‌شود.</p>}
-                    {d.org_only && <p className="mt-2 rounded-lg bg-sky-50 px-3 py-2 text-xs font-bold text-sky-900">بسته‌بندی عمده / ویژه سازمان‌ها؛ فقط از مسیر خرید سازمانی قابل سفارش است.</p>}
+                    {!orgAllowed && orgBuyer && <p className="mt-2 text-xs text-mm-muted">این کالا فقط برای خرید شخصی عرضه می‌شود.</p>}
+                    {orgOnlyHidden && <p className="rounded-lg bg-mm-bg px-3 py-3 text-xs leading-6 text-mm-muted">این کالا فقط برای سازمان‌های طرف قرارداد عرضه می‌شود. <Link href="/business" className="font-bold text-mm-blue underline">ورود سازمان‌ها</Link></p>}
+                    {d.org_only && showOrg && <p className="mt-2 rounded-lg bg-sky-50 px-3 py-2 text-xs font-bold text-sky-900">بسته‌بندی عمده / ویژه سازمان‌ها؛ فقط از مسیر خرید سازمانی قابل سفارش است.</p>}
 
                     <div className="mt-4 space-y-3">
                       {mode === "personal" && showPersonal && (
@@ -294,7 +299,7 @@ export default function ProductDetail({ initial }: { initial: ProductPage }) {
 
                 <ul className="mt-5 space-y-2 border-t border-neutral-100 pt-4 text-xs leading-6 text-mm-muted">
                   <li className="flex gap-2"><ShieldCheck className="mt-0.5 h-4 w-4 flex-none text-ink" aria-hidden="true" />مشخصات کالا از منبع رسمی برند ثبت شده است. قیمتی که می‌بینید همیشه قیمت تأییدشده فروشنده است، نه قیمت تخمینی.</li>
-                  {orgAllowed && !comingSoon && <li className="flex gap-2"><Building2 className="mt-0.5 h-4 w-4 flex-none text-ink" aria-hidden="true" />خرید سازمانی از مسیر میز سفارش سازمان ثبت و پیگیری می‌شود.</li>}
+                  {showOrg && <li className="flex gap-2"><Building2 className="mt-0.5 h-4 w-4 flex-none text-ink" aria-hidden="true" />خرید سازمانی از مسیر میز سفارش سازمان ثبت و پیگیری می‌شود.</li>}
                 </ul>
               </section>
 

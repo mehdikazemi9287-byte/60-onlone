@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { BusinessApplication } from "./BusinessApplication";
 
 export const metadata: Metadata = {
@@ -14,6 +15,12 @@ export default function BusinessPage() {
         برای سازمان‌ها: خرید با اعتبار، صورت‌حساب هفتگی، قیمت قراردادی و گردش تأیید خرید.
         برای فروشگاه‌ها: خرید عمده با قیمت پلکانی و مهلت پرداخت.
         حساب‌ها پس از بررسی و عقد قرارداد باز می‌شوند.
+      </p>
+      {/* D-2026-11-29-2: the site's single «ورود سازمان‌ها» entry lands here — existing members sign in, others apply. */}
+      <p className="mt-4 rounded-xl bg-neutral-50 px-4 py-3 text-sm leading-7 text-neutral-700">
+        عضو یک سازمان طرف قرارداد هستید؟{" "}
+        <Link href="/login?next=/org" className="font-bold text-brand-blue underline">وارد حساب خود شوید</Link>
+        ؛ پس از ورود، خرید سازمانی و پنل سازمان برای شما نمایش داده می‌شود.
       </p>
       <BusinessApplication />
     </div>

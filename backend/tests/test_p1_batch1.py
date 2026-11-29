@@ -84,15 +84,17 @@ class ShoppingModeCartTest(_Helpers):
             self.assertEqual(conn.execute("SELECT COUNT(*) FROM carts WHERE shopping_mode='staff'").fetchone()[0], 0)
         self.assertEqual(self.client.get("/api/v1/checkout/quote", headers={**customer, **STAFF}).status_code, 403)
         self.assertEqual(self.pay({**customer, **STAFF}).status_code, 403)
-        # «سازمانی و عمده» is open to any buyer (hotel, mosque, charity…): its own cart, never employer money
-        self.assertEqual(self.add_to_cart({**customer, **ORG}, p["id"], 1).status_code, 201)
-        q = self.quote({**customer, **ORG})
-        self.assertEqual((q["shopping_mode"], q["credit_to_use_minor"]), ("org", 0))
+        # «سازمانی و عمده» needs a purchasing role since D-2026-11-29-2 (it was open to any buyer before):
+        # an ordinary customer is refused, exactly like staff mode
+        r = self.add_to_cart({**customer, **ORG}, p["id"], 1)
+        self.assertEqual((r.status_code, r.get_json()["error"]["code"]), (403, "shopping_mode_not_allowed"))
         self.assertEqual(self.cart(customer)["items"], [])  # personal cart untouched
-        # an employee is staff; an organization admin with credit still gets no credit in org mode
+        # an employee is staff; an organization admin uses org mode: its own cart, never employer money
         org, admin_headers, admin, emp = self.org_fixture(credit_minor=0)
         self.assertEqual(self.add_to_cart(emp["headers"], p["id"], 1).status_code, 201)
         self.assertEqual(self.add_to_cart({**admin_headers, **ORG}, p["id"], 1).status_code, 201)
+        q = self.quote({**admin_headers, **ORG})
+        self.assertEqual((q["shopping_mode"], q["credit_to_use_minor"]), ("org", 0))
 
     def test_invalid_mode_is_rejected(self):
         _, customer = self.new_customer()
