@@ -8,36 +8,13 @@ import { addresses as addressesApi, cart as cartApi, checkout as checkoutApi, ne
 import { useAuth } from "@/lib/auth-context";
 import { MODES, useShoppingMode } from "@/lib/shopping-mode";
 import type { Address, Cart, CheckoutQuote, PaymentMethod, SavedAddress } from "@/lib/types";
+import { ArrowLeft, ArrowRight, Building2, CheckCircle2, CreditCard, FileText, Loader2, MapPin, Package, ReceiptText, Repeat, ShieldCheck, Truck, Coins } from "lucide-react";
+import { CheckoutStepper, Chip, ItemThumb, OptionCard, SectionCard, StickyActions, TotalsRow, primaryBtn, secondaryBtn } from "@/components/stitch/cart-checkout/ui";
+import { StaffAllocationCard } from "@/components/stitch/cart-checkout/StaffAllocationCard";
 
-// ── Step indicator (unchanged visual) ───────────────────────────────────────
-
-function StepBar({ step }: { step: number }) {
-  const steps = ["آدرس", "پرداخت", "تأیید"];
-  return (
-    <div className="flex items-center justify-center gap-0 mb-8">
-      {steps.map((s, i) => (
-        <div key={s} className="flex items-center">
-          <div className={cn(
-            "flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold transition-colors",
-            i < step  ? "bg-primary-600 text-white"
-            : i === step ? "bg-primary-600 text-white ring-4 ring-primary-100"
-            : "bg-neutral-200 text-neutral-400"
-          )}>
-            {i < step ? (
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-              </svg>
-            ) : toPersianNum(i + 1)}
-          </div>
-          <span className={cn("text-xs font-medium mr-2", i <= step ? "text-primary-700" : "text-neutral-400")}>{s}</span>
-          {i < steps.length - 1 && (
-            <div className={cn("w-12 md:w-20 h-0.5 mx-2", i < step ? "bg-primary-600" : "bg-neutral-200")} />
-          )}
-        </div>
-      ))}
-    </div>
-  );
-}
+// ── Step indicator: Stitch 24/29 stepper (components/stitch/cart-checkout/ui.tsx). Internal steps are unchanged:
+//    0 = address, 1 = payment, 2 = confirm; «سبد خرید» is drawn as the completed first stage. ─────────────
+const STEPS = ["نشانی و ارسال", "پرداخت", "تأیید نهایی"];
 
 // ── Address step — saved addresses from the address book (/me/addresses) or a typed address, which can be
 //    saved too. A saved address is sent by id and resolved by the server; the order keeps its own copy. ──
@@ -52,7 +29,7 @@ const fromSaved = (a: SavedAddress): Address => ({
 });
 
 function AddressStep({
-  address, onChange, onNext, fieldErrors, token, savedId, onSavedId,
+  address, onChange, onNext, fieldErrors, token, savedId, onSavedId, extra, mobileTotal,
 }: {
   address: Address;
   onChange: (a: Address) => void;
@@ -61,6 +38,10 @@ function AddressStep({
   token: string;
   savedId: number | null;
   onSavedId: (id: number | null) => void;
+  /** Presentation-only block rendered between the address card and the action row. */
+  extra?: React.ReactNode;
+  /** Server total shown in the mobile sticky bar. */
+  mobileTotal?: string;
 }) {
   const [saved, setSaved] = useState<SavedAddress[] | null>(null);
   const [save, setSave] = useState(false);
@@ -106,30 +87,37 @@ function AddressStep({
   };
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-lg font-bold text-neutral-900">آدرس تحویل</h2>
+    <div className="space-y-5">
+      <SectionCard
+        icon={<MapPin />}
+        title="نشانی تحویل‌گیرنده"
+        action={saved && saved.length > 0 ? (
+          <Link href="/me/addresses" className="text-xs font-semibold text-mm-blue hover:underline">مدیریت دفترچهٔ نشانی</Link>
+        ) : undefined}
+      >
       {saved && saved.length > 0 && (
-        <fieldset className="space-y-2">
-          <legend className="mb-1 text-sm font-semibold text-neutral-700">نشانی‌های ذخیره‌شده</legend>
+        <fieldset className="space-y-2.5">
+          <legend className="mb-2 text-sm font-semibold text-neutral-700">نشانی‌های ذخیره‌شده</legend>
           {saved.map((a) => (
-            <label key={a.id} className={cn("flex cursor-pointer gap-3 rounded-xl border p-3 text-sm", savedId === a.id ? "border-primary-500 bg-primary-50" : "border-neutral-200")}>
-              <input type="radio" name="saved-address" checked={savedId === a.id} onChange={() => { onSavedId(a.id); onChange(fromSaved(a)); }} />
-              <span>
-                <b className="text-neutral-900">{a.title}</b>{a.is_default && <span className="mr-2 text-2xs text-primary-700">پیش‌فرض</span>}
-                <span className="block text-neutral-600">{a.recipient} — <span dir="ltr">{a.phone}</span></span>
-                <span className="block text-xs text-neutral-500">{a.province}، {a.city}، {a.line1} — کد پستی <span dir="ltr">{a.postal_code}</span></span>
+            <OptionCard key={a.id} selected={savedId === a.id}>
+              <input type="radio" name="saved-address" className="mt-1 h-4 w-4 accent-[#0A2735]" checked={savedId === a.id} onChange={() => { onSavedId(a.id); onChange(fromSaved(a)); }} />
+              <span className="min-w-0 flex-1 leading-7">
+                <span className="flex flex-wrap items-center gap-2">
+                  <b className="text-mm-text">{a.title}</b>{a.is_default && <Chip tone="blue">پیش‌فرض</Chip>}
+                </span>
+                <span className="block text-neutral-700">{a.province}، {a.city}، {a.line1}</span>
+                <span className="block text-xs text-neutral-500">{a.recipient} — <span dir="ltr">{a.phone}</span> · کد پستی <span dir="ltr">{a.postal_code}</span></span>
               </span>
-            </label>
+            </OptionCard>
           ))}
-          <label className={cn("flex cursor-pointer gap-3 rounded-xl border p-3 text-sm", savedId === null ? "border-primary-500 bg-primary-50" : "border-neutral-200")}>
-            <input type="radio" name="saved-address" checked={savedId === null} onChange={() => { onSavedId(null); onChange(EMPTY_ADDRESS); }} />
-            <span className="font-semibold text-neutral-800">ارسال به نشانی جدید</span>
-          </label>
-          <Link href="/me/addresses" className="inline-block text-xs text-primary-700 underline">مدیریت دفترچهٔ نشانی</Link>
+          <OptionCard selected={savedId === null}>
+            <input type="radio" name="saved-address" className="mt-1 h-4 w-4 accent-[#0A2735]" checked={savedId === null} onChange={() => { onSavedId(null); onChange(EMPTY_ADDRESS); }} />
+            <span className="font-semibold text-mm-text">+ ارسال به نشانی جدید</span>
+          </OptionCard>
         </fieldset>
       )}
       {savedId === null && (<>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className={cn("grid grid-cols-1 sm:grid-cols-2 gap-4", saved && saved.length > 0 && "mt-4")}>
         <div>
           <label className="form-label">نام تحویل‌گیرنده</label>
           <input value={address.recipient_name} onChange={set("recipient_name")} className="form-input mt-1" />
@@ -161,26 +149,31 @@ function AddressStep({
           {allErrors.postal_code && <p className="text-2xs text-danger-600 mt-1">{allErrors.postal_code}</p>}
         </div>
       </div>
-      <label className="flex items-center gap-2 text-sm text-neutral-700">
+      <label className="mt-4 flex items-center gap-2 text-sm text-neutral-700">
         <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
         این نشانی در دفترچهٔ نشانی ذخیره شود (موبایل و کد پستی ۱۰ رقمی لازم است)
       </label>
       {save && (
-        <div>
+        <div className="mt-3">
           <label className="form-label">عنوان نشانی</label>
           <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={50} placeholder="مثلاً خانه" className="form-input mt-1" />
         </div>
       )}
-      {saveError && <p role="alert" className="text-sm text-danger-600">{saveError}</p>}
+      {saveError && <p role="alert" className="mt-3 text-sm text-danger-600">{saveError}</p>}
       </>)}
+      </SectionCard>
 
-      <button
-        onClick={next}
-        disabled={!valid || busy}
-        className="w-full py-3 rounded-xl bg-primary-600 text-white font-semibold text-sm hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-      >
-        ادامه
-      </button>
+      {extra}
+
+      <StickyActions summaryLabel="جمع کل سفارش" summaryValue={mobileTotal}>
+        <button
+          onClick={next}
+          disabled={!valid || busy}
+          className={cn(primaryBtn, "w-full")}
+        >
+          ادامه <ArrowLeft className="h-4 w-4" aria-hidden />
+        </button>
+      </StickyActions>
     </div>
   );
 }
@@ -232,9 +225,9 @@ function CoinRedeem({
   const n = Number(value);
   const valid = value !== "" && Number.isSafeInteger(n) && n >= 0 && n <= max;
   return (
-    <div className="card p-4 space-y-2 text-sm">
-      <p className="font-semibold text-neutral-900">استفاده از ۶۰کوین</p>
-      <p className="text-neutral-600">
+    <SectionCard icon={<Coins />} title="استفاده از ۶۰کوین">
+      <div className="space-y-2 text-sm">
+      <p className="text-neutral-600 leading-7">
         موجودی شما: {toPersianNum(balance)} کوین · حداکثر قابل استفاده در این سفارش: {toPersianNum(max)} کوین
         (هر کوین {formatPrice(COIN_MINOR)})
       </p>
@@ -244,15 +237,15 @@ function CoinRedeem({
             <span className="block text-xs text-neutral-500">تعداد کوین</span>
             <input type="number" inputMode="numeric" min={0} max={max} step={1} value={value}
               onChange={(e) => setValue(e.target.value)}
-              className="block w-full rounded-xl border border-neutral-200 p-2" />
+              className="mt-1 block w-full rounded-xl border border-neutral-200 bg-neutral-50 p-2.5" />
           </label>
           <button type="button" disabled={busy || !valid} onClick={() => apply(n)}
-            className="rounded-xl bg-primary-600 px-4 py-2 font-semibold text-white disabled:opacity-60">اعمال</button>
+            className="rounded-xl bg-ink px-5 py-2.5 font-bold text-white disabled:opacity-60">اعمال</button>
           <button type="button" disabled={busy} onClick={() => apply(max)}
-            className="rounded-xl border border-neutral-200 px-3 py-2">حداکثر</button>
+            className="rounded-xl border border-neutral-200 bg-white px-3 py-2.5">حداکثر</button>
           {!!quote.redeem_coins && (
             <button type="button" disabled={busy} onClick={() => apply(0)}
-              className="rounded-xl border border-neutral-200 px-3 py-2">حذف</button>
+              className="rounded-xl border border-neutral-200 bg-white px-3 py-2.5">حذف</button>
           )}
         </div>
       ) : (
@@ -262,12 +255,13 @@ function CoinRedeem({
         <p className="text-success-600">تخفیف ۶۰کوین: −{formatPrice(quote.redeem_discount_minor)}</p>
       )}
       {message && <p role="status" className="text-neutral-700">{message}</p>}
-    </div>
+      </div>
+    </SectionCard>
   );
 }
 
 function PaymentStep({
-  quote, method, onMethod, onNext, onBack, token, onCoins,
+  quote, method, onMethod, onNext, onBack, token, onCoins, staffMode,
 }: {
   quote: CheckoutQuote;
   method: PaymentMethod;
@@ -276,18 +270,15 @@ function PaymentStep({
   onBack: () => void;
   token: string;
   onCoins: (coins: number, q: CheckoutQuote) => void;
+  /** «پرسنل سازمان» mode: shows the Stitch-83 allocation block when the quote reports organization credit. */
+  staffMode: boolean;
 }) {
   const options = [
     {
       id: "card" as const,
       title: "پرداخت آنلاین با کارت",
       desc: "پرداخت کامل از طریق درگاه بانکی",
-      icon: (
-        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8}
-            d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
-        </svg>
-      ),
+      icon: <CreditCard className="w-5 h-5" />,
     },
     ...(quote.has_organization_credit
       ? [
@@ -295,81 +286,60 @@ function PaymentStep({
             id: "credit" as const,
             title: "اعتبار سازمانی",
             desc: `موجودی قابل استفاده: ${formatPrice(quote.eligible_credit_minor)}`,
-            icon: (
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8}
-                  d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
-              </svg>
-            ),
-          },
+            icon: <Building2 className="w-5 h-5" />,
+                },
           {
             id: "split" as const,
             title: "ترکیبی (اعتبار + کارت)",
             desc: "ابتدا از اعتبار سازمانی، مابقی با کارت",
-            icon: (
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8}
-                  d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
-              </svg>
-            ),
-          },
+            icon: <Repeat className="w-5 h-5" />,
+                },
         ]
       : []),
   ];
 
   return (
     <div className="space-y-5">
-      <h2 className="text-lg font-bold text-neutral-900">روش پرداخت</h2>
+      {staffMode && quote.has_organization_credit && <StaffAllocationCard quote={quote} method={method} />}
 
+      <SectionCard icon={<CreditCard />} title="شیوهٔ پرداخت">
       <div className="space-y-3">
         {options.map((opt) => (
-          <label
-            key={opt.id}
-            className={cn(
-              "flex items-center gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all",
-              method === opt.id ? "border-primary-500 bg-primary-50/50" : "border-neutral-200 hover:border-neutral-300"
-            )}
-          >
-            <input type="radio" name="payment" checked={method === opt.id} onChange={() => onMethod(opt.id)} className="accent-primary-600" />
-            <div className={cn("w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0",
-              method === opt.id ? "bg-primary-100 text-primary-600" : "bg-neutral-100 text-neutral-500")}>
+          <OptionCard key={opt.id} selected={method === opt.id} className="items-center">
+            <input type="radio" name="payment" checked={method === opt.id} onChange={() => onMethod(opt.id)} className="h-4 w-4 accent-[#0A2735]" />
+            <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0",
+              method === opt.id ? "bg-ink text-white" : "bg-white text-neutral-500 border border-neutral-200")}>
               {opt.icon}
             </div>
-            <div>
-              <p className="text-sm font-semibold text-neutral-900">{opt.title}</p>
-              <p className="text-xs text-neutral-500">{opt.desc}</p>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-black text-mm-text">{opt.title}</p>
+              <p className="text-xs leading-6 text-neutral-500">{opt.desc}</p>
             </div>
-          </label>
+          </OptionCard>
         ))}
       </div>
 
+      {/* Real, server-computed breakdown for the currently selected method */}
+      <div className={cn("mt-4 rounded-xl bg-neutral-50 p-4 space-y-2 text-sm", method === "card" && "hidden")}>
+        <p className="font-bold text-mm-text mb-1">تفکیک پرداخت</p>
+        <TotalsRow label="اعتبار سازمانی" value={`−${formatPrice(quote.credit_to_use_minor)}`} tone="success" />
+        <TotalsRow label="پرداخت آنلاین" value={formatPrice(quote.cash_due_minor)} />
+        <div className="border-t border-neutral-200 pt-2">
+          <TotalsRow label="جمع کل" value={formatPrice(quote.final_payable_minor)} strong />
+        </div>
+      </div>
+      </SectionCard>
+
       <CoinRedeem token={token} quote={quote} onApplied={onCoins} />
 
-      {/* Real, server-computed breakdown for the currently selected method */}
-      <div className={cn("card p-4 bg-neutral-50 space-y-2 text-sm", method === "card" && "hidden")}>
-        <p className="font-semibold text-neutral-900 mb-1">تفکیک پرداخت</p>
-        <div className="flex justify-between">
-          <span className="text-neutral-500">اعتبار سازمانی</span>
-          <span className="font-medium text-success-600 tabular-nums">−{formatPrice(quote.credit_to_use_minor)}</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-neutral-500">پرداخت آنلاین</span>
-          <span className="font-medium tabular-nums">{formatPrice(quote.cash_due_minor)}</span>
-        </div>
-        <div className="border-t border-neutral-200 pt-2 flex justify-between font-bold">
-          <span>جمع کل</span>
-          <span className="tabular-nums">{formatPrice(quote.final_payable_minor)}</span>
-        </div>
-      </div>
-
-      <div className="flex gap-3">
-        <button onClick={onBack} className="flex-1 py-3 rounded-xl border border-neutral-200 text-sm text-neutral-600 font-medium hover:bg-neutral-50 transition-colors">
-          بازگشت
+      <StickyActions summaryLabel="جمع کل سفارش" summaryValue={formatPrice(quote.final_payable_minor)}>
+        <button onClick={onBack} className={cn(secondaryBtn, "flex-1")}>
+          <ArrowRight className="h-4 w-4" aria-hidden /> بازگشت
         </button>
-        <button onClick={onNext} className="flex-[2] py-3 rounded-xl bg-primary-600 text-white font-semibold text-sm hover:bg-primary-700 transition-colors">
-          ادامه و تأیید
+        <button onClick={onNext} className={cn(primaryBtn, "flex-[2]")}>
+          ادامه و تأیید <ArrowLeft className="h-4 w-4" aria-hidden />
         </button>
-      </div>
+      </StickyActions>
     </div>
   );
 }
@@ -481,11 +451,9 @@ function ConfirmStep({
 
   if (placedOrderNumber) {
     return (
-      <div className="text-center py-8 space-y-4">
+      <div className="rounded-2xl border border-neutral-200/80 bg-white px-4 py-10 text-center space-y-4 shadow-brand-card">
         <div className="w-20 h-20 rounded-full bg-success-100 text-success-600 flex items-center justify-center mx-auto">
-          <svg className="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-          </svg>
+          <CheckCircle2 className="w-10 h-10" aria-hidden />
         </div>
         <div>
           <h2 className="text-xl font-black text-neutral-900">سفارش ثبت شد!</h2>
@@ -509,11 +477,11 @@ function ConfirmStep({
     );
   }
 
+  const payable = welfareApplied && welfare ? Math.max(0, quote.cash_due_minor - welfare.allowed_minor) : quote.cash_due_minor;
+
   return (
     <div className="space-y-5">
-      <h2 className="text-lg font-bold text-neutral-900">تأیید نهایی سفارش</h2>
-
-      {error && <p className="text-sm text-center text-danger-600 bg-danger-50 rounded-xl p-3">{error}</p>}
+      {error && <p role="alert" className="text-sm text-center text-danger-600 bg-danger-50 rounded-xl p-3">{error}</p>}
       {redirecting && (
         <p role="status" className="text-sm text-center text-primary-700 bg-primary-50 rounded-xl p-3">
           در حال انتقال به درگاه بانک…
@@ -539,53 +507,44 @@ function ConfirmStep({
         </div>
       )}
 
-      <div className="card p-4 space-y-3">
-        {cart.items.map((item) => (
-          <div key={item.product_id} className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-lg bg-neutral-50 flex items-center justify-center text-xl flex-shrink-0">
-              {item.image_emoji || "📦"}
+      <SectionCard icon={<Package />} title="تأیید نهایی سفارش" action={<Chip>{toPersianNum(cart.item_count)} کالا</Chip>}>
+        <div className="divide-y divide-neutral-100">
+          {cart.items.map((item) => (
+            <div key={item.product_id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
+              <ItemThumb src={item.image_url} alt={item.title_fa} emoji={item.image_emoji} size="sm" />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-neutral-900 line-clamp-1">{item.title_fa}</p>
+                <p className="text-xs text-neutral-400">× {toPersianNum(item.quantity)}</p>
+              </div>
+              <p className="text-sm font-bold tabular-nums">{formatPrice(item.line_total_minor)}</p>
             </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-neutral-900 line-clamp-1">{item.title_fa}</p>
-              <p className="text-xs text-neutral-400">× {toPersianNum(item.quantity)}</p>
-            </div>
-            <p className="text-sm font-semibold tabular-nums">{formatPrice(item.line_total_minor)}</p>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      </SectionCard>
 
-      <div className="card p-4">
-        <p className="text-xs font-semibold text-neutral-500 uppercase mb-1.5">آدرس تحویل</p>
-        <p className="text-sm font-medium text-neutral-900">{address.recipient_name} — {address.recipient_phone}</p>
-        <p className="text-xs text-neutral-500 mt-0.5">{address.province}، {address.city}، {address.line1}</p>
-      </div>
+      <SectionCard icon={<MapPin />} title="آدرس تحویل">
+        <div className="rounded-xl bg-neutral-50 p-3">
+          <p className="text-sm font-bold text-neutral-900">{address.recipient_name} — <span dir="ltr">{address.recipient_phone}</span></p>
+          <p className="text-xs leading-6 text-neutral-500 mt-0.5">{address.province}، {address.city}، {address.line1}</p>
+        </div>
+      </SectionCard>
 
-      <div className="card p-4 space-y-2 text-sm">
-        <div className="flex justify-between">
-          <span className="text-neutral-500">جمع کالاها</span>
-          <span className="tabular-nums">{formatPrice(quote.cart.subtotal_minor)}</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-neutral-500">ارسال</span>
-          <span className={quote.cart.shipping_fee_minor === 0 ? "text-success-600" : ""}>
-            {quote.cart.shipping_fee_minor === 0 ? "رایگان" : formatPrice(quote.cart.shipping_fee_minor)}
-          </span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-neutral-500">مالیات (٪{(quote.tax_rate_bps / 100).toFixed(0)})</span>
-          <span className="tabular-nums">{formatPrice(quote.tax_minor)}</span>
-        </div>
+      <SectionCard icon={<ReceiptText />} title="صورت‌حساب پرداخت">
+      <div className="space-y-2.5 text-sm">
+        <TotalsRow label="جمع کالاها" value={formatPrice(quote.cart.subtotal_minor)} />
+        <TotalsRow
+          label="ارسال"
+          value={quote.cart.shipping_fee_minor === 0 ? "رایگان" : formatPrice(quote.cart.shipping_fee_minor)}
+          tone={quote.cart.shipping_fee_minor === 0 ? "success" : "default"}
+        />
+        <TotalsRow label={`مالیات (٪${toPersianNum((quote.tax_rate_bps / 100).toFixed(0))})`} value={formatPrice(quote.tax_minor)} />
         {!!quote.redeem_discount_minor && (
-          <div className="flex justify-between text-success-600">
-            <span>تخفیف ۶۰کوین ({toPersianNum(quote.redeem_coins ?? 0)} کوین، اعمال‌شده در جمع کالاها)</span>
-            <span className="tabular-nums">−{formatPrice(quote.redeem_discount_minor)}</span>
-          </div>
+          <TotalsRow tone="success"
+            label={`تخفیف ۶۰کوین (${toPersianNum(quote.redeem_coins ?? 0)} کوین، اعمال‌شده در جمع کالاها)`}
+            value={`−${formatPrice(quote.redeem_discount_minor)}`} />
         )}
         {!!quote.recurring_discount_minor && (
-          <div className="flex justify-between text-success-600">
-            <span>تخفیف خرید دوره‌ای (اعمال‌شده در جمع کالاها)</span>
-            <span className="tabular-nums">−{formatPrice(quote.recurring_discount_minor)}</span>
-          </div>
+          <TotalsRow tone="success" label="تخفیف خرید دوره‌ای (اعمال‌شده در جمع کالاها)" value={`−${formatPrice(quote.recurring_discount_minor)}`} />
         )}
         {welfare?.available && (
           <label className={`flex items-start gap-2 rounded-lg p-2 ${vandapaySelected ? "bg-neutral-50 text-neutral-500" : "bg-success-50 text-success-700"}`}>
@@ -603,14 +562,11 @@ function ConfirmStep({
           </label>
         )}
         {method !== "card" && quote.credit_to_use_minor > 0 && (
-          <div className="flex justify-between text-success-600">
-            <span>اعتبار سازمانی</span>
-            <span className="tabular-nums">−{formatPrice(quote.credit_to_use_minor)}</span>
-          </div>
+          <TotalsRow tone="success" label="اعتبار سازمانی" value={`−${formatPrice(quote.credit_to_use_minor)}`} />
         )}
-        <div className="border-t border-neutral-100 pt-2 flex justify-between font-bold text-neutral-900">
+        <div className="border-t border-neutral-100 pt-2.5 flex justify-between items-baseline font-black text-mm-text">
           <span>پرداختی نهایی</span>
-          <span className="text-primary-700 text-base tabular-nums">{formatPrice(welfareApplied && welfare ? Math.max(0, quote.cash_due_minor - welfare.allowed_minor) : quote.cash_due_minor)}</span>
+          <span className="text-lg tabular-nums">{formatPrice(payable)}</span>
         </div>
         {welfareApplied && <p className="text-2xs text-neutral-500">مبلغ نهایی کارت پس از اعمال کیف پول رفاهی توسط سرور قطعی می‌شود.</p>}
         <p className="text-2xs text-neutral-400 text-left">
@@ -619,52 +575,49 @@ function ConfirmStep({
       </div>
 
       {method === "card" && payOptions.length > 1 && (
-        <fieldset className="space-y-2 text-sm">
-          <legend className="mb-1 font-bold text-neutral-800">پرداخت با</legend>
+        <fieldset className="mt-4 space-y-2 text-sm">
+          <legend className="mb-2 font-bold text-neutral-800">پرداخت با</legend>
           {payOptions.map((o) => (
-            <label key={o.provider} className="flex items-start gap-2">
-              <input type="radio" name="pay-provider" className="mt-1" checked={(provider ?? payOptions[0].provider) === o.provider}
+            <OptionCard key={o.provider} selected={(provider ?? payOptions[0].provider) === o.provider}>
+              <input type="radio" name="pay-provider" className="mt-1 h-4 w-4 accent-[#0A2735]" checked={(provider ?? payOptions[0].provider) === o.provider}
                 onChange={() => setProvider(o.provider)} />
-              <span>{o.label}{o.note && <span className="block text-xs text-neutral-500">{o.note}</span>}</span>
-            </label>
+              <span className="font-semibold text-mm-text">{o.label}{o.note && <span className="block text-xs font-normal text-neutral-500">{o.note}</span>}</span>
+            </OptionCard>
           ))}
         </fieldset>
       )}
       {terms && (
-        <label className="flex items-start gap-2 text-sm text-neutral-700">
-          <input type="checkbox" className="mt-1" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} />
+        <label className="mt-4 flex items-start gap-2 text-sm leading-7 text-neutral-700">
+          <input type="checkbox" className="mt-1.5" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} />
           <span>
             <a href={terms.url} target="_blank" rel="noopener" className="underline">شرایط خرید</a> را می‌پذیرم. می‌دانم تا ۷ روز کاری بعد از تحویل، بدون ذکر دلیل حق انصراف دارم (به‌جز کالاهای استثنا).
           </span>
         </label>
       )}
-      <div className="flex gap-3">
-        <button onClick={onBack} disabled={placing} className="flex-1 py-3 rounded-xl border border-neutral-200 text-sm text-neutral-600 font-medium hover:bg-neutral-50 transition-colors disabled:opacity-50">
-          بازگشت
+      </SectionCard>
+
+      <StickyActions summaryLabel="پرداختی نهایی" summaryValue={formatPrice(payable)}>
+        <button onClick={onBack} disabled={placing} className={cn(secondaryBtn, "flex-1")}>
+          <ArrowRight className="h-4 w-4" aria-hidden /> بازگشت
         </button>
         <button
           onClick={handlePlace}
           disabled={placing || boundary || (!!terms && !acceptTerms)}
-          className="flex-[2] py-3 rounded-xl bg-primary-600 text-white font-semibold text-sm hover:bg-primary-700 transition-colors flex items-center justify-center gap-2 disabled:opacity-70"
+          className={cn(primaryBtn, "flex-[2]")}
         >
           {placing ? (
             <>
-              <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-              </svg>
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden />
               در حال ثبت سفارش…
             </>
           ) : (
             <>
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
+              <ShieldCheck className="w-4 h-4" aria-hidden />
               ثبت سفارش
             </>
           )}
         </button>
-      </div>
+      </StickyActions>
     </div>
   );
 }
@@ -751,57 +704,105 @@ export default function CheckoutPage() {
     );
   }
 
+  const shippingFree = quote.cart.shipping_fee_minor === 0;
+
   return (
-    <div className="internal-page container-page py-6 md:py-8 max-w-5xl">
-      <nav className="flex items-center gap-2 text-xs text-neutral-400 mb-6">
-        <Link href="/" className="hover:text-primary-600">خانه</Link>
+    <div className="internal-page container-page py-6 md:py-8 max-w-6xl">
+      <nav className="flex items-center gap-2 text-xs text-neutral-400 mb-5" aria-label="مسیر صفحه">
+        <Link href="/" className="hover:text-mm-blue">خانه</Link>
         <span>/</span>
-        <Link href="/cart" className="hover:text-primary-600">سبد خرید</Link>
+        <Link href="/cart" className="hover:text-mm-blue">سبد خرید</Link>
         <span>/</span>
         <span className="text-neutral-600">پرداخت</span>
       </nav>
 
-      <h1 className="text-2xl font-black text-neutral-900 mb-2">تکمیل خرید</h1>
-      <p className="mb-6 text-sm text-neutral-600">حالت خرید: <b>{modeLabel}</b> — فقط سبد همین حالت پرداخت می‌شود.</p>
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
+        <h1 className="text-xl font-black text-mm-text md:text-2xl">تکمیل خرید</h1>
+        <p className="text-xs text-neutral-600 md:text-sm">حالت خرید: <b>{modeLabel}</b> — فقط سبد همین حالت پرداخت می‌شود.</p>
+      </div>
       {paymentResult && (
         <div role="alert" className="mb-6 rounded-xl border border-red-200 bg-danger-50 p-4 text-sm leading-7 text-danger-700">
           {paymentResult}
         </div>
       )}
-      <StepBar step={step} />
+      <CheckoutStepper step={step} steps={STEPS} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 card p-5 md:p-6">
+      <div className="grid grid-cols-1 items-start lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2">
           {step === 0 && (
             <AddressStep address={address} onChange={setAddress} onNext={() => setStep(1)} fieldErrors={{}}
-              token={token!} savedId={addressId} onSavedId={setAddressId} />
+              token={token!} savedId={addressId} onSavedId={setAddressId}
+              mobileTotal={formatPrice(quote.final_payable_minor)}
+              extra={
+                <SectionCard icon={<Truck />} title="شیوه و هزینهٔ ارسال" action={<Chip>انتخاب زمان تحویل: به‌زودی</Chip>}>
+                  <OptionCard as="div" selected className="cursor-default items-center">
+                    <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-ink text-white"><Truck className="h-5 w-5" aria-hidden /></span>
+                    <span className="min-w-0 flex-1">
+                      <b className="block text-mm-text">ارسال سفارش به نشانی انتخاب‌شده</b>
+                      <span className="block text-xs leading-6 text-neutral-500">هزینهٔ ارسال را سرور برای همین سبد محاسبه کرده است.</span>
+                    </span>
+                    <span className={cn("whitespace-nowrap text-sm font-black tabular-nums", shippingFree ? "text-success-700" : "text-mm-text")}>
+                      {shippingFree ? "رایگان" : formatPrice(quote.cart.shipping_fee_minor)}
+                    </span>
+                  </OptionCard>
+                </SectionCard>
+              } />
           )}
           {step === 1 && (
             <PaymentStep quote={quote} method={method} onMethod={setMethod} onNext={() => setStep(2)} onBack={() => setStep(0)}
-              token={token!} onCoins={(coins, q) => { setRedeemCoins(coins); setQuote(q); }} />
+              token={token!} onCoins={(coins, q) => { setRedeemCoins(coins); setQuote(q); }} staffMode={mode === "staff"} />
           )}
           {step === 2 && (
             <ConfirmStep cart={cart} quote={quote} address={address} addressId={addressId} method={method} onBack={() => setStep(1)} token={token!} redeemCoins={redeemCoins} />
           )}
         </div>
 
-        {/* Mini summary sidebar — server-sourced totals, same as the address/
-            payment steps use, never recomputed here. */}
-        <div className="card p-4 h-fit">
-          <h3 className="font-semibold text-neutral-900 mb-3 text-sm">خلاصه سفارش</h3>
-          <div className="space-y-2.5 text-sm">
-            {cart.items.map((item) => (
-              <div key={item.product_id} className="flex justify-between gap-2">
-                <span className="text-neutral-600 line-clamp-1 flex-1">{item.title_fa} × {toPersianNum(item.quantity)}</span>
-                <span className="flex-shrink-0 tabular-nums font-medium">{formatPrice(item.line_total_minor)}</span>
-              </div>
-            ))}
-            <div className="border-t border-neutral-100 pt-2 flex justify-between font-bold text-neutral-900">
-              <span>مجموع</span>
-              <span className="text-primary-700 tabular-nums">{formatPrice(quote.final_payable_minor)}</span>
+        {/* Order summary sidebar (Stitch 24) — server-sourced totals from the same /checkout/quote the
+            steps use; nothing is recomputed here. */}
+        <aside className="space-y-4 lg:sticky lg:top-24">
+          <SectionCard icon={<ReceiptText />} title="خلاصه سفارش" action={<Chip>{toPersianNum(cart.item_count)} کالا</Chip>}>
+            <div className="max-h-72 space-y-3 overflow-y-auto">
+              {cart.items.map((item) => (
+                <div key={item.product_id} className="flex items-center gap-3">
+                  <ItemThumb src={item.image_url} alt={item.title_fa} emoji={item.image_emoji} size="sm" />
+                  <div className="min-w-0 flex-1">
+                    <p className="line-clamp-1 text-sm text-neutral-800">{item.title_fa}</p>
+                    <p className="text-xs text-neutral-500">تعداد: {toPersianNum(item.quantity)}</p>
+                  </div>
+                  <span className="flex-shrink-0 text-sm font-bold tabular-nums">{formatPrice(item.line_total_minor)}</span>
+                </div>
+              ))}
             </div>
-          </div>
-        </div>
+            <div className="mt-4 space-y-2.5 border-t border-neutral-100 pt-4 text-sm">
+              <TotalsRow label="جمع کالاها" value={formatPrice(quote.cart.subtotal_minor)} />
+              {!!quote.redeem_discount_minor && (
+                <TotalsRow tone="success" label="تخفیف ۶۰کوین (در جمع کالاها)" value={`−${formatPrice(quote.redeem_discount_minor)}`} />
+              )}
+              {!!quote.recurring_discount_minor && (
+                <TotalsRow tone="success" label="تخفیف خرید دوره‌ای (در جمع کالاها)" value={`−${formatPrice(quote.recurring_discount_minor)}`} />
+              )}
+              <TotalsRow label="هزینهٔ ارسال" value={shippingFree ? "رایگان" : formatPrice(quote.cart.shipping_fee_minor)} tone={shippingFree ? "success" : "default"} />
+              <TotalsRow label={`مالیات بر ارزش افزوده (٪${toPersianNum((quote.tax_rate_bps / 100).toFixed(0))})`} value={formatPrice(quote.tax_minor)} />
+            </div>
+            <div className="mt-3 flex items-baseline justify-between border-t border-neutral-100 pt-3 font-black text-mm-text">
+              <span>مجموع</span>
+              <span className="text-lg tabular-nums">{formatPrice(quote.final_payable_minor)}</span>
+            </div>
+            <p className="mt-3 flex items-start gap-1.5 text-2xs leading-5 text-neutral-500">
+              <ShieldCheck className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-mm-blue" aria-hidden />
+              هنگام ثبت سفارش، همهٔ مبالغ دوباره در سرور محاسبه می‌شود؛ سهم اعتبار، کوین و کیف پول رفاهی در مرحلهٔ تأیید نمایش داده می‌شود.
+            </p>
+          </SectionCard>
+
+          <Link href="/cart" className="flex items-center gap-3 rounded-2xl border border-neutral-200/80 bg-neutral-50 p-4 text-sm transition-colors hover:border-honey">
+            <FileText className="h-5 w-5 flex-shrink-0 text-mm-blue" aria-hidden />
+            <span className="min-w-0 flex-1">
+              <b className="block text-mm-text">پیش‌فاکتور لازم دارید؟</b>
+              <span className="block text-xs text-neutral-500">از صفحهٔ سبد خرید، پیش‌فاکتور همین سبد را دریافت کنید.</span>
+            </span>
+            <ArrowLeft className="h-4 w-4 text-neutral-400" aria-hidden />
+          </Link>
+        </aside>
       </div>
     </div>
   );
