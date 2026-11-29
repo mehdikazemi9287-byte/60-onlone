@@ -8,7 +8,7 @@ os.environ.setdefault("FEATURE_SELLER_ADVANCES", "1")
 
 import sqlite3
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from app.api.v1 import credit_platform
 from app.main import create_app
@@ -200,7 +200,10 @@ class InstallmentTests(Phase4Base):
         with self.db.write_transaction() as conn:
             ins.record_payment(conn, agreement_id=a["id"], schedule_id=first["id"], amount_minor=first["amount_minor"],
                                idempotency_key="ip1", actor_user_id=None)
-            self.assertEqual(ins.mark_late(conn, utc(2027, 3, 1)), 3)  # down payment + seq 2, 3
+            # Due dates are counted from today, so "late" must be relative too (a fixed 2027-03-01 broke
+            # when the suite ran in late November: seq 3 fell due exactly on that day).
+            far_past_due = datetime.now(timezone.utc) + timedelta(days=150)
+            self.assertEqual(ins.mark_late(conn, far_past_due), 3)  # down payment + seq 2, 3
             q = ins.debt_sale_quote(conn, a["id"], 1500)
             created, sale = ins.sell_debt(conn, agreement_id=a["id"], discount_bps=1500, idempotency_key="ds1",
                                           actor_user_id=None)

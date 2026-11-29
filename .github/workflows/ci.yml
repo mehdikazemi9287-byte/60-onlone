@@ -1,0 +1,66 @@
+# CI for 60Online — restored and adapted from the 70online Phase 8 pipeline (2026-08, docs/history/70online-phase8-2026-08/).
+# Runs on GitHub's machines only: it never touches the project server or production.
+name: CI
+
+on:
+  push:
+    branches: [main, "release/**"]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (Python / SQLite)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: backend/requirements.txt }
+      - run: pip install -r requirements.txt
+      - name: Syntax check
+        run: python -m compileall -q app tests scripts
+      - name: Migrations from an empty DB (FK + integrity + idempotency)
+        env: { APP_ENV: test }
+        run: python scripts/ci/migration_clean_room.py
+      - name: Production refuses mock payment provider (fail-closed)
+        run: python scripts/ci/production_guard.py
+      - name: No naive utcnow() in app/
+        run: |
+          if grep -rn "utcnow()" app/ --include="*.py"; then echo "replace with datetime.now(timezone.utc)"; exit 1; fi
+      - name: Runtime dependencies pinned
+        run: |
+          if grep -E "^[a-zA-Z]" requirements.txt requirements-pg.txt | grep -v "=="; then exit 1; fi
+      - name: Backend test suite
+        env: { APP_ENV: test }
+        run: python -m unittest discover -s tests -p "test_*.py"
+
+  frontend:
+    name: Frontend (Next.js typecheck + build)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20", cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+      - run: npx tsc --noEmit -p .
+      - run: npx next build
+
+  supply-chain:
+    name: Supply chain report (non-blocking)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Dependency vulnerability scan (pip-audit)
+        run: pip install pip-audit --quiet && pip-audit -r backend/requirements.txt --format=text
+      - name: Secret scan (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
