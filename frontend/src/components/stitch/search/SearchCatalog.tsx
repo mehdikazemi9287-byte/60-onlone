@@ -13,6 +13,7 @@ import { readAttrParams, type FilterState } from "@/components/catalog/Attribute
 import { categoryIcon } from "@/components/layout/categoryIcon";
 import { cn, toPersianNum } from "@/lib/utils";
 import { SearchProductCard } from "./SearchProductCard";
+import { useModeAccess } from "@/lib/shopping-mode";
 import { SearchActiveChips, SearchFilterAside, SearchFilterSheet, type CatOption, type ExtraState } from "./SearchFilters";
 
 type Flat = CatOption & { path: { slug: string; name: string }[] };
@@ -34,6 +35,7 @@ function pageList(page: number, pages: number): (number | "…")[] {
 }
 
 export function SearchCatalog({ categorySlug }: { categorySlug?: string }) {
+  const orgBuyer = useModeAccess().org;
   const params = useSearchParams(), router = useRouter(), path = usePathname();
   const q = params.get("q") || "", cat = categorySlug || params.get("cat") || "";
   const brand = params.get("brand") || "", avail = params.get("availability") || "", size = params.get("size") || "";
@@ -208,8 +210,8 @@ export function SearchCatalog({ categorySlug }: { categorySlug?: string }) {
               </section>
             )}
 
-            {/* B2B CTA (static copy; routes to the existing organizational purchase page) */}
-            <section className="flex flex-col gap-3 rounded-xl border border-honey/50 bg-honey-tint p-4 md:flex-row md:items-center md:justify-between md:p-5">
+            {/* B2B CTA (static copy; routes to the existing organizational purchase page) — purchasing roles only (D-2026-11-29-2) */}
+            {orgBuyer && <section className="flex flex-col gap-3 rounded-xl border border-honey/50 bg-honey-tint p-4 md:flex-row md:items-center md:justify-between md:p-5">
               <div className="flex items-start gap-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-mm-navy text-honey"><Truck className="h-5 w-5" /></span>
                 <div><h2 className="text-base font-black text-mm-text">خرید عمده یا فاکتور رسمی لازم دارید؟</h2>
@@ -217,7 +219,7 @@ export function SearchCatalog({ categorySlug }: { categorySlug?: string }) {
               </div>
               <Link href="/business" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-mm-navy px-5 text-sm font-bold text-white hover:bg-mm-blue">
                 <Building2 className="h-4 w-4" />خرید سازمانی و عمده</Link>
-            </section>
+            </section>}
           </section>
         </div>
       </div>

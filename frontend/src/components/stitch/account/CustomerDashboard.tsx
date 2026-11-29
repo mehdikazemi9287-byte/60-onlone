@@ -13,6 +13,7 @@ import {
 import { cn, formatPrice, toPersianNum } from "@/lib/utils";
 import { apiRequest, orders as ordersApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
+import { useModeAccess } from "@/lib/shopping-mode";
 import { OrgInvitations } from "@/components/account/OrgInvitations";
 import type { SavedAddress } from "@/lib/types";
 import { PanelCard } from "./OrderBits";
@@ -32,6 +33,8 @@ export default function CustomerDashboard() {
 
 function DashboardBody() {
   const { user, token, loading, logout } = useAuth();
+  // D-2026-11-29-2: organizational entries only for what the server grants (benefits = member, org panel = buyer role).
+  const access = useModeAccess();
   const [loyalty, setLoyalty] = useState<Loyalty | null>(null);
   const [credit, setCredit] = useState<Credit | null>(null);
   const [orders, setOrders] = useState<{ items: ListOrder[]; total: number } | null>(null);
@@ -159,7 +162,7 @@ function DashboardBody() {
                 { href: "/requests", label: "درخواست‌ها", icon: ClipboardList },
                 { href: "/benefits", label: "مزایای کارکنان", icon: Gift },
                 { href: "/pack-builder", label: "پک‌ساز", icon: Boxes },
-              ].map((l) => (
+              ].filter((l) => l.href !== "/benefits" || access.staff).map((l) => (
                 <Link key={l.href} href={l.href} className="flex min-h-12 items-center gap-2 rounded-xl bg-canvas px-3 text-sm font-bold text-mm-text hover:bg-mm-blue/5 hover:text-mm-blue">
                   <l.icon className="h-4 w-4 shrink-0 text-mm-blue" aria-hidden="true" />{l.label}
                 </Link>
@@ -244,7 +247,7 @@ function DashboardBody() {
           </PanelCard>
 
           {/* Organizational panel: ONE compact entry (owner decision: personal and org panels are separate) */}
-          <Link href="/org" className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white p-4 hover:border-mm-blue/40">
+          {access.org && <Link href="/org" className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white p-4 hover:border-mm-blue/40">
             <span className="flex items-center gap-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-canvas text-mm-navy"><Building2 className="h-5 w-5" aria-hidden="true" /></span>
               <span>
@@ -253,7 +256,7 @@ function DashboardBody() {
               </span>
             </span>
             <ChevronLeft className="h-4 w-4 text-mm-muted" aria-hidden="true" />
-          </Link>
+          </Link>}
 
           {(user.role === "supplier" || user.role === "admin") && (
             <PanelCard aria-label="پنل‌های کاری" className="space-y-2">

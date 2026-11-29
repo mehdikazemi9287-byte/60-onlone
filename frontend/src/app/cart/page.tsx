@@ -256,7 +256,7 @@ export default function CartPage() {
             ))}
             <p className="flex items-center gap-1.5 px-1 text-xs text-neutral-500">
               <Sparkles className="h-3.5 w-3.5 text-amber-700" aria-hidden />
-              استفاده از ۶۰کوین و اعتبار سازمانی (در صورت وجود) در مرحلهٔ پرداخت انجام می‌شود.
+              {mode === "staff" ? "استفاده از ۶۰کوین و اعتبار سازمانی (در صورت وجود) در مرحلهٔ پرداخت انجام می‌شود." : "استفاده از ۶۰کوین (در صورت وجود) در مرحلهٔ پرداخت انجام می‌شود."}
             </p>
           </div>
 

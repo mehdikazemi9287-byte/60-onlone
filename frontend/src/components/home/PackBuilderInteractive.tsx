@@ -9,6 +9,7 @@ import { ImageOff, Plus, Minus, Trash2 } from "lucide-react";
 import { apiRequest, cart, newIdempotencyKey } from "@/lib/api";
 import { storefront, type Card, type ProductPage, type TaxNode } from "@/lib/storefront";
 import { useAuth } from "@/lib/auth-context";
+import { useModeAccess } from "@/lib/shopping-mode";
 import { formatPrice, toPersianNum } from "@/lib/utils";
 import { PackOrgRequest } from "./PackOrgRequest";
 import { useGoodImages } from "@/lib/imageQuality";
@@ -37,6 +38,8 @@ export function PackBuilderInteractive({ draft, onBack, onStep }: { draft: PackD
   const [refresh, setRefresh] = useState(0), [refreshing, setRefreshing] = useState(false), [error, setError] = useState("");
   const [review, setReview] = useState(false), [busy, setBusy] = useState(false), [done, setDone] = useState<"cart" | "request" | null>(null);
   const [orgOpen, setOrgOpen] = useState(false);
+  // D-2026-11-29-2: the organizational path (PackOrgRequest) is offered only to an active purchasing role.
+  const orgBuyer = useModeAccess().org;
   const requestKey = useRef<string>("");
   const added = useRef(new Set<string>());
   const packCount = positiveInteger(count) ?? NaN;
@@ -153,17 +156,17 @@ export function PackBuilderInteractive({ draft, onBack, onStep }: { draft: PackD
         {!completePrice && estimate != null && <div className="rounded-xl bg-white p-3 text-xs leading-6" style={{ color: UI.ink }}>
           <p>برآورد هر پک: <b className="tabular-nums">{formatPrice(estimate)}</b>{validCount && packCount > 1 ? <> · برآورد کل: <b className="tabular-nums">{formatPrice(estimatedTotals.totalMinor!)}</b></> : null}</p>
           <p style={{ color: UI.muted }}>برآورد بر اساس آخرین قیمت اعلامی تأمین‌کننده است، نه قیمت نهایی؛ قیمت نهایی و موجودی در استعلام تأیید می‌شود.</p></div>}
-        {!orgAllowed&&!personalAllowed&&<p role="alert" className="text-xs">اقلام شخصی و صرفاً سازمانی را در دو پک جدا ثبت کنید؛ این ترکیب کانال مشترک ندارد.</p>}{!!orgOnly.length && <p className="text-[11px] leading-5 text-sky-900">{toPersianNum(orgOnly.length)} کالای عمده/سازمانی در پک است؛ ثبت فقط از مسیر خرید سازمانی.</p>}
+        {!orgAllowed&&!personalAllowed&&<p role="alert" className="text-xs">اقلام شخصی و صرفاً سازمانی را در دو پک جدا ثبت کنید؛ این ترکیب کانال مشترک ندارد.</p>}{!!orgOnly.length && <p className="text-[11px] leading-5 text-sky-900">{orgBuyer ? `${toPersianNum(orgOnly.length)} کالای عمده/سازمانی در پک است؛ ثبت فقط از مسیر خرید سازمانی.` : `${toPersianNum(orgOnly.length)} کالای ویژهٔ سازمان‌ها در پک است؛ برای خرید شخصی آن را از پک حذف کنید.`}</p>}
         {!!unpriced.length && !refreshing && <p className="text-[11px] leading-5 text-amber-800">{toPersianNum(unpriced.length)} نوع کالا بدون قیمت؛ جمع نهایی با استعلام.</p>}
         {!!unavailable.length && <p className="text-[11px] leading-5 text-amber-800">{toPersianNum(unavailable.length)} نوع کالا نیازمند تأیید موجودی / فروش.</p>}
         {!refreshing && !!unresolved.length && <button type="button" onClick={() => setRefresh(x => x+1)} className="min-h-11 text-sm text-brand-blue">تلاش دوباره برای دریافت قیمت و موجودی</button>}
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-        {done ? <div role="status"><p className="mb-3 text-sm text-emerald-800">{done === "cart" ? "پک به سبد خرید افزوده شد." : "درخواست استعلام ثبت شد."}</p><Link href={done === "cart" ? "/cart" : "/requests"} className="flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-bold text-white" style={{ background: UI.ink }}>{done === "cart" ? "ادامه خرید در سبد" : "پیگیری درخواست"}</Link></div> : <button type="button" disabled={!valid || busy} onClick={review ? (orgOnly.length ? () => setOrgOpen(true) : submit) : goReview} className="min-h-11 w-full rounded-xl px-3 py-3 text-sm font-bold text-white disabled:opacity-50" style={{ background: UI.ink }}>{busy ? "در حال ثبت…" : !review ? "بررسی پک و ادامه" : orgOnly.length ? "ادامه در خرید سازمانی" : !token ? "ورود و ادامه" : canBuy ? "افزودن پک به سبد خرید" : "ثبت استعلام قیمت"}</button>}
-        {review && valid && !locked && orgAllowed && !orgOnly.length && <button type="button" onClick={() => setOrgOpen(true)} className="min-h-11 w-full rounded-xl border bg-white text-sm font-bold" style={{ color: UI.ink, borderColor: UI.line }}>خرید برای سازمان</button>}
+        {done ? <div role="status"><p className="mb-3 text-sm text-emerald-800">{done === "cart" ? "پک به سبد خرید افزوده شد." : "درخواست استعلام ثبت شد."}</p><Link href={done === "cart" ? "/cart" : "/requests"} className="flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-bold text-white" style={{ background: UI.ink }}>{done === "cart" ? "ادامه خرید در سبد" : "پیگیری درخواست"}</Link></div> : <button type="button" disabled={!valid || busy || (review && !!orgOnly.length && !orgBuyer)} onClick={review ? (orgOnly.length ? () => orgBuyer && setOrgOpen(true) : submit) : goReview} className="min-h-11 w-full rounded-xl px-3 py-3 text-sm font-bold text-white disabled:opacity-50" style={{ background: UI.ink }}>{busy ? "در حال ثبت…" : !review ? "بررسی پک و ادامه" : orgOnly.length ? "ادامه در خرید سازمانی" : !token ? "ورود و ادامه" : canBuy ? "افزودن پک به سبد خرید" : "ثبت استعلام قیمت"}</button>}
+        {orgBuyer && review && valid && !locked && orgAllowed && !orgOnly.length && <button type="button" onClick={() => setOrgOpen(true)} className="min-h-11 w-full rounded-xl border bg-white text-sm font-bold" style={{ color: UI.ink, borderColor: UI.line }}>خرید برای سازمان</button>}
         <p className="text-xs leading-5" style={{ color: UI.muted }}>{review && !canBuy ? "برای اقلام فاقد قیمت، درخواست استعلام ثبت می‌شود. پرداخت پس از تأیید قیمت و موجودی است." : "قیمت و موجودی در زمان ثبت بررسی می‌شود."}</p>
       </aside>
     </div>
     {!review&&lines.length>0&&<div className="fixed inset-x-4 bottom-20 z-40 flex items-center justify-between gap-3 rounded-2xl border bg-white p-3 shadow-lg lg:hidden" style={{borderColor:UI.line}}><div><b className="text-xs" style={{color:UI.ink}}>{toPersianNum(lines.length)} نوع کالا · {validCount?toPersianNum(packCount):"—"} پک</b><p className="mt-1 text-[10px]" style={{color:UI.muted}}>{completePrice&&validCount?formatPrice(totals.totalMinor!):"قیمت نهایی پس از استعلام"}</p></div><button type="button" disabled={!valid||busy} onClick={goReview} className="min-h-11 rounded-xl px-4 text-xs font-bold text-white disabled:opacity-40" style={{background:UI.ink}}>بررسی پک</button></div>}
-    {orgOpen && <PackOrgRequest lines={lines.map((l,key) => ({ key, slug:l.slug, name:l.title, qty:l.quantity*packCount, masterProductId:details[l.slug]?.product.master_product_id ?? null, unit:details[l.slug]?.product.unit ?? null }))} purposeLabel="پک سفارشی" onClose={() => setOrgOpen(false)} />}
+    {orgOpen && orgBuyer && <PackOrgRequest lines={lines.map((l,key) => ({ key, slug:l.slug, name:l.title, qty:l.quantity*packCount, masterProductId:details[l.slug]?.product.master_product_id ?? null, unit:details[l.slug]?.product.unit ?? null }))} purposeLabel="پک سفارشی" onClose={() => setOrgOpen(false)} />}
   </section>;
 }
