@@ -34,16 +34,16 @@
 پیش‌نیاز: سرور باید به `github.com` و `raw.githubusercontent.com` دسترسی داشته باشد (در آبان گزارش شده بود در دسترس نیست؛ ولی انتشار ۱ آذر با `git clone` از گیت‌هاب انجام شد). نصاب خودش این را می‌سنجد و اگر نرسد، بدون تغییر متوقف می‌شود.
 
 1. پنل ارائه‌دهنده (آروان) ← ابرک `60online-prod` ← «کنسول».
-2. یکی از دو روش زیر را **یک بار** تایپ کنید. `<SHA>` شناسهٔ ۴۰ حرفی کامیتی است که نصاب از آن برداشته می‌شود (در گزارش انتشار همین شاخه نوشته می‌شود).
+2. یکی از دو روش زیر را **یک بار** تایپ کنید. `d0c2924ce790ab390357b0ebec448134824492f9` شناسهٔ ۴۰ حرفی کامیتی است که نصاب از آن برداشته می‌شود (در گزارش انتشار همین شاخه نوشته می‌شود).
    - **روش الف (یک خط):**
      ```bash
-     curl -fsSL https://raw.githubusercontent.com/mehdikazemi9287-byte/60-onlone/<SHA>/deploy/autodeploy/install.sh | sudo bash -s <SHA>
+     curl -fsSL https://raw.githubusercontent.com/mehdikazemi9287-byte/60-onlone/d0c2924ce790ab390357b0ebec448134824492f9/deploy/autodeploy/install.sh | sudo bash -s d0c2924ce790ab390357b0ebec448134824492f9
      ```
    - **روش ب (مناسب کیبورد کنسول آروان که `:` و `|` و `_` را خراب می‌کند؛ هیچ‌کدام از این سه را ندارد):**
      ```bash
-     curl -fsSLo /root/i.sh raw.githubusercontent.com/mehdikazemi9287-byte/60-onlone/<SHA>/deploy/autodeploy/install.sh
+     curl -fsSLo /root/i.sh raw.githubusercontent.com/mehdikazemi9287-byte/60-onlone/d0c2924ce790ab390357b0ebec448134824492f9/deploy/autodeploy/install.sh
      sha256sum /root/i.sh
-     sudo bash /root/i.sh <SHA>
+     sudo bash /root/i.sh d0c2924ce790ab390357b0ebec448134824492f9
      ```
      خروجی `sha256sum` باید دقیقاً این باشد (نسخهٔ نصاب همین سند):
      `3d7d0dfadc9fc14e7dafc98975aac21fe629b888b6f766e42558f616ec7f73d2`
@@ -116,7 +116,7 @@
 | `interrupted` | سرور وسط انتشار خاموش/قطع شد | سایت را با بخش ۵ بسنجید؛ در صورت نیاز برگشت (بخش ۶)؛ سپس PR تازه. |
 | ساخت بک‌اند در `pip install` گیر می‌کند | `pypi.org` در دسترس نیست | `PIP_MIRROR=...` در `/etc/60online-autodeploy.env`. |
 | `stage schema older than live` | کد آزمایشی از مهاجرت‌های سایت اصلی عقب‌تر است | شاخهٔ درست را ادغام کنید؛ کد قدیمی‌تر روی دیتابیس جدیدتر منتشر نمی‌شود. |
-| `stage is not running <SHA>` | کانتینر آزمایشی ایمیج قدیمی را بالا آورده | لاگ ساخت را ببینید؛ PR تازه. |
+| `stage is not running d0c2924ce790ab390357b0ebec448134824492f9` | کانتینر آزمایشی ایمیج قدیمی را بالا آورده | لاگ ساخت را ببینید؛ PR تازه. |
 | بررسی سایت اصلی ۰۰۰ می‌دهد | nginx روی 127.0.0.1 گوش نمی‌دهد یا گواهی/نام فرق دارد | با مرورگر سایت را بسنجید؛ اگر سالم است، تنظیم nginx را بررسی کنید؛ اگر خراب است، برگشت (بخش ۶). |
 | دیسک پر شده | هیچ‌چیز خودکار پاک نمی‌شود | پاک‌سازی فقط دستی و به‌دست مالک (بخش ۲). |
 | `another run is still in progress` | انتشار قبلی هنوز در جریان است | طبیعی است؛ صبر کنید. |
