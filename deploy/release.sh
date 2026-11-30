@@ -116,6 +116,18 @@ live_checks() {  # after switch, through nginx; returns 1 on any failure
     c=$(live_code "$p"); printf '  live  %-28s %s\n' "$p" "$c"; [ "$c" = 200 ] || FAIL=1
   done
   c=$(live_code /api/v1/auth/me); printf '  live  %-28s %s (expect 401)\n' /api/v1/auth/me "$c"; [ "$c" = 401 ] || FAIL=1
+  # every JS chunk the homepage references must load through nginx (2026-11-30: a page can be 200 while its chunks fail)
+  local u n=0 bad=0
+  for u in $(curl -s -m 20 -H "Host: $LIVE_HOST" http://127.0.0.1/ | grep -o '/_next/static/[^"]*\.js' | sort -u); do
+    n=$((n+1)); c=$(live_code "$u"); [ "$c" = 200 ] || { bad=$((bad+1)); printf '  live  %-60s %s\n' "$u" "$c"; }
+  done
+  printf '  live  homepage JS chunks: %s checked, %s failed\n' "$n" "$bad"; { [ "$n" -gt 0 ] && [ "$bad" = 0 ]; } || FAIL=1
+  # same through the public CDN (ArvanCloud), which may have cached an error from the switch window; report only
+  local cb=0
+  for u in $(curl -s -m 20 "https://$LIVE_HOST/?r=$TS" | grep -o '/_next/static/[^"]*\.js' | sort -u); do
+    c=$(code "https://$LIVE_HOST$u"); [ "$c" = 200 ] || { cb=$((cb+1)); printf '  cdn   %-60s %s\n' "$u" "$c"; }
+  done
+  [ "$cb" = 0 ] && echo "  cdn   homepage JS chunks OK" || echo "  !! cdn serves $cb chunk(s) with errors: purge the ArvanCloud cache for $LIVE_HOST (owner-approved action)"
   bs=$(health_field 8000 build_sha); printf '  live  build_sha %s (environment=%s)\n' "${bs:-?}" "$(health_field 8000 environment)"
   if [[ "$GIT_SHA" =~ ^[0-9a-f]{40}$ ]] && [ "$bs" != "$GIT_SHA" ]; then echo "  !! live is not running $GIT_SHA"; FAIL=1; fi
   return "$FAIL"

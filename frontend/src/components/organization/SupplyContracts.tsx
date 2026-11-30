@@ -5,7 +5,7 @@
 //   POST /me/recurring {organization_id}, /me/recurring/{id}/{pause|resume|cancel}, /quote, /runs
 // Lists belong to the member who created them (server rule); this page does not show other members' lists.
 import { useCallback, useEffect, useState } from "react";
-import { CalendarClock, Download, FileSignature, FileText, Repeat, Stamp, Trash2 } from "lucide-react";
+import { CalendarClock, CheckCircle2, Download, FileSignature, FileText, Repeat, Stamp, Trash2 } from "lucide-react";
 import { PrintHead, PrintSheet, SignBoxes } from "@/components/print/PrintSheet";
 import { jalaliToIso } from "@/lib/jalali";
 import { useAuth } from "@/lib/auth-context";
@@ -110,8 +110,8 @@ function Body() {
 
   return (
     <div dir="rtl" className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div><p className="text-[11px] font-semibold text-ink-faint">میز کار سازمانی</p>
+      <header className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-line bg-white p-5">
+        <div><p className="flex items-center gap-1.5 text-[12px] font-bold text-mm-blue"><span className="h-1.5 w-1.5 rounded-full bg-mm-blue" />مدیریت تأمین پیوسته · میز کار سازمانی</p>
           <h1 className="text-2xl font-extrabold text-ink">قراردادهای تأمین دوره‌ای</h1>
           <p className="mt-1 max-w-2xl text-sm text-ink-muted">اقلام تکراری سازمان (آبدارخانه، اداری، بهداشتی) را یک‌بار تعریف کنید؛ در هر دوره پیش‌فاکتور با قیمت روز ساخته می‌شود و تا تأیید شما پرداختی انجام نمی‌شود.</p></div>
       </header>
@@ -136,7 +136,7 @@ function Body() {
           <section className="rounded-2xl border border-line bg-white p-5" aria-label="خلاصه">
             <div className="flex items-center gap-2 text-[11px] text-ink-faint"><CalendarClock className="h-4 w-4" />نوبت بعدی تأمین</div>
             <p className="mt-2 text-xl font-extrabold text-ink">{next ? faDate(next) : "—"}</p>
-            <p className="mt-1 text-xs text-ink-muted">{n(active.length)} فهرست فعال از {n(lists?.length ?? 0)}</p>
+            <p className="mt-1 text-xs text-ink-muted">{n(active.length)} فعال · {n(lists?.filter((l) => l.status === "paused").length ?? 0)} متوقف موقت · از {n(lists?.length ?? 0)} فهرست</p>
           </section>
         </div>
 
@@ -181,14 +181,20 @@ function Body() {
             {(badFrom || badTo) && <p role="alert" className="col-span-full text-xs text-red-700">تاریخ را به شکل سال/ماه/روز شمسی بنویسید؛ مثل ۱۴۰۵/۰۸/۰۱</p>}
           </div>
           <ListState items={shown} error={error} empty={lists?.length ? "هیچ فهرستی با این فیلترها پیدا نشد." : "هنوز فهرست تأمین دوره‌ای برای این سازمان تعریف نکرده‌اید."} onRetry={() => setRetry((x) => x + 1)} />
-          <ul className="grid gap-3 lg:grid-cols-2">
-            {shown?.map((l) => <li key={l.id} className="rounded-2xl border border-line p-4">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="min-w-0"><p className="font-bold text-ink">{l.title}</p>
-                  <p className="mt-0.5 text-xs text-ink-muted">{FREQ_FA[l.frequency]} · {n(l.items.length)} قلم{l.status === "active" && ` · نوبت بعد: ${faDate(l.next_run_on)}`}</p></div>
-                <span className={cn("rounded-full px-2.5 py-1 text-[11px] font-bold", STATUS_CLS[l.status])}>{RECUR_FA[l.status]}</span>
+          <ul className="grid gap-3">
+            {shown?.map((l) => <li key={l.id} className="rounded-2xl border border-line p-4 md:p-5">
+              <div className="flex flex-wrap items-start gap-3">
+                <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", l.status === "active" ? "bg-mm-deep text-white" : "bg-canvas-sunken text-ink-muted")}><Repeat className="h-5 w-5" strokeWidth={1.7} /></span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2"><p className="font-bold text-ink">{l.title}</p>
+                    <span className="rounded-full bg-mm-blue/10 px-2.5 py-0.5 text-[11px] font-bold text-mm-blue">دوره: {FREQ_FA[l.frequency]}</span>
+                    <span className={cn("rounded-full px-2.5 py-0.5 text-[11px] font-bold", STATUS_CLS[l.status])}>{RECUR_FA[l.status]}</span></div>
+                  <p className="mt-1 text-xs text-ink-muted">کد: <span dir="ltr" className="font-semibold text-ink">RC-{l.id}</span> · {n(l.items.length)} قلم</p>
+                  {l.status === "active" && <p className="mt-1 text-xs font-bold text-mm-blue">نوبت تأمین بعدی: {faDate(l.next_run_on)}</p>}
+                </div>
               </div>
-              <ul className="mt-3 flex flex-wrap gap-1.5">{l.items.map((it) => <li key={it.product_id} className="rounded-full bg-canvas px-2.5 py-1 text-[11px] text-ink-soft">{it.title_fa} × {n(it.quantity)}</li>)}</ul>
+              <p className="mt-3 border-t border-line pt-3 text-[11px] text-ink-faint">اقلام هر نوبت:</p>
+              <ul className="mt-1.5 flex flex-wrap gap-1.5">{l.items.map((it) => <li key={it.product_id} className="inline-flex items-center gap-1 rounded-lg border border-line bg-canvas px-2.5 py-1 text-[11px] text-ink-soft"><CheckCircle2 className="h-3.5 w-3.5 text-mm-blue" />{it.title_fa} × {n(it.quantity)}</li>)}</ul>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" className={btnGhost} aria-expanded={quote?.id === l.id} onClick={() => showQuote(l.id)}>پیش‌فاکتور</button>
                 <button type="button" className={`${btnGhost} inline-flex items-center gap-1.5`} onClick={() => printDraft(l)}><FileText className="h-4 w-4" />پیش‌نویس PDF</button>

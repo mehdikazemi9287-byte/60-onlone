@@ -317,6 +317,18 @@ def purge_stale_applications(conn, *, now: _dt.datetime | None = None) -> int:
     return conn.execute("DELETE FROM b2b_applications WHERE status IN ('rejected','new') AND created_at < ?", (cutoff,)).rowcount
 
 
+def my_applications(conn, *, user_id: int) -> list[dict]:
+    """The caller's own business applications, matched by their *verified* phone (OTP-proven), status only.
+    Internal review notes, IP and reviewer stay admin-only."""
+    u = conn.execute("SELECT phone_verified FROM users WHERE id=?", (user_id,)).fetchone()
+    phone = u["phone_verified"] if u else None
+    if not phone:
+        return []
+    return [dict(r) for r in conn.execute(
+        "SELECT id, buyer_kind, legal_name, status, created_at, reviewed_at FROM b2b_applications "
+        "WHERE phone=? ORDER BY id DESC LIMIT 20", (phone,))]
+
+
 def list_applications(conn, *, status: str = "new") -> list[dict]:
     if status not in ("new", "approved", "rejected"):
         raise ValidationError("وضعیت نامعتبر است")

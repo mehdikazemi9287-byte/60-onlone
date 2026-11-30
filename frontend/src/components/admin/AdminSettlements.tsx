@@ -3,11 +3,12 @@
 // (created when a fulfillment order is delivered). Completing a batch records the accounting entry with the bank
 // reference of a transfer made outside the system; no bank payout is triggered from here (no bank integration).
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { apiRequest, newIdempotencyKey } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { useCanUseAdmin } from "@/lib/admin-access";
 import { formatPrice, toPersianNum } from "@/lib/utils";
+import { Banknote, CheckCircle2, Hourglass, Layers, Wallet } from "lucide-react";
+import { Alert, Chip, EmptyState, Kpi, OpsButton, OpsHero, OpsSection, Soon, T } from "@/components/stitch/ops/OpsUi";
 
 type Supplier = { id: number; display_name: string; status: string };
 type Payable = { id: number; fulfillment_order_id: number; order_id: number | null; gross_minor: number; created_at: string };
@@ -24,6 +25,7 @@ export function AdminSettlements() {
   const [suppliers, setSuppliers] = useState<Supplier[]>([]), [sid, setSid] = useState<number | null>(null);
   const [payables, setPayables] = useState<Payable[]>([]), [batches, setBatches] = useState<Batch[]>([]);
   const [picked, setPicked] = useState<number[]>([]), [commission, setCommission] = useState("10"), [refs, setRefs] = useState<Record<number, string>>({});
+  const [summary, setSummary] = useState<{ unbatched_minor: number; in_batch_minor: number; settled_minor: number } | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null), [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -38,8 +40,11 @@ export function AdminSettlements() {
       apiRequest<{ batches: Batch[] }>(`/admin/settlement-batches?supplier_id=${sid}`, { token }),
     ]);
     setPayables(p.payables); setBatches(b.batches); setPicked([]);
+    // Authoritative per-supplier totals (Stitch 67 KPI row); a failure only hides the tiles.
+    apiRequest<{ unbatched_minor: number; in_batch_minor: number; settled_minor: number }>(`/admin/suppliers/${sid}/payables/summary`, { token })
+      .then(setSummary).catch(() => setSummary(null));
   }, [token, sid]);
-  useEffect(() => { load().catch((e) => setMsg({ ok: false, text: e.message })); }, [load]);
+  useEffect(() => { setSummary(null); load().catch((e) => setMsg({ ok: false, text: e.message })); }, [load]);
 
   if (loading) return <div className="h-40 animate-pulse rounded-xl bg-neutral-100" />;
   if (!canAdmin) return <p className="p-8">دسترسی مدیریت لازم است.</p>;
@@ -64,46 +69,55 @@ export function AdminSettlements() {
     } catch (e) { setMsg({ ok: false, text: e instanceof Error ? e.message : "ثبت پرداخت ناموفق بود" }); } finally { setBusy(false); }
   };
 
+  const supplierName = suppliers.find((x) => x.id === sid)?.display_name;
+  const pickedGross = payables.filter((p) => picked.includes(p.id)).reduce((a, p) => a + p.gross_minor, 0);
+  // Stitch 67 «تسویهٔ فروشندگان» — same flows (maker/checker, external bank transfer reference) restyled.
   return (
-    <main className="container-page space-y-5 py-8" dir="rtl">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">تسویه با تأمین‌کنندگان (فروش خرد)</h1>
-        <Link href="/admin" className="text-sm font-bold text-brand-blue">بازگشت به مدیریت</Link>
-      </div>
-      <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">اتصال بانکی وجود ندارد: انتقال وجه بیرون از سامانه انجام می‌شود و اینجا فقط ثبت حسابداری آن با شماره پیگیری بانک انجام می‌شود.</p>
-      {msg && <p role={msg.ok ? "status" : "alert"} className={`rounded-xl p-3 text-sm ${msg.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-800"}`}>{msg.text}</p>}
-      <label className="grid max-w-md gap-1 text-sm font-bold">تأمین‌کننده
-        <select aria-label="تأمین‌کننده" value={sid ?? ""} onChange={(e) => setSid(e.target.value ? Number(e.target.value) : null)} className="h-11 rounded-xl border px-3">
-          <option value="">انتخاب کنید</option>
-          {suppliers.map((s) => <option key={s.id} value={s.id}>{s.display_name}</option>)}
-        </select></label>
+    <div className="flex flex-col gap-5" dir="rtl">
+      <OpsHero icon={Banknote} eyebrow="مالی و تسویه" title="تسویه با تأمین‌کنندگان (فروش خرد)"
+        desc="دسته‌های تسویه فقط از بدهی‌های واقعی تسویه‌نشده ساخته می‌شوند (پس از تحویل سفارش تأمین). ثبت پرداخت با نفر دوم انجام می‌شود."
+        actions={<OpsButton href="/admin">بازگشت به مدیریت</OpsButton>}>
+        <label className="mt-4 grid max-w-md gap-1 border-t border-line pt-3 text-sm font-bold text-neutral-800">تأمین‌کننده
+          <select aria-label="تأمین‌کننده" value={sid ?? ""} onChange={(e) => setSid(e.target.value ? Number(e.target.value) : null)} className="h-11 rounded-xl border border-line bg-white px-3">
+            <option value="">انتخاب کنید</option>
+            {suppliers.map((s) => <option key={s.id} value={s.id}>{s.display_name}</option>)}
+          </select></label>
+      </OpsHero>
+      <p className="rounded-xl bg-honey-tint p-3 text-sm leading-7 text-[#6B4E10]">اتصال بانکی وجود ندارد: انتقال وجه بیرون از سامانه انجام می‌شود و اینجا فقط ثبت حسابداری آن با شماره پیگیری بانک انجام می‌شود.</p>
+      {msg && <Alert ok={msg.ok}>{msg.text}</Alert>}
       {sid && <>
-        <section className="card space-y-3 p-4" aria-label="بدهی‌های تسویه‌نشده">
-          <h2 className="font-bold">بدهی‌های تسویه‌نشده ({toPersianNum(payables.length)})</h2>
-          {!payables.length ? <p className="text-sm text-neutral-600">برای این تأمین‌کننده بدهی تسویه‌نشده‌ای ثبت نشده است (بدهی پس از تحویل سفارش ایجاد می‌شود).</p> : <>
-            <div className="overflow-x-auto"><table className="w-full min-w-[480px] text-sm"><thead><tr className="text-right text-neutral-500"><th className="p-2">انتخاب</th><th className="p-2">سفارش تأمین</th><th className="p-2">مبلغ ناخالص</th><th className="p-2">تاریخ</th></tr></thead>
-              <tbody>{payables.map((p) => <tr key={p.id} className="border-t">
-                <td className="p-2"><input type="checkbox" aria-label={`انتخاب ${p.id}`} checked={picked.includes(p.id)} onChange={(e) => setPicked((x) => e.target.checked ? [...x, p.id] : x.filter((i) => i !== p.id))} /></td>
-                <td className="p-2">{toPersianNum(p.fulfillment_order_id)}</td><td className="p-2">{formatPrice(p.gross_minor)}</td>
-                <td className="p-2">{new Date(p.created_at).toLocaleDateString("fa-IR")}</td></tr>)}</tbody></table></div>
-            <div className="flex flex-wrap items-end gap-3">
-              <label className="grid gap-1 text-xs font-bold">کارمزد (درصد)<input inputMode="decimal" value={commission} onChange={(e) => setCommission(e.target.value)} className="h-10 w-24 rounded-xl border px-3" /></label>
-              <button type="button" disabled={busy || !picked.length} onClick={create} className="h-10 rounded-full bg-ink px-4 text-sm font-bold text-white disabled:opacity-50">ساخت دسته تسویه ({toPersianNum(picked.length)} قلم)</button>
+        {summary && <section className="grid grid-cols-1 gap-3 sm:grid-cols-3" aria-label={`خلاصهٔ تسویهٔ ${supplierName ?? ""}`}>
+          <Kpi feature icon={Wallet} label="تسویه‌نشده (آمادهٔ دسته‌بندی)" value={formatPrice(summary.unbatched_minor)} note="ناخالص بدهی‌های تحویل‌شده" />
+          <Kpi icon={Hourglass} tone="honey" label="در دستهٔ تسویهٔ باز" value={formatPrice(summary.in_batch_minor)} note="منتظر ثبت پرداخت" />
+          <Kpi icon={CheckCircle2} tone="mint" label="تسویه‌شدهٔ ثبت‌شده" value={formatPrice(summary.settled_minor)} note="با شمارهٔ پیگیری بانکی" />
+        </section>}
+        <OpsSection id="payables" icon={Layers} title={`بدهی‌های تسویه‌نشده (${toPersianNum(payables.length)})`} aria-label="بدهی‌های تسویه‌نشده"
+          desc="اقلام موردنظر را انتخاب و درصد کارمزد را مشخص کنید.">
+          {!payables.length ? <EmptyState>برای این تأمین‌کننده بدهی تسویه‌نشده‌ای ثبت نشده است (بدهی پس از تحویل سفارش ایجاد می‌شود).</EmptyState> : <>
+            <div className={T.wrap}><table className={T.table}><thead className={T.thead}><tr><th className={T.th}>انتخاب</th><th className={T.th}>سفارش تأمین</th><th className={T.th}>مبلغ ناخالص</th><th className={T.th}>تاریخ</th></tr></thead>
+              <tbody>{payables.map((p) => <tr key={p.id} className={T.tr}>
+                <td className={T.td}><input type="checkbox" aria-label={`انتخاب ${p.id}`} checked={picked.includes(p.id)} onChange={(e) => setPicked((x) => e.target.checked ? [...x, p.id] : x.filter((i) => i !== p.id))} /></td>
+                <td className={T.td + " font-bold text-brand-navy"}>{toPersianNum(p.fulfillment_order_id)}</td><td className={T.td + " tabular-nums"}>{formatPrice(p.gross_minor)}</td>
+                <td className={T.td + " text-neutral-500"}>{new Date(p.created_at).toLocaleDateString("fa-IR")}</td></tr>)}</tbody></table></div>
+            <div className="mt-4 flex flex-wrap items-end gap-3 rounded-xl bg-neutral-50 p-3">
+              <label className="grid gap-1 text-xs font-bold">کارمزد (درصد)<input inputMode="decimal" value={commission} onChange={(e) => setCommission(e.target.value)} className="h-11 w-24 rounded-xl border border-line bg-white px-3" /></label>
+              <p className="text-xs text-neutral-600">ناخالص انتخاب‌شده: <b className="tabular-nums text-neutral-900">{formatPrice(pickedGross)}</b></p>
+              <OpsButton primary disabled={busy || !picked.length} onClick={create}>ساخت دسته تسویه ({toPersianNum(picked.length)} قلم)</OpsButton>
             </div></>}
-        </section>
-        <section className="card space-y-3 p-4" aria-label="دسته‌های تسویه">
-          <h2 className="font-bold">دسته‌های تسویه</h2>
-          {!batches.length ? <p className="text-sm text-neutral-600">دسته‌ای ثبت نشده است.</p> : (
-            <ul className="divide-y">{batches.map((b) => <li key={b.id} className="grid gap-2 py-3 text-sm md:grid-cols-[1fr_auto] md:items-center">
-              <div><b>دسته {toPersianNum(b.id)}</b> · {b.status === "pending" && b.created_by_user_id ? "در انتظار تأیید نفر دوم" : (BATCH_FA[b.status] ?? b.status)} · {toPersianNum(b.items_count)} قلم
-                {b.status === "pending" && b.created_by_user_id === user?.id && <div className="text-xs text-amber-800">این دسته را خودتان ساخته‌اید؛ ثبت پرداخت باید توسط همکار مالی دیگری انجام شود.</div>}
-                <div className="text-xs text-neutral-600">ناخالص {formatPrice(b.gross_minor)} · کارمزد {formatPrice(b.commission_minor)} · ارسال {formatPrice(b.shipping_charge_minor)} · <b>خالص پرداختی {formatPrice(b.net_minor)}</b></div></div>
+        </OpsSection>
+        <OpsSection id="batches" icon={Banknote} title="دسته‌های تسویه" aria-label="دسته‌های تسویه">
+          {!batches.length ? <EmptyState>دسته‌ای ثبت نشده است.</EmptyState> : (
+            <ul className="divide-y divide-line">{batches.map((b) => <li key={b.id} className="grid gap-2 py-3 text-sm md:grid-cols-[1fr_auto] md:items-center">
+              <div><b className="text-neutral-900">دسته {toPersianNum(b.id)}</b> <Chip tone={b.status === "completed" ? "mint" : b.status === "cancelled" ? "danger" : "honey"}>{b.status === "pending" && b.created_by_user_id ? "در انتظار تأیید نفر دوم" : (BATCH_FA[b.status] ?? b.status)}</Chip> · {toPersianNum(b.items_count)} قلم
+                {b.status === "pending" && b.created_by_user_id === user?.id && <div className="text-xs text-[#8A6516]">این دسته را خودتان ساخته‌اید؛ ثبت پرداخت باید توسط همکار مالی دیگری انجام شود.</div>}
+                <div className="mt-1 text-xs text-neutral-600">ناخالص {formatPrice(b.gross_minor)} · کارمزد {formatPrice(b.commission_minor)} · ارسال {formatPrice(b.shipping_charge_minor)} · <b className="text-neutral-900">خالص پرداختی {formatPrice(b.net_minor)}</b></div></div>
               {b.status === "pending" && <div className="flex flex-wrap gap-2">
-                <input aria-label={`شماره پیگیری بانکی دسته ${b.id}`} placeholder="شماره پیگیری انتقال بانکی" value={refs[b.id] ?? ""} onChange={(e) => setRefs((r) => ({ ...r, [b.id]: e.target.value }))} className="h-10 min-w-0 flex-1 rounded-xl border px-3" />
-                <button type="button" disabled={busy || (!!b.created_by_user_id && b.created_by_user_id === user?.id)} onClick={() => complete(b)} className="h-10 rounded-xl border border-brand-navy px-3 text-xs font-bold text-brand-navy">ثبت پرداخت</button>
+                <input aria-label={`شماره پیگیری بانکی دسته ${b.id}`} placeholder="شماره پیگیری انتقال بانکی" value={refs[b.id] ?? ""} onChange={(e) => setRefs((r) => ({ ...r, [b.id]: e.target.value }))} className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-white px-3" />
+                <OpsButton disabled={busy || (!!b.created_by_user_id && b.created_by_user_id === user?.id)} onClick={() => complete(b)}>ثبت پرداخت</OpsButton>
               </div>}
             </li>)}</ul>)}
-        </section></>}
-    </main>
+        </OpsSection></>}
+      <Soon title="صورتحساب الکترونیک مودیان برای هر تسویه" text="ارسال خودکار صورتحساب تسویه به سامانهٔ مودیان از این صفحه هنوز API ندارد؛ وضعیت صورتحساب‌ها در «صورتحساب مودیان» دیده می‌شود." />
+    </div>
   );
 }

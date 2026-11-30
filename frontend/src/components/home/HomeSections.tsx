@@ -1,78 +1,79 @@
 "use client";
 
-// Homepage — «مگامارکت» (Stitch screens 65 desktop / 66 mobile, approved by the owner on 2026-11-19).
-// Journey 2026-11-30 (owner instruction, docs/design/journey/REPORT.md): this page is for personal buyers only —
-// guests, customers, staff and also purchasing members (whose organizational work lives in /org). No bulk/organizational
-// copy or blocks here; exactly one pack entry (the «پک‌ها» section with one «پک خودت را بساز» CTA → /pack-builder).
-// Every product, category, pack, shop, brand, count, photo and price comes from the live API. Prices follow the existing
-// rule: a verified seller price, otherwise «قیمت پس از استعلام». Sections without real data are hidden, never faked:
-// there is no deal end time (so no countdown), no sales ranking (so «منتخب» rather than «پرفروش») and no club statistics
-// for guests. The page is the same in every shopping mode; only the active cart (and the top strip) differs.
+// Homepage — «مگامارکت» rebuilt 2026-11-30 to marketplace standard (Stitch 65 desktop / 66 mobile; owner instruction
+// 2026-11-30 + D-2026-11-29-2). Layout follows common Iranian-marketplace conventions: hero slider with side cards,
+// round category row, a «پیشنهادهای امروز» rail, ONE packs section, one product rail per large category, brands,
+// booths and the 60Club band. Nothing is copied from any other store.
+// Journey rules (docs/design/journey/REPORT.md) still hold: personal shopping only — no bulk/organizational copy;
+// exactly one pack entry (the «پک‌ها» section with one «پک خودت را بساز» CTA → /pack-builder).
+// Data: the server component (app/page.tsx → lib/server-home.ts) fetches everything WITHOUT a session, so prices are
+// always the public personal ones; if a part is missing the same public endpoints are fetched here, also without a
+// token. Sections without real data are hidden: there is no discount data (no discount badges, no countdown), no
+// sales ranking (no «پرفروش»), no ratings/reviews on rails and no club statistics for guests.
 
 import type { PageContent } from "@/lib/content-types";
-import { apiRequest, cart as cartApi, ApiError, catalog, categories as categoriesApi } from "@/lib/api";
+import { apiRequest, normalizeProduct } from "@/lib/api";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
 import { ArrowLeft, BadgeCheck, Boxes, Building2, ChevronLeft, ChevronRight, Coins, LayoutGrid,
-  Package, PackageCheck, Plus, ShieldCheck, ShoppingCart, Sparkles, Store, Truck, Undo2, Users, Zap } from "lucide-react";
+  Package, Sparkles, Store, Users, Zap } from "lucide-react";
 import { useGoodImages } from "@/lib/imageQuality";
-import { storefront, type PackDetail } from "@/lib/storefront";
-import { shops as shopsApi, type Shop } from "@/lib/shops";
+import type { PackDetail, TaxNode } from "@/lib/storefront";
+import type { Shop } from "@/lib/shops";
 import type { Category, Product } from "@/lib/types";
 import { cn, formatPrice, toPersianNum } from "@/lib/utils";
 import { loadPackDetails, packImages } from "@/components/packs/PackCard";
 import { useAuth } from "@/lib/auth-context";
 import { setShoppingMode, useModeAccess, useShoppingMode, type ModeAccess, type ShoppingMode } from "@/lib/shopping-mode";
+import { HomeProductCard, ProductImg } from "./HomeProductCard";
+import { RAIL_CATEGORIES, flatCategories } from "./homeConfig";
 
-const WRAP = "mx-auto flex w-full max-w-[1360px] flex-col gap-6 px-4 py-4 md:gap-8 md:px-10 md:py-6";
-const CARD = "rounded-lg bg-white shadow-[0_1px_6px_rgba(17,24,39,0.05)]";
+export type Brand = { name: string; product_count: number; image_url: string | null };
+export type HomeInitial = {
+  cats: Category[] | null; pool: Product[] | null; buyable: Product[] | null; catProducts: Record<string, Product[]> | null;
+  packs: PackDetail[] | null; brands: Brand[] | null; shops: Shop[] | null; content: PageContent | null;
+};
+const EMPTY: HomeInitial = { cats: null, pool: null, buyable: null, catProducts: null, packs: null, brands: null, shops: null, content: null };
+
+const WRAP = "mx-auto flex w-full max-w-[1360px] flex-col gap-5 px-3 py-3 md:gap-8 md:px-10 md:py-6";
+const CARD = "rounded-xl bg-white ring-1 ring-[#E9EDF2]";
 const BTN = "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-bold transition";
 const PRIMARY = `${BTN} bg-honey text-mm-deep hover:bg-honey-hover`;
 const SECONDARY = `${BTN} border border-mm-navy/25 bg-white text-mm-navy hover:border-mm-navy`;
-const PASTEL = ["#E8F1FB", "#FFF6DC", "#FDECEF", "#EFEBFA", "#E6F4EC", "#FDEFE3"];
 const hasImage = (p: Product) => !!p.image_url && !p.image_url.includes("picsum.photos");
 const retail = (p: Product) => !p.org_only && (p.allowed_channels ?? ["retail"]).includes("retail");
-const priceText = (p: Product) => (p.purchasable && p.price_minor ? `${p.price_from ? "از " : ""}${formatPrice(p.price_minor)}` : "قیمت پس از استعلام");
-const quoteHref = (p: Product) => `/requests/new?slug=${encodeURIComponent(p.slug)}&quantity=1`;
+const retailPack = (p: PackDetail) => !p.allowed_channels?.length || p.allowed_channels.includes("retail");
 
-// ── Live catalog, fetched once per page view ───────────────────────────────
-let poolRequest: Promise<Product[]> | null = null;
-let catsRequest: Promise<Category[]> | null = null;
-function useCatalog() {
-  const [pool, setPool] = useState<Product[] | null>(null);
-  const [cats, setCats] = useState<Category[] | null>(null);
-  useEffect(() => {
-    let off = false;
-    poolRequest ??= (async () => {
-      const first = await catalog.list({ page: 1, page_size: 48, group: "family", sort: "relevance" });
-      const pages = Math.min(4, Math.ceil((first.total ?? first.items.length) / 48));
-      const rest = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, (_, i) => catalog.list({ page: i + 2, page_size: 48, group: "family", sort: "relevance" }).then((r) => r.items).catch(() => [])));
-      return [...first.items, ...rest.flat()];
-    })().catch(() => { poolRequest = null; return []; });
-    catsRequest ??= categoriesApi.list().then((c) => c.filter((x) => x.product_count > 0)).catch(() => { catsRequest = null; return []; });
-    poolRequest.then((p) => !off && setPool(p));
-    catsRequest.then((c) => !off && setCats(c));
-    return () => { off = true; };
-  }, []);
-  return { pool, cats };
+// ── Client fallback: the same public endpoints, never with a session token (personal prices only) ──
+async function pub<T>(path: string): Promise<T> {
+  const r = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? ""}/api/v1${path}`);
+  if (!r.ok) throw new Error(String(r.status));
+  return r.json() as Promise<T>;
 }
+type Rows = { items: Parameters<typeof normalizeProduct>[0][] };
+const pubList = (qs: string) => pub<Rows>("/storefront/products?group=family&sort=relevance&" + qs).then((r) => r.items.map(normalizeProduct));
 
-/** A few real products from each of the largest categories (the relevance pool alone is dominated by one brand). */
-const catLists = new Map<string, Promise<Product[]>>();
-function useCategoryProducts(cats: Category[] | null, n = 8): Product[] | null {
-  const [items, setItems] = useState<Product[] | null>(null);
-  const slugs = useMemo(() => (cats ? cats.slice().sort((a, b) => b.product_count - a.product_count).slice(0, n).map((c) => c.slug) : null), [cats, n]);
+function useHomeData(initial: HomeInitial, preview: boolean): HomeInitial {
+  const [d, setD] = useState<HomeInitial>(initial);
   useEffect(() => {
-    if (!slugs) return;
     let off = false;
-    Promise.all(slugs.map((slug) => {
-      if (!catLists.has(slug)) catLists.set(slug, catalog.list({ category: slug, page: 1, page_size: 24, group: "family", sort: "relevance" }).then((r) => r.items).catch(() => { catLists.delete(slug); return []; }));
-      return catLists.get(slug)!;
-    })).then((lists) => !off && setItems(lists.flat()));
+    const set = (patch: Partial<HomeInitial>) => !off && setD((x) => ({ ...x, ...patch }));
+    if (!initial.pool) pubList("page=1&page_size=48").then((pool) => set({ pool })).catch(() => set({ pool: [] }));
+    if (!initial.buyable) pubList("page=1&page_size=36&availability=purchasable").then((buyable) => set({ buyable })).catch(() => set({ buyable: [] }));
+    const catsP = initial.cats ? Promise.resolve(initial.cats) : pub<{ items: TaxNode[] }>("/storefront/taxonomy").then((r) => flatCategories(r.items)).catch(() => [] as Category[]);
+    if (!initial.cats) catsP.then((cats) => set({ cats }));
+    if (!initial.catProducts) catsP.then(async (cats) => {
+      const top = cats.slice().sort((a, b) => b.product_count - a.product_count).slice(0, RAIL_CATEGORIES);
+      const lists = await Promise.all(top.map((c) => pubList("page=1&page_size=24&category=" + encodeURIComponent(c.slug)).catch(() => [] as Product[])));
+      set({ catProducts: Object.fromEntries(top.map((c, i) => [c.slug, lists[i]])) });
+    });
+    if (!initial.packs) loadPackDetails().then((packs) => set({ packs })).catch(() => set({ packs: [] }));
+    if (!initial.brands) pub<{ items: Brand[] }>("/storefront/brands").then((r) => set({ brands: r.items })).catch(() => set({ brands: [] }));
+    if (!initial.shops) pub<{ items: Shop[] }>("/shops").then((r) => set({ shops: r.items })).catch(() => set({ shops: [] }));
+    if (!initial.content && !preview) apiRequest<{ content: PageContent }>("/content/pages/homepage").then((r) => Array.isArray(r.content?.blocks) && set({ content: r.content })).catch(() => {});
     return () => { off = true; };
-  }, [slugs]);
-  return items;
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return d;
 }
 
 const family = (name: string) => name.replace(/[0-9۰-۹]+/g, " ").replace(/(کیلویی|گرمی|گرم|کیلو|عددی|بسته|شماره|لیتری|اینچ)/g, " ").split(/\s+/).filter(Boolean).slice(0, 2).join(" ");
@@ -92,66 +93,75 @@ function diversify(list: Product[], limit: number, skip?: Set<number>): Product[
   for (let r = 0; out.length < limit && lists.some((l) => l.length > r); r++) for (const l of lists) if (l[r] && out.length < limit) out.push(l[r]);
   return out;
 }
-
-function Img({ src, alt = "", className = "" }: { src: string | null | undefined; alt?: string; className?: string }) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return src ? <img src={src} alt={alt} loading="lazy" className={cn("h-full w-full object-contain mix-blend-multiply", className)} /> : <span className="block h-full w-full animate-pulse rounded-lg bg-black/5" />;
-}
-function Title({ icon: Icon, title, sub, href, more = "مشاهده‌ی همه", dark = false }: { icon?: typeof Zap; title: string; sub?: string; href?: string; more?: string; dark?: boolean }) {
-  return <div className="mb-4 flex items-center justify-between gap-3">
-    <div className="flex min-w-0 items-center gap-3">
-      {Icon && <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-lg", dark ? "bg-white/15 text-honey" : "bg-mm-blue text-white")}><Icon className="h-5 w-5" /></span>}
-      <div className="min-w-0"><h2 className={cn("text-lg font-black md:text-[22px]", dark ? "text-white" : "text-mm-text")}>{title}</h2>
-        {sub && <p className={cn("mt-0.5 text-sm", dark ? "text-white/75" : "text-mm-muted")}>{sub}</p>}</div>
-    </div>
-    {href && <Link href={href} className={cn("inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-bold", dark ? "text-honey" : "text-mm-blue")}>{more}<ArrowLeft className="h-4 w-4" /></Link>}
-  </div>;
+/** Unique products by family/photo, in the given order (rails of one category). */
+function dedupe(list: Product[], limit: number, skip?: Set<number>): Product[] {
+  const seen = new Set<string>(), out: Product[] = [];
+  for (const p of list) {
+    if (out.length >= limit) break;
+    if (skip?.has(p.id)) continue;
+    const f = family(p.name);
+    if (seen.has(f) || seen.has(p.image_url ?? "")) continue;
+    seen.add(f); if (p.image_url) seen.add(p.image_url);
+    out.push(p);
+  }
+  return out;
 }
 
-// ── Add to cart (real cart API; guests are sent to login and come back) ──
-function AddToCart({ p, label = "افزودن به سبد", className }: { p: Product; label?: string; className?: string }) {
-  const { token } = useAuth();
-  const router = useRouter(), path = usePathname();
-  const [state, setState] = useState<"idle" | "busy" | "done" | string>("idle");
-  if ((p.variant_count ?? 1) > 1) return <Link href={`/products/${p.slug}`} className={cn(PRIMARY, className)}>انتخاب مدل</Link>;
-  const add = async () => {
-    if (!token) { router.push(`/login?next=${encodeURIComponent(path || "/")}`); return; }
-    setState("busy");
-    try { await cartApi.add(token, p.id, 1); setState("done"); setTimeout(() => setState("idle"), 2000); }
-    catch (e) { setState(e instanceof ApiError ? e.message : "افزودن ناموفق بود"); setTimeout(() => setState("idle"), 3500); }
-  };
-  const msg = state === "done" ? "به سبد اضافه شد" : state === "busy" ? "در حال افزودن…" : state === "idle" ? label : state;
-  return <button type="button" onClick={add} disabled={state === "busy"} aria-live="polite" className={cn(PRIMARY, state !== "idle" && state !== "busy" && state !== "done" && "bg-danger-50 text-danger-700", className)}>
-    {state === "idle" && <ShoppingCart className="h-4 w-4" />}<span className="line-clamp-1">{msg}</span></button>;
+function SectionHead({ icon: Icon, title, sub, href, more = "مشاهده‌ی همه", id, dark = false }: { icon?: typeof Zap; title: string; sub?: string; href?: string; more?: string; id?: string; dark?: boolean }) {
+  return (
+    <div className="mb-3 flex items-end justify-between gap-3 md:mb-4">
+      <div className="flex min-w-0 items-center gap-2.5">
+        {Icon && <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg md:h-10 md:w-10", dark ? "bg-white/15 text-honey" : "bg-mm-blue text-white")}><Icon className="h-5 w-5" aria-hidden /></span>}
+        <div className="min-w-0">
+          <h2 id={id} className={cn("text-base font-black md:text-xl", dark ? "text-white" : "text-mm-text")}>{title}</h2>
+          {sub && <p className={cn("mt-0.5 line-clamp-1 text-xs md:text-sm", dark ? "text-white/75" : "text-mm-muted")}>{sub}</p>}
+        </div>
+      </div>
+      {href && <Link href={href} className={cn("inline-flex min-h-11 shrink-0 items-center gap-1 text-[13px] font-bold md:text-sm", dark ? "text-honey" : "text-mm-blue")}>{more}<ArrowLeft className="h-4 w-4" aria-hidden /></Link>}
+    </div>);
 }
 
-// ── Mode context strip: what the selected mode offers, or how to get access ──
+/** Horizontal product rail with scroll buttons on desktop and native swipe on mobile. */
+function Rail({ items, more, label }: { items: Product[]; more?: { href: string; text: string }; label: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const scroll = (dir: 1 | -1) => ref.current?.scrollBy({ left: dir * -ref.current.clientWidth * 0.8, behavior: "smooth" });
+  return (
+    <div className="relative">
+      <div ref={ref} role="list" aria-label={label} className="-mx-1 flex snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-smooth px-1 pb-1 [scrollbar-width:none] md:gap-3 [&::-webkit-scrollbar]:hidden">
+        {items.map((p) => <div role="listitem" key={p.id} className="w-[44vw] max-w-[200px] shrink-0 snap-start sm:w-[190px] lg:w-[200px]"><HomeProductCard p={p} /></div>)}
+        {more && <div role="listitem" className="w-[36vw] max-w-[160px] shrink-0 snap-start sm:w-[160px]">
+          <Link href={more.href} className="flex h-full min-h-[200px] flex-col items-center justify-center gap-3 rounded-lg bg-white text-center text-sm font-bold text-mm-blue ring-1 ring-[#E9EDF2] hover:ring-mm-blue">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-mm-blue"><ArrowLeft className="h-5 w-5" aria-hidden /></span>{more.text}</Link></div>}
+      </div>
+      <button type="button" onClick={() => scroll(-1)} aria-label="کالاهای قبلی" className="absolute -right-4 top-1/3 hidden h-11 w-11 items-center justify-center rounded-full bg-white text-mm-navy shadow-md ring-1 ring-[#E9EDF2] hover:text-mm-blue lg:flex"><ChevronRight className="h-5 w-5" /></button>
+      <button type="button" onClick={() => scroll(1)} aria-label="کالاهای بعدی" className="absolute -left-4 top-1/3 hidden h-11 w-11 items-center justify-center rounded-full bg-white text-mm-navy shadow-md ring-1 ring-[#E9EDF2] hover:text-mm-blue lg:flex"><ChevronLeft className="h-5 w-5" /></button>
+    </div>);
+}
+
+// ── Mode context strip ──
 function ModeStrip({ mode, access }: { mode: ShoppingMode; access: ModeAccess }) {
-  // D-2026-11-29-2: mode is "personal" unless the server grants staff/org (useShoppingMode), so the branches
-  // below only run for entitled members; visitors never see a bulk/organizational hint here.
+  // D-2026-11-29-2: mode is "personal" unless the server grants staff/org (useShoppingMode is fail-closed).
   if (mode === "personal") return (
-    <section className="flex flex-col gap-3 rounded-lg bg-gradient-to-l from-mm-blue to-mm-navy px-4 py-3 text-white md:flex-row md:items-center md:justify-between md:px-6" aria-label="خرید شخصی">
-      <div className="flex items-center gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/15"><BadgeCheck className="h-5 w-5 text-honey" /></span>
-        <p className="text-sm leading-6 md:text-[15px]"><b className="font-black">خرید مستقیم برای همه</b> <span className="text-white/80">— بدون نیاز به کد یا دعوت‌نامه؛ با قیمت تأییدشده‌ی فروشنده بخرید.</span></p></div>
-      <a href="#today" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-white px-4 text-sm font-bold text-mm-blue">پیشنهادهای امروز</a>
+    <section className="flex items-center gap-3 rounded-xl bg-gradient-to-l from-mm-blue to-mm-navy px-3 py-2.5 text-white md:px-5" aria-label="خرید شخصی">
+      <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15 sm:flex"><BadgeCheck className="h-5 w-5 text-honey" aria-hidden /></span>
+      <p className="min-w-0 flex-1 text-[13px] leading-6 md:text-sm"><b className="font-black">خرید مستقیم برای همه</b> <span className="hidden text-white/80 sm:inline">— بدون نیاز به کد یا دعوت‌نامه؛ با قیمت تأییدشده‌ی فروشنده بخرید.</span></p>
+      <a href="#today" className="hidden min-h-11 shrink-0 items-center rounded-lg bg-white px-4 text-sm font-bold text-mm-blue md:inline-flex">پیشنهادهای امروز</a>
     </section>);
-  // Entitled members only (useShoppingMode is fail-closed). The strip just says which cart is active; staff benefits
-  // and organizational work each have ONE entry in the header (/benefits, /org), not here.
   const staff = mode === "staff";
   const title = staff ? "خرید پرسنل" : "حالت خرید سازمانی فعال است";
   const body: React.ReactNode = access.loading ? "در حال بررسی دسترسی شما…" : staff
     ? <>{access.orgName ? `پرسنل ${access.orgName}؛ ` : ""}{access.openPrograms ? `${toPersianNum(access.openPrograms)} برنامه‌ی مزایای باز دارید.` : "برنامه‌ی مزایای باز ندارید؛ خرید عادی هم ممکن است."}</>
     : <>کالاهایی که این‌جا به سبد می‌افزایید در سبد سازمانی ثبت می‌شوند؛ کارهای سازمان در پنل سازمان انجام می‌شود.</>;
   return (
-    <section className="flex flex-col gap-3 rounded-lg border border-honey/50 bg-honey-tint px-4 py-3 md:flex-row md:items-center md:justify-between md:px-6" aria-live="polite" aria-label={title}>
+    <section className="flex flex-col gap-3 rounded-xl border border-honey/50 bg-honey-tint px-4 py-3 md:flex-row md:items-center md:justify-between md:px-6" aria-live="polite" aria-label={title}>
       <div className="flex items-center gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-mm-navy text-honey">{staff ? <Users className="h-5 w-5" /> : <Building2 className="h-5 w-5" />}</span>
         <p className="text-sm leading-6 text-mm-text md:text-[15px]"><b className="font-black">{title}:</b> {body}</p></div>
-      {!access.loading && <div className="flex flex-wrap gap-2"><button type="button" onClick={() => setShoppingMode("personal")} className={SECONDARY}>بازگشت به خرید شخصی</button></div>}
+      {!access.loading && <button type="button" onClick={() => setShoppingMode("personal")} className={SECONDARY}>بازگشت به خرید شخصی</button>}
     </section>);
 }
 
-// ── Hero slider (admin-editable first slide + the largest real categories with their own photo) ──
-type Slide = { key: string; tag: string; title: string; body: string; href: string; cta: string; img?: string };
+// ── Hero slider: admin hero/banner blocks + the largest real categories with their own photo ──
+type Slide = { key: string; tag: string; title: string; body: string; href: string; cta: string; img?: string; banner?: boolean };
 function Hero({ slides, side }: { slides: Slide[]; side: React.ReactNode }) {
   const [i, setI] = useState(0);
   const paused = useRef(false);
@@ -162,319 +172,259 @@ function Hero({ slides, side }: { slides: Slide[]; side: React.ReactNode }) {
   }, [slides.length]);
   const s = slides[Math.min(i, slides.length - 1)];
   return (
-    <section className="grid gap-4 lg:grid-cols-12 lg:gap-6" aria-roledescription="carousel" aria-label="پیشنهادهای ویژه">
-      <div className="relative flex min-h-[300px] overflow-hidden rounded-lg bg-mm-deep text-white lg:col-span-8 lg:min-h-[420px]"
+    <section className="grid gap-3 lg:grid-cols-12 lg:gap-5" aria-roledescription="carousel" aria-label="پیشنهادهای ویژه">
+      <div className="relative flex min-h-[230px] overflow-hidden rounded-xl bg-mm-deep text-white md:min-h-[320px] lg:col-span-8 lg:min-h-[380px]"
         onMouseEnter={() => (paused.current = true)} onMouseLeave={() => (paused.current = false)}>
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_80%,rgba(3,78,162,0.55),transparent_55%)]" aria-hidden />
-        <div className="relative z-10 flex w-full flex-col justify-between gap-5 p-5 md:flex-row md:items-center md:p-10">
-          <div className="max-w-lg space-y-3 md:space-y-4" key={s.key}>
-            <span className="inline-flex items-center gap-2 rounded-full bg-honey px-3 py-1 text-[13px] font-bold text-mm-deep"><Zap className="h-3.5 w-3.5" />{s.tag}</span>
-            <h1 className="whitespace-pre-line text-[24px] font-black leading-[1.55] md:text-[36px]">{s.title}</h1>
-            <p className="text-[15px] leading-7 text-white/80 md:text-base">{s.body}</p>
-            <div className="flex flex-wrap gap-2 pt-1">
-              <Link href={s.href} className={cn(PRIMARY, "px-6")}>{s.cta}<ArrowLeft className="h-4 w-4" /></Link>
+        {s.banner && s.img ? <Link href={s.href} className="absolute inset-0" aria-label={s.title}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={s.img} alt={s.title} className="h-full w-full object-cover" /></Link> : <>
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_80%,rgba(3,78,162,0.6),transparent_55%),radial-gradient(circle_at_90%_10%,rgba(233,185,73,0.18),transparent_40%)]" aria-hidden />
+          <div className="relative z-10 flex w-full items-center justify-between gap-4 p-5 pb-14 md:p-10" key={s.key}>
+            <div className="max-w-lg space-y-2.5 md:space-y-4">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-honey px-3 py-1 text-xs font-bold text-mm-deep md:text-[13px]"><Zap className="h-3.5 w-3.5" aria-hidden />{s.tag}</span>
+              <p className="whitespace-pre-line text-[21px] font-black leading-[1.6] md:text-[34px]">{s.title}</p>
+              <p className="line-clamp-2 text-sm leading-7 text-white/80 md:text-base">{s.body}</p>
+              <Link href={s.href} className={cn(PRIMARY, "px-6")}>{s.cta}<ArrowLeft className="h-4 w-4" aria-hidden /></Link>
             </div>
-          </div>
-          {s.img && <span className="mx-auto block h-40 w-40 shrink-0 rounded-lg bg-white p-3 md:h-64 md:w-64"><Img src={s.img} alt="" /></span>}
-        </div>
-        {slides.length > 1 && <div className="absolute bottom-3 left-4 z-10 flex items-center gap-1.5">
-          <button type="button" aria-label="اسلاید قبلی" onClick={() => setI((x) => (x - 1 + slides.length) % slides.length)} className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ChevronRight className="h-5 w-5" /></button>
-          {slides.map((x, n) => <button key={x.key} type="button" aria-label={`اسلاید ${toPersianNum(n + 1)}`} aria-current={n === i} onClick={() => setI(n)} className="flex h-11 w-6 items-center justify-center"><span className={cn("h-2 rounded-full transition-all", n === i ? "w-5 bg-honey" : "w-2 bg-white/40")} /></button>)}
-          <button type="button" aria-label="اسلاید بعدی" onClick={() => setI((x) => (x + 1) % slides.length)} className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ChevronLeft className="h-5 w-5" /></button>
+            {s.img && <span className="hidden h-44 w-44 shrink-0 rounded-2xl bg-white p-3 sm:block md:h-64 md:w-64"><ProductImg src={s.img} alt="" /></span>}
+          </div></>}
+        {slides.length > 1 && <div className="absolute bottom-2 left-3 z-10 flex items-center gap-1">
+          <button type="button" aria-label="اسلاید قبلی" onClick={() => setI((x) => (x - 1 + slides.length) % slides.length)} className="flex h-11 w-11 items-center justify-center rounded-full bg-black/20 hover:bg-black/30"><ChevronRight className="h-5 w-5" /></button>
+          {slides.map((x, n) => <button key={x.key} type="button" aria-label={`اسلاید ${toPersianNum(n + 1)}`} aria-current={n === i} onClick={() => setI(n)} className="flex h-11 w-5 items-center justify-center"><span className={cn("h-2 rounded-full transition-all", n === i ? "w-5 bg-honey" : "w-2 bg-white/50")} /></button>)}
+          <button type="button" aria-label="اسلاید بعدی" onClick={() => setI((x) => (x + 1) % slides.length)} className="flex h-11 w-11 items-center justify-center rounded-full bg-black/20 hover:bg-black/30"><ChevronLeft className="h-5 w-5" /></button>
         </div>}
       </div>
-      <div className="grid gap-4 lg:col-span-4">{side}</div>
+      <div className="grid grid-cols-2 gap-3 lg:col-span-4 lg:grid-cols-1 lg:gap-5">{side}</div>
     </section>);
 }
 function SideCard({ href, icon: Icon, tag, title, body, cta, tone }: { href: string; icon: typeof Zap; tag: string; title: string; body: string; cta: string; tone: "mint" | "honey" }) {
-  return <Link href={href} className={cn("group flex flex-col justify-between gap-3 rounded-lg p-5 shadow-[0_1px_6px_rgba(17,24,39,0.05)] transition hover:-translate-y-0.5", tone === "mint" ? "bg-mm-mint" : "bg-honey-tint")}>
-    <span className="flex items-start justify-between"><span className="flex h-11 w-11 items-center justify-center rounded-lg bg-mm-navy text-white"><Icon className="h-5 w-5" /></span>
-      <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-mm-navy">{tag}</span></span>
-    <span><b className="block text-lg font-black text-mm-text">{title}</b><span className="mt-1 block text-sm leading-6 text-mm-muted">{body}</span></span>
-    <span className="inline-flex items-center gap-1 text-sm font-bold text-mm-blue">{cta}<ArrowLeft className="h-4 w-4 transition group-hover:-translate-x-0.5" /></span>
+  return <Link href={href} className={cn("group flex flex-col justify-between gap-2 rounded-xl p-4 ring-1 ring-black/[0.04] transition hover:-translate-y-0.5 hover:shadow-md md:gap-3 md:p-5", tone === "mint" ? "bg-mm-mint" : "bg-honey-tint")}>
+    <span className="flex items-start justify-between gap-2"><span className="flex h-10 w-10 items-center justify-center rounded-lg bg-mm-navy text-white md:h-11 md:w-11"><Icon className="h-5 w-5" aria-hidden /></span>
+      <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-mm-navy md:text-xs">{tag}</span></span>
+    <span><b className="block text-[15px] font-black text-mm-text md:text-lg">{title}</b><span className="mt-1 line-clamp-2 block text-xs leading-6 text-mm-muted md:text-sm">{body}</span></span>
+    <span className="inline-flex items-center gap-1 text-[13px] font-bold text-mm-blue md:text-sm">{cta}<ArrowLeft className="h-4 w-4 transition group-hover:-translate-x-0.5" aria-hidden /></span>
   </Link>;
 }
 
-// ── Daily categories (pastel cards, real photo + real count) ───────────────
+// ── Round category row (real categories with products; photo = a real product of that category) ──
 type CatPick = { cat: Category; img?: string };
 function Categories({ picks }: { picks: CatPick[] | null }) {
   if (picks && !picks.length) return null;
   return (
-    <section aria-labelledby="home-cats">
-      <div className="mb-4 flex items-center justify-between gap-3"><div><h2 id="home-cats" className="text-lg font-black text-mm-text md:text-[22px]">دسته‌بندی‌های خرید روزانه</h2>
-        <p className="mt-0.5 text-sm text-mm-muted">انتخاب سریع از دسته‌های دارای کالا</p></div>
-        <Link href="/category" className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-mm-blue">همه‌ی دسته‌ها<ArrowLeft className="h-4 w-4" /></Link></div>
-      <div className="grid grid-cols-3 gap-3 md:grid-cols-4 lg:grid-cols-8 lg:gap-4">
-        {(picks ?? Array.from({ length: 8 }, () => null)).slice(0, 8).map((c, i) => c ? (
-          <Link key={c.cat.slug} href={`/category/${c.cat.slug}`} className="group flex flex-col items-center gap-2 rounded-lg p-3 text-center transition hover:-translate-y-0.5 hover:shadow-md" style={{ background: PASTEL[i % PASTEL.length] }}>
-            <span className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-white p-2 md:h-20 md:w-20">{c.img ? <Img src={c.img} alt="" /> : <LayoutGrid className="h-7 w-7 text-mm-blue" strokeWidth={1.6} />}</span>
-            <b className="line-clamp-2 text-sm leading-6 text-mm-text">{c.cat.name}</b>
-            <span className="text-xs text-mm-muted">{toPersianNum(c.cat.product_count)} کالا</span>
-          </Link>) : <span key={i} className="h-36 animate-pulse rounded-lg bg-black/5" />)}
+    <section aria-labelledby="home-cats" className={cn(CARD, "p-3 md:p-5")}>
+      <SectionHead id="home-cats" title="خرید بر اساس دسته‌بندی" sub="دسته‌هایی که کالای واقعی دارند" href="/category" more="همه‌ی دسته‌ها" />
+      <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none] md:grid md:grid-cols-6 md:gap-3 lg:grid-cols-12 [&::-webkit-scrollbar]:hidden">
+        {(picks ?? Array.from({ length: 12 }, () => null)).slice(0, 12).map((c, i) => c ? (
+          <Link key={c.cat.slug} href={`/category/${c.cat.slug}`} className="group flex w-[84px] shrink-0 flex-col items-center gap-2 rounded-lg p-1.5 text-center md:w-auto">
+            <span className="flex h-[68px] w-[68px] items-center justify-center overflow-hidden rounded-full bg-[#F1F4F8] p-2.5 ring-1 ring-[#E9EDF2] transition group-hover:ring-2 group-hover:ring-mm-blue md:h-20 md:w-20">
+              {c.img ? <ProductImg src={c.img} alt="" /> : <LayoutGrid className="h-7 w-7 text-mm-blue" strokeWidth={1.6} aria-hidden />}</span>
+            <b className="line-clamp-2 text-xs font-bold leading-5 text-mm-text group-hover:text-mm-blue md:text-[13px]">{c.cat.name}</b>
+          </Link>) : <span key={i} className="flex w-[84px] shrink-0 flex-col items-center gap-2 md:w-auto"><span className="h-[68px] w-[68px] animate-pulse rounded-full bg-black/5 md:h-20 md:w-20" /><span className="h-3 w-14 animate-pulse rounded bg-black/5" /></span>)}
       </div>
     </section>);
 }
 
-// ── Daily offers: real products with a verified seller price (personal shopping only) ──
+// ── «پیشنهادهای امروز»: real products with a verified seller price, on a highlighted band ──
 function Today({ items }: { items: Product[] | null }) {
   if (items && !items.length) return null;
   return (
-    <section id="today" className="scroll-mt-40 rounded-lg bg-mm-deep p-4 md:p-6" aria-label="پیشنهادهای امروز">
-      <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-lg bg-white/15"><Zap className="h-6 w-6 text-honey" /></span>
-          <div><h2 className="text-lg font-black text-white md:text-[22px]">پیشنهادهای امروز</h2>
-            <p className="mt-0.5 text-sm text-white/80">کالاهای موجود با قیمت تأییدشده‌ی فروشنده</p></div></div>
-        <Link href="/category" className="inline-flex min-h-11 items-center gap-1 self-start rounded-lg bg-white/15 px-4 text-sm font-bold text-white hover:bg-white/25 md:self-auto">مشاهده‌ی همه<ArrowLeft className="h-4 w-4" /></Link>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
-        {(items ?? Array.from({ length: 4 }, () => null)).map((p, i) => p ? (
-          <article key={p.id} className="flex gap-3 rounded-lg bg-white p-3 lg:flex-col lg:p-4">
-            <Link href={`/products/${p.slug}`} className="relative block h-28 w-28 shrink-0 rounded-lg bg-[#F5F7FA] p-2 lg:h-48 lg:w-full">
-              <Img src={p.image_url} alt={p.name} />
-              {p.purchasable && <span className="absolute right-1.5 top-1.5 rounded-full bg-honey px-2 py-0.5 text-[11px] font-black text-mm-deep">موجود</span>}
-            </Link>
-            <div className="flex min-w-0 flex-1 flex-col">
-              <span className="line-clamp-1 text-xs text-mm-muted">{[p.brand, p.category?.name].filter(Boolean).join(" • ")}</span>
-              <Link href={`/products/${p.slug}`} className="mt-1 line-clamp-2 text-[15px] font-bold leading-6 text-mm-text">{p.name}</Link>
-              <b className="mt-2 text-base font-black tabular-nums text-mm-blue">{priceText(p)}</b>
-              <div className="mt-auto grid grid-cols-2 gap-2 pt-3">
-                {p.purchasable ? <AddToCart p={p} className="col-span-2 px-2" /> : <Link href={`/products/${p.slug}`} className={cn(PRIMARY, "col-span-2 px-2")}>مشاهده</Link>}
-              </div>
-            </div>
-          </article>) : <span key={i} className="h-40 animate-pulse rounded-lg bg-white/20 lg:h-[380px]" />)}
-      </div>
+    <section id="today" className="scroll-mt-40 overflow-hidden rounded-xl bg-gradient-to-l from-mm-blue via-mm-navy to-mm-deep p-3 md:p-5" aria-labelledby="home-today">
+      <SectionHead id="home-today" icon={Zap} dark title="پیشنهادهای امروز" sub="کالاهای موجود با قیمت تأییدشده‌ی فروشنده" href="/search?availability=purchasable" more="مشاهده‌ی همه" />
+      {items ? <Rail items={items} label="پیشنهادهای امروز" more={{ href: "/search?availability=purchasable", text: "همه‌ی کالاهای قابل خرید" }} />
+        : <div className="flex gap-3 overflow-hidden">{Array.from({ length: 6 }, (_, i) => <span key={i} className="h-[330px] w-[44vw] max-w-[200px] shrink-0 animate-pulse rounded-lg bg-white/15" />)}</div>}
     </section>);
 }
 
-// ── «پک‌ها»: the homepage's ONLY pack entry — real published packs + one «پک خودت را بساز» CTA (/pack-builder).
-// The three building methods (ready / budget / manual) live inside /pack-builder. Packs whose required items are
-// organization-only are not offered here (pack.allowed_channels from the server).
-const retailPack = (p: PackDetail) => !p.allowed_channels?.length || p.allowed_channels.includes("retail");
-function Packs() {
-  const [packs, setPacks] = useState<PackDetail[] | null>(null);
-  useEffect(() => { let off = false; loadPackDetails().then((p) => !off && setPacks(p)).catch(() => !off && setPacks([])); return () => { off = true; }; }, []);
+// ── «پک‌ها»: the homepage's ONLY pack entry — real published packs + one «پک خودت را بساز» CTA ──
+function Packs({ packs }: { packs: PackDetail[] | null }) {
   const shown = useMemo(() => packs ? packs.filter((p) => p.items.length && retailPack(p)).slice(0, 3) : null, [packs]);
   const good = useGoodImages((shown ?? []).flatMap((p) => p.items.map((i) => i.image_url)));
   const used = new Set<string>();
   return (
-    <section id="packs" className="scroll-mt-40 rounded-lg bg-[#EEF2F6] p-4 md:p-6" aria-labelledby="home-packs">
-      <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between"><div>
-        <h2 id="home-packs" className="text-lg font-black text-mm-text md:text-[22px]">پک‌ها</h2>
-        <p className="mt-1 text-sm text-mm-muted">پک‌های آماده برای خانه و خانواده؛ اقلام و قیمت از کاتالوگ واقعی. پک آماده را شخصی کنید یا با بودجه‌ی خودتان بسازید.</p></div>
-        <Link href="/pack-builder" className={cn(PRIMARY, "shrink-0 self-start px-5 md:self-auto")}><Boxes className="h-4 w-4" />پک خودت را بساز</Link></div>
+    <section id="packs" className="scroll-mt-40 rounded-xl bg-[#EEF2F6] p-3 md:p-6" aria-labelledby="home-packs">
+      <div className="mb-3 flex flex-col gap-3 md:mb-4 md:flex-row md:items-center md:justify-between"><div className="flex items-center gap-2.5">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-mm-navy text-honey md:h-10 md:w-10"><Package className="h-5 w-5" aria-hidden /></span>
+        <div><h2 id="home-packs" className="text-base font-black text-mm-text md:text-xl">پک‌ها</h2>
+          <p className="mt-0.5 text-xs text-mm-muted md:text-sm">پک‌های آماده برای خانه و خانواده؛ اقلام و قیمت از کاتالوگ واقعی</p></div></div>
+        <Link href="/pack-builder" className={cn(PRIMARY, "shrink-0 self-stretch px-5 md:self-auto")}><Boxes className="h-4 w-4" aria-hidden />پک خودت را بساز</Link></div>
       {shown && !shown.length ? <p className={cn(CARD, "p-5 text-sm leading-7 text-mm-muted")}>فعلاً پک آماده‌ای منتشر نشده است؛ می‌توانید پک خودتان را از کالاهای کاتالوگ بسازید.</p> :
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-3 md:grid-cols-3 md:gap-4">
         {(shown ?? [null, null, null]).map((p, i) => {
-          if (!p) return <span key={i} className="h-96 animate-pulse rounded-lg bg-white/70" />;
+          if (!p) return <span key={i} className="h-80 animate-pulse rounded-xl bg-white/70" />;
           const pics = packImages(p, good, 3, used);
           const href = `/packs/${p.slug}`;
           const price = p.price_minor != null ? (p.availability === "quote_only" ? `برآورد ${formatPrice(p.price_minor)}` : formatPrice(p.price_minor)) : "قیمت پس از استعلام";
           return (
-            <article key={p.slug} className={cn(CARD, "flex flex-col p-4")}>
-              <Link href={href} className="relative flex h-44 items-center justify-center gap-2 overflow-hidden rounded-lg bg-[#F8F7F4] p-3 md:h-52" aria-label={p.title_fa}>
+            <article key={p.slug} className={cn(CARD, "flex flex-col p-3 md:p-4")}>
+              <Link href={href} className="relative flex h-40 items-center justify-center gap-2 overflow-hidden rounded-lg bg-[#F8F7F4] p-3 md:h-48" aria-label={p.title_fa}>
                 {good === null ? <span className="h-full w-full animate-pulse rounded-lg bg-white/70" />
                   : pics.length ? pics.map((src) => (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img key={src} src={src} alt="" loading="lazy" className="aspect-square h-full max-w-[32%] rounded-lg bg-white object-contain p-1.5" />))
                   : <Package className="h-12 w-12 text-mm-muted" strokeWidth={1.4} />}
-                <span className="absolute right-3 top-3 rounded-full bg-mm-navy px-3 py-1 text-xs font-bold text-white">{toPersianNum(p.item_count)} قلم کالا</span>
+                <span className="absolute right-2.5 top-2.5 rounded-full bg-mm-navy px-2.5 py-1 text-xs font-bold text-white">{toPersianNum(p.item_count)} قلم کالا</span>
               </Link>
               <p className="mt-3 text-xs text-mm-muted">{[p.kind_fa, p.tier_fa, p.occasion].filter(Boolean).join(" · ")}</p>
-              <h3 className="mt-1 text-lg font-black leading-8 text-mm-text"><Link href={href}>{p.title_fa}</Link></h3>
+              <h3 className="mt-1 text-base font-black leading-7 text-mm-text md:text-lg"><Link href={href}>{p.title_fa}</Link></h3>
               <p className="mt-1 line-clamp-2 text-sm leading-6 text-mm-muted">{p.purpose_fa}</p>
-              <div className="mt-3 flex items-baseline justify-between gap-2 border-t border-[#EEF0F3] pt-3"><span className="text-sm text-mm-muted">{p.min_order_qty > 1 ? `حداقل ${toPersianNum(p.min_order_qty)} پک` : "خرید تکی ممکن است"}</span>
-                <b className="text-base font-black tabular-nums text-mm-blue">{price}</b></div>
-              <Link href={href} className={cn(PRIMARY, "mt-3 px-2")}>مشاهده و خرید</Link>
+              <div className="mt-auto flex items-baseline justify-between gap-2 border-t border-[#EEF0F3] pt-3"><span className="text-xs text-mm-muted md:text-sm">{p.min_order_qty > 1 ? `حداقل ${toPersianNum(p.min_order_qty)} پک` : "خرید تکی ممکن است"}</span>
+                <b className="text-base font-black tabular-nums text-mm-text">{price}</b></div>
+              <Link href={href} className={cn(SECONDARY, "mt-3 px-2")}>مشاهده و خرید</Link>
             </article>);
         })}
       </div>}
     </section>);
 }
 
-// ── Curated picks (no sales ranking exists in the API, so they are labelled «منتخب», not «پرفروش») ──
-function Picks({ items }: { items: Product[] | null }) {
-  const [tab, setTab] = useState("");
-  const tabs = useMemo(() => {
-    if (!items) return [];
-    const m = new Map<string, { name: string; n: number }>();
-    for (const p of items) if (p.category) m.set(p.category.slug, { name: p.category.name, n: (m.get(p.category.slug)?.n ?? 0) + 1 });
-    return [...m.entries()].filter(([, v]) => v.n >= 2).sort((a, b) => b[1].n - a[1].n).slice(0, 3);
-  }, [items]);
-  if (items && items.length < 4) return null;
-  const list = (items ?? Array.from({ length: 10 }, () => null)).filter((p) => !tab || p?.category?.slug === tab).slice(0, 10);
+// ── One rail per large category ──
+function CategoryRail({ cat, items }: { cat: Category; items: Product[] }) {
+  const id = `home-rail-${cat.slug}`;
   return (
-    <section aria-labelledby="home-picks">
-      <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-lg bg-mm-blue text-white"><Sparkles className="h-5 w-5" /></span>
-          <div><h2 id="home-picks" className="text-lg font-black text-mm-text md:text-[22px]">منتخب سبد خانوار</h2><p className="mt-0.5 text-sm text-mm-muted">کالاهای دارای عکس و قیمت از دسته‌های مختلف</p></div></div>
-        {tabs.length > 1 && <div className="-mx-1 flex gap-2 overflow-x-auto px-1" role="tablist" aria-label="فیلتر دسته">
-          {[["", "همه"] as [string, string], ...tabs.map(([slug, v]) => [slug, v.name] as [string, string])].map(([slug, name]) =>
-            <button key={slug || "all"} type="button" role="tab" aria-selected={tab === slug} onClick={() => setTab(slug)} className={cn("min-h-11 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-bold transition", tab === slug ? "bg-mm-blue text-white" : "bg-[#EEF2F6] text-mm-muted hover:text-mm-text")}>{name}</button>)}
-        </div>}
-      </div>
-      <div className="grid gap-3 md:grid-cols-3 lg:grid-cols-5 lg:gap-4">
-        {list.map((p, i) => p ? (
-          <article key={p.id} className={cn(CARD, "flex items-center gap-3 p-3 md:flex-col md:items-stretch md:p-4")}>
-            <Link href={`/products/${p.slug}`} className="block h-20 w-20 shrink-0 rounded-lg bg-[#F5F7FA] p-1.5 md:h-40 md:w-full md:p-3"><Img src={p.image_url} alt={p.name} /></Link>
-            <div className="flex min-w-0 flex-1 flex-col">
-              <span className="line-clamp-1 text-xs text-mm-muted">{p.brand || p.category?.name || " "}</span>
-              <Link href={`/products/${p.slug}`} className="mt-0.5 line-clamp-2 text-sm font-bold leading-6 text-mm-text md:min-h-[48px]">{p.name}</Link>
-              <b className="mt-1 text-[15px] font-black tabular-nums text-mm-blue">{priceText(p)}</b>
-            </div>
-            <div className="shrink-0 md:mt-3">
-              {p.purchasable
-                ? <AddToCart p={p} label="افزودن" className="px-3 md:w-full" />
-                : <Link href={quoteHref(p)} aria-label={`استعلام ${p.name}`} className={cn(SECONDARY, "px-3 md:w-full")}><Plus className="h-4 w-4" />استعلام</Link>}
-            </div>
-          </article>) : <span key={i} className="h-28 animate-pulse rounded-lg bg-black/5 md:h-[300px]" />)}
+    <section aria-labelledby={id} className={cn(CARD, "p-3 md:p-5")}>
+      <SectionHead id={id} title={cat.name} sub={`${toPersianNum(cat.product_count)} کالا در این دسته`} href={`/category/${cat.slug}`} />
+      <Rail items={items} label={cat.name} more={{ href: `/category/${cat.slug}`, text: `همه‌ی ${cat.name}` }} />
+    </section>);
+}
+
+// ── Brands (real brand names + their real product counts; no logos exist in the API) ──
+function Brands({ brands }: { brands: Brand[] | null }) {
+  if (!brands || brands.length < 4) return null;
+  return (
+    <section aria-labelledby="home-brands" className={cn(CARD, "p-3 md:p-5")}>
+      <SectionHead id="home-brands" icon={BadgeCheck} title="برندهای شصت‌آنلاین" sub="برندهایی که بیشترین کالا را در کاتالوگ دارند" href="/brands" more="همه‌ی برندها" />
+      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] md:grid md:grid-cols-6 md:gap-3 lg:grid-cols-8 [&::-webkit-scrollbar]:hidden">
+        {brands.slice(0, 16).map((b) => (
+          <Link key={b.name} href={`/search?brand=${encodeURIComponent(b.name)}`} className="flex w-[104px] shrink-0 flex-col items-center gap-1.5 rounded-lg p-2 text-center ring-1 ring-[#EEF0F3] transition hover:ring-mm-blue md:w-auto">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-honey-tint text-lg font-black text-mm-navy" aria-hidden>{b.name.slice(0, 1)}</span>
+            <b className="line-clamp-1 text-[13px] text-mm-text">{b.name}</b>
+            <span className="text-[11px] text-mm-muted">{toPersianNum(b.product_count)} کالا</span>
+          </Link>))}
       </div>
     </section>);
 }
 
-// ── Brands & booths (real shops and brands; logos only when supplied) ──────
-function Booths() {
-  const [shopList, setShops] = useState<Shop[] | null>(null);
-  const [brands, setBrands] = useState<{ name: string; product_count: number; image_url: string | null }[] | null>(null);
-  useEffect(() => {
-    shopsApi.list().then((r) => setShops(r.items.slice(0, 3))).catch(() => setShops([]));
-    storefront.brands().then((r) => setBrands(r.items.slice(0, 8))).catch(() => setBrands([]));
-  }, []);
-  if (shopList && brands && !shopList.length && !brands.length) return null;
+// ── Booths (real approved shops) ──
+function Booths({ shops }: { shops: Shop[] | null }) {
+  const list = (shops ?? []).filter((s) => s.slug).slice(0, 3);
+  if (!list.length) return null;
   return (
     <section aria-labelledby="home-booths">
-      <Title icon={Store} title="غرفه‌ها و برندها" sub="خرید از فروشندگان و برندهای حاضر در شصت‌آنلاین" href="/shops" more="همه‌ی غرفه‌ها" />
-      {(shopList === null || shopList.length > 0) && <div className="mb-4 grid gap-3 md:grid-cols-3 md:gap-4">
-        {(shopList ?? [null, null, null]).map((s, i) => s ? (
+      <SectionHead id="home-booths" icon={Store} title="غرفه‌ها" sub="خرید مستقیم از فروشندگان حاضر در شصت‌آنلاین" href="/shops" more="همه‌ی غرفه‌ها" />
+      <div className="grid gap-3 md:grid-cols-3 md:gap-4">
+        {list.map((s) => (
           <article key={s.id} className={cn(CARD, "flex flex-col gap-3 p-4")}>
             <div className="flex items-center gap-3">
               <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#EEF2F6] text-xl font-black text-mm-blue">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {s.logo_url ? <img src={s.logo_url} alt="" className="h-full w-full object-contain" /> : s.title.slice(0, 1)}</span>
+                {s.logo_url ? <img src={s.logo_url} alt={`نشان ${s.title}`} className="h-full w-full object-contain" /> : s.title.slice(0, 1)}</span>
               <div className="min-w-0"><b className="flex items-center gap-1 text-base font-black text-mm-text"><span className="truncate">{s.title}</span>{s.official && <BadgeCheck className="h-4 w-4 shrink-0 text-mm-blue" aria-label="غرفه‌ی رسمی" />}</b>
-                <span className="text-sm text-mm-muted">{[s.city, s.province].filter(Boolean).join("، ") || " "}</span></div>
+                <span className="text-sm text-mm-muted">{[s.city, s.province].filter(Boolean).join("، ") || " "}</span></div>
             </div>
             {s.bio && <p className="line-clamp-2 text-sm leading-6 text-mm-muted">{s.bio}</p>}
-            {s.slug && <Link href={`/shops/${s.slug}`} className={cn(SECONDARY, "mt-auto")}>ورود به غرفه<ArrowLeft className="h-4 w-4" /></Link>}
-          </article>) : <span key={i} className="h-40 animate-pulse rounded-lg bg-black/5" />)}
-      </div>}
-      {(brands === null || brands.length > 0) && <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8 lg:gap-3">
-        {(brands ?? Array.from({ length: 8 }, () => null)).map((b, i) => b ? (
-          <Link key={b.name} href={`/search?brand=${encodeURIComponent(b.name)}`} className={cn(CARD, "flex min-h-11 items-center gap-2 p-2.5 transition hover:shadow-md")}>
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-honey-tint text-base font-black text-mm-navy">{b.name.slice(0, 1)}</span>
-            <span className="min-w-0"><b className="block truncate text-sm text-mm-text">{b.name}</b><span className="text-xs text-mm-muted">{toPersianNum(b.product_count)} کالا</span></span>
-          </Link>) : <span key={i} className="h-14 animate-pulse rounded-lg bg-black/5" />)}
-      </div>}
+            <Link href={`/shops/${s.slug}`} className={cn(SECONDARY, "mt-auto")}>ورود به غرفه<ArrowLeft className="h-4 w-4" aria-hidden /></Link>
+          </article>))}
+      </div>
     </section>);
 }
 
-// ── 60Club: real balance/tier for members; for guests only a sign-in prompt (no invented numbers) ──
+// ── 60Club: real balance/tier for members; for guests only what the club is + sign-in ──
 type Loyalty = { balance_coins: number; tier: { name_fa: string } | null };
 function Club() {
   const { token, loading } = useAuth();
   const [w, setW] = useState<Loyalty | null>(null);
   useEffect(() => { setW(null); if (token) apiRequest<Loyalty>("/me/loyalty", { token }).then(setW).catch(() => setW(null)); }, [token]);
   return (
-    <section className="grid gap-4 overflow-hidden rounded-lg bg-mm-navy p-5 text-white md:grid-cols-[1fr_auto] md:items-center md:p-8" aria-labelledby="home-club">
-      <div className="flex items-start gap-4">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-honey text-mm-deep"><Coins className="h-6 w-6" /></span>
+    <section className="grid gap-4 overflow-hidden rounded-xl bg-mm-navy p-4 text-white md:grid-cols-[1fr_auto] md:items-center md:p-8" aria-labelledby="home-club">
+      <div className="flex items-start gap-3 md:gap-4">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-honey text-mm-deep"><Coins className="h-6 w-6" aria-hidden /></span>
         <div><p className="text-sm font-bold text-honey">باشگاه مشتریان</p><h2 id="home-club" className="mt-1 text-xl font-black md:text-2xl">۶۰کلاب</h2>
-          <p className="mt-2 max-w-xl text-[15px] leading-7 text-white/80">با خرید از شصت‌آنلاین سکه‌ی ۶۰کوین جمع کنید و در خریدهای بعدی از آن استفاده کنید.</p></div>
+          <p className="mt-2 max-w-xl text-sm leading-7 text-white/80 md:text-[15px]">با خرید از شصت‌آنلاین سکه‌ی ۶۰کوین جمع کنید و در خریدهای بعدی از آن استفاده کنید.</p></div>
       </div>
       <div className="flex flex-col gap-3 md:min-w-[260px]">
         {token && w ? <div className="grid grid-cols-2 gap-2 rounded-lg bg-white/10 p-3 text-center">
           <span><b className="block text-2xl font-black tabular-nums text-honey">{toPersianNum(w.balance_coins.toLocaleString("en-US"))}</b><span className="text-sm text-white/75">سکه‌ی شما</span></span>
           <span><b className="block text-lg font-black">{w.tier?.name_fa ?? "—"}</b><span className="text-sm text-white/75">سطح شما</span></span></div> : null}
         <div className="flex flex-wrap gap-2">
-          {!loading && !token ? <Link href="/login?next=/60club" className={cn(PRIMARY, "flex-1")}>ورود و عضویت</Link> : <Link href="/60club" className={cn(PRIMARY, "flex-1")}>ورود به ۶۰کلاب</Link>}
+          <Link href="/60club" className={cn(PRIMARY, "flex-1")}>{!loading && !token ? "آشنایی و عضویت" : "ورود به ۶۰کلاب"}</Link>
           <Link href="/60coin" className={`${BTN} flex-1 bg-white/10 text-white hover:bg-white/20`}>۶۰کوین چیست؟</Link>
         </div>
       </div>
     </section>);
 }
 
-// ── Trust badges: only commitments the platform actually implements ───────
-const TRUST: [typeof Zap, string, string, string][] = [
-  [ShieldCheck, "قیمت تأییدشده", "قیمت فقط از پیشنهاد تأییدشده‌ی فروشنده؛ در غیر این صورت استعلام", "/help/buying"],
-  [Undo2, "۷ روز کاری حق انصراف", "انصراف از خرید طبق قانون تجارت الکترونیکی", "/help/returns"],
-  [Truck, "پیگیری سفارش", "وضعیت ارسال و تحویل هر سفارش را ببینید", "/orders"],
-  [PackageCheck, "پیش‌فاکتور رسمی", "پیش از پرداخت، از سبد خرید خود پیش‌فاکتور بگیرید", "/me/proformas"],
-];
-function Trust() {
-  return (
-    <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4" aria-label="تعهدهای شصت‌آنلاین">
-      {TRUST.map(([Icon, t, d, href]) => (
-        <Link key={t} href={href} className={cn(CARD, "flex items-center gap-3 p-4")}>
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-honey-tint text-mm-navy"><Icon className="h-6 w-6" /></span>
-          <span><b className="block text-[15px] font-black text-mm-text">{t}</b><span className="mt-0.5 block text-sm leading-6 text-mm-muted">{d}</span></span>
-        </Link>))}
-    </section>);
-}
-
-/** Products whose photo passes the card-quality gate (null while checking). */
-function useVerified(pool: Product[] | null): Product[] | null {
-  const good = useGoodImages((pool ?? []).filter(hasImage).map((p) => p.image_url));
-  return pool && good ? pool.filter((p) => p.image_url && good.has(p.image_url)) : null;
-}
-
-export default function FigmaHome({ previewContent }: { previewContent?: PageContent } = {}) {
+export default function FigmaHome({ previewContent, initial = EMPTY }: { previewContent?: PageContent; initial?: HomeInitial } = {}) {
   const [mode] = useShoppingMode();
   const access = useModeAccess();
-  const { pool: base, cats } = useCatalog();
-  const extra = useCategoryProducts(cats);
-  const raw = useMemo(() => {
-    if (!base || !extra) return base && cats && !cats.length ? base : null;
+  const data = useHomeData(initial, !!previewContent);
+  const { cats, pool: base, buyable, catProducts } = data;
+
+  // Candidate products (personal channel only, with a real photo). The photo-quality gate runs in the browser:
+  // until it answers, the server-rendered list is shown as is; afterwards products with unfit photos drop out.
+  const candidates = useMemo(() => {
+    if (!base && !catProducts && !buyable) return null;
     const seen = new Set<number>(), out: Product[] = [];
-    for (const p of [...base, ...extra]) if (!seen.has(p.id)) { seen.add(p.id); out.push(p); }
+    for (const p of [...(buyable ?? []), ...(base ?? []), ...Object.values(catProducts ?? {}).flat()]) if (!seen.has(p.id) && retail(p) && hasImage(p)) { seen.add(p.id); out.push(p); }
     return out;
-  }, [base, extra, cats]);
-  const pool = useVerified(raw);
-  // Personal catalog in every mode (journey 2026-11-30): organizational prices and channels live in /org only.
-  const inMode = useMemo(() => pool ? pool.filter(retail) : null, [pool]);
-  const today = useMemo(() => {
-    if (!inMode) return null;
-    return diversify(inMode.filter((p) => p.purchasable && p.price_minor && (p.stock ?? 1) > 0), 4);
-  }, [inMode]);
-  const picks = useMemo(() => inMode && today ? diversify(inMode, 15, new Set(today.map((p) => p.id))) : null, [inMode, today]);
+  }, [base, buyable, catProducts]);
+  const good = useGoodImages((candidates ?? []).map((p) => p.image_url));
+  const ok = useMemo(() => (p: Product) => retail(p) && hasImage(p) && (good === null || good.has(p.image_url!)), [good]);
+  const pool = useMemo(() => candidates ? candidates.filter(ok) : null, [candidates, ok]);
+
+  const today = useMemo(() => pool && buyable ? diversify(pool.filter((p) => p.purchasable && p.price_minor && (p.stock ?? 1) > 0), 12) : null, [pool]);
+  const rails = useMemo(() => {
+    if (!cats || !catProducts) return null;
+    const skip = new Set((today ?? []).map((p) => p.id));
+    return cats.slice().sort((a, b) => b.product_count - a.product_count).slice(0, RAIL_CATEGORIES)
+      .map((cat) => ({ cat, items: dedupe((catProducts[cat.slug] ?? []).filter(ok), 14, skip) }))
+      .filter((r) => r.items.length >= 4);
+  }, [cats, catProducts, ok, today]);
   const catPicks = useMemo<CatPick[] | null>(() => {
     if (!cats || !pool) return null;
     const taken = new Set<string>();
     return cats.slice().sort((a, b) => b.product_count - a.product_count).map((cat) => {
-      const own = pool.filter((x) => x.category?.slug === cat.slug && x.image_url);
+      const own = pool.filter((x) => x.category?.slug === cat.slug);
       const p = own.find((x) => !taken.has(x.image_url!)) ?? own[0];
       if (p?.image_url) taken.add(p.image_url);
       return { cat, img: p?.image_url };
     });
   }, [cats, pool]);
 
-  const [published, setPublished] = useState<PageContent | null>(null);
-  useEffect(() => { if (previewContent) return; const c = new AbortController(); apiRequest<{ content: PageContent }>("/content/pages/homepage", { signal: c.signal }).then((r) => { if (!c.signal.aborted && Array.isArray(r.content?.blocks)) setPublished(r.content); }).catch(() => {}); return () => c.abort(); }, [previewContent]);
-  const configured = previewContent ?? published;
+  const configured = previewContent ?? data.content;
   // The content panel can still hide a section it knows about; new sections are always shown.
   const hidden = new Set((configured?.blocks ?? []).filter((b) => b.type === "home_section" && !b.enabled).map((b) => b.key ?? ""));
   const hero = configured?.blocks.find((b) => b.key === "hero");
+  const banners = (configured?.blocks ?? []).filter((b) => b.type === "banner" && b.enabled && b.image_url);
   const slides = useMemo<Slide[]>(() => {
     const first: Slide = { key: "main", tag: "خرید روزانه‌ی خانه", title: hero?.title || "خرید روزانه‌ی خانه،\nاز فروشندگان تأییدشده",
       body: hero?.body || "هر کالا را برای خود و خانواده بخرید؛ قیمت فقط از پیشنهاد تأییدشده‌ی فروشنده.",
       href: hero?.link || "/category", cta: hero?.button_label || "شروع خرید", img: hero?.image_url || catPicks?.find((c) => c.img)?.img };
+    const admin = banners.map((b): Slide => ({ key: "b-" + b.id, tag: "", title: b.title, body: b.body, href: b.link || "/category", cta: b.button_label || "مشاهده", img: b.image_url, banner: true }));
     const more = (catPicks ?? []).filter((c) => c.img && c.img !== first.img).slice(0, 3).map((c): Slide => ({ key: c.cat.slug, tag: "دسته‌ی پرکالا",
       title: c.cat.name, body: `${toPersianNum(c.cat.product_count)} کالا در این دسته؛ قیمت و موجودی از فروشندگان واقعی.`, href: `/category/${c.cat.slug}`, cta: "مشاهده‌ی کالاها", img: c.img }));
-    return [first, ...more];
-  }, [hero, catPicks]);
+    return [first, ...admin, ...more];
+  }, [hero, catPicks, banners.map((b) => b.id).join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // "organization" (the former bulk/RFQ box and the separate pack-builder block) is gone from this page; the key stays
-  // out of the list so an old CMS toggle for it is simply ignored.
-  const order = ["mode", "hero", "categories", "today", "packs", "picks", "brands", "club", "trust"].filter((k) => !hidden.has(k));
+  // CMS keys kept from the previous homepage ("picks" now means the category rails); "trust" moved to the footer.
+  // Keys are the CMS home_section keys: "picks" = the category rails, "brands" = booths + brands.
+  const order = ["mode", "hero", "categories", "today", "railsA", "packs", "railsB", "brands", "club"]
+    .filter((k) => !hidden.has(k.startsWith("rails") ? "picks" : k));
+  const railsNode = rails === null
+    ? <div className={cn(CARD, "p-3 md:p-5")} aria-hidden><span className="mb-4 block h-6 w-40 animate-pulse rounded bg-black/5" /><div className="flex gap-3 overflow-hidden">{Array.from({ length: 6 }, (_, i) => <span key={i} className="h-[330px] w-[44vw] max-w-[200px] shrink-0 animate-pulse rounded-lg bg-black/5" />)}</div></div>
+    : rails.slice(0, 2).map((r) => <CategoryRail key={r.cat.slug} cat={r.cat} items={r.items} />);
+  const railsMore = rails?.slice(2).map((r) => <CategoryRail key={r.cat.slug} cat={r.cat} items={r.items} />) ?? null;
   const sections: Record<string, React.ReactNode> = {
     mode: <ModeStrip mode={mode} access={access} />,
-    hero: <Hero slides={slides} side={
-      <SideCard href="/assistant" icon={Sparkles} tone="honey" tag="60AI" title="دستیار خرید هوشمند" body="بپرسید چه بخرید؛ کالای مناسب، قیمت روز و موجودی را از کاتالوگ واقعی برایتان پیدا می‌کند." cta="گفت‌وگو با دستیار" />} />,
+    hero: <Hero slides={slides} side={<>
+      <SideCard href="/assistant" icon={Sparkles} tone="honey" tag="60AI" title="دستیار خرید هوشمند" body="بپرسید چه بخرید؛ کالای مناسب، قیمت روز و موجودی را از کاتالوگ واقعی پیدا می‌کند." cta="گفت‌وگو با دستیار" />
+      <SideCard href="/60club" icon={Coins} tone="mint" tag="۶۰کلاب" title="باشگاه مشتریان" body="با هر خرید سکه‌ی ۶۰کوین بگیرید و در خرید بعدی خرج کنید." cta="آشنایی با ۶۰کلاب" />
+    </>} />,
     categories: <Categories picks={catPicks} />,
     today: <Today items={today} />,
-    packs: <Packs />,
-    picks: <Picks items={picks} />,
-    brands: <Booths />,
+    railsA: railsNode,
+    packs: <Packs packs={data.packs} />,
+    railsB: railsMore,
+    brands: <><Booths shops={data.shops} /><Brands brands={data.brands} /></>,
     club: <Club />,
-    trust: <Trust />,
   };
   return <div className="bg-mm-bg"><div className={WRAP} dir="rtl">{order.map((key) => <Fragment key={key}>{sections[key]}</Fragment>)}</div></div>;
 }

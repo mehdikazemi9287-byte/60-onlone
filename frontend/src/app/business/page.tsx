@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BadgeCheck, Boxes, Building2, ClipboardList, CreditCard, FileText, Gift, Landmark, LogIn, MapPinned, ShieldCheck, Workflow } from "lucide-react";
 import { BusinessApplication } from "./BusinessApplication";
+import { ApplicationStatus } from "./ApplicationStatus";
 import { BusinessMemberHint } from "./BusinessMemberHint";
 
 // /business — the site's single «ورود سازمان‌ها» destination (owner instruction 2026-11-30, docs/design/journey/REPORT.md).
@@ -87,6 +88,10 @@ export default function BusinessPage() {
               <p className="mt-2 text-sm leading-7 text-white/80">سازمان شما حساب دارد؟ با همان شماره‌ای که به آن دعوت شده‌اید وارد شوید. مدیر، کارپرداز و مالی به پنل سازمان می‌روند؛ پرسنل مزایای خود را می‌بینند.</p>
               <Link href="/login?next=/org" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg bg-honey px-5 text-sm font-bold text-mm-deep hover:bg-honey-hover"><LogIn className="h-4 w-4" />ورود اعضای سازمان</Link>
               <p className="mt-3 text-xs leading-6 text-white/65">دعوت‌نامه دارید؟ پس از ورود، آن را در <Link href="/account/invitations" className="font-bold text-white underline underline-offset-2">دعوت‌نامه‌ها</Link> بپذیرید.</p>
+            </div>
+            <div id="status" className="scroll-mt-40 rounded-xl bg-white p-5 shadow-[0_1px_6px_rgba(17,24,39,0.05)] md:p-6">
+              <h2 className="text-base font-black text-mm-navy">پیگیری وضعیت درخواست</h2>
+              <ApplicationStatus />
             </div>
             <div className="rounded-xl bg-white p-5 shadow-[0_1px_6px_rgba(17,24,39,0.05)] md:p-6">
               <h2 className="flex items-center gap-2 text-base font-black text-mm-navy"><ShieldCheck className="h-5 w-5 text-mm-blue" />احراز هویت سازمان</h2>
