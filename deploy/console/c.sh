@@ -160,6 +160,20 @@ capture_removed() {
     git -C "$w" push -q git@github.com:mehdikazemi9287-byte/60-onlone.git "$br" && echo "pushed $br"
 }
 
+capture_images() {  # copy (not move) the 792 catalog photos from the legacy folder to a GitHub branch; server untouched
+  [ -f "$KEY" ] || { echo "no key"; exit 1; }
+  local src=/opt/60online/frontend/public/images/catalog w=/root/capture-catalog-images br
+  br="server-snapshot/catalog-images-$(date +%Y%m%d-%H%M)"
+  echo "source: $src  files: $(ls "$src" | wc -l)  size: $(du -sh "$src" | cut -f1)"
+  [ -e "$w" ] && mv "$w" "$w.old-$(date +%s)"
+  mkdir -p "$w/frontend/public/images/catalog" && cp -p "$src"/* "$w/frontend/public/images/catalog/"
+  git -C "$w" init -q -b "$br"
+  git -C "$w" add -A
+  git -C "$w" -c user.name="60online-prod" -c user.email="noreply@60online.ir" commit -q -m "server snapshot: catalog photos from /opt/60online/frontend/public/images/catalog (copied, nothing removed on the server)"
+  GIT_SSH_COMMAND="ssh -i $KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
+    git -C "$w" push -q git@github.com:mehdikazemi9287-byte/60-onlone.git "$br" && echo "pushed $br"
+}
+
 diag() {  # READ-ONLY: why do static chunks fail through the CDN? (2026-11-30)
   hr; echo "nginx site:"; sed 's/^/  /' /etc/nginx/sites-available/60online 2>/dev/null | grep -v '^\s*#' | grep -v '^\s*$'
   hr; echo "chunks referenced by the live homepage: direct :3000 / via nginx :80"
@@ -174,9 +188,37 @@ diag() {  # READ-ONLY: why do static chunks fail through the CDN? (2026-11-30)
   hr; echo "frontend log (last 15):"; docker logs --tail 15 sixty-frontend-1 2>&1 | cut -c1-220
 }
 
+images() {  # READ-ONLY: where are the catalog photos? (2026-11-30)
+  hr; echo "catalog image files (count) per place:"
+  for img in $(docker images --format '{{.Repository}}:{{.Tag}}' | grep sixty-frontend | sort -u); do
+    printf '  image %-40s %s\n' "$img" "$(docker run --rm --entrypoint sh "$img" -c 'ls /app/public/images/catalog 2>/dev/null | wc -l' 2>/dev/null)"
+  done
+  for d in /opt/*/frontend/public/images/catalog /srv/60online/data/*catalog* /srv/60online/data/*/catalog*; do
+    [ -e "$d" ] && printf '  dir   %-60s %s\n' "$d" "$(ls "$d" | wc -l)"
+  done
+  hr; echo "DB image_url values (live DB, read-only):"
+  db=$(ls /srv/60online/data/*.db 2>/dev/null | head -1); echo "  db: $db"
+  [ -n "$db" ] && python3 - "$db" <<'PY'
+import sqlite3, sys, collections
+c = sqlite3.connect("file:" + sys.argv[1] + "?mode=ro", uri=True)
+for t in ("products", "product_images", "product_families"):
+    try:
+        cols = [r[1] for r in c.execute(f"PRAGMA table_info({t})")]
+    except Exception:
+        continue
+    for col in cols:
+        if "image" in col:
+            rows = [r[0] for r in c.execute(f"SELECT {col} FROM {t} WHERE {col} IS NOT NULL AND {col} != ''")]
+            pre = collections.Counter("/".join(x.split("/")[:3]) for x in rows)
+            print(f"  {t}.{col}: {len(rows)} values; prefixes {dict(pre.most_common(4))}")
+PY
+}
+
 case "${1:-help}" in
   check) check ;;
   diag) diag ;;
+  images) images ;;
+  capture-images) capture_images ;;
   inventory) inventory ;;
   install) shift; install "$@" ;;
   status) status ;;
