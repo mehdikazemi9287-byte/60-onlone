@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, RefreshCw, Clock3, ShieldCheck } from "lucide-react";
+import { ArrowLeft, RefreshCw, Clock3, ShieldCheck, LayoutDashboard, Inbox, Building2, FileText, ImageOff, Truck, Wallet, ListChecks, Plug, BarChart3, Store } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { toPersianNum } from "@/lib/utils";
@@ -10,7 +10,7 @@ import {
   operationsState, parseDashboard, queueFilters,
   type Dashboard, type QueueFilter,
 } from "./dashboard-state";
-import s from "./admin.module.css";
+import { Alert, Chip, EmptyState, Kpi, OpsButton, OpsHero, OpsSection, Soon, T } from "@/components/stitch/ops/OpsUi";
 
 const cards = [
   ["personal_today", "استعلام شخصی امروز", "/admin/inquiries", "در بازهٔ روزِ منطقه زمانی انتخاب‌شده"],
@@ -76,101 +76,104 @@ export default function AdminDashboard() {
   const asOf = data ? formatSnapshotTime(data.as_of, data.timezone) : null;
   const refresh = () => setRetry((value) => value + 1);
 
-  return <div className={s.dashboard}>
-    <section className={s.heading}>
-      <div><h1>پیشخوان</h1><p>استعلام‌ها، تأمین، کیفیت کاتالوگ و کارهای مالی را از همین‌جا پیگیری کنید.</p></div>
-      <button type="button" className={s.secondary} disabled={busy || !token} onClick={refresh}>
-        <RefreshCw size={16} aria-hidden="true" />به‌روزرسانی
-      </button>
-    </section>
-    <nav className={s.entryLinks} aria-label="ورود اطلاعات فروشگاه">
-      {entryLinks.map(([href, label]) => <Link key={href} href={href} className={s.secondary}>
-        {label}<ArrowLeft size={15} aria-hidden="true" />
-      </Link>)}
-    </nav>
-    <div className={`${s.context} ${s.dashboardContext}`}>
-      <span><Clock3 size={15} aria-hidden="true" />آخرین دریافت: {asOf ?? "—"}</span>
-      <span>حوزه: دسترسی‌های شما</span>
-      <label>منطقه زمانی <select value={zone} onChange={(event) => setZone(event.target.value)}>
-        <option value="Asia/Tehran">Asia/Tehran</option><option value="UTC">UTC</option>
-      </select></label>
-    </div>
-    {data?.environment === "test" && <p className={s.warning} role="status">
+  const tiles: { icon: typeof Inbox; tone: "navy" | "honey" | "mint" | "danger" }[] = [
+    { icon: Inbox, tone: "navy" }, { icon: Building2, tone: "navy" }, { icon: FileText, tone: "honey" },
+    { icon: ImageOff, tone: "danger" }, { icon: Truck, tone: "honey" }, { icon: Wallet, tone: "mint" },
+  ];
+
+  // Stitch 86 «مرکز فرماندهی» — same data/permissions as before; only the presentation changed.
+  return <div className="flex flex-col gap-5" dir="rtl">
+    <OpsHero icon={LayoutDashboard} eyebrow="پیشخوان عملیات" title="مرکز فرماندهی شصت‌آنلاین"
+      desc="استعلام‌ها، تأمین، کیفیت کاتالوگ و کارهای مالی را از همین‌جا پیگیری کنید. همهٔ ارقام از سرور و در محدودهٔ دسترسی شما خوانده می‌شود."
+      actions={<>
+        {entryLinks.map(([href, label]) => <OpsButton key={href} href={href}>{label}<ArrowLeft size={15} aria-hidden="true" /></OpsButton>)}
+        <OpsButton primary disabled={busy || !token} onClick={refresh}><RefreshCw size={16} aria-hidden="true" />به‌روزرسانی</OpsButton>
+      </>}>
+      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-3 text-xs text-neutral-500">
+        <span className="inline-flex items-center gap-1.5"><Clock3 size={14} aria-hidden="true" />آخرین دریافت: {asOf ?? "—"}</span>
+        <span>حوزه: دسترسی‌های شما</span>
+        <label className="inline-flex items-center gap-2">منطقه زمانی <select dir="ltr" className="rounded-lg border border-line bg-white px-2 py-1" value={zone} onChange={(event) => setZone(event.target.value)}>
+          <option value="Asia/Tehran">Asia/Tehran</option><option value="UTC">UTC</option>
+        </select></label>
+      </div>
+    </OpsHero>
+    {data?.environment === "test" && <p className="rounded-xl bg-honey-tint p-3 text-sm leading-7 text-[#6B4E10]" role="status">
       محیط آزمایشی · حساب‌ها و اسناد این پیش‌نمایش آزمایشی‌اند و اثر مالی واقعی ندارند.
     </p>}
-    {error ? <div className={s.error} role="alert">
+    {error ? <Alert>
       <b>اطلاعات پیشخوان دریافت نشد</b><p>{error}</p>
-      {token ? <button type="button" className={s.secondary} onClick={refresh}>تلاش دوباره</button>
-        : <Link className={s.secondary} href="/login?next=%2Fadmin">ورود مجدد</Link>}
-    </div> : <>
-      <section className={s.metrics} aria-label="شاخص‌های عملیاتی" aria-busy={busy}>
-        {cards.map(([key, title, href, note]) => {
+      <div className="mt-2">{token ? <OpsButton onClick={refresh}>تلاش دوباره</OpsButton>
+        : <OpsButton href="/login?next=%2Fadmin">ورود مجدد</OpsButton>}</div>
+    </Alert> : <>
+      <section className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-3" aria-label="شاخص‌های عملیاتی" aria-busy={busy}>
+        {cards.map(([key, title, href, note], i) => {
           const value = metricValue(data?.metrics[key]);
-          return <Link key={key} href={href} className={s.metric}>
-            <span>{title}</span><strong>{value === null ? "—" : toPersianNum(value)}</strong>
-            <small>{busy ? "در حال دریافت…" : value === null ? "اطلاعات این شاخص در دسترس نیست." : note}</small>
-            <span className={s.metricLink}>مشاهده و رسیدگی<ArrowLeft size={14} aria-hidden="true" /></span>
-          </Link>;
+          return <Kpi key={key} icon={tiles[i].icon} tone={tiles[i].tone} label={title} href={href} busy={busy} feature={i === 0}
+            value={value === null ? null : toPersianNum(value)}
+            note={busy ? "در حال دریافت…" : value === null ? "اطلاعات این شاخص در دسترس نیست." : note} />;
         })}
       </section>
-      <div className={s.columns}>
-        <section className={s.panel} aria-labelledby="attention-title" aria-busy={busy}>
-          <div className={s.panelHead}><h2 id="attention-title">صف رسیدگی</h2><span>نمونهٔ موارد باز هر حوزه</span></div>
-          <div className={s.queueFilters} role="group" aria-label="فیلتر نوع کار">
-            {queueFilters.map(({ value, label }) => <button key={value} type="button"
-              aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)]">
+        <OpsSection id="attention" icon={ListChecks} title="صف رسیدگی" desc="نمونهٔ موارد باز هر حوزه" aria-busy={busy}>
+          <div className="mb-3 hidden flex-wrap gap-2 md:flex" role="group" aria-label="فیلتر نوع کار">
+            {queueFilters.map(({ value, label }) => <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}
+              className={filter === value ? "rounded-full bg-mm-navy px-3 py-1.5 text-xs font-bold text-white" : "rounded-full border border-line bg-white px-3 py-1.5 text-xs font-bold text-neutral-600"}>{label}</button>)}
           </div>
-          <label className={s.queueFilterMobile}>نوع مورد
-            <select value={filter} onChange={(event) => setFilter(event.target.value as QueueFilter)}>
+          <label className="mb-3 flex items-center gap-2 text-xs font-bold md:hidden">نوع مورد
+            <select className="h-10 flex-1 rounded-xl border border-line bg-white px-2" value={filter} onChange={(event) => setFilter(event.target.value as QueueFilter)}>
               {queueFilters.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
             </select>
           </label>
-          {busy ? <div role="status" className={`${s.empty} ${s.queueState}`}>
-            <b>در حال دریافت کارهای باز…</b><p>اطلاعات پس از دریافت از سرور نمایش داده می‌شود.</p>
-          </div> : attention.length ? <div className={s.queue}>
-            {attention.map((item) => <Link key={`${item.kind}:${item.id}`} href={item.href}>
-              <div><small>{attentionLabels[item.kind]} · شناسه {toPersianNum(item.id)}</small><b>{item.title}</b></div>
-              <span>رسیدگی<ArrowLeft size={16} aria-hidden="true" /></span>
-            </Link>)}
-          </div> : <div className={`${s.empty} ${s.queueState}`} role="status">
-            <ShieldCheck size={30} aria-hidden="true" /><h3>موردی در این نمونهٔ صف دیده نشد</h3>
-            <p>برای بررسی همهٔ سوابق، بخش مربوط را از منو باز کنید.</p>
-          </div>}
-          {data?.attention_is_sample && <p className={s.caption}>این صف نمونه است؛ فیلترها فقط روی همین موارد دریافت‌شده اعمال می‌شوند.</p>}
-        </section>
-        <div className={s.sidePanels}>
-          <section className={s.panel} aria-labelledby="operations-title" aria-busy={busy}>
-            <div className={s.panelHead}><h2 id="operations-title">عملیات سازمانی من</h2></div>
-            {opsState === "pending" ? <p role="status" className={s.caption}>در حال دریافت محدودهٔ مجاز شما…</p>
-              : opsState === "ready" && data ? <div className={s.queue}>{data.operations.items.map((item) =>
-                <Link key={`${item.organization_id}:${item.id}`} href={`/operations/cases/${item.organization_id}/${item.id}`}>
-                  <b>{item.title}</b><ArrowLeft size={16} aria-hidden="true" />
-                </Link>)}</div>
-              : <p className={s.caption} role="status">{opsState === "forbidden"
+          {busy ? <EmptyState><b>در حال دریافت کارهای باز…</b><br />اطلاعات پس از دریافت از سرور نمایش داده می‌شود.</EmptyState>
+            : attention.length ? <div className={T.wrap}><table className={T.table}>
+              <thead className={T.thead}><tr><th className={T.th}>حوزه</th><th className={T.th}>شناسه</th><th className={T.th}>عنوان</th><th className={T.th}><span className="sr-only">اقدام</span></th></tr></thead>
+              <tbody>{attention.map((item) => <tr key={`${item.kind}:${item.id}`} className={T.tr}>
+                <td className={T.td}><Chip>{attentionLabels[item.kind]}</Chip></td>
+                <td className={T.td + " tabular-nums text-neutral-500"}>{toPersianNum(item.id)}</td>
+                <td className={T.td + " font-bold text-neutral-900"}>{item.title}</td>
+                <td className={T.td}><Link href={item.href} className="inline-flex items-center gap-1 text-xs font-bold text-brand-navy">رسیدگی<ArrowLeft size={14} aria-hidden="true" /></Link></td>
+              </tr>)}</tbody></table></div>
+            : <div className="flex flex-col items-center gap-2 py-8 text-center text-sm text-neutral-500" role="status">
+              <ShieldCheck size={30} aria-hidden="true" /><h3 className="font-black text-neutral-800">موردی در این نمونهٔ صف دیده نشد</h3>
+              <p>برای بررسی همهٔ سوابق، بخش مربوط را از منو باز کنید.</p>
+            </div>}
+          {data?.attention_is_sample && <p className="mt-3 text-[11px] leading-6 text-neutral-500">این صف نمونه است؛ فیلترها فقط روی همین موارد دریافت‌شده اعمال می‌شوند.</p>}
+        </OpsSection>
+        <div className="flex flex-col gap-5">
+          <OpsSection id="operations" icon={Building2} title="عملیات سازمانی من" aria-busy={busy}>
+            {opsState === "pending" ? <p role="status" className="text-xs text-neutral-500">در حال دریافت محدودهٔ مجاز شما…</p>
+              : opsState === "ready" && data ? <ul className="divide-y divide-line">{data.operations.items.map((item) =>
+                <li key={`${item.organization_id}:${item.id}`}><Link className="flex items-center justify-between gap-3 py-3 text-sm font-bold text-neutral-900" href={`/operations/cases/${item.organization_id}/${item.id}`}>
+                  {item.title}<ArrowLeft size={16} aria-hidden="true" />
+                </Link></li>)}</ul>
+              : <p className="text-xs leading-6 text-neutral-500" role="status">{opsState === "forbidden"
                 ? "برای نمایش صف، مجوز عملیات مستقل هر سازمان لازم است."
                 : opsState === "empty" ? "در محدودهٔ مجاز شما پرونده‌ای در صف نیست."
                 : "وضعیت عملیات هنوز دریافت نشده است."}</p>}
-            {data?.operations.has_more && <p className={s.caption}>موارد بیشتری در میز کار عملیات وجود دارد.</p>}
-            <Link className={s.textLink} href="/operations/requests">میز کار عملیات<ArrowLeft size={15} aria-hidden="true" /></Link>
-          </section>
-          <section className={s.panel} aria-labelledby="integration-title">
-            <div className={s.panelHead}><h2 id="integration-title">اتصال‌های مالی</h2></div>
-            <div className={s.integration}><b>سپیدار</b><span>{busy ? "در حال دریافت…"
-              : data?.integrations.sepidar === "not_connected" ? "وصل نیست" : "نیازمند بررسی"}</span></div>
-            <p className={s.caption}>{busy ? "وضعیت اتصال از سرور دریافت می‌شود."
+            {data?.operations.has_more && <p className="mt-2 text-xs text-neutral-500">موارد بیشتری در میز کار عملیات وجود دارد.</p>}
+            <Link className="mt-3 flex items-center justify-between border-t border-line pt-3 text-xs font-bold text-brand-navy" href="/operations/requests">میز کار عملیات<ArrowLeft size={15} aria-hidden="true" /></Link>
+          </OpsSection>
+          <OpsSection id="integration" icon={Plug} title="اتصال‌های مالی">
+            <div className="flex items-center justify-between text-sm"><b className="text-neutral-900">سپیدار</b>
+              <Chip tone={busy ? "navy" : "danger"}>{busy ? "در حال دریافت…"
+                : data?.integrations.sepidar === "not_connected" ? "وصل نیست" : "نیازمند بررسی"}</Chip></div>
+            <p className="mt-2 text-xs leading-6 text-neutral-500">{busy ? "وضعیت اتصال از سرور دریافت می‌شود."
               : data?.integrations.sepidar === "not_connected"
                 ? "ثبت و ارسال خودکار اسناد سپیدار فعال نشده است."
                 : "وضعیت عملیاتی اتصال هنوز تأیید نشده است."}</p>
-            <Link className={s.textLink} href="/admin/access">بررسی سیاست‌ها و دسترسی‌ها<ArrowLeft size={15} aria-hidden="true" /></Link>
-          </section>
+            <Link className="mt-3 flex items-center justify-between border-t border-line pt-3 text-xs font-bold text-brand-navy" href="/admin/access">بررسی سیاست‌ها و دسترسی‌ها<ArrowLeft size={15} aria-hidden="true" /></Link>
+          </OpsSection>
         </div>
       </div>
+      <div className="grid gap-3 md:grid-cols-2">
+        <Soon icon={BarChart3} title="تفکیک فروش بر اساس هاب استانی و نمودار ساعتی" text="سرور هنوز گزارش فروش به تفکیک استان/ساعت ارائه نمی‌کند؛ تا آماده شدن آن، عددی نمایش داده نمی‌شود. گزارش وضعیت سفارش‌ها در «گزارش‌ها» موجود است." />
+        <Soon icon={Store} title="غرفه‌داران و تأمین‌کنندگان برتر" text="رتبه‌بندی بر اساس فروش و رضایت خریدار هنوز API ندارد. فهرست تأمین‌کنندگان از منوی «تأمین‌کنندگان» در دسترس است." />
+      </div>
     </>}
-    <section className={s.shortcuts} aria-labelledby="shortcuts-title">
-      <h2 id="shortcuts-title">دسترسی سریع</h2>
-      <div>{shortcuts.map(([href, label]) => <Link key={href} href={href}>
+    <OpsSection id="shortcuts" title="دسترسی سریع">
+      <div className="flex flex-wrap gap-2">{shortcuts.map(([href, label]) => <OpsButton key={href} href={href}>
         {label}<ArrowLeft size={15} aria-hidden="true" />
-      </Link>)}</div>
-    </section>
+      </OpsButton>)}</div>
+    </OpsSection>
   </div>;
 }

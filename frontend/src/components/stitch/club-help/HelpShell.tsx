@@ -49,7 +49,7 @@ function DocBody({ content }: { content: PageContent }) {
 
 /** Fetches the published CMS page `cmsSlug` and renders it in the Stitch 94 shell, or the same honest
  * "not published yet" message the route showed before. */
-export async function HelpCmsPage({ active, cmsSlug, title, message }: { active: HelpKey; cmsSlug: string; title: string; message: string }) {
+export async function HelpCmsPage({ active, cmsSlug, title, message, extra }: { active: HelpKey; cmsSlug: string; title: string; message: string; extra?: React.ReactNode }) {
   const d = await publishedContent(cmsSlug);
   const published = !!d && d.kind === "page";
   const current = NAV.find((n) => n.key === active)!;
@@ -103,6 +103,8 @@ export async function HelpCmsPage({ active, cmsSlug, title, message }: { active:
               )}
             </div>
           </article>
+
+          {extra}
 
           {active !== "contact" && (
             <aside className="flex flex-col gap-4 rounded-2xl bg-mm-deep p-5 text-white md:flex-row md:items-center md:justify-between md:p-6">
