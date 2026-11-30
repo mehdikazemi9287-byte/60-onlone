@@ -327,7 +327,7 @@ function SupplierPanelBody() {
     );
   return (
     <main className="container-page py-8 space-y-6">
-      <h1 className="text-2xl font-bold">پنل تأمین‌کننده {name}</h1>
+      <h1 className="text-2xl font-bold">پنل تأمین‌کننده {name}</h1><Link className="btn-primary" href="/supplier/catalog">بارگذاری فایل کالا، قیمت و موجودی</Link>
       <Link href="/account">حساب من</Link>
       {error && <div role="alert" className="rounded-xl bg-red-50 p-4 text-red-800">{error}<button type="button" className="mr-4 underline" onClick={()=>setReload(v=>v+1)}>تلاش مجدد</button></div>}
       {busy && <p role="status">در حال دریافت…</p>}

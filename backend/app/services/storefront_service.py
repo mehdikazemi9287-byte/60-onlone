@@ -7,6 +7,7 @@ product is shown with a quote/purchase-request call to action, never a guessed p
 from __future__ import annotations
 
 import json
+from app.services import launch_policy
 import threading
 from dataclasses import dataclass, field
 
@@ -167,6 +168,9 @@ def offers_for(conn, sku_id: int, *, viewer_org_ids: tuple = (), viewer=None) ->
           AND so.provenance IN ({prov}) AND s.provenance IN ({prov}) AND {policy.offer_sql('so.product_id','so.channel')}
           AND (so.valid_until IS NULL OR so.valid_until >= date('now'))
         ORDER BY so.selling_price_minor, so.id""", (sku_id,)).fetchall()
+    if not launch_policy.product_allowed(conn, sku_id):
+        return []
+    rows = [r for r in rows if launch_policy.supplier_allowed(conn, r["supplier_id"])]
     eligible = se.eligible_offer_conn(conn, sku_id)
     out = []
     for o in rows:
@@ -220,6 +224,17 @@ def availability_map(conn, sku_ids) -> dict[int, tuple[str, int | None]]:
     ids = list(sku_ids)
     if not ids:
         return {}
+    if launch_policy.category_ids(conn) is not None:
+        # Admin launch scope active (live since 2026-11-28). Both locks apply: outside either one = coming soon.
+        visible = launch_policy.visible_product_ids(conn) or set()
+        result = {}
+        for pid in ids:
+            if pid not in visible or not scp.product_allowed(conn, pid):
+                result[pid] = ("coming_soon", None)
+                continue
+            offer = se.eligible_offer_conn(conn, pid)
+            result[pid] = ("purchasable", int(offer["selling_price_minor"])) if offer else ("no_offer", None)
+        return result
     out = {i: ("no_offer", None) for i in ids}
     prov = _prov_sql()
     for chunk in (ids[i:i + 900] for i in range(0, len(ids), 900)):
@@ -249,6 +264,18 @@ def list_price_map(conn, sku_ids, *, include_wholesale: bool = False) -> dict[in
     org_only = every listed offer is on the organization channel (bulk/B2B)."""
     ids = list(sku_ids)
     scope_sql = policy.offer_sql('so.product_id', 'so.channel') if include_wholesale else policy.offer_sql('so.product_id', 'so.channel', 'retail')
+    if launch_policy.category_ids(conn) is not None:
+        # Admin launch scope (/admin/launch) active: list prices only from in-scope suppliers' offers, as the
+        # viewer may see them (price_entitlement: wholesale list prices only for entitled viewers).
+        from app.services import price_entitlement as pe
+        viewer = pe.PriceViewer(platform_staff=True) if include_wholesale else pe.PUBLIC
+        result = {}
+        for pid in ids:
+            offers = [o for o in offers_for(conn, pid, viewer=viewer) if o.get("list_price_minor") is not None]
+            if offers:
+                best = min(offers, key=lambda o: o["list_price_minor"])
+                result[pid] = {"price": best["list_price_minor"], "at": best["list_price_at"], "org_only": False}
+        return result
     out: dict[int, dict] = {}
     prov = _prov_sql()
     for chunk in (ids[i:i + 900] for i in range(0, len(ids), 900)):
@@ -371,6 +398,9 @@ def search(conn, *, q=None, category=None, brand=None, availability=None, sort="
     pool = data["skus"]
     if q_tokens:
         pool = [data["by_id"][i] for i in sorted(_candidates(data, q_tokens))]
+    visible = launch_policy.visible_product_ids(conn)  # admin launch scope (live since 2026-11-28)
+    if visible is not None:
+        pool = [s for s in pool if s.id in visible]
     if scp.active() and _hide_locked():
         allowed_cats = scp.allowed_category_ids(conn) or set()
         pool = [s for s in pool if s.category_id in allowed_cats]
@@ -473,7 +503,9 @@ def _count(values) -> list[dict]:
 def taxonomy(conn) -> list[dict]:
     data = _load(conn)
     counts: dict[int, set] = {}
+    visible = launch_policy.visible_product_ids(conn)
     for s in data["skus"]:
+        if visible is not None and s.id not in visible:continue
         for cid in s.search["path_ids"]:
             counts.setdefault(cid, set()).add(s.family_id or f"s{s.id}")
     nodes = {cid: {"id": c["id"], "slug": c["slug"], "name_fa": c["name_fa"], "level": c["level"],
@@ -489,7 +521,9 @@ def taxonomy(conn) -> list[dict]:
 def brands(conn) -> list[dict]:
     data = _load(conn)
     out: dict = {}
+    visible = launch_policy.visible_product_ids(conn)
     for s in data["skus"]:
+        if visible is not None and s.id not in visible:continue
         if s.brand:
             b = out.setdefault(s.brand, {"name": s.brand, "families": set(), "image_url": None})
             b["families"].add(s.family_id or s.id)
@@ -517,6 +551,12 @@ def product(conn, slug: str, *, viewer_org_ids: tuple = (), viewer=None) -> dict
     offers = offers_for(conn, s.id, viewer=viewer)
     state, price = _availability(conn, s.id)
     lp = list_price_map(conn, [s.id], include_wholesale=viewer.wholesale).get(s.id)
+    in_scope = launch_policy.visible_product_ids(conn)
+    blocked = in_scope is not None and s.id not in in_scope
+    if blocked:
+        # Outside the admin launch scope: same treatment as the env category lock ("coming soon", noindex),
+        # no offers/prices; ordering is refused server-side anyway (launch_policy.require_*).
+        lp = None; offers = []; state = "coming_soon"; price = None
     if state == "purchasable":
         cta, blocker = "add_to_cart", None
     elif state == "coming_soon":
@@ -524,6 +564,8 @@ def product(conn, slug: str, *, viewer_org_ids: tuple = (), viewer=None) -> dict
     else:
         cta = "request_quote"
         blocker = "no_verified_offer" if state == "no_offer" else "offer_needs_quote"
+    # (live 2026-11-28 sent cta="unavailable" here; unified with the env lock as "coming_soon" — the frontend
+    # treats both the same.)
     # Alternatives = same leaf type AND compatible unit (weight↔weight, volume↔volume); everything else nearby is "related".
     leaf = path[-1]["id"] if path else None
     kind = lambda x: "w" if x.attributes.get("weight_g") else "v" if x.attributes.get("volume_ml") else "o"
@@ -556,5 +598,5 @@ def product(conn, slug: str, *, viewer_org_ids: tuple = (), viewer=None) -> dict
         "noindex": state == "coming_soon",
         "list_price_minor": lp["price"] if lp else None, "list_price_at": lp["at"] if lp else None,
         "org_only": s.supply_channel=="organization", "supply_channel":s.supply_channel,"allowed_channels":list(policy.channels(s.supply_channel)),
-        "related": cards(related), "alternatives": cards(alternatives),
+        "related": cards([x for x in related if in_scope is None or x.id in in_scope]), "alternatives": cards([x for x in alternatives if in_scope is None or x.id in in_scope]),
     }

@@ -187,7 +187,7 @@ class InstallmentTests(Phase4Base):
         me = self.client.get("/api/v1/auth/me", headers=headers).get_json()
         user_id = (me.get("user") or me)["id"]
         order_id = self.make_order(user_id, 12_000_000, suppliers=[sup])
-        plan = self.db.query_one("SELECT id FROM installment_plans WHERE code='m3'")
+        plan = self.db.query_one("SELECT id, late_grace_days FROM installment_plans WHERE code='m3'")
         r = self.client.post("/api/v1/installments", json={"order_id": order_id, "plan_id": plan["id"]},
                              headers={**headers, "Idempotency-Key": "i1"})
         self.assertEqual(r.status_code, 201, r.get_json())
@@ -200,10 +200,10 @@ class InstallmentTests(Phase4Base):
         with self.db.write_transaction() as conn:
             ins.record_payment(conn, agreement_id=a["id"], schedule_id=first["id"], amount_minor=first["amount_minor"],
                                idempotency_key="ip1", actor_user_id=None)
-            # Due dates are counted from today, so "late" must be relative too (a fixed 2027-03-01 broke
-            # when the suite ran in late November: seq 3 fell due exactly on that day).
-            far_past_due = datetime.now(timezone.utc) + timedelta(days=150)
-            self.assertEqual(ins.mark_late(conn, far_past_due), 3)  # down payment + seq 2, 3
+            # Use the generated schedule, so advancing the calendar cannot make
+            # the last installment still fall within its grace period.
+            after_grace = max(ins.parse_ts(s["due_at"]) for s in a["schedules"]) + timedelta(days=int(plan["late_grace_days"]) + 1)
+            self.assertEqual(ins.mark_late(conn, after_grace), 3)  # down payment + seq 2, 3
             q = ins.debt_sale_quote(conn, a["id"], 1500)
             created, sale = ins.sell_debt(conn, agreement_id=a["id"], discount_bps=1500, idempotency_key="ds1",
                                           actor_user_id=None)

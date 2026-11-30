@@ -21,12 +21,18 @@ const TABS: { key: OrderTab; label: string }[] = [
   { key: "stopped", label: "لغو / بازپرداخت" },
 ];
 
-export default function OrdersList() {
+/** Order list per shopping mode (live panels release 2026-11-28): personal → /orders, staff → /benefits/orders,
+ *  org → /business/orders (also /organization/store-orders). The list is filtered server-side by shopping_mode. */
+export type OrdersMode = "personal" | "staff" | "org";
+export const ordersBase = (mode: OrdersMode) => mode === "staff" ? "/benefits/orders" : mode === "org" ? "/business/orders" : "/orders";
+
+export default function OrdersList({ mode = "personal" }: { mode?: OrdersMode }) {
   const { user } = useAuth();
-  return <OrdersBody key={user?.id ?? "guest"} />;
+  return <OrdersBody key={`${user?.id ?? "guest"}:${mode}`} mode={mode} />;
 }
 
-function OrdersBody() {
+function OrdersBody({ mode }: { mode: OrdersMode }) {
+  const base = ordersBase(mode);
   const { token, loading: authLoading, logout } = useAuth();
   const [orders, setOrders] = useState<ListOrder[] | null>(null);
   const [total, setTotal] = useState(0);
@@ -41,17 +47,17 @@ function OrdersBody() {
     let live = true;
     setOrders(null); setError(null); setPage(1);
     if (!authLoading && token)
-      ordersApi.list(token, 1, PAGE_SIZE)
+      ordersApi.list(token, 1, PAGE_SIZE, mode)
         .then((res) => { if (live) { setOrders(res.items as ListOrder[]); setTotal(res.total); } })
         .catch((e) => { if (live) setError(e instanceof ApiError ? e.message : "خطا در دریافت سفارش‌ها"); });
     return () => { live = false; };
-  }, [token, authLoading, retry]);
+  }, [token, authLoading, retry, mode]);
 
   const loadMore = async () => {
     if (!token) return;
     setLoadingMore(true);
     try {
-      const res = await ordersApi.list(token, page + 1, PAGE_SIZE);
+      const res = await ordersApi.list(token, page + 1, PAGE_SIZE, mode);
       setOrders((prev) => [...(prev ?? []), ...(res.items as ListOrder[])]);
       setTotal(res.total); setPage((p) => p + 1);
     } catch (e) {
@@ -73,7 +79,7 @@ function OrdersBody() {
     return (
       <div className="internal-page container-page py-24 text-center" dir="rtl">
         <h1 className="mb-2 text-lg font-black text-mm-text">برای مشاهده سفارش‌ها وارد شوید</h1>
-        <Link href="/login?next=/orders" className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-mm-deep px-6 text-sm font-bold text-white">
+        <Link href={`/login?next=${base}`} className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-mm-deep px-6 text-sm font-bold text-white">
           ورود به حساب کاربری
         </Link>
       </div>
@@ -145,7 +151,7 @@ function OrdersBody() {
         </PanelCard>
       ) : (
         <div className="space-y-6">
-          {live && token && (tab === "all" || tab === "active") && !q && <LiveOrder token={token} order={live} />}
+          {live && token && (tab === "all" || tab === "active") && !q && <LiveOrder token={token} order={live} base={base} />}
 
           <section aria-labelledby="orders-list-title">
             <h2 id="orders-list-title" className="mb-3 text-lg font-black text-mm-navy">
@@ -155,7 +161,7 @@ function OrdersBody() {
               <PanelCard className="py-10 text-center text-sm text-mm-muted">سفارشی با این فیلتر پیدا نشد.</PanelCard>
             ) : (
               <ul className="space-y-3">
-                {visible.map((o) => <OrderRow key={o.order_number} order={o} />)}
+                {visible.map((o) => <OrderRow key={o.order_number} order={o} base={base} />)}
               </ul>
             )}
             {!complete && (
@@ -199,10 +205,10 @@ function Stat({ icon: Icon, label, value }: { icon: typeof Truck; label: string;
   );
 }
 
-export function OrderRow({ order }: { order: ListOrder }) {
+export function OrderRow({ order, base = "/orders" }: { order: ListOrder; base?: string }) {
   return (
     <li>
-      <Link href={`/orders/${order.order_number}`}
+      <Link href={`${base}/${order.order_number}`}
         className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 transition-colors hover:border-mm-blue/40 md:flex-row md:items-center md:justify-between md:p-5">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -229,7 +235,7 @@ export function OrderRow({ order }: { order: ListOrder }) {
 }
 
 /** Expanded card for the newest in-progress order: real items, totals and progress. */
-export function LiveOrder({ token, order }: { token: string; order: ListOrder }) {
+export function LiveOrder({ token, order, base = "/orders" }: { token: string; order: ListOrder; base?: string }) {
   const [detail, setDetail] = useState<{ order: Order; fos: FulfillmentOrder[] } | null>(null);
   const [shipments, setShipments] = useState<Shipment[]>([]);
   useEffect(() => {
@@ -266,7 +272,7 @@ export function LiveOrder({ token, order }: { token: string; order: ListOrder })
             </p>
           </div>
         </div>
-        <Link href={`/orders/${order.order_number}`} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-mm-navy px-4 text-sm font-bold text-white">
+        <Link href={`${base}/${order.order_number}`} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-mm-navy px-4 text-sm font-bold text-white">
           مشاهدهٔ جزئیات کامل
         </Link>
       </div>

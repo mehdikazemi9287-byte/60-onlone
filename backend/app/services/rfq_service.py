@@ -729,6 +729,8 @@ def award_rfq(
     ).fetchone()
     if not win_quote:
         raise NotFoundError("قیمت‌نامه برنده یافت نشد")
+    from app.services import launch_policy
+    launch_policy.require_supplier(conn, win_quote["supplier_id"])
     if win_quote["status"] != "submitted":
         raise ConflictError("قیمت‌نامه برنده باید در وضعیت 'submitted' باشد")
 

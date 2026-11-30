@@ -4,7 +4,7 @@
 // POST /orders/:n/cancel (OrderCancel), returns + withdrawal components (unchanged, re-placed).
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { ChevronLeft, MapPin, RotateCw, ShoppingCart, Truck } from "lucide-react";
 import { cn, formatPrice, toPersianNum } from "@/lib/utils";
 import { orders as ordersApi, cart as cartApi, ApiError, apiRequest } from "@/lib/api";
@@ -25,6 +25,9 @@ const FO_STATUS_FA: Record<string, string> = {
 
 export default function OrderDetail() {
   const params = useParams<{ order_number: string }>();
+  // Same page serves /orders, /benefits/orders, /business/orders and /organization/store-orders (live panels release).
+  const path = usePathname();
+  const base = path.startsWith("/benefits/") ? "/benefits/orders" : path.startsWith("/business/") || path.startsWith("/organization/") ? "/business/orders" : "/orders";
   const { token, loading: authLoading } = useAuth();
   const [order, setOrder] = useState<Order | null>(null);
   const [fulfillmentOrders, setFulfillmentOrders] = useState<FulfillmentOrder[]>([]);
@@ -62,7 +65,7 @@ export default function OrderDetail() {
     return (
       <div className="internal-page container-page py-24 text-center" dir="rtl">
         <h1 className="mb-2 text-lg font-black text-mm-text">برای مشاهده این سفارش وارد شوید</h1>
-        <Link href={`/login?next=/orders/${params.order_number}`} className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-mm-deep px-6 text-sm font-bold text-white">
+        <Link href={`/login?next=${base}/${params.order_number}`} className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-mm-deep px-6 text-sm font-bold text-white">
           ورود به حساب کاربری
         </Link>
       </div>
@@ -88,7 +91,7 @@ export default function OrderDetail() {
       <nav aria-label="مسیر صفحه" className="mb-3 flex items-center gap-1.5 text-xs text-mm-muted">
         <Link href="/" className="hover:text-mm-blue">خانه</Link>
         <ChevronLeft className="h-3 w-3" aria-hidden="true" />
-        <Link href="/orders" className="hover:text-mm-blue">سفارش‌های من</Link>
+        <Link href={base} className="hover:text-mm-blue">سفارش‌های من</Link>
         <ChevronLeft className="h-3 w-3" aria-hidden="true" />
         <span className="font-bold text-mm-navy" dir="ltr">#{order.order_number}</span>
       </nav>

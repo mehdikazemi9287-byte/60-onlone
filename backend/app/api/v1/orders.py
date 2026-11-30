@@ -244,6 +244,7 @@ def list_orders():
             page=_int("page", 1),
             page_size=_int("page_size", 10),
             exponent=get_settings().currency_exponent,
+            shopping_mode=request.args.get("shopping_mode"),
         )
     )
 

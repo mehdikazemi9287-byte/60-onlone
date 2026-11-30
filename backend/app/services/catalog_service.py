@@ -7,7 +7,7 @@ import json
 from app.core.db import Database
 from app.core.errors import NotFoundError, ValidationError
 from app.core.money import format_minor
-from app.services import sale_eligibility
+from app.services import sale_eligibility, launch_policy
 from app.services import product_channel_policy as policy
 
 MAX_PAGE_SIZE = 48
@@ -192,6 +192,9 @@ def search_products(
         for r in rows
     ]
     items.extend(_publication_dict(r, exponent) for r in publication_rows)
+    with db.read_transaction() as conn:
+        visible = launch_policy.visible_product_ids(conn)
+    if visible is not None:items = [item for item in items if item["id"] in visible]
     if sort == "price_asc":
         items.sort(key=lambda x: (x["price_minor"] is None, x["price_minor"] or 0, -x["id"]))
     elif sort == "price_desc":

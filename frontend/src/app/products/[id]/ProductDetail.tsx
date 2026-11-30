@@ -131,7 +131,7 @@ export default function ProductDetail({ initial }: { initial: ProductPage }) {
   useEffect(() => { if (token) storefront.product(p.slug, token).then(setD).catch(() => {}); }, [token, p.slug]);
   useEffect(() => { setQty(moq); setMsg(null); }, [p.slug, moq]);
 
-  const comingSoon = d.cta === "coming_soon";
+  const comingSoon = d.cta === "coming_soon" || d.cta === "unavailable"; // "unavailable" = live 2026-11-28 launch scope
   const showPersonal = !comingSoon && (d.cta === "add_to_cart" || personalAllowed);
   const showOrg = !comingSoon && orgAllowed && orgBuyer;
   const orgOnlyHidden = !comingSoon && !showPersonal && !showOrg;
