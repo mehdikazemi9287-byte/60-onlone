@@ -11,6 +11,7 @@ import type { Product } from "@/lib/types";
 import { useAuth } from "@/lib/auth-context";
 import { cart as cartApi, ApiError } from "@/lib/api";
 import { useWishlist } from "@/lib/wishlist";
+import { useModeAccess } from "@/lib/shopping-mode";
 
 // ── Star rating ───────────────────────────────────────────────────────────────
 
@@ -116,6 +117,8 @@ interface ProductCardProps {
 
 /** Unpriced catalog item: add it to the organizational order draft (not a sale). */
 export function ProductCard({ product, onAddToCart }: ProductCardProps) {
+  // Journey 2026-11-30: organization-only wording only for a purchasing member; everyone else gets a neutral label.
+  const orgBuyer = useModeAccess().org;
   const wishlist = useWishlist();
   const [imageFailed, setImageFailed] = useState(false);
   const discountPct = product.original_price_minor
@@ -212,7 +215,7 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
               </span>
             )}
             {(product as { price_hidden?: boolean }).price_hidden ? (
-              <a href="/business" className="inline-flex w-fit items-center rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-bold text-neutral-700">قیمت فقط برای مشتریان سازمانی</a>
+              <a href={orgBuyer ? "/org" : `/products/${product.slug}`} className="inline-flex w-fit items-center rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-bold text-neutral-700">{orgBuyer ? "قیمت فقط برای مشتریان سازمانی" : "برای خرید شخصی عرضه نمی‌شود"}</a>
             ) : product.price_minor == null && product.list_price_minor ? (
               <>
                 <span className="text-[10px] font-bold text-neutral-500">آخرین قیمت اعلامی تأمین‌کننده</span>
@@ -228,7 +231,7 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
           {product.purchasable && (product.variant_count ?? 1) > 1 && <span className="rounded-full bg-ink px-3 py-1.5 text-xs font-bold text-white">انتخاب اندازه</span>}
         </div>
         {product.price_minor == null && (
-          <span className="flex min-h-10 items-center justify-center rounded-full border border-ink px-3 text-center text-xs font-bold text-ink hover:bg-ink hover:text-white">{product.org_only ? "ویژه خرید سازمانی" : product.list_price_minor ? "انتخاب و استعلام" : "درخواست قیمت روز"}</span>
+          <span className="flex min-h-10 items-center justify-center rounded-full border border-ink px-3 text-center text-xs font-bold text-ink hover:bg-ink hover:text-white">{product.org_only ? (orgBuyer ? "ویژه خرید سازمانی" : "جزئیات کالا") : product.list_price_minor ? "انتخاب و استعلام" : "درخواست قیمت روز"}</span>
         )}
 
         {product.stock != null && product.stock < 10 && product.stock > 0 && (
