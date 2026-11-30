@@ -43,7 +43,10 @@ export function PackPage({ slug }: { slug: string }) {
   const customize = p.customizable && p.items.some((i) => i.slug);
   return (
     <div className="container-page space-y-5 py-6 md:py-8" dir="rtl">
-      <Link href="/pack-builder" className="inline-flex min-h-11 items-center gap-1 text-sm" style={{ color: UI.muted }}>پک‌های پیشنهادی <ArrowLeft className="h-4 w-4" /></Link>
+      <div className="flex flex-wrap items-center gap-x-5">
+        <Link href="/pack-builder" className="inline-flex min-h-11 items-center gap-1 text-sm" style={{ color: UI.muted }}>پک‌های پیشنهادی <ArrowLeft className="h-4 w-4" /></Link>
+        <Link href="/packs/catalogs" className="inline-flex min-h-11 items-center gap-1 text-sm" style={{ color: UI.muted }}>کاتالوگ‌های فصلی پک <ArrowLeft className="h-4 w-4" /></Link>
+      </div>
       <div>
         <p className="text-xs" style={{ color: UI.muted }}>{p.kind_fa}{p.tier_fa ? ` · ${p.tier_fa}` : ""}{p.occasion ? ` · ${p.occasion}` : ""}</p>
         <h1 className="mt-1 text-[26px] font-black leading-[1.55] md:text-[32px]" style={{ color: UI.ink }}>{p.title_fa}</h1>

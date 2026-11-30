@@ -109,6 +109,14 @@ export function StaffBenefits() {
       <ProfileHeader name={user.full_name} credit={credit} programs={items} />
       <QuickActions />
       <SummaryCards credit={credit} programs={items} />
+      {/* Stitch 85 entry point (wave 3, migration 0089): group order with colleagues of the same organization */}
+      <Link href="/benefits/group" className={`${card} flex items-center gap-3 p-4 transition hover:border-mm-navy`}>
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-mm-blue/[0.07] text-mm-blue"><ShoppingBag className="h-5 w-5" /></span>
+        <span className="min-w-0 flex-1">
+          <b className="block text-sm text-mm-text">سفارش گروهی با همکاران</b>
+          <span className="block text-xs leading-6 text-mm-muted">با همکاران همین سازمان یک سبد مشترک بسازید؛ هر نفر سهم خودش را از سهمیهٔ خودش پرداخت می‌کند.</span>
+        </span>
+      </Link>
       {msg && (
         <div role="status" className={`flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-bold ${msg.tone === "ok" ? "bg-[#EDF3EE] text-[#2F6B4F]" : "bg-danger-50 text-danger-700"}`}>
           {msg.tone === "ok" ? <CheckCircle2 className="h-5 w-5" /> : <AlertTriangle className="h-5 w-5" />}{msg.text}
