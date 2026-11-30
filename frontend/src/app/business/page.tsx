@@ -11,8 +11,8 @@ import { BusinessMemberHint } from "./BusinessMemberHint";
 // (POST /api/v1/b2b/applications) → review and contract by 60Online → account + member invitations by mobile number.
 // Online document upload / automatic KYC does not exist yet and is stated as such.
 export const metadata: Metadata = {
-  title: "ورود سازمان‌ها | خرید سازمانی در شصت‌آنلاین",
-  description: "سازمان‌ها در شصت‌آنلاین پک و کالا را به تعداد سفارش می‌دهند، استعلام قیمت و پیش‌فاکتور رسمی می‌گیرند و مزایای پرسنل را مدیریت می‌کنند. سازمان خود را ثبت کنید یا با حساب عضو سازمان وارد شوید.",
+  title: { absolute: "خرید سازمانی و ورود سازمان‌ها | شصت‌آنلاین" },
+  description: "خرید سازمانی در شصت‌آنلاین: سفارش پک و کالا به تعداد، استعلام قیمت، پیش‌فاکتور رسمی و مدیریت مزایای پرسنل. سازمان خود را ثبت کنید.",
   alternates: { canonical: "/business" },
 };
 

@@ -13,8 +13,8 @@ import { useModeAccess } from "@/lib/shopping-mode";
 import { isTinyImage } from "@/components/product/ProductCard";
 import { cn, formatPrice, toPersianNum } from "@/lib/utils";
 
-/** Backend may now return `coming_soon` (LAUNCH V1 category sale lock); the shared type does not list it yet. */
-export const isComingSoon = (p: Product) => (p.availability as string | undefined) === "coming_soon";
+/** Backend returns `coming_soon` for the LAUNCH V1 category sale lock (lib/types.ts Product.availability). */
+export const isComingSoon = (p: Product) => p.availability === "coming_soon";
 
 function AddButton({ productId }: { productId: number }) {
   const { token } = useAuth();

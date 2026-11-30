@@ -1,16 +1,16 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import ProductDetail from "./ProductDetail";
-import { serverStorefrontProduct, site } from "@/lib/server-catalog";
+import { metaDescription, serverStorefrontProduct, site } from "@/lib/server-catalog";
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const d = await serverStorefrontProduct((await params).id);
   if (!d) return { title: "کالا یافت نشد", robots: { index: false } };
   const p = d.product;
   return {
-    title: p.title_fa + " | شصت‌آنلاین",
+    title: p.title_fa,
     robots: d.sale_blocker === "category_not_on_sale" ? {index:false,follow:true} : undefined,
-    description: p.description_fa || d.seo?.meta_description || "مشخصات، فروشندگان و استعلام شرایط تأمین " + p.title_fa,
+    description: metaDescription(d.seo?.meta_description || p.description_fa) || "مشخصات، فروشندگان و استعلام شرایط تأمین " + p.title_fa,
     alternates: { canonical: site + "/products/" + encodeURIComponent(p.slug) },
     // Outside the launch sale categories: page stays reachable but is not indexed until it goes on sale.
     ...(d.noindex ? { robots: { index: false, follow: true } } : {}),

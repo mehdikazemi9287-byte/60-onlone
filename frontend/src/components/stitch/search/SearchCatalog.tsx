@@ -2,7 +2,7 @@
 // Stitch 74 (desktop) / 75 (mobile) search & category listing. Logic is the same as components/catalog/CatalogBrowser:
 // GET /api/v1/storefront/products (group=family, page_size 24) with q/category/brand/size/price/availability/in_stock/official/attr.*,
 // facets + attribute_facets from the same response, taxonomy from /categories tree. The URL is the single source of truth.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowDownUp, ArrowLeft, Building2, ChevronLeft, ChevronRight, Info, LayoutGrid, ListFilter, Search, Truck } from "lucide-react";
@@ -34,7 +34,13 @@ function pageList(page: number, pages: number): (number | "…")[] {
   return out;
 }
 
-export function SearchCatalog({ categorySlug }: { categorySlug?: string }) {
+/** Server-fetched first page (no filters, page 1, default sort, anonymous) + taxonomy, so a category page's title,
+ *  sub-categories and product cards are in the first HTML (SEO). Signed-in viewers still refetch (wholesale view). */
+export type CatalogInitial = {
+  tree: TaxNode[]; items: Product[]; packs: PackSummary[]; facets: Facets | null; attribute_facets: AttributeFacet[]; total: number; pages: number;
+};
+
+export function SearchCatalog({ categorySlug, initial }: { categorySlug?: string; initial?: CatalogInitial }) {
   const orgBuyer = useModeAccess().org;
   const params = useSearchParams(), router = useRouter(), path = usePathname();
   const q = params.get("q") || "", cat = categorySlug || params.get("cat") || "";
@@ -45,20 +51,33 @@ export function SearchCatalog({ categorySlug }: { categorySlug?: string }) {
   const attrs = useMemo(() => readAttrParams(new URLSearchParams(attrKey)), [attrKey]);
   const page = Math.max(1, Number(params.get("page")) || 1);
   const sort = params.get("sort") || "relevance"; // without a query the backend ranks by merchandising (buyable, photo, price)
-  const [items, setItems] = useState<Product[]>([]), [packs, setPacks] = useState<PackSummary[]>([]), [facets, setFacets] = useState<Facets | null>(null);
-  const [tree, setTree] = useState<TaxNode[]>([]), [pages, setPages] = useState(1), [total, setTotal] = useState(0);
-  const [attrFacets, setAttrFacets] = useState<AttributeFacet[]>([]);
-  const [loading, setLoading] = useState(true), [error, setError] = useState(""), [query, setQuery] = useState(q);
+  const [items, setItems] = useState<Product[]>(initial?.items ?? []), [packs, setPacks] = useState<PackSummary[]>(initial?.packs ?? []), [facets, setFacets] = useState<Facets | null>(initial?.facets ?? null);
+  const [tree, setTree] = useState<TaxNode[]>(initial?.tree ?? []), [pages, setPages] = useState(initial?.pages ?? 1), [total, setTotal] = useState(initial?.total ?? 0);
+  const [attrFacets, setAttrFacets] = useState<AttributeFacet[]>(initial?.attribute_facets ?? []);
+  // The server data matches only the unfiltered first page; any filter/page/sort/query fetches as before.
+  const plain = !q && !brand && !avail && !size && !minPrice && !maxPrice && !inStock && !official && !attrKey && page === 1 && sort === "relevance";
+  const [initialUsable] = useState(() => !!initial && plain);
+  const [loading, setLoading] = useState(!initialUsable), [error, setError] = useState(""), [query, setQuery] = useState(q);
   function change(values: Record<string, string>) {
     const next = new URLSearchParams(params.toString());
     for (const [k, v] of Object.entries(values)) v ? next.set(k, v) : next.delete(k);
     router.push(path + "?" + next.toString());
   }
   useEffect(() => { setQuery(q); }, [q]);
-  useEffect(() => { let on = true; categories.tree().then((t) => on && setTree(t)).catch(() => {}); return () => { on = false; }; }, []);
+  useEffect(() => { if (initial) return; let on = true; categories.tree().then((t) => on && setTree(t)).catch(() => {}); return () => { on = false; }; }, [initial]);
+  const firstRun = useRef(true);
   useEffect(() => {
     let on = true;
-    setLoading(true); setError("");
+    const first = firstRun.current;
+    if (first) {
+      firstRun.current = false;
+      // Anonymous visitor on the unfiltered first page: the server-rendered list is exactly what we would fetch.
+      let signedIn = false;
+      try { signedIn = !!window.localStorage.getItem("60online_token"); } catch {}
+      if (initialUsable && !signedIn) return;
+    }
+    if (!(first && initialUsable)) setLoading(true); // signed-in refetch keeps the server list on screen
+    setError("");
     catalog.list({ q: q || undefined, category: cat || undefined, brand: brand || undefined, availability: avail || undefined,
                    size: size || undefined, min_price: minPrice ? Number(minPrice) : undefined, max_price: maxPrice ? Number(maxPrice) : undefined,
                    page, page_size: 24, sort, group: "family",

@@ -172,7 +172,7 @@ export const auth = {
 type BackendProductRow = {
   variant_count?: number;
   variant_labels?: string[];
-  availability?: "purchasable" | "quote" | "no_offer";
+  availability?: "purchasable" | "quote" | "no_offer" | "coming_soon";
   family_slug?: string | null;
   price_from?: boolean;
   master_product_id?: number | null;

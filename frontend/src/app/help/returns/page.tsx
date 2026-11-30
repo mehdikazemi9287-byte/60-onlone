@@ -2,7 +2,7 @@ import Link from 'next/link';
 import {ClipboardList,PackageCheck,RotateCcw,Truck,Wallet} from 'lucide-react';
 import {HelpCmsPage} from '@/components/stitch/club-help/HelpShell';
 import {publishedContent,contentMetadata} from '@/lib/published-content';
-export async function generateMetadata(){return contentMetadata(await publishedContent('help-returns'),'شرایط بازگشت کالا','/help/returns')}
+export async function generateMetadata(){return contentMetadata(await publishedContent('help-returns'),'شرایط بازگشت کالا','/help/returns','شرایط و روند ثبت درخواست بازگشت کالا در شصت‌آنلاین و پیگیری بازپرداخت از صفحهٔ سفارش.')}
 // Stitch 77 (help side): the official policy text stays CMS-only (no invented terms). The block below only
 // describes how the in-app return request works — the real status sequence of order_return_requests
 // (requested → approved → received → refund_pending → refunded) — and links to the order page where it is filed.

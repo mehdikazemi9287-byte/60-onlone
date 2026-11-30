@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { PackStudio } from "@/components/packs/PackStudio";
-export const metadata = { title: "پک‌ساز | شصت‌آنلاین", description: "ساخت پک‌های معیشتی و مناسبتی برای سفارش عمده سازمان‌ها؛ پک آماده، بر اساس بودجه یا انتخاب دستی از کاتالوگ واقعی." };
+export const metadata = { title: "پک‌ساز", description: "ساخت پک‌های معیشتی و مناسبتی برای سفارش عمده سازمان‌ها؛ پک آماده، بر اساس بودجه یا انتخاب دستی از کاتالوگ واقعی.",
+  alternates: { canonical: "https://60online.ir/pack-builder" } };
 export default function Page() {
   return (
     <div className="bg-[#F9F9F9]">
