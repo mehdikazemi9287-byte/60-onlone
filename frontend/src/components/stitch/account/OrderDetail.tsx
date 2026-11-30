@@ -14,6 +14,7 @@ import { OrderWithdrawal } from "@/components/OrderWithdrawal";
 import { PickupChooser } from "@/components/inperson/PickupChooser";
 import { OrderTracking } from "@/components/OrderTracking";
 import { OrderCancel } from "@/components/OrderCancel";
+import { OrderReviewEntry } from "@/components/stitch/reviews/OrderReviewEntry";
 import type { FulfillmentOrder, Order, OrderCancellationStatus } from "@/lib/types";
 import { ItemThumb, OrderTimeline, PanelCard, StatusChip } from "./OrderBits";
 import { buildTimeline, faDateTime, type Shipment } from "./orderStatus";
@@ -174,6 +175,9 @@ export default function OrderDetail() {
               )}
             </div>
           </div>
+
+          {/* Stitch 78: review entry, only when the backend reports delivered lines of this order. */}
+          {token && <OrderReviewEntry token={token} orderNumber={order.order_number} />}
 
           {/* Totals */}
           <section aria-label="خلاصهٔ مبلغ" className="rounded-xl border border-line bg-canvas p-4 text-sm">

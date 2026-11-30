@@ -3,8 +3,8 @@
 // Marketplace product page — layout from Stitch 08 (desktop) / 12 (mobile), megamarket tokens.
 // Everything comes from /storefront/products/:slug — REAL products and sellers only. A price appears only
 // from a seller offer whose price and stock were confirmed in the last 24h; otherwise the page offers a
-// quote / purchase request instead of any estimated price. Stitch elements without an API (ratings,
-// reviews, discount badges, customization services, seller phone) are intentionally not rendered.
+// quote / purchase request instead of any estimated price. Customer reviews come from page.tsx (approved only,
+// wave 3). Stitch elements without an API (discount badges, customization services, seller phone) are intentionally not rendered.
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -108,7 +108,7 @@ function ModeCard({ selected, onSelect, title, subtitle, price, priceNote, child
   );
 }
 
-export default function ProductDetail({ initial }: { initial: ProductPage }) {
+export default function ProductDetail({ initial, reviews }: { initial: ProductPage; reviews?: React.ReactNode }) {
   const { token } = useAuth();
   const router = useRouter();
   const [d, setD] = useState(initial);
@@ -341,6 +341,9 @@ export default function ProductDetail({ initial }: { initial: ProductPage }) {
             <SpecPanel description={p.description_fa} groups={specGroups} specs={p.specs} />
           </div>
         </div>
+
+        {/* Customer reviews (Stitch 78, wave 3): server-rendered section passed in by page.tsx. */}
+        {reviews}
 
         {d.alternatives.length > 0 && <section className="mt-8"><h2 className="mb-3 flex items-center gap-2 text-lg font-black text-mm-text md:text-[22px]"><BadgeCheck className="h-5 w-5 text-honey" aria-hidden="true" />جایگزین‌های هم‌نوع</h2>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{d.alternatives.slice(0, 8).map((c) => <MiniCard key={c.slug} c={c} />)}</div></section>}
