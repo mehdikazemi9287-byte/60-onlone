@@ -42,7 +42,9 @@ export async function allPublicProducts() {
   }
   throw new Error("Catalog exceeds sitemap page limit");
 }
-export async function serverShop(slug: string): Promise<{ shop: import("./shops").Shop } | null> {
+/** Public shop page (first page of retail-channel offers only — backend public_shop never returns org/wholesale prices). */
+export async function serverShop(slug: string): Promise<{ shop: import("./shops").Shop; items: import("./shops").ShopItem[];
+  total: number; page: number; page_size: number } | null> {
   const res = await fetch(origin + "/api/v1/shops/" + encodeURIComponent(slug), { cache: "no-store", signal: AbortSignal.timeout(10000) });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error("دریافت اطلاعات غرفه ناموفق بود");
