@@ -216,27 +216,82 @@ export function HowCoinsWork() {
   );
 }
 
+/** Public guest landing for /60club and /60coin (Stitch 95 adapted for visitors, 2026-11-30): what the club is, how it
+ * works and how to join. No balances, tiers, rates or member counts — /loyalty/tiers and /me/* need a session, so
+ * nothing numeric is shown to guests. */
 export function GuestGate({ section, title }: { section: "60club" | "60coin"; title: string }) {
+  const next = encodeURIComponent("/" + section);
+  const steps: [typeof Coins, string, string][] = [
+    [LogIn, "ورود یا ثبت‌نام", "با شمارهٔ موبایل وارد شوید؛ عضویت در ۶۰کلاب جداگانه نیست و با حساب کاربری فعال می‌شود."],
+    [ShoppingBag, "خرید از شصت‌آنلاین", "سفارش خود را ثبت و پرداخت کنید."],
+    [Coins, "دریافت ۶۰کوین", "پس از تکمیل سفارش، سکه‌ها از سوی سامانه به حساب شما اضافه می‌شود."],
+    [Award, "استفاده در خرید بعدی", "در مرحلهٔ تسویه‌حساب، از موجودی سکه برای تخفیف استفاده کنید."],
+  ];
+  const benefits: [typeof Coins, string, string][] = [
+    [Coins, "سکه با هر خرید", "خریدهای تکمیل‌شده سکهٔ ۶۰کوین به حساب شما اضافه می‌کنند."],
+    [Medal, "سطح‌های عضویت", "با جمع‌شدن سکه‌های کسب‌شده، سطح شما در ۶۰کلاب بالاتر می‌رود."],
+    [History, "گردش شفاف", "هر سکهٔ دریافتی یا مصرف‌شده با تاریخ و شرح در دفترچهٔ شما ثبت می‌شود."],
+  ];
   return (
     <div className="bg-mm-bg" dir="rtl">
-      <main className="mx-auto flex w-full max-w-[1360px] flex-col gap-6 px-4 py-6 md:px-10 md:py-10">
-        <section className="grid gap-6 overflow-hidden rounded-2xl bg-mm-deep p-6 text-white md:grid-cols-[1fr_auto] md:items-center md:p-10">
-          <div className="flex items-start gap-4">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-honey text-mm-deep"><Coins className="h-6 w-6" aria-hidden /></span>
-            <div>
-              <p className="text-sm font-bold text-honey">باشگاه مشتریان شصت‌آنلاین</p>
-              <h1 className="mt-1 text-2xl font-black md:text-3xl">{title}</h1>
-              <p className="mt-3 max-w-xl text-[15px] leading-8 text-white/80">برای دیدن موجودی سکه، سطح عضویت و گردش امتیازهای خود وارد حساب کاربری شوید.</p>
+      <main className="mx-auto flex w-full max-w-[1360px] flex-col gap-5 px-4 py-5 md:gap-8 md:px-10 md:py-10">
+        <section className="relative grid gap-6 overflow-hidden rounded-2xl bg-mm-deep p-6 text-white md:grid-cols-[1.3fr_1fr] md:items-center md:p-10">
+          <div className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full bg-mm-blue/40 blur-2xl" aria-hidden />
+          <div className="relative">
+            <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-honey"><Trophy className="h-4 w-4" aria-hidden />باشگاه مشتریان شصت‌آنلاین</p>
+            <h1 className="mt-3 text-2xl font-black leading-[1.5] md:text-4xl">{title}</h1>
+            <p className="mt-3 max-w-xl text-[15px] leading-8 text-white/80">با هر خرید از شصت‌آنلاین سکهٔ ۶۰کوین جمع کنید، سطح عضویت خود را بالا ببرید و در خریدهای بعدی از سکه‌ها برای تخفیف استفاده کنید.</p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <Link className={cn(PRIMARY, "min-w-[180px]")} href={"/login?next=" + next}><LogIn className="h-4 w-4" aria-hidden />ورود و عضویت</Link>
+              <Link className={cn(BTN, "min-w-[140px] bg-white/10 text-white hover:bg-white/20")} href="/register">ثبت‌نام</Link>
             </div>
           </div>
-          <Link className={cn(PRIMARY, "min-w-[200px]")} href={"/login?next=" + encodeURIComponent("/" + section)}>
-            <LogIn className="h-4 w-4" aria-hidden />ورود به حساب
-          </Link>
+          {/* Member-card preview: structure only, no numbers — values appear after sign-in. */}
+          <div className="relative rounded-2xl bg-gradient-to-br from-mm-blue to-mm-navy p-5 ring-1 ring-white/15" aria-label="نمونهٔ کارت عضویت">
+            <div className="flex items-center justify-between"><b className="text-lg font-black">۶۰کلاب</b><Coins className="h-7 w-7 text-honey" aria-hidden /></div>
+            <div className="mt-6 grid grid-cols-2 gap-3 text-sm">
+              <div className="rounded-xl bg-white/10 p-3"><span className="block text-white/65">موجودی سکه</span><b className="mt-1 block text-white/90">پس از ورود</b></div>
+              <div className="rounded-xl bg-white/10 p-3"><span className="block text-white/65">سطح عضویت</span><b className="mt-1 block text-white/90">پس از ورود</b></div>
+            </div>
+            <p className="mt-4 text-xs leading-6 text-white/60">موجودی، سطح و گردش سکه‌های شما پس از ورود در همین صفحه نمایش داده می‌شود.</p>
+          </div>
         </section>
+
+        <section aria-labelledby="club-benefits">
+          <SectionTitle icon={Award} id="club-benefits" title="مزایای عضویت در ۶۰کلاب" sub="آنچه باشگاه مشتریان امروز ارائه می‌دهد" />
+          <div className="grid gap-3 md:grid-cols-3 md:gap-4">
+            {benefits.map(([Icon, t, d]) => (
+              <article key={t} className={cn(CARD, "flex gap-3 p-5")}>
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-honey-tint text-mm-navy"><Icon className="h-6 w-6" aria-hidden /></span>
+                <div><h3 className="text-base font-black text-mm-text">{t}</h3><p className="mt-1 text-sm leading-7 text-mm-muted">{d}</p></div>
+              </article>))}
+          </div>
+        </section>
+
+        <section aria-labelledby="club-steps" className={cn(CARD, "p-5 md:p-6")}>
+          <SectionTitle icon={Sparkles} id="club-steps" title="چطور عضو شوم و سکه بگیرم؟" />
+          <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {steps.map(([Icon, t, d], i) => (
+              <li key={t} className="relative rounded-xl bg-[#F3F6FA] p-4">
+                <span className="absolute left-3 top-3 text-xs font-black text-mm-muted">{fa(i + 1)}</span>
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-mm-blue"><Icon className="h-5 w-5" aria-hidden /></span>
+                <h3 className="mt-3 text-sm font-black text-mm-text">{t}</h3><p className="mt-1 text-sm leading-7 text-mm-muted">{d}</p>
+              </li>))}
+          </ol>
+        </section>
+
         <div className="grid gap-5 lg:grid-cols-[1fr_1.6fr]">
           <SpinSoon />
           <div className={cn(CARD, "p-5 md:p-6")}><HowCoinsWork /></div>
         </div>
+
+        <section className="flex flex-col items-start justify-between gap-4 rounded-2xl bg-honey-tint p-5 ring-1 ring-honey/40 md:flex-row md:items-center md:p-6">
+          <div><h2 className="text-lg font-black text-mm-text">همین حالا عضو ۶۰کلاب شوید</h2><p className="mt-1 text-sm leading-7 text-mm-muted">با ورود به حساب کاربری، عضویت شما فعال است و از خرید بعدی سکه می‌گیرید.</p></div>
+          <div className="flex flex-wrap gap-2">
+            <Link className={cn(BTN, "bg-mm-navy text-white hover:bg-mm-deep")} href={"/login?next=" + next}><LogIn className="h-4 w-4" aria-hidden />ورود و عضویت</Link>
+            <Link className={SECONDARY} href="/help/faq">پرسش‌های متداول</Link>
+          </div>
+        </section>
       </main>
     </div>
   );
