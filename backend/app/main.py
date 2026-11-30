@@ -28,6 +28,7 @@ from app.api.v1 import admin_product_content as admin_product_content_api
 from app.api.v1 import admin_product_identity as admin_product_identity_api
 from app.api.v1 import admin_taxonomy as admin_taxonomy_api
 from app.api.v1 import admin_console as admin_console_api
+from app.api.v1 import admin_ledger as admin_ledger_api
 from app.api.v1 import admin_media as admin_media_api
 from app.api.v1 import admin_content as admin_content_api
 from app.api.v1 import admin_dashboard as admin_dashboard_api
@@ -195,6 +196,7 @@ def create_app(
         admin_content_api.bp,
         admin_media_api.bp,
         admin_console_api.bp,
+        admin_ledger_api.bp,
         admin_taxonomy_api.bp,
         admin_product_content_api.bp,
         admin_product_identity_api.bp,

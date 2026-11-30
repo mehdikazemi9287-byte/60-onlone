@@ -45,6 +45,8 @@ _RULES: tuple[tuple[str, frozenset[str] | None, frozenset[str]], ...] = (
     ("/api/v1/admin/dashboard", READ, ALL_STAFF),
     ("/api/v1/admin/reports", READ, frozenset({F, M})),
     # Finance
+    # Read-only general ledger / treasury (Stitch 68): finance only, never marketing.
+    ("/api/v1/admin/ledger", READ, frozenset({F})),
     ("/api/v1/admin/suppliers/<int:supplier_id>/payables", None, frozenset({F})),
     ("/api/v1/admin/settlement-batches", None, frozenset({F})),
     ("/api/v1/admin/affiliate-payouts", None, frozenset({F})),
