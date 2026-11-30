@@ -143,8 +143,17 @@ def _gross(net, vat_bps):
     return gross(net, vat_bps)
 
 
-def offers_for(conn, sku_id: int, *, viewer_org_ids: tuple = ()) -> list[dict]:
+def offers_for(conn, sku_id: int, *, viewer_org_ids: tuple = (), viewer=None) -> list[dict]:
+    """Offers of one SKU as THIS viewer may see them (price_entitlement is the rule).
+
+    ``viewer`` is a price_entitlement.PriceViewer; ``viewer_org_ids`` (legacy/internal) are PURCHASING organization
+    ids. Wholesale offers/tiers → purchasing members, platform staff, owning supplier. Contract tiers → that
+    organization's purchasing members. An offer the viewer may not price keeps only seller/channel/stock_state:
+    no price, list price, dates, order limits or exact stock — and it is ordered after the visible offers, so the
+    order itself never says whether a hidden price is lower."""
     from app.services import consumer_rights_service as _crs
+    from app.services import price_entitlement as pe
+    viewer = viewer if viewer is not None else pe.from_org_ids(viewer_org_ids)
     vat_bps = _crs.standard_vat_bps(conn)
     prov = _prov_sql()
     rows = conn.execute(f"""
@@ -163,39 +172,46 @@ def offers_for(conn, sku_id: int, *, viewer_org_ids: tuple = ()) -> list[dict]:
     for o in rows:
         scope=policy.effective(conn,sku_id,o["channel"])
         if scope is None:continue
+        b2b_ok = viewer.sees_wholesale_of(o["supplier_id"])
         priced = o["pricing_mode"] in ("fixed", "bulk") and bool(o["price_fresh"]) and o["selling_price_minor"] > 0
-        # Organization-only offer: its price is the wholesale (B2B) tier — only business-account members see it.
-        b2b_hidden = "retail" not in policy.channels(scope) and not viewer_org_ids
+        # Organization-only offer: its price is the wholesale (B2B) tier — only entitled viewers see it.
+        b2b_hidden = "retail" not in policy.channels(scope) and not b2b_ok
         if b2b_hidden:
             priced = False
         stock_state = "unknown" if not o["stock_fresh"] else ("in_stock" if o["available"] > 0 else "out_of_stock")
         if o["pricing_mode"] == "out_of_stock":
             stock_state = "out_of_stock"
         tiers = {"retail": [], "organization": []}
-        for t in conn.execute("""SELECT channel, organization_id, min_qty, max_qty, unit_price_minor FROM offer_price_tiers
-                                 WHERE offer_id=? AND datetime(confirmed_at) >= datetime('now','-24 hours') ORDER BY channel, min_qty""", (o["id"],)):
-            if t["channel"] not in policy.channels(scope):continue
-            # A contract tier (organization_id set) is shown only to that organization's members, on ANY channel.
-            if t["organization_id"] is not None and t["organization_id"] not in viewer_org_ids:
-                continue
-            if t["channel"] == "organization" and not viewer_org_ids:
-                continue
-            tiers[t["channel"]].append({"min_qty": t["min_qty"], "max_qty": t["max_qty"], "unit_price_minor": t["unit_price_minor"],
-                                        "contract": bool(t["organization_id"])})
+        if not b2b_hidden:
+            for t in conn.execute("""SELECT channel, organization_id, min_qty, max_qty, unit_price_minor FROM offer_price_tiers
+                                     WHERE offer_id=? AND datetime(confirmed_at) >= datetime('now','-24 hours') ORDER BY channel, min_qty""", (o["id"],)):
+                if t["channel"] not in policy.channels(scope):continue
+                # A contract tier (organization_id set) is shown only to that organization's purchasing members, on ANY channel.
+                if t["organization_id"] is not None and not viewer.sees_contract(t["organization_id"]):
+                    continue
+                if t["channel"] == "organization" and t["organization_id"] is None and not b2b_ok:
+                    continue
+                tiers[t["channel"]].append({"min_qty": t["min_qty"], "max_qty": t["max_qty"], "unit_price_minor": t["unit_price_minor"],
+                                            "contract": bool(t["organization_id"])})
+        exact_stock = bool(o["stock_fresh"]) and b2b_ok  # exact counts move with organization reservations
         out.append({
             "offer_id": o["id"], "seller": o["seller"], "seller_city": o["seller_city"], "pricing_mode": o["pricing_mode"],
             "channel": scope, "declared_channel":o["channel"], "allowed_channels":list(policy.channels(scope)), "price_minor": o["selling_price_minor"] if priced else None, "price_confirmed": priced,
-            "stock_state": stock_state, "available": o["available"] if o["stock_fresh"] else None,
-            "min_order_quantity": o["min_order_quantity"] or 1, "max_order_quantity": o["max_order_quantity"],
-            "lead_time_days": o["lead_time_days"], "valid_until": o["valid_until"], "tiers": tiers,
+            "stock_state": stock_state, "available": o["available"] if exact_stock else None,
+            "min_order_quantity": None if b2b_hidden else (o["min_order_quantity"] or 1),
+            "max_order_quantity": None if b2b_hidden else o["max_order_quantity"],
+            "lead_time_days": o["lead_time_days"], "valid_until": None if b2b_hidden else o["valid_until"], "tiers": tiers,
             "provenance": o["provenance"], "eligible": bool(eligible and eligible["id"] == o["id"]),
+            "price_hidden": b2b_hidden,
             "list_price_minor": o["selling_price_minor"] if (not b2b_hidden and o["pricing_mode"] in ("fixed", "bulk") and o["selling_price_minor"] > 0
                                                              and o["last_price_confirmed_at"]) else None,
-            "list_price_at": o["last_price_confirmed_at"],
+            "list_price_at": None if b2b_hidden else o["last_price_confirmed_at"],
             # Consumer law: the shown price must include VAT; price_minor stays the net used by checkout.
             "price_incl_vat_minor": _crs.gross(o["selling_price_minor"] if priced else None, vat_bps),
             "vat_bps": vat_bps,
         })
+    # Visible offers keep price order; hidden ones go last, by id (no price side-channel).
+    out.sort(key=lambda x: (x["price_hidden"], x["offer_id"] if x["price_hidden"] else 0))  # stable: visible keep SQL order
     return out
 
 
@@ -225,11 +241,14 @@ def availability_map(conn, sku_ids) -> dict[int, tuple[str, int | None]]:
     return out
 
 
-def list_price_map(conn, sku_ids) -> dict[int, dict]:
+def list_price_map(conn, sku_ids, *, include_wholesale: bool = False) -> dict[int, dict]:
     """Latest known supplier/list price per SKU (with its confirmation date), independent of the 24-hour
     retail freshness rule. It is never a sale price: carts and orders use only eligible (live) offers.
+    Only RETAIL-channel offers count unless ``include_wholesale`` (a viewer entitled to wholesale prices,
+    price_entitlement): an organization-only offer's price is the wholesale price and never public.
     org_only = every listed offer is on the organization channel (bulk/B2B)."""
     ids = list(sku_ids)
+    scope_sql = policy.offer_sql('so.product_id', 'so.channel') if include_wholesale else policy.offer_sql('so.product_id', 'so.channel', 'retail')
     out: dict[int, dict] = {}
     prov = _prov_sql()
     for chunk in (ids[i:i + 900] for i in range(0, len(ids), 900)):
@@ -238,7 +257,7 @@ def list_price_map(conn, sku_ids) -> dict[int, dict]:
                                          MIN((so.channel = 'organization') OR EXISTS(SELECT 1 FROM products lp JOIN direct_product_profiles ld ON ld.master_product_id=lp.master_product_id WHERE lp.id=so.product_id AND ld.supply_channel='organization')) AS org_only
                                   FROM seller_offers so JOIN suppliers s ON s.id=so.supplier_id
                                   WHERE so.product_id IN ({marks}) AND so.status='active' AND s.status='active'
-                                    AND so.provenance IN ({prov}) AND s.provenance IN ({prov}) AND {policy.offer_sql('so.product_id','so.channel')}
+                                    AND so.provenance IN ({prov}) AND s.provenance IN ({prov}) AND {scope_sql}
                                     AND so.pricing_mode IN ('fixed','bulk') AND so.selling_price_minor > 0
                                     AND so.last_price_confirmed_at IS NOT NULL
                                     AND (so.valid_until IS NULL OR so.valid_until >= date('now'))
@@ -340,7 +359,8 @@ def _hide_locked() -> bool:
 
 
 def search(conn, *, q=None, category=None, brand=None, availability=None, sort="relevance", page=1, page_size=24,
-           group: str = "family", size=None, min_price=None, max_price=None, filters: dict | None = None) -> dict:
+           group: str = "family", size=None, min_price=None, max_price=None, filters: dict | None = None,
+           wholesale_viewer: bool = False) -> dict:
     if page < 1 or not 1 <= page_size <= MAX_PAGE_SIZE:
         raise ValidationError("صفحه‌بندی نامعتبر است")
     if sort not in ("relevance", "newest", "price_asc", "price_desc", "name"):
@@ -377,7 +397,7 @@ def search(conn, *, q=None, category=None, brand=None, availability=None, sort="
         g["skus"].append(s)
     cards = []
     all_ids = [s.id for g in groups.values() for s in g["skus"]]
-    avail, lists = availability_map(conn, all_ids), list_price_map(conn, all_ids)
+    avail, lists = availability_map(conn, all_ids), list_price_map(conn, all_ids, include_wholesale=wholesale_viewer)
     for g in groups.values():
         c = _card(conn, g["skus"], data["cats"], avail, lists)
         c["_score"], c["_created"] = g["score"], max(s.created for s in g["skus"])
@@ -478,7 +498,9 @@ def brands(conn) -> list[dict]:
                   key=lambda b: -b["product_count"])
 
 
-def product(conn, slug: str, *, viewer_org_ids: tuple = ()) -> dict:
+def product(conn, slug: str, *, viewer_org_ids: tuple = (), viewer=None) -> dict:
+    from app.services import price_entitlement as pe
+    viewer = viewer if viewer is not None else pe.from_org_ids(viewer_org_ids)
     data = _load(conn)
     s = data["by_slug"].get(slug) or next((x for x in data["skus"] if x.family_slug == slug), None)
     if s is None:
@@ -492,9 +514,9 @@ def product(conn, slug: str, *, viewer_org_ids: tuple = ()) -> dict:
         variants.append({"sku_id": v.id, "slug": v.slug, "sku": v.sku, "label": v.label, "title_fa": v.title,
                          "attributes": v.attributes, "image_url": v.images[0] if v.images else None,
                          "availability": state, "price_minor": price, "selected": v.id == s.id,"supply_channel":v.supply_channel,"allowed_channels":list(policy.channels(v.supply_channel))})
-    offers = offers_for(conn, s.id, viewer_org_ids=viewer_org_ids)
+    offers = offers_for(conn, s.id, viewer=viewer)
     state, price = _availability(conn, s.id)
-    lp = list_price_map(conn, [s.id]).get(s.id)
+    lp = list_price_map(conn, [s.id], include_wholesale=viewer.wholesale).get(s.id)
     if state == "purchasable":
         cta, blocker = "add_to_cart", None
     elif state == "coming_soon":

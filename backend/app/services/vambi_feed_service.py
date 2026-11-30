@@ -10,10 +10,12 @@ and cashier_service):
   public     seller_offers.selling_price_minor (channel retail),        everyone (retail channel; the storefront shows
              + offer_price_tiers channel=retail, organization_id NULL   them per STOREFRONT_PRICE_VISIBILITY)
              (retail quantity breaks, min_qty > 1)
-  wholesale  seller_offers.selling_price_minor (channel organization),  any active member of a business account
-             + offer_price_tiers channel=organization, org NULL         (organizations.buyer_kind organization|retailer)
+  wholesale  seller_offers.selling_price_minor (channel organization),  active PURCHASING member (organization_admin,
+             + offer_price_tiers channel=organization, org NULL         procurement_agent, organization_finance) of an active
+                                                                       business account (buyer_kind organization|retailer)
              (B2B quantity breaks)
-  org        offer_price_tiers with organization_id set                 active members of THAT organization only
+  org        offer_price_tiers with organization_id set                 PURCHASING members of THAT organization only
+                                                                       (pricing_context.org_ids; a plain employee: none)
 
 Each price row carries min_qty/max_qty (quantity range), the net price, the VAT-inclusive price (minor units, the
 storefront's standard VAT rate), confirmed_at and fresh_until (60online sells a price only while it is <= 24h old).
@@ -34,6 +36,7 @@ import re
 
 from app.core.errors import ValidationError
 from app.services import product_channel_policy as policy
+from app.services.price_entitlement import PURCHASING_ROLES
 from app.services import sale_eligibility as se
 
 SPEC_VERSION = "v2"
@@ -302,7 +305,9 @@ def _membership_view(conn, m, now: _dt.datetime) -> dict:
         "pack_beneficiary": bool(pack_programs),
         "welfare_plan_active": welfare,
         "credit_allocation_active": credit,
-        "price_tiers": ["wholesale", "org"],
+        # Wholesale/contract price lists are for PURCHASING roles only (price_entitlement, owner 2026-11-29);
+        # a plain employee gets what the staff program gives (packs, welfare, own credit) at public prices.
+        "price_tiers": ["wholesale", "org"] if m["role"] in PURCHASING_ROLES else [],
     }
 
 
@@ -318,9 +323,12 @@ def pricing_context(conn, user_id: int, now: _dt.datetime | None = None) -> dict
            FROM organization_memberships om JOIN organizations o ON o.id = om.organization_id
            WHERE om.user_id = ? AND om.status = 'active' AND o.status = 'active' ORDER BY o.id""", (user_id,)).fetchall()
     memberships = [_membership_view(conn, r, now) for r in rows]
-    org_ids = [m["org_id"] for m in memberships]
+    # org_ids = organizations whose wholesale AND contract tiers this user may see (purchasing roles only);
+    # member_org_ids = every active membership (staff-program context, no price entitlement by itself).
+    org_ids = [m["org_id"] for m in memberships if m["price_tiers"]]
     return {"active": bool(user and user["is_active"]),
             "tiers": ["public"] + (["wholesale", "org"] if org_ids else []), "org_ids": org_ids,
+            "member_org_ids": [m["org_id"] for m in memberships],
             "wholesale_eligible": bool(org_ids), "buyer_kinds": sorted({m["buyer_kind"] for m in memberships}),
             "memberships": memberships}
 

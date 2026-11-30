@@ -497,11 +497,11 @@ class PaymentFailureTest(SplitPaymentBase):
         with self.db.write_transaction() as conn:
             conn.execute("UPDATE products SET base_price_minor = ? WHERE id = ?",
                          (30_000_103, self.product["id"]))
-        before = self.product_by_slug("laptop-hp-probook-450")["quantity_available"]
+        before = self.stock_by_slug("laptop-hp-probook-450")
         # quantity 1 keeps the cash leg ending in 13, which the mock declines
         self.add_to_cart(employee["headers"], self.product["id"], 1)
         self.assertEqual(self.checkout(employee["headers"]).status_code, 402)
-        after = self.product_by_slug("laptop-hp-probook-450")["quantity_available"]
+        after = self.stock_by_slug("laptop-hp-probook-450")
         self.assertEqual(after, before)
 
     def test_failed_payment_leaves_the_cart_intact_for_a_retry(self):
