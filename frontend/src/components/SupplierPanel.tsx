@@ -369,6 +369,7 @@ function SupplierPanelBody() {
             </span> : undefined}
             actions={<>
               <OpsButton primary href="/supplier/catalog"><FileSpreadsheet size={16} aria-hidden />بارگذاری فایل کالا، قیمت و موجودی</OpsButton>
+              <OpsButton href="/supplier/shipments">مرسوله‌ها و اسناد حمل</OpsButton>
               <OpsButton href="/account">حساب من</OpsButton>
             </>} />
           {info?.is_demo && <p className="rounded-xl bg-honey-tint p-3 text-sm text-[#6B4E10]">این حساب تأمین‌کنندهٔ آزمایشی است و داده‌های آن واقعی نیست.</p>}

@@ -81,6 +81,7 @@ from app.api.v1 import federated_issuer as federated_issuer_api
 from app.api.v1 import orgcat as orgcat_api
 from app.api.v1 import b2b as b2b_api
 from app.api.v1 import admin_partner_api, finance_exports as finance_exports_api, logistics_v2 as logistics_v2_api
+from app.api.v1 import logistics_docs as logistics_docs_api
 from app.core.config import Settings, load_settings
 from app.core.db import Database, DatabaseBackend, make_backend
 from app.core.errors import ApiError
@@ -235,6 +236,7 @@ def create_app(
         admin_partner_api.bp,
         finance_exports_api.bp,
         logistics_v2_api.bp,
+        logistics_docs_api.bp,
         consumer_rights_api.bp,
         in_person_api.bp,
         seller_direct_api.bp,
