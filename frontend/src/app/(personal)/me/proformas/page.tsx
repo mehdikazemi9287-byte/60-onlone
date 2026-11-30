@@ -57,6 +57,9 @@ export default function ProformaListPage() {
 
   const toggle = (n: string) => setSel((s) => { const x = new Set(s); if (x.has(n)) x.delete(n); else x.add(n); return x; });
   const all = !!rows?.length && sel.size === rows.length;
+  const [stf, setStf] = useState<"" | "معتبر" | "منقضی‌شده" | "استفاده‌شده">("");
+  const view = rows?.filter((r) => !stf || state(r) === stf) ?? [];
+  const selTotal = rows?.reduce((t, r) => (sel.has(r.number) ? t + r.total_minor : t), 0) ?? 0;
 
   const exportZip = async () => {
     if (!token || !rows || !sel.size) return;
@@ -83,14 +86,28 @@ export default function ProformaListPage() {
   return (
     <main className="mx-auto max-w-4xl px-4 pb-28 pt-6 md:py-10">
       <nav aria-label="مسیر" className="page-breadcrumb"><Link href="/account">حساب کاربری</Link><ChevronLeft className="h-3 w-3" /><span>پیش‌فاکتورها</span></nav>
-      <h1 className="text-2xl font-extrabold text-ink">پیش‌فاکتورهای من</h1>
-      <p className="mt-1 text-sm text-ink-muted">پیش‌فاکتورهای رسمی را انتخاب کنید و یکجا در قالب فایل زیپ دریافت کنید.</p>
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-line bg-white p-5">
+        <div><h1 className="text-2xl font-extrabold text-ink">پیش‌فاکتورهای من</h1>
+          <p className="mt-1 text-sm text-ink-muted">پیش‌فاکتورهای رسمی را انتخاب کنید و یکجا در قالب فایل زیپ دریافت کنید.</p></div>
+        <dl className="flex gap-2">
+          <div className="rounded-2xl bg-canvas px-4 py-2"><dt className="text-[11px] text-ink-muted">کل پیش‌فاکتورها</dt><dd className="text-lg font-black text-ink">{rows ? toPersianNum(rows.length) : "—"}</dd></div>
+          <div className="rounded-2xl bg-canvas px-4 py-2"><dt className="text-[11px] text-ink-muted">مبلغ انتخاب‌شده</dt><dd className="text-lg font-black text-mm-blue tabular-nums">{formatPrice(selTotal)}</dd></div>
+        </dl>
+      </header>
 
       <div role="search" aria-label="فیلتر تاریخ" className="mt-5 grid grid-cols-2 gap-2 rounded-2xl border border-line bg-white p-3 md:max-w-md">
         <label className="grid gap-1 text-[11px] font-semibold text-ink-muted">از تاریخ<input value={from} onChange={(e) => setFrom(e.target.value)} placeholder="۱۴۰۵/۰۸/۰۱" inputMode="numeric" aria-invalid={!!from.trim() && !fromIso} className="form-input text-sm" /></label>
         <label className="grid gap-1 text-[11px] font-semibold text-ink-muted">تا تاریخ<input value={to} onChange={(e) => setTo(e.target.value)} placeholder="۱۴۰۵/۰۸/۳۰" inputMode="numeric" aria-invalid={!!to.trim() && !toIso} className="form-input text-sm" /></label>
         {bad && <p role="alert" className="col-span-2 text-xs text-red-700">تاریخ را به شکل سال/ماه/روز شمسی بنویسید؛ مثل ۱۴۰۵/۰۸/۰۱</p>}
       </div>
+      {rows && rows.length > 0 && (
+        <div role="group" aria-label="وضعیت سند" className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+          <span className="text-ink-muted">وضعیت:</span>
+          {(["", "معتبر", "منقضی‌شده", "استفاده‌شده"] as const).map((k) => (
+            <button key={k || "all"} type="button" aria-pressed={stf === k} onClick={() => setStf(k)}
+              className={cn("rounded-full border px-3 py-1 font-bold", stf === k ? "border-mm-deep bg-mm-deep text-white" : "border-line bg-white text-ink-soft")}>
+              {k || "همه"} ({toPersianNum(k ? rows.filter((r) => state(r) === k).length : rows.length)})</button>))}
+        </div>)}
 
       <section aria-label="فهرست پیش‌فاکتورها" className="mt-4 overflow-hidden rounded-3xl border border-line bg-white">
         {err ? <p role="alert" className="p-6 text-sm text-red-700">{err}</p>
@@ -99,15 +116,17 @@ export default function ProformaListPage() {
           : <>
             <label className="flex min-h-12 cursor-pointer items-center gap-3 border-b border-line bg-canvas px-4 text-sm font-semibold text-ink-soft">
               <input type="checkbox" className="h-5 w-5" checked={all} onChange={() => setSel(all ? new Set() : new Set(rows.map((r) => r.number)))} />انتخاب همه ({toPersianNum(rows.length)})</label>
-            <ul className="divide-y divide-line">{rows.map((r) => (
+            {!view.length && <p className="p-8 text-center text-sm text-ink-muted">پیش‌فاکتوری با این وضعیت نیست.</p>}
+            <ul className="divide-y divide-line">{view.map((r) => (
               <li key={r.number} className={cn("flex items-center gap-3 px-4 py-3", sel.has(r.number) && "bg-canvas")}>
                 <input type="checkbox" className="h-5 w-5 shrink-0" checked={sel.has(r.number)} onChange={() => toggle(r.number)} aria-label={`انتخاب ${r.number}`} />
                 <Link href={`/me/proformas/${encodeURIComponent(r.number)}`} className="min-w-0 flex-1">
                   <span className="block font-mono text-[13px] font-bold text-ink" dir="ltr" style={{ textAlign: "right" }}>{r.number}</span>
-                  <span className="text-xs text-ink-muted">{faDate(r.created_at)} · {toPersianNum(r.item_count)} قلم · {r.organization ?? "خرید شخصی"}</span>
+                  <span className="block text-xs font-semibold text-ink-soft">{r.organization ?? "خرید شخصی"}</span>
+                  <span className="text-xs text-ink-muted">صدور {faDate(r.created_at)} · اعتبار تا {faDate(r.valid_until)} · {toPersianNum(r.item_count)} قلم</span>
                 </Link>
-                <div className="text-left"><b className="block text-sm text-ink tabular-nums">{formatPrice(r.total_minor)}</b>
-                  <span className={cn("text-[11px] font-bold", r.used ? "text-ink-muted" : r.expired ? "text-amber-700" : "text-emerald-700")}>{state(r)}</span></div>
+                <div className="flex flex-col items-end gap-1 text-left"><b className="block text-sm text-ink tabular-nums">{formatPrice(r.total_minor)}</b>
+                  <span className={cn("rounded-full px-2.5 py-0.5 text-[11px] font-bold", r.used ? "bg-canvas-sunken text-ink-muted" : r.expired ? "bg-amber-50 text-amber-800" : "bg-mm-blue/10 text-mm-blue")}>{state(r)}</span></div>
               </li>))}</ul>
           </>}
       </section>

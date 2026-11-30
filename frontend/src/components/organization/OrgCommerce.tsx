@@ -187,11 +187,7 @@ function CreditBody({ token, orgId }: Ctx) {
           : (
             <>
               {c.status === "frozen" && <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">اعتبار مسدود است{c.freeze_reason === "overdue" ? "؛ صورت‌حساب سررسیدگذشته دارید." : "."}</p>}
-              <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {[["سقف اعتبار", formatPrice(c.limit_minor)], ["مصرف‌شده", formatPrice(c.outstanding_minor)], ["باقی‌مانده", formatPrice(c.headroom_minor)],
-                  ["وضعیت", CONTRACT_FA[c.status] ?? c.status]].map(([k, v]) => (
-                  <div key={k} className="rounded-xl border border-neutral-200 p-3"><dt className="text-xs text-neutral-500">{k}</dt><dd className="font-black">{v}</dd></div>))}
-              </dl>
+              <CreditGauge c={c} />
               {c.ramp_enabled && c.ramp_pct !== undefined && c.ramp_pct < 100 && (
                 <p className="rounded-xl bg-primary-50 p-3 text-sm text-primary-800">سقف پلکانی: الان {n(c.ramp_pct)}٪ سقف قرارداد ({formatPrice(c.effective_limit_minor ?? 0)}) قابل استفاده است. هر دو صورت‌حساب که به‌موقع پرداخت شود یک پله بالا می‌رود؛ دیرکرد آن را به پلهٔ اول برمی‌گرداند.</p>)}
               <p className="text-xs text-neutral-500">قرارداد <span dir="ltr">{c.contract_number ?? c.reference}</span>{c.funder_name ? ` · تأمین‌کننده: ${c.funder_name}` : ""} · صورت‌حساب هفتگی، مهلت پرداخت {n(c.due_days)} روز</p>
@@ -199,6 +195,7 @@ function CreditBody({ token, orgId }: Ctx) {
           )}
       </Card>
       <OrgReports token={token} orgId={orgId} />
+      <SoonCard />
       <Card title="صورت‌حساب‌های هفتگی">
         <ListState items={stmts} error={sErr} empty="هنوز صورت‌حسابی صادر نشده است." onRetry={() => setRetry((x) => x + 1)} />
         {stmts && stmts.length > 0 && (
@@ -212,6 +209,54 @@ function CreditBody({ token, orgId }: Ctx) {
         )}
       </Card>
     </>
+  );
+}
+
+/** Stitch 69 «وضعیت سقف اعتباری»: tiles + used/headroom bar, every figure straight from the credit contract. */
+function CreditGauge({ c }: { c: CreditContract }) {
+  const limit = c.ramp_enabled && c.effective_limit_minor !== undefined ? c.effective_limit_minor : c.limit_minor;
+  const used = limit > 0 ? Math.min(100, Math.round((c.outstanding_minor * 100) / limit)) : 0;
+  const tiles: [string, string, string][] = [
+    ["سقف اعتبار مصوب", formatPrice(c.limit_minor), "border-neutral-200 bg-white"],
+    ["مصرف‌شده (تسویه‌نشده)", formatPrice(c.outstanding_minor), "border-neutral-200 bg-white"],
+    ["اعتبار آزاد قابل خرید", formatPrice(c.headroom_minor), "border-mm-blue/30 bg-mm-blue/[0.06]"],
+    ["وضعیت قرارداد", CONTRACT_FA[c.status] ?? c.status, "border-neutral-200 bg-white"],
+  ];
+  return (
+    <div className="space-y-3">
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {tiles.map(([k, v, cls]) => (
+          <div key={k} className={`rounded-xl border p-3 ${cls}`}><dt className="text-xs text-neutral-500">{k}</dt><dd className="mt-1 text-lg font-black text-mm-text">{v}</dd></div>))}
+      </dl>
+      {limit > 0 && (
+        <div>
+          <div className="flex justify-between text-xs text-neutral-500"><span>ترکیب سقف {c.ramp_enabled && limit !== c.limit_minor ? "قابل استفاده (پلکانی)" : ""}</span><span>{n(used)}٪ مصرف</span></div>
+          <div className="mt-1 flex h-3 overflow-hidden rounded-full bg-mm-blue/15" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={used} aria-label="درصد مصرف اعتبار">
+            <span className={used >= 80 || c.status === "frozen" ? "bg-amber-700" : "bg-mm-navy"} style={{ width: `${used}%` }} />
+          </div>
+          <div className="mt-2 flex flex-wrap gap-4 text-xs text-neutral-600">
+            <span className="inline-flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-mm-navy" />مصرف‌شده</span>
+            <span className="inline-flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-mm-blue/15" />آزاد</span>
+          </div>
+        </div>)}
+    </div>
+  );
+}
+
+/** Stitch 69 sections with no backend yet — shown honestly, no numbers. */
+function SoonCard() {
+  return (
+    <Card title="بخش‌های در راه">
+      <ul className="grid gap-2 text-sm sm:grid-cols-3">
+        {[["سهمیهٔ بودجهٔ واحدها و مناسبت‌ها", "تفکیک بودجه بین واحدهای سازمان هنوز در سامانه تعریف نشده است."],
+          ["کارپوشهٔ سامانهٔ مؤدیان برای سازمان", "ارسال صورتحساب به مؤدیان فعلاً فقط از سمت شصت‌آنلاین انجام می‌شود."],
+          ["درگاه ثبت فیش و چک صیادی", "بارگذاری سند پرداخت از پنل سازمان هنوز فعال نیست."]].map(([t, d]) => (
+          <li key={t} className="rounded-xl border border-dashed border-neutral-300 p-3">
+            <div className="flex items-center justify-between gap-2"><b className="font-black text-mm-text">{t}</b><span className="rounded-full bg-honey-tint px-2 py-0.5 text-2xs font-bold text-amber-900">به‌زودی</span></div>
+            <p className="mt-1 text-xs leading-6 text-neutral-500">{d}</p>
+          </li>))}
+      </ul>
+    </Card>
   );
 }
 
