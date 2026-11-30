@@ -94,6 +94,7 @@ _RULES: tuple[tuple[str, frozenset[str] | None, frozenset[str]], ...] = (
     ("/api/v1/admin/procurement/cases", READ, frozenset({S})),
     ("/api/v1/exceptions", None, frozenset({S, L})),
     ("/api/v1/admin/b2b/applications", None, frozenset({S})),
+    ("/api/v1/admin/support", None, frozenset({S})),  # support tickets queue (0088)
     # Catalog and suppliers. Linking a login to a supplier is access control: super-admin only.
     ("/api/v1/admin/suppliers/<int:supplier_id>/user", None, frozenset()),
     ("/api/v1/admin/suppliers", READ, frozenset({C, S, F, L})),
