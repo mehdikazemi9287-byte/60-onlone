@@ -76,7 +76,7 @@ H1 و متن اصلی سمت سرور، title/description یکتا، canonical؛
 | `pytest -q tests/test_w3_logistics.py` | PASS (۵) |
 | `pytest tests/test_phase5c_logistics.py test_logistics.py test_phase7_logistics.py test_product_logistics.py test_org_reports_proforma.py test_p0_batch2_security.py test_p0_batch2_review.py test_app_wiring.py` | PASS (۱۰۴) |
 | `pytest tests/test_pg_migration_parity.py tests/test_phase8_postgresql_migrations.py` | PASS (۲ پاس، ۱ skip بدون PostgreSQL) |
-| کل مجموعهٔ backend | FULL_SUITE_RESULT |
+| کل مجموعهٔ backend (`pytest -q tests`) | PASS — ۲۰۳۵ پاس، ۵ skip، ۳۵ دقیقه |
 | `npx tsc --noEmit -p .` | PASS |
 | `npx next build` (با `NEXT_FONT_GOOGLE_MOCKED_RESPONSES` موقت در `/tmp` برای فونت Nunito؛ کامیت نشده) | PASS |
 | اسکرین‌شات | Flask محلی روی SQLite دورریختنی `/tmp` با **دادهٔ آزمایشی** (`@example.com`، «test-product»، «سازمان آزمایشی QA») + `next start`؛ هیچ‌کدام کامیت نشده |
