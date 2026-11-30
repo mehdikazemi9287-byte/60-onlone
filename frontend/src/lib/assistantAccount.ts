@@ -20,8 +20,8 @@ export type AccountContext = {
 };
 
 const ORDER_STATUS_FA: Record<string, string> = {
-  pending: "ثبت‌شده، در انتظار پرداخت/تأیید", paid: "پرداخت‌شده", processing: "در حال پردازش", shipped: "ارسال شده",
-  delivered: "تحویل داده شده", cancelled: "لغو شده",
+  pending: "ثبت‌شده، در انتظار پرداخت/تأیید", paid: "پرداخت‌شده", fulfilling: "در حال آماده‌سازی و ارسال", processing: "در حال پردازش", shipped: "ارسال شده",
+  delivered: "تحویل داده شده", cancelled: "لغو شده", refunded: "بازپرداخت شده",
 };
 const REQUEST_STATUS_FA: Record<string, string> = {
   open: "ثبت‌شده، در انتظار بررسی", reviewing: "در حال بررسی کارشناس", answered: "پاسخ داده شد", closed: "بسته‌شده",

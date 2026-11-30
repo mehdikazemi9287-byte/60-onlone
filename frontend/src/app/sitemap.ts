@@ -9,30 +9,45 @@ import {
 import { publishedContent } from "@/lib/published-content";
 import { LEGAL_PAGES } from "@/lib/legal-pages";
 export const dynamic = "force-dynamic";
+
+// CMS-backed help pages: listed only once their official text is published (otherwise they are noindex).
+const HELP_PAGES = [
+  { path: "/help/buying", cmsSlug: "help-buying" },
+  { path: "/help/faq", cmsSlug: "help-faq" },
+  { path: "/help/returns", cmsSlug: "help-returns" },
+];
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [products, categories, packs, shops, legal] = await Promise.all([
+  const published = async (cmsSlug: string) => {
+    const d = await publishedContent(cmsSlug);
+    return !!d && d.kind === "page" && !d.content.seo?.noindex;
+  };
+  const [products, categories, packs, shops, help, legal] = await Promise.all([
     allPublicProducts(),
     serverCategories(),
     // Newer sections must not take the whole sitemap down if their API fails.
     serverPacks().catch(() => []),
     serverShops().catch(() => []),
-    // Legal/contact pages are listed only once their CMS text is published.
-    Promise.all(LEGAL_PAGES.map(async (p) => ((await publishedContent(p.cmsSlug)) ? p.path : null))),
+    Promise.all(HELP_PAGES.map(async (p) => ((await published(p.cmsSlug)) ? p.path : null))),
+    // Legal/contact pages: the canonical URL only (/terms and /privacy 301 to /help/*), once published.
+    Promise.all(LEGAL_PAGES.map(async (p) => ((await published(p.cmsSlug)) ? p.canonical : null))),
   ]);
+  const extra = [...new Set([...help, ...legal].filter((u): u is string => Boolean(u)))];
   return [
-    { url: site },
+    { url: site + "/" },
     { url: site + "/category" },
     ...categories.map((c) => ({ url: site + "/category/" + encodeURIComponent(c.slug) })),
     { url: site + "/assistant" },
     { url: site + "/pack-builder" },
-    { url: site + "/help/buying" },
-    { url: site + "/help/faq" },
     { url: site + "/shops" },
     { url: site + "/brands" },
+    { url: site + "/stores" },
+    { url: site + "/business" },
     ...shops.flatMap((s) => (s.slug ? [{ url: site + "/shops/" + encodeURIComponent(s.slug) }] : [])),
     ...packs.map((p) => ({ url: site + "/packs/" + encodeURIComponent(p.slug) })),
-    ...legal.filter((u): u is string => Boolean(u)).map((u) => ({ url: site + u })),
-    ...products.map((p) => ({
+    ...extra.map((u) => ({ url: site + u })),
+    // "coming_soon" products are noindex on their page (outside the launch sale categories): not listed.
+    ...products.filter((p) => p.availability !== "coming_soon").map((p) => ({
       url: site + "/products/" + encodeURIComponent(p.slug),
     })),
   ];

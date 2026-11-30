@@ -120,7 +120,7 @@ export default function OrderDetail() {
               <OrderTimeline steps={steps} />
             </section>
           ) : (
-            <p className="rounded-xl bg-danger-50 p-3 text-sm font-bold text-danger-700">این سفارش {String(order.status) === "refunded" ? "بازپرداخت" : "لغو"} شده است و مرحلهٔ ارسالی ندارد.</p>
+            <p className="rounded-xl bg-danger-50 p-3 text-sm font-bold text-danger-700">این سفارش {order.status === "refunded" ? "بازپرداخت" : "لغو"} شده است و مرحلهٔ ارسالی ندارد.</p>
           )}
 
           <div className="grid gap-4 lg:grid-cols-3">

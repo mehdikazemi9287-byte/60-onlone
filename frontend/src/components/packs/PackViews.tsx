@@ -17,12 +17,13 @@ import { Steps } from "./PackStudio";
 const weight = (g: number | null) => (g ? (g >= 1000 ? `${toPersianNum(+(g / 1000).toFixed(1))} کیلوگرم` : `${toPersianNum(g)} گرم`) : "—");
 const price = (p: PackSummary) => (p.price_minor != null ? formatPrice(p.price_minor) : "قیمت با استعلام");
 
-export function PackPage({ slug }: { slug: string }) {
+/** `initial` is the server-fetched pack (app/packs/[slug]/page.tsx) so the main text is in the first HTML (SEO). */
+export function PackPage({ slug, initial }: { slug: string; initial?: PackDetail }) {
   const { token } = useAuth();
   const router = useRouter();
-  const [p, setP] = useState<PackDetail | null>(null), [error, setError] = useState("");
-  const [qty, setQty] = useState(1), [busy, setBusy] = useState(false), [done, setDone] = useState<string>(""), [doneBad, setDoneBad] = useState(false);
-  useEffect(() => { storefront.pack(slug).then((r) => { setP(r.pack); setQty(r.pack.min_order_qty); }).catch((e) => setError(e.message)); }, [slug]);
+  const [p, setP] = useState<PackDetail | null>(initial ?? null), [error, setError] = useState("");
+  const [qty, setQty] = useState(initial?.min_order_qty ?? 1), [busy, setBusy] = useState(false), [done, setDone] = useState<string>(""), [doneBad, setDoneBad] = useState(false);
+  useEffect(() => { if (initial && initial.slug === slug) return; storefront.pack(slug).then((r) => { setP(r.pack); setQty(r.pack.min_order_qty); }).catch((e) => setError(e.message)); }, [slug, initial]);
   const good = useGoodImages(p?.items.map((i) => i.image_url) ?? []);
   if (error) return <div className="container-page py-8"><p role="alert" className="rounded-xl bg-red-50 p-4 text-red-800">{error}</p><Link href="/pack-builder" className="mt-4 inline-flex min-h-11 items-center text-sm font-bold text-brand-blue">همه پک‌ها</Link></div>;
   if (!p) return <div className="container-page py-8"><div className="min-h-64 animate-pulse rounded-xl bg-neutral-100" /></div>;

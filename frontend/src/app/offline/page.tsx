@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Ban, Download, HardDrive, Laptop, MoreVertical, RefreshCw, Share, ShieldCheck, Smartphone, SquarePlus, WifiOff } from "lucide-react";
 import { ConnectionStatus } from "@/components/stitch/club-help/OfflineParts";
 
-export const metadata: Metadata = { title: "اتصال برقرار نیست | شصت‌آنلاین", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "اتصال برقرار نیست", robots: { index: false, follow: false } };
 export const dynamic = "force-static";
 
 // Stitch 88 (PWA install & offline guide). Precached by /sw.js and shown when a navigation fails, so it

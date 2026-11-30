@@ -1,4 +1,11 @@
 import { NextRequest } from "next/server";
+// Same-origin fallback proxy to Flask (BACKEND_INTERNAL_URL). On the server nginx should send /api straight to
+// Flask; this route only matters where /api reaches Next.
+// Safety (unchanged, on purpose): READ-ONLY — only GET/HEAD/OPTIONS pass, plus the anonymous pack-builder POST;
+// every other write gets 405 `preview_read_only`, so cart/checkout/payments can never be driven through Next.
+// Forwarded request headers are an allow-list (no cookies): content-type, authorization, x-supplier-id,
+// idempotency-key, x-shopping-mode (personal/staff/org — the backend still checks the user may use that mode;
+// see lib/api.ts SHOPPING_MODE_PATHS and backend shopping_mode.py), accept.
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 async function proxy(

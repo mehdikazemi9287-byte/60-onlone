@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { PRIVATE_PAGE } from "@/lib/seo";
+export const metadata = { title: "بازیابی رمز عبور", ...PRIVATE_PAGE };
 import { ArrowLeft, MessageSquareText } from "lucide-react";
 import { AuthAlert, AuthShell, authPrimaryBtn, authSecondaryBtn } from "@/components/stitch/auth/AuthShell";
 

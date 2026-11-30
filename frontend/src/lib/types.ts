@@ -54,7 +54,7 @@ export interface Product {
   master_product_id?: number | null; // catalog identity (organization RFQ)
   variant_count?: number;
   variant_labels?: string[];
-  availability?: "purchasable" | "quote" | "no_offer";
+  availability?: "purchasable" | "quote" | "no_offer" | "coming_soon"; // coming_soon: backend storefront_service (category not yet open for sale)
   family_slug?: string | null;
   price_from?: boolean;
   /** Latest known supplier/list price (IRR) with its date — informational, never a sale price. */
@@ -123,7 +123,7 @@ export interface CheckoutQuote {
   tax: string;
   has_organization_credit: boolean;
   organization: { id: number; display_name: string } | null;
-  allocation: { id: number; expires_at: string | null } | null;
+  allocation: { id: number; reference: string | null; expires_at: string | null; category_slugs: string[] | null } | null; // backend quote_service
   eligible_credit: string;
   eligible_credit_minor: number;
   credit_to_use: string;
@@ -139,7 +139,7 @@ export interface CheckoutQuote {
 export interface Order {
   id: number;
   order_number: string;
-  status: "pending" | "paid" | "processing" | "shipped" | "delivered" | "cancelled";
+  status: "pending" | "paid" | "fulfilling" | "delivered" | "cancelled" | "refunded"; // backend orders.status CHECK (0001/0024)
   subtotal_minor: number;
   shipping_fee_minor: number;
   tax_minor: number;
