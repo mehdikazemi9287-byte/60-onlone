@@ -268,29 +268,41 @@ def add_pack(db: Database, *, user_id: int, slug: str, count: int, idempotency_k
                 if done["request_hash"] != request_hash:
                     raise ConflictError("این شناسه قبلاً برای درخواست دیگری استفاده شده است", code="idempotency_conflict")
                 return json.loads(done["response_json"])
-        pack = pack_service.detail(conn, slug)
-        if count < pack["min_order_qty"]:
-            raise ValidationError(f"حداقل سفارش این پک {pack['min_order_qty']} عدد است")
-        if pack["availability"] != "purchasable":
-            raise ConflictError("این پک هنوز قیمت و موجودی تأییدشده برای همه اقلام ندارد؛ از مسیر استعلام استفاده کنید",
-                                code="pack_not_sellable")
-        shopping_mode.require(conn, user_id, mode)
-        cart_id = get_or_create_active_cart_id(conn, user_id, mode)
-        for it in pack["items"]:
-            if not it["required"] and not it["available"]:
-                continue
-            product, offer = _load_product(conn, it["sku_id"])
-            existing = conn.execute("SELECT quantity FROM cart_items WHERE cart_id=? AND product_id=?", (cart_id, it["sku_id"])).fetchone()
-            qty = (int(existing["quantity"]) if existing else 0) + it["quantity"] * count
-            # Pack lines follow the offer's own stock/MOQ/max limits instead of the retail per-line cap.
-            _check_quantity(offer, qty)
-            conn.execute("""INSERT INTO cart_items (cart_id, product_id, quantity, unit_price_minor, offer_id) VALUES (?,?,?,?,?)
-                            ON CONFLICT (cart_id, product_id) DO UPDATE SET quantity=excluded.quantity,
-                            unit_price_minor=excluded.unit_price_minor, offer_id=excluded.offer_id""",
-                         (cart_id, it["sku_id"], qty, sale_eligibility.unit_price(conn, offer, qty), offer["id"] or None))
+        cart_id = add_pack_lines(conn, user_id=user_id, slug=slug, count=count, mode=mode)
         conn.execute("UPDATE carts SET updated_at = datetime('now') WHERE id = ?", (cart_id,))
         cart = read_cart(conn, user_id, mode=mode)
         if idempotency_key:
             conn.execute("""INSERT INTO idempotency_keys (key, user_id, endpoint, request_hash, response_json, status_code)
                             VALUES (?,?,?,?,?,200)""", (idempotency_key, user_id, endpoint, request_hash, json.dumps(cart, ensure_ascii=False)))
     return cart
+
+
+def add_pack_lines(conn: sqlite3.Connection, *, user_id: int, slug: str, count: int,
+                   mode: str = shopping_mode.PERSONAL) -> int:
+    """Put every component of a sellable pack into the user's cart for ``mode`` inside the CALLER's write
+    transaction (all lines or none, with the caller's other writes). Same offers, stock, MOQ and prices as
+    ``add_pack``; used by add_pack and by the staff group order «move my share to my cart». Returns cart id."""
+    from app.services import pack_service
+    if not isinstance(count, int) or isinstance(count, bool) or not 1 <= count <= 1000:
+        raise ValidationError("تعداد پک نامعتبر است")
+    pack = pack_service.detail(conn, slug)
+    if count < pack["min_order_qty"]:
+        raise ValidationError(f"حداقل سفارش این پک {pack['min_order_qty']} عدد است")
+    if pack["availability"] != "purchasable":
+        raise ConflictError("این پک هنوز قیمت و موجودی تأییدشده برای همه اقلام ندارد؛ از مسیر استعلام استفاده کنید",
+                            code="pack_not_sellable")
+    shopping_mode.require(conn, user_id, mode)
+    cart_id = get_or_create_active_cart_id(conn, user_id, mode)
+    for it in pack["items"]:
+        if not it["required"] and not it["available"]:
+            continue
+        product, offer = _load_product(conn, it["sku_id"])
+        existing = conn.execute("SELECT quantity FROM cart_items WHERE cart_id=? AND product_id=?", (cart_id, it["sku_id"])).fetchone()
+        qty = (int(existing["quantity"]) if existing else 0) + it["quantity"] * count
+        # Pack lines follow the offer's own stock/MOQ/max limits instead of the retail per-line cap.
+        _check_quantity(offer, qty)
+        conn.execute("""INSERT INTO cart_items (cart_id, product_id, quantity, unit_price_minor, offer_id) VALUES (?,?,?,?,?)
+                        ON CONFLICT (cart_id, product_id) DO UPDATE SET quantity=excluded.quantity,
+                        unit_price_minor=excluded.unit_price_minor, offer_id=excluded.offer_id""",
+                     (cart_id, it["sku_id"], qty, sale_eligibility.unit_price(conn, offer, qty), offer["id"] or None))
+    return cart_id
