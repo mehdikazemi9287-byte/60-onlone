@@ -6,7 +6,7 @@ from flask import Blueprint, jsonify, redirect, request
 
 from app.core.deps import client_ip, current_user, get_db, get_settings, require_auth
 from app.core.errors import ValidationError
-from app.services import checkout_service, fulfillment_service, order_service, shopping_mode
+from app.services import checkout_service, fulfillment_service, order_service
 
 bp = Blueprint("orders", __name__, url_prefix="/api/v1")
 
@@ -41,7 +41,7 @@ def checkout():
     provider_name = settings.payment_provider
     chosen = body.get("payment_provider")
     if chosen is not None:
-        allowed = set(_extra_providers(current_app)) | {settings.payment_provider}
+        allowed = set(current_app.extensions.get("external_credit_providers", [])) | {settings.payment_provider}
         if chosen not in allowed:
             raise ValidationError("این روش پرداخت فعال نیست", code="payment_provider_unavailable")
         provider_name = chosen
@@ -51,13 +51,12 @@ def checkout():
         if not isinstance(proforma, str) or len(proforma) > 40:
             raise ValidationError("شمارهٔ پیش‌فاکتور نامعتبر است")
         with get_db().write_transaction() as conn:
-            proforma_service.guard_checkout(conn, user_id=user["id"], number=proforma,
-                                            mode=shopping_mode.from_request(body))
+            proforma_service.guard_checkout(conn, user_id=user["id"], number=proforma)
     status, payload = checkout_service.checkout(
         get_db(),
         user_id=user["id"],
         user_email=user["email"],
-        address=_shipping_address(body, user["id"]),
+        address=body.get("shipping_address") or {},
         idempotency_key=request.headers.get("Idempotency-Key", ""),
         payment_provider_name=provider_name,
         payment_method=body.get("payment_method", "card"),
@@ -66,7 +65,6 @@ def checkout():
         redeem_coins=redeem_coins,
         callback_url=_callback_url(settings, provider_name),
         use_welfare=body.get("use_welfare") is True,
-        mode=shopping_mode.from_request(body),
     )
     if status == 202:  # pay on the bank page first; the order is created on return
         return jsonify(payload), status
@@ -82,25 +80,7 @@ def checkout():
 def create_proforma():
     from app.services import proforma_service
     with get_db().write_transaction() as conn:
-        return jsonify(proforma_service.create(conn, user_id=current_user()["id"],
-                                               mode=shopping_mode.from_request(request.get_json(silent=True)))), 201
-
-
-@bp.get("/me/proformas")
-@require_auth()
-def list_proformas():
-    """Owner-scoped list for the proforma history / batch export. ?from=&to= are YYYY-MM-DD (inclusive)."""
-    import re
-    from app.services import proforma_service
-    args = {}
-    for key, name in (("from", "date_from"), ("to", "date_to")):
-        v = (request.args.get(key) or "").strip()
-        if v:
-            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", v):
-                raise ValidationError("تاریخ باید به شکل YYYY-MM-DD باشد", code="invalid_date")
-            args[name] = v
-    with get_db().read_transaction() as conn:
-        return jsonify({"items": proforma_service.list_for_user(conn, user_id=current_user()["id"], **args)})
+        return jsonify(proforma_service.create(conn, user_id=current_user()["id"])), 201
 
 
 @bp.get("/me/proformas/<number>")
@@ -109,15 +89,6 @@ def get_proforma(number: str):
     from app.services import proforma_service
     with get_db().read_transaction() as conn:
         return jsonify(proforma_service.get(conn, user_id=current_user()["id"], number=number))
-
-
-def _shipping_address(body: dict, user_id: int) -> dict:
-    """A saved address (address_id, owner-scoped) or the typed shipping_address."""
-    if body.get("address_id") is not None:
-        from app.services import address_book_service
-        with get_db().read_transaction() as conn:
-            return address_book_service.as_shipping_address(conn, user_id=user_id, address_id=body.get("address_id"))
-    return body.get("shipping_address") or {}
 
 
 def _callback_url(settings, provider_name: str | None = None) -> str | None:
@@ -132,76 +103,11 @@ def payment_options():
     from flask import current_app
     from app.adapters.payment.external_credit import PROVIDERS
     settings = get_settings()
-    card_mode = checkout_service.card_payment_mode(settings.payment_provider)
-    opts = [{"provider": settings.payment_provider, "kind": "card", "label": "کارت بانکی (درگاه شتاب)",
-             "mode": card_mode}]
+    opts = [{"provider": settings.payment_provider, "kind": "card", "label": "کارت بانکی (درگاه شتاب)"}]
     for name in current_app.extensions.get("external_credit_providers", []):
         opts.append({"provider": name, "kind": "external_credit", "label": PROVIDERS[name][0],
                      "note": "اعتبار را خود این شرکت می‌دهد؛ شرایط و اقساط با اوست."})
-    if current_app.extensions.get("vandapay_provider"):
-        from app.adapters.payment.vandapay import LABEL as VANDAPAY_LABEL
-        opts.append({"provider": current_app.extensions["vandapay_provider"], "kind": "vandapay",
-                     "label": VANDAPAY_LABEL,
-                     "note": "پرداخت در صفحهٔ ونداپی با اعتبار سازمانی، کارت هدیه، اعتبار باشگاه یا کارت بانکی."})
-    return jsonify({"options": opts, "card_payment_mode": card_mode})
-
-
-def _extra_providers(app) -> list[str]:
-    """Redirect providers enabled from env besides the card gateway (external credit, VandaPay)."""
-    extra = list(app.extensions.get("external_credit_providers", []))
-    if app.extensions.get("vandapay_provider"):
-        extra.append(app.extensions["vandapay_provider"])
-    return extra
-
-
-@bp.post("/payments/vandapay/webhook")
-def vandapay_webhook():
-    """VandaPay server-to-server events. Signature on the raw body; state is re-read from the API."""
-    from flask import current_app
-    from app.services import vandapay_webhook_service
-    if not current_app.extensions.get("vandapay_provider"):
-        return jsonify({"error": {"code": "not_found", "message": "یافت نشد"}}), 404
-    status, body = vandapay_webhook_service.handle(
-        get_db(), raw_body=request.get_data(cache=True),
-        signature_header=request.headers.get("VandaPay-Signature"),
-        exponent=get_settings().currency_exponent, ip_address=client_ip(),
-    )
-    return jsonify(body), status
-
-
-@bp.post("/orgs/<int:org_id>/orders/<int:order_id>/pay/vandapay")
-@require_auth()
-def org_cash_vandapay(org_id: int, order_id: int):
-    """Open a VandaPay checkout for an organisation order's due cash share (flag VANDAPAY_ORG_CASH_ENABLED)."""
-    from app.services import org_cash_vandapay_service as org_cash
-    if org_cash.provider_or_none() is None:
-        return jsonify({"error": {"code": "not_found", "message": "یافت نشد"}}), 404
-    body = org_cash.start(get_db(), organization_id=org_id, order_id=order_id, actor_user_id=current_user()["id"],
-                          public_base_url=get_settings().public_base_url)
-    return jsonify(body), 201
-
-
-@bp.get("/payments/vandapay/org-cash/return")
-def org_cash_vandapay_return():
-    """Browser return from VandaPay for an org cash share. Nothing from the browser is trusted: the intent id
-    is the one WE stored on the order, and its state is re-read server-to-server."""
-    from app.adapters.payment.base import GatewayError
-    from app.adapters.payment.vandapay import VandaPayPending
-    from app.services import org_cash_vandapay_service as org_cash
-    raw = request.args.get("order_id", "")
-    if org_cash.provider_or_none() is None or not raw.isdigit() or len(raw) > 18:
-        return redirect("/organization/orders?" + urlencode({"payment": "failed", "reason": "unknown_payment"}), 303)
-    try:
-        outcome = org_cash.settle(get_db(), order_id=int(raw))
-    except VandaPayPending:
-        outcome = "pending"
-    except GatewayError:
-        outcome = "verify_unavailable"
-    ok = outcome in ("ok", "already_paid")
-    params = {"payment": "success" if ok else ("pending" if outcome in ("pending", "verify_unavailable") else "failed")}
-    if not ok:
-        params["reason"] = outcome
-    return redirect("/organization/orders?" + urlencode(params), 303)
+    return jsonify({"options": opts})
 
 
 @bp.route("/payments/<provider>/callback", methods=["GET", "POST"])
@@ -209,7 +115,7 @@ def payment_callback(provider: str):
     """The bank returns the customer's browser here (no auth header on this hop)."""
     settings = get_settings()
     from flask import current_app
-    known = {settings.payment_provider, *_extra_providers(current_app)}
+    known = {settings.payment_provider, *current_app.extensions.get("external_credit_providers", [])}
     if provider not in known or provider == "mock":
         return redirect("/checkout?" + urlencode({"payment": "failed", "reason": "unknown_gateway"}), 303)
     callback = {**request.args.to_dict(), **request.form.to_dict()}
@@ -268,47 +174,7 @@ def get_order(order_number: str):
         fulfillment_orders = fulfillment_service.list_fulfillment_orders_for_order(
             conn, order_id=order_id
         )
-        from app.services import order_cancellation_service
-        cancellation = order_cancellation_service.status_for(conn, order_id=order_id)
-    return jsonify({"order": order, "fulfillment_orders": fulfillment_orders, "cancellation": cancellation})
-
-
-@bp.post("/orders/<order_number>/cancel")
-@require_auth("customer")
-def cancel_order(order_number: str):
-    """Customer cancels their own order before shipment. Atomic; repeating it returns the first result (200)."""
-    from app.services import order_cancellation_service
-    body = request.get_json(silent=True) or {}
-    if not isinstance(body, dict):
-        raise ValidationError("بدنه درخواست باید JSON باشد")
-    user = current_user()
-    with get_db().write_transaction() as conn:
-        created, view = order_cancellation_service.cancel(
-            conn, user_id=user["id"], order_number=order_number, reason=body.get("reason"), ip_address=client_ip())
-        order = order_service.read_order(conn, order_id=view["order_id"], user_id=user["id"],
-                                         exponent=get_settings().currency_exponent)
-    return jsonify({"order": order, "cancellation": view, "already_cancelled": not created}), (201 if created else 200)
-
-
-@bp.get("/admin/order-refunds")
-@require_auth("admin")
-def admin_order_refunds():
-    """Refunds owed for customer-cancelled orders (finance queue). ?status=pending_finance|paid"""
-    from app.services import order_cancellation_service
-    with get_db().read_transaction() as conn:
-        return jsonify({"items": order_cancellation_service.list_refunds(conn, status=request.args.get("status") or None)})
-
-
-@bp.post("/admin/order-refunds/<int:refund_id>/mark-paid")
-@require_auth("admin")
-def admin_order_refund_paid(refund_id: int):
-    """Finance records the bank/gateway reference after paying the refund outside the system."""
-    from app.services import order_cancellation_service
-    body = request.get_json(silent=True) or {}
-    with get_db().write_transaction() as conn:
-        return jsonify({"refund": order_cancellation_service.mark_refund_paid(
-            conn, refund_id=refund_id, actor_user_id=current_user()["id"],
-            bank_reference=body.get("bank_reference") if isinstance(body, dict) else None, ip_address=client_ip())})
+    return jsonify({"order": order, "fulfillment_orders": fulfillment_orders})
 
 
 @bp.get("/checkout/welfare")
@@ -317,12 +183,9 @@ def welfare_for_cart():
     """How much of the current cart the buyer's welfare wallet can pay (0 when none)."""
     from app.services import cart_service, welfare_wallet_service
     user = current_user()
-    mode = shopping_mode.from_request()
     with get_db().read_transaction() as conn:
-        cart = cart_service.read_cart(conn, user["id"], get_settings().currency_exponent, mode)
+        cart = cart_service.read_cart(conn, user["id"], get_settings().currency_exponent)
         lines = [{"product_id": i["product_id"], "line_total_minor": i["line_total_minor"]} for i in cart["items"]]
-        # Welfare is employer money: only the «پرسنل سازمان» cart may use it.
-        usable = lines and cart["mode_access"]["allowed"] and shopping_mode.employer_funding_allowed(mode)
-        membership, allowed = welfare_wallet_service.best_membership(conn, user["id"], lines) if usable else (None, 0)
+        membership, allowed = welfare_wallet_service.best_membership(conn, user["id"], lines) if lines else (None, 0)
         return jsonify({"available": allowed > 0, "allowed_minor": allowed,
                         "remaining_minor": welfare_wallet_service.member_summary(conn, user["id"])["remaining_minor"]})

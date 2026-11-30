@@ -61,14 +61,7 @@ def config_checks() -> list[tuple[str, str, str]]:
     pay = os.environ.get("PAYMENT_PROVIDER", "mock")
     add(OK if pay == "sepehr" and os.environ.get("SEPEHR_TERMINAL_ID") else BLOCKER, "PAYMENT_PROVIDER",
         f"درگاه واقعی سپهر با شمارهٔ ترمینال (الان: {pay})")
-    add(BLOCKER if _on("ALLOW_MOCK_CARRIER") else OK, "ALLOW_MOCK_CARRIER",
-        "پیک آزمایشی (mock) فقط برای تست است و روی سایت اصلی باید خاموش باشد")
-    add(BLOCKER if os.environ.get("MOCK_CARRIER_WEBHOOK_SECRET") else OK, "MOCK_CARRIER_WEBHOOK_SECRET",
-        "کلید وب‌هوک پیک آزمایشی نباید روی سایت اصلی تنظیم شود")
     add(OK if _on("STOREFRONT_SALES_ENABLED") else WARN, "STOREFRONT_SALES_ENABLED", "خاموش = سایت فقط ویترین است و خرید ممکن نیست")
-    mfa = (os.environ.get("ADMIN_MFA_ENFORCE") or "all").strip().lower()
-    add(OK if mfa == "all" else (WARN if mfa == "super_admin" else BLOCKER), "ADMIN_MFA_ENFORCE",
-        f"ورود دومرحله‌ای مدیران و کارکنان: «{mfa}» (باید all باشد)")
     add(OK if _on("LEGAL_REQUIRE_BUYER_TERMS") else BLOCKER, "LEGAL_REQUIRE_BUYER_TERMS", "پذیرش شرایط خرید باید در پرداخت ثبت شود")
     sms_ok = os.environ.get("SMS_PROVIDER") == "kavenegar" and os.environ.get("KAVENEGAR_API_KEY") and os.environ.get("KAVENEGAR_TEMPLATE")
     add(OK if sms_ok else WARN, "SMS_PROVIDER", "ورود پیامکی بدون کاوه‌نگار کار نمی‌کند")
@@ -84,8 +77,8 @@ def config_checks() -> list[tuple[str, str, str]]:
     add(WARN if os.environ.get("EXTERNAL_CHANNELS_ENABLED") == "1" else OK, "EXTERNAL_CHANNELS_ENABLED",
         "اکوسیستم بسته: فید ترب و خروجی باسلام خاموش بماند مگر با تصمیم آگاهانه")
     vis = os.environ.get("STOREFRONT_PRICE_VISIBILITY", "public")
-    add(OK if vis in ("public", "members", "organizations") else WARN, "STOREFRONT_PRICE_VISIBILITY",
-        f"تصمیم مالک ۱۴۰۵/۰۸/۲۱: قیمت عمومی، عمومی است (public)؛ قیمت سازمانی و عمده فقط برای مخاطب مجاز (الان: {vis})")
+    add(OK if vis == "organizations" else WARN, "STOREFRONT_PRICE_VISIBILITY",
+        f"شروع سازمانی: قیمت فقط برای اعضای سازمان‌ها، فروشندگان و مدیران (الان: {vis})")
     hops = os.environ.get("TRUSTED_PROXY_HOPS", "")
     add(OK if hops.isdigit() and int(hops) >= 1 else WARN, "TRUSTED_PROXY_HOPS",
         "پشت nginx/Cloudflare باید تعداد پراکسی‌های مورد اعتماد تنظیم شود؛ وگرنه محدودیت نرخ همه را یک IP می‌بیند")

@@ -59,7 +59,6 @@ from app.services import (
     order_service,
     payment_service,
     quote_service,
-    shopping_mode,
     welfare_wallet_service,
 )
 from app.services.integration_event_service import fan_out_business_event
@@ -68,23 +67,6 @@ log = logging.getLogger("60online.checkout")
 
 ENDPOINT = "POST /api/v1/checkout"
 REQUIRED_ADDRESS_FIELDS = ("recipient_name", "recipient_phone", "province", "city", "line1")
-
-# ── Funding-source exclusivity (owner decision 2026-11-18) ───────────────────
-# docs/decisions/2026-11-18-federated-credit-vandapay.md. Every credit program has exactly ONE owning
-# ledger. A checkout is funded EITHER by 60Online's own welfare wallet / organisation credit (+ card for the
-# rest, through the card gateway) OR by VandaPay, which then receives the WHOLE order total and applies
-# whatever organisation credit, gift card, club credit or card the customer chooses on its own page.
-# 60Online never deducts its internal welfare/credit and then also lets VandaPay apply org credit to the
-# same order (that would let one employer budget be spent in two ledgers).
-FUNDING_INTERNAL = "internal"
-FUNDING_VANDAPAY = "vandapay"
-# Providers whose hosted page may apply organisation credit themselves: internal funding is switched off.
-EXTERNAL_FUNDING_PROVIDERS = frozenset({"vandapay"})
-
-
-def funding_source_for(provider_name: str) -> str:
-    return FUNDING_VANDAPAY if provider_name in EXTERNAL_FUNDING_PROVIDERS else FUNDING_INTERNAL
-
 
 # 60Coin purchase-earning rate (see backend/migrations/0025_loyalty_foundation.sql).
 # Approved rule: 1,000 Toman of eligible merchandise value = 1 60Coin.
@@ -111,28 +93,17 @@ def _new_order_number(conn: sqlite3.Connection) -> str:
 
 
 def validate_address(address: dict) -> dict:
-    from app.services.address_book_service import normalize_digits, normalize_postal_code
     errors, cleaned = {}, {}
     for field in REQUIRED_ADDRESS_FIELDS:
         value = (address.get(field) or "").strip() if isinstance(address, dict) else ""
         if not value:
             errors[field] = "این فیلد الزامی است"
         cleaned[field] = value
-    # Persian/Arabic digits are stored as ASCII so the phone is usable by couriers and SMS.
-    cleaned["recipient_phone"] = normalize_digits(cleaned["recipient_phone"]).strip()
     if not errors and len(cleaned["recipient_phone"]) < 8:
         errors["recipient_phone"] = "شماره تماس معتبر نیست"
-    raw_postal = address.get("postal_code") if isinstance(address, dict) else None
-    if isinstance(raw_postal, int) and not isinstance(raw_postal, bool):
-        raw_postal = str(raw_postal)
-    postal = normalize_digits(raw_postal if isinstance(raw_postal, str) else "").strip()
-    if postal:
-        try:
-            postal = normalize_postal_code(postal)
-        except ValidationError:
-            errors["postal_code"] = "کد پستی باید ۱۰ رقم باشد"
     if errors:
         raise ValidationError("آدرس ارسال ناقص است", details=errors)
+    postal = (address.get("postal_code") or "").strip() if isinstance(address, dict) else ""
     cleaned["postal_code"] = postal or None
     return cleaned
 
@@ -165,7 +136,6 @@ def _store_idempotent_result(
 def _begin_attempt(
     db: Database, *, user_id: int, cleaned_address: dict, idempotency_key: str,
     payload_hash: str, exponent: int, ip_address: str | None, redeem_coins: int = 0, use_welfare: bool = False,
-    funding_source: str = FUNDING_INTERNAL, mode: str = shopping_mode.PERSONAL,
 ) -> tuple[int, dict] | tuple[None, tuple[int, dict]]:
     """Reserve everything and commit. Returns (intent_id, quote) or a replayed response."""
     with db.write_transaction() as conn:
@@ -208,16 +178,14 @@ def _begin_attempt(
                 (idempotency_key, user_id, ENDPOINT),
             )
 
-        # Only the active shopping mode's cart is ever checked out (migration 0084); access is re-checked here.
-        shopping_mode.require(conn, user_id, mode)
-        cart = cart_service.read_cart(conn, user_id, exponent, mode)
+        cart = cart_service.read_cart(conn, user_id, exponent)
         if not cart["items"]:
             raise ValidationError("سبد خرید خالی است", code="cart_empty")
 
         # Server-authoritative split. Recomputed here, inside the transaction —
         # a quote the client saw earlier is never trusted.
         quote = quote_service.build_quote(
-            conn, user_id=user_id, exponent=exponent, redeem_coins=redeem_coins, mode=mode,
+            conn, user_id=user_id, exponent=exponent, redeem_coins=redeem_coins,
         )
 
         for item in cart["items"]:
@@ -277,21 +245,11 @@ def _begin_attempt(
         fulfillment_service.reserve_supplier_stock_for_plan(conn, plan=fulfillment_plan)
         # ── End fulfillment-first block ────────────────────────────────────────
 
-        # ── Funding source: internal XOR VandaPay (see FUNDING_* above) ──────────
-        quote["funding_source"] = funding_source
-        if funding_source == FUNDING_VANDAPAY:
-            # VandaPay gets the whole total; no internal welfare and no internal org credit for this order.
-            # (use_welfare=True with VandaPay is refused earlier, in checkout(), with funding_source_conflict.)
-            total = int(quote["cart"]["total_minor"])
-            quote["credit_to_use_minor"] = 0
-            quote["cash_due_minor"] = total
-            quote["lines"] = lines
-
         # ── Welfare wallet (کیف پول رفاهی) ─────────────────────────────────────
         # Applied first (restricted, expiring money), then credit, then card. The welfare share stays inside
         # cash_minor (total = credit + cash) but is owed by the organization: card = cash - welfare.
         welfare_minor, welfare_membership = 0, None
-        if use_welfare and funding_source == FUNDING_INTERNAL and shopping_mode.employer_funding_allowed(mode):
+        if use_welfare:
             welfare_membership, allowed = welfare_wallet_service.best_membership(conn, user_id, lines)
             total = int(quote["cart"]["total_minor"])
             welfare_minor = min(allowed, total)
@@ -306,7 +264,6 @@ def _begin_attempt(
             conn, user_id=user_id, idempotency_key=idempotency_key, request_hash=payload_hash,
             quote=quote, address=cleaned_address, lines=lines,
         )
-        conn.execute("UPDATE payment_intents SET shopping_mode = ? WHERE id = ?", (mode, intent_id))
         if quote.get("recurring_discount_minor"):
             conn.execute("UPDATE payment_intents SET recurring_run_id = ?, recurring_discount_minor = ? WHERE id = ?",
                          (quote["recurring_run_id"], quote["recurring_discount_minor"], intent_id))
@@ -351,8 +308,7 @@ def _begin_attempt(
             metadata={"total_minor": quote["cart"]["total_minor"],
                       "credit_minor": quote["credit_to_use_minor"],
                       "cash_minor": quote["cash_due_minor"],
-                      "organization_id": (quote.get("organization") or {}).get("id"),
-                      "funding_source": funding_source, "shopping_mode": mode},
+                      "organization_id": (quote.get("organization") or {}).get("id")},
             ip_address=ip_address,
         )
         return intent_id, quote
@@ -412,8 +368,6 @@ def _complete_attempt(
              redeem_coins, redeem_discount_minor),
         )
         order_id = int(cursor.lastrowid)
-        intent_mode = dict(intent).get("shopping_mode") or shopping_mode.PERSONAL  # NULL = intent made before 0084
-        conn.execute("UPDATE orders SET shopping_mode = ? WHERE id = ?", (intent_mode, order_id))
         if welfare_minor:
             conn.execute("UPDATE orders SET welfare_minor = ? WHERE id = ?", (welfare_minor, order_id))
         recurring_discount = int(dict(intent).get("recurring_discount_minor") or 0)
@@ -489,10 +443,11 @@ def _complete_attempt(
             provider_ref=payment_result.provider_ref if payment_result else f"credit:{intent['reference']}",
         )
 
-        # Close only the cart of the mode that was checked out; the other modes' carts are untouched.
-        active_cart = cart_service.active_cart_id(conn, user_id, intent_mode)
+        active_cart = conn.execute(
+            "SELECT id FROM carts WHERE user_id = ? AND status = 'active'", (user_id,)
+        ).fetchone()
         if active_cart is not None:
-            conn.execute("UPDATE carts SET status = 'ordered' WHERE id = ?", (active_cart,))
+            conn.execute("UPDATE carts SET status = 'ordered' WHERE id = ?", (active_cart["id"],))
 
         audit_service.record(
             conn, action="order.placed", entity_type="order", entity_id=order_id,
@@ -659,24 +614,9 @@ def _fail_attempt(
 
 # -------------------------------------------------------------------- entry
 def _mock_payments_allowed() -> bool:
-    """Mock captures exist only for the automated unit-test harness (APP_ENV=test).
-
-    There is deliberately no environment flag that enables mock captures on a
-    deployed server (staging or production): without a real gateway the card
-    checkout is refused with ``payment_gateway_unavailable``.
-    """
+    """Mock captures exist only for the automated unit-test harness (APP_ENV=test)."""
     from app.services.sale_eligibility import _test_override_enabled
     return _test_override_enabled()
-
-
-def card_payment_mode(provider_name: str) -> str:
-    """How the card gateway behaves right now (non-secret; shown in health and checkout):
-    ``live`` = a real gateway (Sepehr) is configured; ``test`` = mock captures in the
-    automated test harness only; ``unavailable`` = mock provider on a deployed server,
-    so card checkout is refused and no payment is simulated."""
-    if provider_name != "mock":
-        return "live"
-    return "test" if _mock_payments_allowed() else "unavailable"
 
 
 def checkout(
@@ -693,11 +633,8 @@ def checkout(
     redeem_coins: int = 0,
     callback_url: str | None = None,
     use_welfare: bool = False,
-    mode: str = shopping_mode.PERSONAL,
 ) -> tuple[int, dict]:
     """Returns (http_status, response_body).
-
-    ``mode`` is the shopping mode whose cart is checked out (default personal = backward compatible).
 
     With a redirect gateway (Sepehr) and cash to pay, returns 202 with ``payment_redirect``:
     the order is created later by ``complete_redirect_payment`` when the bank returns.
@@ -710,33 +647,16 @@ def checkout(
     if not isinstance(redeem_coins, int) or isinstance(redeem_coins, bool) or redeem_coins < 0:
         raise ValidationError("redeem_coins باید عدد صحیح نامنفی باشد")
 
-    mode = shopping_mode.parse(mode)
-    if use_welfare and not shopping_mode.employer_funding_allowed(mode):
-        raise ValidationError(
-            "کیف پول رفاهی فقط در حالت خرید «پرسنل سازمان» قابل استفاده است.",
-            code="welfare_not_in_mode", details={"shopping_mode": mode},
-        )
-    funding_source = funding_source_for(payment_provider_name)
-    if funding_source == FUNDING_VANDAPAY and use_welfare:
-        raise ValidationError(
-            "کیف پول رفاهی شصت‌آنلاین و پرداخت با ونداپی را نمی‌توان در یک سفارش با هم استفاده کرد؛ "
-            "یکی را انتخاب کنید. اعتبار سازمانی در ونداپی، در صفحهٔ ونداپی اعمال می‌شود.",
-            code="funding_source_conflict",
-            details={"funding_source": funding_source, "use_welfare": True},
-        )
-
     cleaned_address = validate_address(address)
     payload_hash = _request_hash({
         "address": cleaned_address, "method": payment_method, "redeem_coins": redeem_coins,
         **({"use_welfare": True} if use_welfare else {}),
-        # Personal keeps the pre-0084 hash so an in-flight key from before the upgrade still replays.
-        **({"shopping_mode": mode} if mode != shopping_mode.PERSONAL else {}),
     })
     if payment_provider_name == "mock" and not _mock_payments_allowed():
         # Payment boundary: without a real gateway no charge, capture or paid order is ever simulated.
         # Cart problems (unverified/ineligible items) are reported first, as they would be at a real gateway.
         with db.write_transaction() as conn:
-            cart_service.read_cart(conn, user_id, exponent, mode)
+            cart_service.read_cart(conn, user_id, exponent)
         raise ConflictError(
             "درگاه پرداخت آنلاین هنوز متصل نیست؛ پرداخت انجام نشد. می‌توانید سبد را به‌صورت درخواست خرید ثبت کنید.",
             code="payment_gateway_unavailable", details={"alternative": "purchase_request"},
@@ -752,7 +672,7 @@ def checkout(
     intent_id, quote_or_replay = _begin_attempt(
         db, user_id=user_id, cleaned_address=cleaned_address, idempotency_key=idempotency_key,
         payload_hash=payload_hash, exponent=exponent, ip_address=ip_address,
-        redeem_coins=redeem_coins, use_welfare=bool(use_welfare), funding_source=funding_source, mode=mode,
+        redeem_coins=redeem_coins, use_welfare=bool(use_welfare),
     )
     if intent_id is None:
         return quote_or_replay  # replayed a completed attempt
@@ -851,18 +771,7 @@ def _start_redirect(
     cash_minor = int(quote.get("card_due_minor", quote["cash_due_minor"]))  # card share only
     failure: ApiError | None = None
     instruction = None
-    metadata = {"payment_intent_id": intent_id, "credit_minor": quote["credit_to_use_minor"]}
-    if quote.get("funding_source") == FUNDING_VANDAPAY:
-        # Exclusive funding: the gateway is asked for the whole order, never a remainder after internal credit.
-        if (int(quote["credit_to_use_minor"]) != 0 or int(quote.get("welfare_minor") or 0) != 0
-                or cash_minor != int(quote["cart"]["total_minor"])):
-            failure = PaymentFailedError("ترکیب منبع پرداخت نامعتبر است؛ پولی کسر نشد.",
-                                         code="funding_source_conflict")
-        else:
-            metadata["vandapay"] = _vandapay_context(db, user_id=user_id, quote=quote)
-    if failure is not None:
-        pass
-    elif not callback_url:
+    if not callback_url:
         failure = PaymentFailedError("نشانی بازگشت از درگاه تنظیم نشده است", code="payment_gateway_unavailable")
     else:
         try:
@@ -870,7 +779,8 @@ def _start_redirect(
                 PaymentRequest(
                     amount_minor=cash_minor, currency=quote["currency"],
                     order_reference=f"intent:{intent_id}", idempotency_key=f"{user_id}:{idempotency_key}",
-                    customer_email=user_email, method=payment_method, metadata=metadata,
+                    customer_email=user_email, method=payment_method,
+                    metadata={"payment_intent_id": intent_id, "credit_minor": quote["credit_to_use_minor"]},
                 ),
                 invoice_id=intent_id, callback_url=callback_url,
             )
@@ -915,22 +825,6 @@ def _start_redirect(
     return 202, body
 
 
-def _vandapay_context(db: Database, *, user_id: int, quote: dict) -> dict:
-    """What the VandaPay adapter needs to build ``items`` — all from the server-side quote, never the client."""
-    with db.read_transaction() as conn:
-        row = conn.execute("SELECT phone_verified FROM users WHERE id = ?", (user_id,)).fetchone()
-    return {
-        "lines": [dict(l) for l in quote.get("lines") or []],
-        "subtotal_minor": int(quote["cart"]["subtotal_minor"]),
-        "shipping_minor": int(quote["cart"]["shipping_fee_minor"]),
-        "tax_minor": int(quote.get("tax_minor") or 0),
-        "tax_rate_bps": int(quote.get("tax_rate_bps") or 0),
-        # Retail cart prices are always the public tier (cart_service.unit_price, channel="retail").
-        "price_tier": "public",
-        "customer_phone": (row["phone_verified"] if row is not None and "phone_verified" in row.keys() else None),
-    }
-
-
 def complete_redirect_payment(
     db: Database, *, provider_name: str, callback: dict, exponent: int = 0, ip_address: str | None = None,
 ) -> dict:
@@ -943,9 +837,6 @@ def complete_redirect_payment(
     if not isinstance(provider, RedirectPaymentProvider):
         return {"ok": False, "reason": "unsupported_provider"}
 
-    # Keys starting with "_" are reserved for values the server sets from its own records below;
-    # a browser/gateway callback can never supply them.
-    callback = {k: v for k, v in callback.items() if not str(k).startswith("_")}
     invoice_id = provider.invoice_id_of(callback)
     intent = None
     if invoice_id:
@@ -956,9 +847,6 @@ def complete_redirect_payment(
         provider.reverse(callback)
         return {"ok": False, "reason": "unknown_payment"}
 
-    # The gateway session handle we stored when the redirect was opened (trusted, from our DB).
-    # Gateways that re-fetch the payment server-to-server (VandaPay) use only this, never a browser id.
-    callback = {**callback, "_provider_ref": intent["provider_ref"]}
     reference = intent["reference"]
     if intent["status"] == "captured":
         with db.write_transaction() as conn:

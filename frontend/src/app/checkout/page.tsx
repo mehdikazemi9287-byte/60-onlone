@@ -4,10 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { cn, formatPrice, toPersianNum } from "@/lib/utils";
-import { addresses as addressesApi, cart as cartApi, checkout as checkoutApi, newIdempotencyKey, ApiError, apiRequest, goToPaymentGateway } from "@/lib/api";
+import { cart as cartApi, checkout as checkoutApi, newIdempotencyKey, ApiError, apiRequest, goToPaymentGateway } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
-import { MODES, useShoppingMode } from "@/lib/shopping-mode";
-import type { Address, Cart, CheckoutQuote, PaymentMethod, SavedAddress } from "@/lib/types";
+import type { Address, Cart, CheckoutQuote, PaymentMethod } from "@/lib/types";
 
 // ── Step indicator (unchanged visual) ───────────────────────────────────────
 
@@ -39,144 +38,65 @@ function StepBar({ step }: { step: number }) {
   );
 }
 
-// ── Address step — saved addresses from the address book (/me/addresses) or a typed address, which can be
-//    saved too. A saved address is sent by id and resolved by the server; the order keeps its own copy. ──
+// ── Address step — real form, no fake saved-address picker (no such backend
+//    concept exists; every order stores one real typed shipping address). ──
 
 const EMPTY_ADDRESS: Address = {
   recipient_name: "", recipient_phone: "", province: "", city: "", line1: "", postal_code: "",
 };
 
-const fromSaved = (a: SavedAddress): Address => ({
-  recipient_name: a.recipient, recipient_phone: a.phone, province: a.province, city: a.city, line1: a.line1,
-  postal_code: a.postal_code ?? "",
-});
-
 function AddressStep({
-  address, onChange, onNext, fieldErrors, token, savedId, onSavedId,
+  address, onChange, onNext, fieldErrors,
 }: {
   address: Address;
   onChange: (a: Address) => void;
   onNext: () => void;
   fieldErrors: Record<string, string>;
-  token: string;
-  savedId: number | null;
-  onSavedId: (id: number | null) => void;
 }) {
-  const [saved, setSaved] = useState<SavedAddress[] | null>(null);
-  const [save, setSave] = useState(false);
-  const [title, setTitle] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [saveError, setSaveError] = useState<string | null>(null);
-  useEffect(() => {
-    addressesApi.list(token).then((r) => {
-      setSaved(r.items);
-      const def = r.items.find((a) => a.is_default);
-      if (def && savedId === null && !address.recipient_name) { onSavedId(def.id); onChange(fromSaved(def)); }
-    }).catch(() => setSaved([]));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token]);
   const set = (k: keyof Address) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     onChange({ ...address, [k]: e.target.value });
-  const allErrors = { ...fieldErrors, ...errors };
 
-  const valid = savedId !== null || (address.recipient_name.trim() && address.recipient_phone.trim() &&
-    address.province.trim() && address.city.trim() && address.line1.trim());
-
-  const next = async () => {
-    if (savedId === null && save) {
-      setBusy(true); setErrors({}); setSaveError(null);
-      try {
-        const r = await addressesApi.create(token, { title: title.trim() || "نشانی من", recipient: address.recipient_name,
-          phone: address.recipient_phone, province: address.province, city: address.city, line1: address.line1,
-          postal_code: address.postal_code });
-        onSavedId(r.address.id); onChange(fromSaved(r.address));
-      } catch (e) {
-        if (e instanceof ApiError && e.details) {
-          const map: Record<string, keyof Address> = { recipient: "recipient_name", phone: "recipient_phone" };
-          setErrors(Object.fromEntries(Object.entries(e.details).map(([k, v]) => [map[k] ?? k, v])));
-        }
-        setSaveError(e instanceof ApiError ? e.message : "ذخیرهٔ نشانی ناموفق بود");
-        setBusy(false);
-        return;
-      }
-      setBusy(false);
-    }
-    onNext();
-  };
+  const valid = address.recipient_name.trim() && address.recipient_phone.trim() &&
+    address.province.trim() && address.city.trim() && address.line1.trim();
 
   return (
     <div className="space-y-4">
       <h2 className="text-lg font-bold text-neutral-900">آدرس تحویل</h2>
-      {saved && saved.length > 0 && (
-        <fieldset className="space-y-2">
-          <legend className="mb-1 text-sm font-semibold text-neutral-700">نشانی‌های ذخیره‌شده</legend>
-          {saved.map((a) => (
-            <label key={a.id} className={cn("flex cursor-pointer gap-3 rounded-xl border p-3 text-sm", savedId === a.id ? "border-primary-500 bg-primary-50" : "border-neutral-200")}>
-              <input type="radio" name="saved-address" checked={savedId === a.id} onChange={() => { onSavedId(a.id); onChange(fromSaved(a)); }} />
-              <span>
-                <b className="text-neutral-900">{a.title}</b>{a.is_default && <span className="mr-2 text-2xs text-primary-700">پیش‌فرض</span>}
-                <span className="block text-neutral-600">{a.recipient} — <span dir="ltr">{a.phone}</span></span>
-                <span className="block text-xs text-neutral-500">{a.province}، {a.city}، {a.line1} — کد پستی <span dir="ltr">{a.postal_code}</span></span>
-              </span>
-            </label>
-          ))}
-          <label className={cn("flex cursor-pointer gap-3 rounded-xl border p-3 text-sm", savedId === null ? "border-primary-500 bg-primary-50" : "border-neutral-200")}>
-            <input type="radio" name="saved-address" checked={savedId === null} onChange={() => { onSavedId(null); onChange(EMPTY_ADDRESS); }} />
-            <span className="font-semibold text-neutral-800">ارسال به نشانی جدید</span>
-          </label>
-          <Link href="/me/addresses" className="inline-block text-xs text-primary-700 underline">مدیریت دفترچهٔ نشانی</Link>
-        </fieldset>
-      )}
-      {savedId === null && (<>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="form-label">نام تحویل‌گیرنده</label>
           <input value={address.recipient_name} onChange={set("recipient_name")} className="form-input mt-1" />
-          {allErrors.recipient_name && <p className="text-2xs text-danger-600 mt-1">{allErrors.recipient_name}</p>}
+          {fieldErrors.recipient_name && <p className="text-2xs text-danger-600 mt-1">{fieldErrors.recipient_name}</p>}
         </div>
         <div>
           <label className="form-label">شماره تماس</label>
           <input value={address.recipient_phone} onChange={set("recipient_phone")} dir="ltr" className="form-input mt-1" />
-          {allErrors.recipient_phone && <p className="text-2xs text-danger-600 mt-1">{allErrors.recipient_phone}</p>}
+          {fieldErrors.recipient_phone && <p className="text-2xs text-danger-600 mt-1">{fieldErrors.recipient_phone}</p>}
         </div>
         <div>
           <label className="form-label">استان</label>
           <input value={address.province} onChange={set("province")} className="form-input mt-1" />
-          {allErrors.province && <p className="text-2xs text-danger-600 mt-1">{allErrors.province}</p>}
+          {fieldErrors.province && <p className="text-2xs text-danger-600 mt-1">{fieldErrors.province}</p>}
         </div>
         <div>
           <label className="form-label">شهر</label>
           <input value={address.city} onChange={set("city")} className="form-input mt-1" />
-          {allErrors.city && <p className="text-2xs text-danger-600 mt-1">{allErrors.city}</p>}
+          {fieldErrors.city && <p className="text-2xs text-danger-600 mt-1">{fieldErrors.city}</p>}
         </div>
         <div className="sm:col-span-2">
           <label className="form-label">نشانی کامل</label>
           <textarea value={address.line1} onChange={set("line1")} rows={3} className="form-input mt-1" />
-          {allErrors.line1 && <p className="text-2xs text-danger-600 mt-1">{allErrors.line1}</p>}
+          {fieldErrors.line1 && <p className="text-2xs text-danger-600 mt-1">{fieldErrors.line1}</p>}
         </div>
         <div>
-          <label className="form-label">{save ? "کد پستی (۱۰ رقم)" : "کد پستی (اختیاری، ۱۰ رقم)"}</label>
-          <input value={address.postal_code} onChange={set("postal_code")} dir="ltr" inputMode="numeric" className="form-input mt-1" />
-          {allErrors.postal_code && <p className="text-2xs text-danger-600 mt-1">{allErrors.postal_code}</p>}
+          <label className="form-label">کد پستی (اختیاری)</label>
+          <input value={address.postal_code} onChange={set("postal_code")} dir="ltr" className="form-input mt-1" />
         </div>
       </div>
-      <label className="flex items-center gap-2 text-sm text-neutral-700">
-        <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
-        این نشانی در دفترچهٔ نشانی ذخیره شود (موبایل و کد پستی ۱۰ رقمی لازم است)
-      </label>
-      {save && (
-        <div>
-          <label className="form-label">عنوان نشانی</label>
-          <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={50} placeholder="مثلاً خانه" className="form-input mt-1" />
-        </div>
-      )}
-      {saveError && <p role="alert" className="text-sm text-danger-600">{saveError}</p>}
-      </>)}
 
       <button
-        onClick={next}
-        disabled={!valid || busy}
+        onClick={onNext}
+        disabled={!valid}
         className="w-full py-3 rounded-xl bg-primary-600 text-white font-semibold text-sm hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
       >
         ادامه
@@ -189,93 +109,14 @@ function AddressStep({
 //    are real for this customer (has_organization_credit). Never offers a
 //    fake credit balance to a customer with none. ─────────────────────────
 
-// ── 60Coin redemption — balance from /me/loyalty; the amount is applied by
-//    re-quoting with ?redeem_coins= (the server validates balance and cap). ──
-
-// Mirrors loyalty_service: 1 coin = 10,000 Rials, at most 50% of the merchandise subtotal.
-const COIN_MINOR = 10_000;
-const COIN_MAX_SHARE = 0.5;
-
-function CoinRedeem({
-  token, quote, onApplied,
-}: {
-  token: string;
-  quote: CheckoutQuote;
-  onApplied: (coins: number, q: CheckoutQuote) => void;
-}) {
-  const [balance, setBalance] = useState<number | null>(null);
-  const [value, setValue] = useState(quote.redeem_coins ? String(quote.redeem_coins) : "");
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
-  useEffect(() => {
-    apiRequest<{ balance_coins: number }>("/me/loyalty", { token })
-      .then((r) => setBalance(r.balance_coins))
-      .catch(() => setBalance(null));
-  }, [token]);
-  if (!balance || balance <= 0) return null;
-  const gross = quote.cart.gross_subtotal_minor ?? quote.cart.subtotal_minor;
-  const max = Math.max(0, Math.min(balance, Math.floor((gross * COIN_MAX_SHARE) / COIN_MINOR)));
-  const apply = async (coins: number) => {
-    setBusy(true);
-    setMessage("");
-    try {
-      const q = await checkoutApi.quote(token, coins);
-      onApplied(coins, q);
-      setValue(coins ? String(coins) : "");
-      setMessage(coins ? `${toPersianNum(coins)} کوین اعمال شد.` : "استفاده از کوین لغو شد.");
-    } catch (err) {
-      setMessage(err instanceof ApiError ? err.message : "اعمال کوین ممکن نشد؛ دوباره تلاش کنید.");
-    } finally {
-      setBusy(false);
-    }
-  };
-  const n = Number(value);
-  const valid = value !== "" && Number.isSafeInteger(n) && n >= 0 && n <= max;
-  return (
-    <div className="card p-4 space-y-2 text-sm">
-      <p className="font-semibold text-neutral-900">استفاده از ۶۰کوین</p>
-      <p className="text-neutral-600">
-        موجودی شما: {toPersianNum(balance)} کوین · حداکثر قابل استفاده در این سفارش: {toPersianNum(max)} کوین
-        (هر کوین {formatPrice(COIN_MINOR)})
-      </p>
-      {max > 0 ? (
-        <div className="flex flex-wrap items-end gap-2">
-          <label className="flex-1 min-w-[8rem]">
-            <span className="block text-xs text-neutral-500">تعداد کوین</span>
-            <input type="number" inputMode="numeric" min={0} max={max} step={1} value={value}
-              onChange={(e) => setValue(e.target.value)}
-              className="block w-full rounded-xl border border-neutral-200 p-2" />
-          </label>
-          <button type="button" disabled={busy || !valid} onClick={() => apply(n)}
-            className="rounded-xl bg-primary-600 px-4 py-2 font-semibold text-white disabled:opacity-60">اعمال</button>
-          <button type="button" disabled={busy} onClick={() => apply(max)}
-            className="rounded-xl border border-neutral-200 px-3 py-2">حداکثر</button>
-          {!!quote.redeem_coins && (
-            <button type="button" disabled={busy} onClick={() => apply(0)}
-              className="rounded-xl border border-neutral-200 px-3 py-2">حذف</button>
-          )}
-        </div>
-      ) : (
-        <p className="text-neutral-500">برای این سبد امکان استفاده از کوین نیست.</p>
-      )}
-      {!!quote.redeem_discount_minor && (
-        <p className="text-success-600">تخفیف ۶۰کوین: −{formatPrice(quote.redeem_discount_minor)}</p>
-      )}
-      {message && <p role="status" className="text-neutral-700">{message}</p>}
-    </div>
-  );
-}
-
 function PaymentStep({
-  quote, method, onMethod, onNext, onBack, token, onCoins,
+  quote, method, onMethod, onNext, onBack,
 }: {
   quote: CheckoutQuote;
   method: PaymentMethod;
   onMethod: (m: PaymentMethod) => void;
   onNext: () => void;
   onBack: () => void;
-  token: string;
-  onCoins: (coins: number, q: CheckoutQuote) => void;
 }) {
   const options = [
     {
@@ -343,8 +184,6 @@ function PaymentStep({
         ))}
       </div>
 
-      <CoinRedeem token={token} quote={quote} onApplied={onCoins} />
-
       {/* Real, server-computed breakdown for the currently selected method */}
       <div className={cn("card p-4 bg-neutral-50 space-y-2 text-sm", method === "card" && "hidden")}>
         <p className="font-semibold text-neutral-900 mb-1">تفکیک پرداخت</p>
@@ -381,16 +220,14 @@ function PaymentStep({
 //    of risking a double order. ──────────────────────────────────────────
 
 function ConfirmStep({
-  cart, quote, address, addressId, method, onBack, token, redeemCoins,
+  cart, quote, address, method, onBack, token,
 }: {
   cart: Cart;
   quote: CheckoutQuote;
   address: Address;
-  addressId: number | null;
   method: PaymentMethod;
   onBack: () => void;
   token: string;
-  redeemCoins: number;
 }) {
   const [placing, setPlacing] = useState(false);
   const [placedOrderNumber, setPlacedOrderNumber] = useState<string | null>(null);
@@ -406,16 +243,9 @@ function ConfirmStep({
   // Card gateway or an external credit provider (Tara pattern: the lender funds, we only accept).
   const [payOptions, setPayOptions] = useState<{ provider: string; kind: string; label: string; note?: string }[]>([]);
   const [provider, setProvider] = useState<string | null>(null);
-  // Card gateway state reported by the server: live (real bank), test (automated test harness), unavailable.
-  const [cardMode, setCardMode] = useState<"live" | "test" | "unavailable" | null>(null);
-  // Exclusive funding (owner decision 2026-11-18): VandaPay carries the whole order, so the internal
-  // welfare wallet cannot be combined with it — the server refuses use_welfare=true with VandaPay (422).
-  const vandapaySelected = payOptions.some((o) => o.provider === provider && o.kind === "vandapay");
-  const welfareApplied = useWelfare && !vandapaySelected;
-  useEffect(() => { if (vandapaySelected) setUseWelfare(false); }, [vandapaySelected]);
   useEffect(() => {
-    apiRequest<{ options: { provider: string; kind: string; label: string; note?: string }[]; card_payment_mode?: "live" | "test" | "unavailable" }>("/checkout/payment-options")
-      .then((r) => { setPayOptions(r.options); setCardMode(r.card_payment_mode ?? null); }).catch(() => {});
+    apiRequest<{ options: { provider: string; kind: string; label: string; note?: string }[] }>("/checkout/payment-options")
+      .then((r) => setPayOptions(r.options)).catch(() => {});
   }, []);
   useEffect(() => {
     apiRequest<{ documents: { doc_key: string; version: string; url: string }[] }>("/legal/terms")
@@ -452,10 +282,10 @@ function ConfirmStep({
     setPlacing(true);
     setError(null);
     try {
-      const external = payOptions.find((o) => o.provider === provider && o.kind !== "card");
+      const external = payOptions.find((o) => o.provider === provider && o.kind === "external_credit");
       let proforma: string | undefined;
       try { proforma = new URLSearchParams(window.location.search).get("proforma") ?? undefined; } catch {}
-      const placed = await checkoutApi.place(token, idempotencyKey, address, method, terms?.version, external?.provider, welfareApplied, proforma, redeemCoins, addressId ?? undefined);
+      const placed = await checkoutApi.place(token, idempotencyKey, address, method, terms?.version, external?.provider, useWelfare, proforma);
       if (placed.payment_redirect) {
         // Pay on the bank page; the bank sends the customer back to the order or here with the result.
         setRedirecting(true);
@@ -497,7 +327,7 @@ function ConfirmStep({
         <div className="flex justify-center gap-3 pt-2">
           <button
             onClick={() => router.push(`/orders/${placedOrderNumber}`)}
-            className="px-5 py-2.5 rounded-full bg-ink text-white font-semibold text-sm hover:bg-ink transition-colors"
+            className="px-5 py-2.5 rounded-xl bg-primary-600 text-white font-semibold text-sm hover:bg-primary-700 transition-colors"
           >
             مشاهده سفارش
           </button>
@@ -518,16 +348,6 @@ function ConfirmStep({
         <p role="status" className="text-sm text-center text-primary-700 bg-primary-50 rounded-xl p-3">
           در حال انتقال به درگاه بانک…
         </p>
-      )}
-      {cardMode === "test" && (
-        <div role="note" className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm leading-7 text-sky-900">
-          <b>پرداخت آزمایشی</b> — درگاه بانکی واقعی وصل نیست و هیچ مبلغی از کارت شما کسر نمی‌شود.
-        </div>
-      )}
-      {cardMode === "unavailable" && !boundary && (
-        <div role="note" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-7 text-amber-900">
-          <b>پرداخت آنلاین با کارت هنوز فعال نیست.</b> اگر روش دیگری فعال نباشد، می‌توانید همین سبد را به‌صورت «درخواست خرید» ثبت کنید.
-        </div>
       )}
       {boundary && (
         <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-7 text-amber-900">
@@ -575,12 +395,6 @@ function ConfirmStep({
           <span className="text-neutral-500">مالیات (٪{(quote.tax_rate_bps / 100).toFixed(0)})</span>
           <span className="tabular-nums">{formatPrice(quote.tax_minor)}</span>
         </div>
-        {!!quote.redeem_discount_minor && (
-          <div className="flex justify-between text-success-600">
-            <span>تخفیف ۶۰کوین ({toPersianNum(quote.redeem_coins ?? 0)} کوین، اعمال‌شده در جمع کالاها)</span>
-            <span className="tabular-nums">−{formatPrice(quote.redeem_discount_minor)}</span>
-          </div>
-        )}
         {!!quote.recurring_discount_minor && (
           <div className="flex justify-between text-success-600">
             <span>تخفیف خرید دوره‌ای (اعمال‌شده در جمع کالاها)</span>
@@ -588,18 +402,9 @@ function ConfirmStep({
           </div>
         )}
         {welfare?.available && (
-          <label className={`flex items-start gap-2 rounded-lg p-2 ${vandapaySelected ? "bg-neutral-50 text-neutral-500" : "bg-success-50 text-success-700"}`}>
-            <input type="checkbox" className="mt-1" checked={welfareApplied} disabled={vandapaySelected}
-              aria-describedby={vandapaySelected ? "welfare-vandapay-note" : undefined}
-              onChange={(e) => setUseWelfare(e.target.checked)} />
-            <span>
-              پرداخت با کیف پول رفاهی (تا {formatPrice(welfare.allowed_minor)} از این سبد). سهم رفاهی را سازمان می‌پردازد و از کارت کم می‌شود.
-              {vandapaySelected && (
-                <span id="welfare-vandapay-note" className="block text-xs">
-                  با پرداخت از طریق ونداپی، کیف پول رفاهی قابل استفاده نیست؛ کل مبلغ در صفحهٔ ونداپی پرداخت می‌شود.
-                </span>
-              )}
-            </span>
+          <label className="flex items-start gap-2 rounded-lg bg-success-50 p-2 text-success-700">
+            <input type="checkbox" className="mt-1" checked={useWelfare} onChange={(e) => setUseWelfare(e.target.checked)} />
+            <span>پرداخت با کیف پول رفاهی (تا {formatPrice(welfare.allowed_minor)} از این سبد). سهم رفاهی را سازمان می‌پردازد و از کارت کم می‌شود.</span>
           </label>
         )}
         {method !== "card" && quote.credit_to_use_minor > 0 && (
@@ -610,9 +415,9 @@ function ConfirmStep({
         )}
         <div className="border-t border-neutral-100 pt-2 flex justify-between font-bold text-neutral-900">
           <span>پرداختی نهایی</span>
-          <span className="text-primary-700 text-base tabular-nums">{formatPrice(welfareApplied && welfare ? Math.max(0, quote.cash_due_minor - welfare.allowed_minor) : quote.cash_due_minor)}</span>
+          <span className="text-primary-700 text-base tabular-nums">{formatPrice(useWelfare && welfare ? Math.max(0, quote.cash_due_minor - welfare.allowed_minor) : quote.cash_due_minor)}</span>
         </div>
-        {welfareApplied && <p className="text-2xs text-neutral-500">مبلغ نهایی کارت پس از اعمال کیف پول رفاهی توسط سرور قطعی می‌شود.</p>}
+        {useWelfare && <p className="text-2xs text-neutral-500">مبلغ نهایی کارت پس از اعمال کیف پول رفاهی توسط سرور قطعی می‌شود.</p>}
         <p className="text-2xs text-neutral-400 text-left">
           روش پرداخت: {method === "card" ? "کارت بانکی" : method === "credit" ? "اعتبار سازمانی" : "ترکیبی"}
         </p>
@@ -685,14 +490,9 @@ export default function CheckoutPage() {
   const { token, loading: authLoading } = useAuth();
   const [step, setStep] = useState(0);
   const [address, setAddress] = useState<Address>(EMPTY_ADDRESS);
-  const [addressId, setAddressId] = useState<number | null>(null);
-  // Checkout pays only the active shopping mode's cart; switching the mode reloads it and restarts the steps.
-  const [mode] = useShoppingMode();
-  const modeLabel = MODES.find((m) => m.key === mode)?.label ?? "شخصی";
   const [method, setMethod] = useState<PaymentMethod>("card");
   const [cart, setCart] = useState<Cart | null>(null);
   const [quote, setQuote] = useState<CheckoutQuote | null>(null);
-  const [redeemCoins, setRedeemCoins] = useState(0);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [paymentResult, setPaymentResult] = useState<string | null>(null);
 
@@ -705,23 +505,19 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     if (authLoading || !token) return;
-    let off = false;
-    setCart(null); setQuote(null); setLoadError(null); setStep(0); setRedeemCoins(0);
     Promise.all([cartApi.get(token), checkoutApi.quote(token)])
       .then(([c, q]) => {
-        if (off) return;
         setCart(c);
         setQuote(q);
       })
-      .catch((e) => { if (!off) setLoadError(e instanceof ApiError ? e.message : "خطا در دریافت اطلاعات تسویه‌حساب"); });
-    return () => { off = true; };
-  }, [token, authLoading, mode]);
+      .catch((e) => setLoadError(e instanceof ApiError ? e.message : "خطا در دریافت اطلاعات تسویه‌حساب"));
+  }, [token, authLoading]);
 
   if (!authLoading && !token) {
     return (
       <div className="internal-page container-page py-24 text-center">
         <h2 className="text-lg font-bold text-neutral-900 mb-2">برای تسویه‌حساب وارد شوید</h2>
-        <Link href="/login?next=/checkout" className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-ink text-white font-semibold text-sm hover:bg-ink transition-colors mt-2">
+        <Link href="/login?next=/checkout" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary-600 text-white font-semibold text-sm hover:bg-primary-700 transition-colors mt-2">
           ورود به حساب کاربری
         </Link>
       </div>
@@ -744,7 +540,7 @@ export default function CheckoutPage() {
     return (
       <div className="internal-page container-page py-24 text-center">
         <h2 className="text-lg font-bold text-neutral-900 mb-2">سبد خرید شما خالی است</h2>
-        <Link href="/search" className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-ink text-white font-semibold text-sm hover:bg-ink transition-colors mt-2">
+        <Link href="/search" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary-600 text-white font-semibold text-sm hover:bg-primary-700 transition-colors mt-2">
           مشاهده محصولات
         </Link>
       </div>
@@ -761,8 +557,7 @@ export default function CheckoutPage() {
         <span className="text-neutral-600">پرداخت</span>
       </nav>
 
-      <h1 className="text-2xl font-black text-neutral-900 mb-2">تکمیل خرید</h1>
-      <p className="mb-6 text-sm text-neutral-600">حالت خرید: <b>{modeLabel}</b> — فقط سبد همین حالت پرداخت می‌شود.</p>
+      <h1 className="text-2xl font-black text-neutral-900 mb-6">تکمیل خرید</h1>
       {paymentResult && (
         <div role="alert" className="mb-6 rounded-xl border border-red-200 bg-danger-50 p-4 text-sm leading-7 text-danger-700">
           {paymentResult}
@@ -773,15 +568,13 @@ export default function CheckoutPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 card p-5 md:p-6">
           {step === 0 && (
-            <AddressStep address={address} onChange={setAddress} onNext={() => setStep(1)} fieldErrors={{}}
-              token={token!} savedId={addressId} onSavedId={setAddressId} />
+            <AddressStep address={address} onChange={setAddress} onNext={() => setStep(1)} fieldErrors={{}} />
           )}
           {step === 1 && (
-            <PaymentStep quote={quote} method={method} onMethod={setMethod} onNext={() => setStep(2)} onBack={() => setStep(0)}
-              token={token!} onCoins={(coins, q) => { setRedeemCoins(coins); setQuote(q); }} />
+            <PaymentStep quote={quote} method={method} onMethod={setMethod} onNext={() => setStep(2)} onBack={() => setStep(0)} />
           )}
           {step === 2 && (
-            <ConfirmStep cart={cart} quote={quote} address={address} addressId={addressId} method={method} onBack={() => setStep(1)} token={token!} redeemCoins={redeemCoins} />
+            <ConfirmStep cart={cart} quote={quote} address={address} method={method} onBack={() => setStep(1)} token={token!} />
           )}
         </div>
 

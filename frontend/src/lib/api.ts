@@ -17,8 +17,6 @@ class ApiError extends Error {
   }
 }
 
-const SHOPPING_MODE_PATHS = /^\/(cart|checkout)\b|^\/me\/proformas$|^\/me\/recurring\/\d+\/runs\/\d+\/to-cart$/;
-
 async function request<T>(
   path: string,
   options: RequestInit & { token?: string } = {},
@@ -37,11 +35,6 @@ async function request<T>(
   // Users with several supplier accounts pick one; the API verifies membership.
   if (path.startsWith("/supplier") && typeof window !== "undefined") {
     try { const sid = window.localStorage.getItem("60online_supplier"); if (sid) headers["X-Supplier-Id"] = sid; } catch {}
-  }
-  // Each shopping mode has its own cart (backend migration 0084). Cart, checkout, pro-forma and recurring
-  // "to cart" calls name the active mode; the server checks the user may use it. No header = personal.
-  if (typeof window !== "undefined" && !headers["X-Shopping-Mode"] && SHOPPING_MODE_PATHS.test(path)) {
-    try { const m = window.localStorage.getItem("60online_shopping_mode"); if (m === "staff" || m === "org") headers["X-Shopping-Mode"] = m; } catch {}
   }
 
   const res = await fetch(`${BASE}/api/v1${path}`, { ...rest, headers });
@@ -92,31 +85,6 @@ export interface AuthUser {
   role: string;
 }
 
-/** Admin-shell access from GET /auth/me (backend app/core/staff_access.py + mfa_service). */
-export interface AdminAccess {
-  super_admin: boolean;
-  staff_roles: string[];
-  is_staff: boolean;
-  mfa_required: boolean;
-  mfa_enrolled: boolean;
-  mfa_verified: boolean;
-  recovery_codes_remaining: number;
-}
-
-type StepUp = { access_token: string; token_type: string; expires_in: number; user: AuthUser };
-
-export const mfa = {
-  status: (token: string) => request<{ admin_access: AdminAccess }>("/auth/mfa/status", { token }),
-  enrollStart: (token: string) =>
-    request<{ secret: string; otpauth_uri: string; digits: number; period: number }>("/auth/mfa/enroll/start", { method: "POST", token }),
-  enrollConfirm: (token: string, code: string) =>
-    request<StepUp & { recovery_codes: string[] }>("/auth/mfa/enroll/confirm", { method: "POST", token, body: JSON.stringify({ code }) }),
-  verify: (token: string, body: { code?: string; recovery_code?: string }) =>
-    request<StepUp & { method: string; recovery_codes_remaining: number }>("/auth/mfa/verify", { method: "POST", token, body: JSON.stringify(body) }),
-  regenerateRecoveryCodes: (token: string) =>
-    request<{ recovery_codes: string[] }>("/auth/mfa/recovery-codes", { method: "POST", token }),
-};
-
 export const auth = {
   register: (
     email: string,
@@ -146,7 +114,7 @@ export const auth = {
   logout: (token: string) =>
     request<{ message: string }>("/auth/logout", { method: "POST", token }),
 
-  me: (token: string) => request<{ user: AuthUser; admin_access?: AdminAccess }>("/auth/me", { token }),
+  me: (token: string) => request<{ user: AuthUser }>("/auth/me", { token }),
 
   otpRequest: (phone: string) =>
     request<{ sent: boolean; expires_in_seconds: number; resend_in_seconds: number }>("/auth/otp/request", {
@@ -425,9 +393,8 @@ export function goToPaymentGateway(redirect: PaymentRedirect): void {
 }
 
 export const checkout = {
-  quote: (token: string, redeem_coins = 0) =>
-    request<import("./types").CheckoutQuote>(
-      "/checkout/quote" + (redeem_coins > 0 ? "?redeem_coins=" + redeem_coins : ""), { token }),
+  quote: (token: string) =>
+    request<import("./types").CheckoutQuote>("/checkout/quote", { token }),
 
   welfare: (token: string) =>
     request<{ available: boolean; allowed_minor: number; remaining_minor: number }>("/checkout/welfare", { token }),
@@ -441,16 +408,13 @@ export const checkout = {
     payment_provider?: string,
     use_welfare?: boolean,
     proforma_number?: string,
-    redeem_coins?: number,
-    address_id?: number,
   ) =>
     request<CheckoutPlaced>("/checkout", {
       method: "POST",
       token,
-      // A saved address is sent by id; the server resolves it (owner-scoped) instead of trusting the typed copy.
-      body: JSON.stringify({ ...(address_id ? { address_id } : { shipping_address }), payment_method, ...(accepted_terms_version ? { accepted_terms_version } : {}),
+      body: JSON.stringify({ shipping_address, payment_method, ...(accepted_terms_version ? { accepted_terms_version } : {}),
         ...(payment_provider ? { payment_provider } : {}), ...(use_welfare ? { use_welfare: true } : {}),
-        ...(proforma_number ? { proforma_number } : {}), ...(redeem_coins && redeem_coins > 0 ? { redeem_coins } : {}) }),
+        ...(proforma_number ? { proforma_number } : {}) }),
       headers: { "Idempotency-Key": idempotencyKey },
     }),
 };
@@ -468,29 +432,7 @@ export const orders = {
     request<{
       order: import("./types").Order;
       fulfillment_orders: import("./types").FulfillmentOrder[];
-      cancellation?: import("./types").OrderCancellationStatus;
     }>(`/orders/${orderNumber}`, { token }),
-
-  /** Customer cancellation before shipment; repeating it returns the first result. */
-  cancel: (token: string, orderNumber: string, reason?: string) =>
-    request<{ order: import("./types").Order; cancellation: import("./types").OrderCancellation; already_cancelled: boolean }>(
-      `/orders/${encodeURIComponent(orderNumber)}/cancel`,
-      { method: "POST", token, body: JSON.stringify(reason ? { reason } : {}) },
-    ),
-};
-
-// ── Address book (/me/addresses, owner-scoped) ───────────────────────────────
-
-export const addresses = {
-  list: (token: string) => request<{ items: import("./types").SavedAddress[]; max: number }>("/me/addresses", { token }),
-  create: (token: string, body: import("./types").SavedAddressInput) =>
-    request<{ address: import("./types").SavedAddress }>("/me/addresses", { method: "POST", token, body: JSON.stringify(body) }),
-  update: (token: string, id: number, body: Partial<import("./types").SavedAddressInput>) =>
-    request<{ address: import("./types").SavedAddress }>(`/me/addresses/${id}`, { method: "PATCH", token, body: JSON.stringify(body) }),
-  setDefault: (token: string, id: number) =>
-    request<{ address: import("./types").SavedAddress }>(`/me/addresses/${id}/default`, { method: "POST", token }),
-  remove: (token: string, id: number) =>
-    request<{ items: import("./types").SavedAddress[] }>(`/me/addresses/${id}`, { method: "DELETE", token }),
 };
 
 // ── Organization ─────────────────────────────────────────────────────────────

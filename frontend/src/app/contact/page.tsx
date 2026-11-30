@@ -1,10 +1,5 @@
-import { LegalCmsPage, legalMetadata } from "@/components/content/LegalCmsPage";
+import { UnavailablePage } from "@/components/content/UnavailablePage";
 
-// Text comes from the CMS page listed in lib/legal-pages.ts; nothing is hard-coded here.
-export const dynamic = "force-dynamic";
-export function generateMetadata() {
-  return legalMetadata("/contact");
-}
 export default function ContactPage() {
-  return <LegalCmsPage path="/contact" />;
+  return <UnavailablePage title="تماس با ما" message="اطلاعات تماس رسمی هنوز برای انتشار در این وب‌سایت تأیید نشده است." />;
 }
