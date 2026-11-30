@@ -337,6 +337,9 @@ def confirm_purchase_order(conn, po_id: int, *, actor_user_id: int, organization
         raise ConflictError(f"وضعیت فعلی '{row['status']}' — انتظار 'draft'")
     from app.services.product_channel_policy import require_references
     require_references(conn,"purchase_order_items","purchase_order_id",po_id)
+    from app.services import launch_policy
+    supplier = conn.execute("SELECT supplier_id FROM supplier_quotes WHERE id=?", (row["awarded_supplier_quote_id"],)).fetchone()
+    launch_policy.require_supplier(conn, supplier["supplier_id"] if supplier else None)
     now = _now()
     conn.execute(
         "UPDATE purchase_orders SET status='confirmed', confirmed_at=?, updated_at=? WHERE id=?",

@@ -31,7 +31,7 @@ export type ProductPage = {
     description_fa: string; images: string[]; variant_label: string | null; attributes: Record<string, unknown>; specs: { label: string; value: unknown }[];
     provenance: string; master_product_id: number; unit?: string | null; package_quantity?: number | null };
   breadcrumbs: { slug: string; name_fa: string; level: string }[];
-  variants: Variant[]; offers: Offer[]; availability: string; price_minor: number | null; price_incl_vat_minor?: number | null; vat_bps?: number; cta: "add_to_cart" | "request_quote" | "coming_soon"; noindex?: boolean;
+  variants: Variant[]; offers: Offer[]; availability: string; price_minor: number | null; price_incl_vat_minor?: number | null; vat_bps?: number; cta: "add_to_cart" | "request_quote" | "coming_soon" | "unavailable"; noindex?: boolean;
   spec_groups?: SpecGroup[]; unit_price?: UnitPrice | null; seo?: ProductSeo;
   sale_blocker: string | null; sales_enabled: boolean; list_price_minor?: number | null; list_price_at?: string | null; org_only?: boolean; related: Card[]; alternatives: Card[];
 };

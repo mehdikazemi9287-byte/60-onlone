@@ -85,6 +85,23 @@ def list_all_organizations():
 
 
 # ------------------------------------------------------------------ employee
+@bp.get("/me/contexts")
+@require_auth()
+def my_contexts():
+    """Navigation hints for this session; resource endpoints still authorize every action."""
+    from flask import g
+    from app.services import account_context_service
+
+    with get_db().read_transaction() as conn:
+        result = account_context_service.for_user(
+            conn, current_user(),
+            mfa_verified=bool(getattr(g, "token_mfa", False)),
+            mfa_enforce=get_settings().admin_mfa_enforce,
+            admin_mfa_pending=bool(getattr(g, "mfa_pending_admin", False)),
+        )
+    return jsonify(result)
+
+
 @bp.get("/organizations")
 @require_auth()
 def my_organizations():

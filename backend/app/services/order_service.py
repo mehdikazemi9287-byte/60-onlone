@@ -127,24 +127,31 @@ def get_order_by_number(db: Database, *, order_number: str, user_id: int | None,
         return read_order(conn, order_id=int(row["id"]), user_id=user_id, exponent=exponent)
 
 
-def list_orders(db: Database, *, user_id: int, page: int = 1, page_size: int = 10, exponent: int = 0) -> dict:
+def list_orders(db: Database, *, user_id: int, page: int = 1, page_size: int = 10, exponent: int = 0, shopping_mode: str | None = None) -> dict:
     if page < 1:
         raise ValidationError("page باید بزرگتر از صفر باشد")
     if page_size < 1 or page_size > MAX_PAGE_SIZE:
         raise ValidationError(f"page_size باید بین ۱ و {MAX_PAGE_SIZE} باشد")
+    scope = ""
+    params = [user_id]
+    if shopping_mode is not None:
+        from app.services.shopping_mode import parse
+        shopping_mode = parse(shopping_mode)
+        scope = " AND COALESCE(shopping_mode, CASE WHEN organization_id IS NULL THEN 'personal' ELSE 'staff' END)=?"
+        params.append(shopping_mode)
     with db.read_transaction() as conn:
         total = conn.execute(
-            "SELECT COUNT(*) AS n FROM orders WHERE user_id = ?", (user_id,)
+            "SELECT COUNT(*) AS n FROM orders WHERE user_id = ?" + scope, params
         ).fetchone()["n"]
         rows = conn.execute(
-            """
+            f"""
             SELECT o.id, o.order_number, o.status, o.total_minor, o.currency, o.placed_at,
                    o.credit_minor, o.cash_minor, o.organization_id,
                    (SELECT COALESCE(SUM(quantity),0) FROM order_items oi WHERE oi.order_id = o.id) AS item_count
-            FROM orders o WHERE o.user_id = ?
+            FROM orders o WHERE o.user_id = ? {scope}
             ORDER BY o.id DESC LIMIT ? OFFSET ?
             """,
-            (user_id, page_size, (page - 1) * page_size),
+            (*params, page_size, (page - 1) * page_size),
         ).fetchall()
     return {
         "items": [
