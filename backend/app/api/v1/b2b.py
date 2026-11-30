@@ -1,6 +1,7 @@
 """حساب‌های سازمانی و فروشگاهی (شروع سازمانی).
 
   POST /api/v1/b2b/applications                      public: request a business account
+  GET  /api/v1/me/b2b-applications                   signed in: own applications (by verified phone), status only
   GET  /api/v1/admin/b2b/accounts?kind=              admin: every business account with credit status
   GET  /api/v1/admin/b2b/accounts/<id>
   POST /api/v1/admin/b2b/accounts                    admin: one-step onboarding (Idempotency-Key)
@@ -78,6 +79,13 @@ def reject(app_id: int):
     with get_db().write_transaction() as conn:
         return jsonify(b2b.reject_application(conn, application_id=app_id, actor_user_id=current_user()["id"],
                                               note=_body().get("note")))
+
+
+@bp.get("/me/b2b-applications")
+@require_auth()
+def my_applications():
+    with get_db().read_transaction() as conn:
+        return jsonify({"items": b2b.my_applications(conn, user_id=current_user()["id"])})
 
 
 @bp.get("/me/org-invitations")

@@ -103,3 +103,25 @@ class B2BTest(AppTestCase):
             later = dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=181)
             self.assertEqual(b2b_service.purge_stale_applications(conn, now=later), 2)
             self.assertEqual(conn.execute("SELECT status FROM b2b_applications").fetchall()[0][0], "approved")
+
+    def test_my_applications_by_verified_phone_only(self):
+        body = {"buyer_kind": "organization", "legal_name": "شرکت پیگیری", "contact_name": "علی رضایی",
+                "phone": "09123334466", "privacy_consent": True}
+        self.assertEqual(self.client.post("/api/v1/b2b/applications", json=body).status_code, 201)
+        self.assertEqual(self.client.post("/api/v1/b2b/applications", json={**body, "phone": "09123334477"}).status_code, 201)
+        self.assertEqual(self.client.get("/api/v1/me/b2b-applications").status_code, 401)
+        _, other = self.new_customer()  # no verified phone matching → sees nothing
+        self.assertEqual(self.client.get("/api/v1/me/b2b-applications", headers=other).get_json()["items"], [])
+        self.client.post("/api/v1/auth/otp/request", json={"phone": "09123334466"})
+        r = self.client.post("/api/v1/auth/otp/verify", json={"phone": "09123334466", "code": ConsoleSms.outbox["09123334466"],
+                                                                "full_name": "علی رضایی", "accept_terms": True})
+        h = {"Authorization": f"Bearer {r.get_json()['access_token']}"}
+        items = self.client.get("/api/v1/me/b2b-applications", headers=h).get_json()["items"]
+        self.assertEqual([(i["legal_name"], i["status"]) for i in items], [("شرکت پیگیری", "new")])
+        self.assertNotIn("review_note", items[0])
+        self.assertNotIn("ip_address", items[0])
+        self.assertNotIn("phone", items[0])
+        app_id = items[0]["id"]
+        self.client.post(f"/api/v1/admin/b2b/applications/{app_id}/reject", json={"note": "داخلی"}, headers=self.admin_headers())
+        items = self.client.get("/api/v1/me/b2b-applications", headers=h).get_json()["items"]
+        self.assertEqual(items[0]["status"], "rejected")
