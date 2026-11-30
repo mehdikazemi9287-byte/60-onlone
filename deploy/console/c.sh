@@ -174,9 +174,36 @@ diag() {  # READ-ONLY: why do static chunks fail through the CDN? (2026-11-30)
   hr; echo "frontend log (last 15):"; docker logs --tail 15 sixty-frontend-1 2>&1 | cut -c1-220
 }
 
+images() {  # READ-ONLY: where are the catalog photos? (2026-11-30)
+  hr; echo "catalog image files (count) per place:"
+  for img in $(docker images --format '{{.Repository}}:{{.Tag}}' | grep sixty-frontend | sort -u); do
+    printf '  image %-40s %s\n' "$img" "$(docker run --rm --entrypoint sh "$img" -c 'ls /app/public/images/catalog 2>/dev/null | wc -l' 2>/dev/null)"
+  done
+  for d in /opt/*/frontend/public/images/catalog /srv/60online/data/*catalog* /srv/60online/data/*/catalog*; do
+    [ -e "$d" ] && printf '  dir   %-60s %s\n' "$d" "$(ls "$d" | wc -l)"
+  done
+  hr; echo "DB image_url values (live DB, read-only):"
+  db=$(ls /srv/60online/data/*.db 2>/dev/null | head -1); echo "  db: $db"
+  [ -n "$db" ] && python3 - "$db" <<'PY'
+import sqlite3, sys, collections
+c = sqlite3.connect("file:" + sys.argv[1] + "?mode=ro", uri=True)
+for t in ("products", "product_images", "product_families"):
+    try:
+        cols = [r[1] for r in c.execute(f"PRAGMA table_info({t})")]
+    except Exception:
+        continue
+    for col in cols:
+        if "image" in col:
+            rows = [r[0] for r in c.execute(f"SELECT {col} FROM {t} WHERE {col} IS NOT NULL AND {col} != ''")]
+            pre = collections.Counter("/".join(x.split("/")[:3]) for x in rows)
+            print(f"  {t}.{col}: {len(rows)} values; prefixes {dict(pre.most_common(4))}")
+PY
+}
+
 case "${1:-help}" in
   check) check ;;
   diag) diag ;;
+  images) images ;;
   inventory) inventory ;;
   install) shift; install "$@" ;;
   status) status ;;
