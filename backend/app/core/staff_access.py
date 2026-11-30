@@ -82,6 +82,7 @@ _RULES: tuple[tuple[str, frozenset[str] | None, frozenset[str]], ...] = (
     ("/api/v1/admin/routing", None, frozenset({L})),
     ("/api/v1/admin/routing-exceptions", None, frozenset({L})),
     ("/api/v1/admin/carriers", None, frozenset({L})),
+    ("/api/v1/admin/logistics", None, frozenset({L})),
     ("/api/v1/admin/locations", None, frozenset({L})),
     ("/api/v1/admin/suppliers/<int:supplier_id>/locations", None, frozenset({L, C})),
     # Support
