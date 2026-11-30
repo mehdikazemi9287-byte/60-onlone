@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Award, Bell, Building2, ChevronLeft, Coins, Heart, LogOut, MapPin, Package, Plus,
-  ShoppingBag, Wallet, ClipboardList, Gift, Boxes, Store, Settings2, Users,
+  ShoppingBag, Wallet, ClipboardList, Gift, Boxes, Store, Settings2, Users, LifeBuoy,
 } from "lucide-react";
 import { cn, formatPrice, toPersianNum } from "@/lib/utils";
 import { apiRequest, orders as ordersApi } from "@/lib/api";
@@ -160,6 +160,7 @@ function DashboardBody() {
                 { href: "/60coin", label: "۶۰کوین", icon: Coins },
                 { href: "/60club", label: "۶۰کلاب", icon: Award },
                 { href: "/requests", label: "درخواست‌ها", icon: ClipboardList },
+                { href: "/support", label: "پشتیبانی و تیکت", icon: LifeBuoy },
                 { href: "/benefits", label: "مزایای کارکنان", icon: Gift },
                 { href: "/pack-builder", label: "پک‌ساز", icon: Boxes },
               ].filter((l) => l.href !== "/benefits" || access.staff).map((l) => (

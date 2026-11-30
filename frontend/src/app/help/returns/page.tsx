@@ -2,6 +2,7 @@ import Link from 'next/link';
 import {ClipboardList,PackageCheck,RotateCcw,Truck,Wallet} from 'lucide-react';
 import {HelpCmsPage} from '@/components/stitch/club-help/HelpShell';
 import {publishedContent,contentMetadata} from '@/lib/published-content';
+import {SupportEntry} from '@/components/stitch/support/SupportEntry';
 export async function generateMetadata(){return contentMetadata(await publishedContent('help-returns'),'شرایط بازگشت کالا','/help/returns')}
 // Stitch 77 (help side): the official policy text stays CMS-only (no invented terms). The block below only
 // describes how the in-app return request works — the real status sequence of order_return_requests
@@ -15,4 +16,4 @@ function ReturnFlow(){return <section aria-labelledby="return-flow" className="r
     <h3 className="mt-3 text-sm font-black text-mm-text">{t}</h3><p className="mt-1 text-xs leading-6 text-mm-muted">{d}</p></li>)}</ol>
   <Link href="/orders" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-mm-navy px-5 text-sm font-bold text-white">رفتن به سفارش‌های من</Link>
 </section>}
-export default function Page(){return <HelpCmsPage active="returns" cmsSlug="help-returns" title="شرایط بازگشت کالا" message="سیاست رسمی بازگشت کالا هنوز از سوی 60Online منتشر نشده است. تا زمان انتشار، این صفحه هیچ شرطی را به‌صورت ساختگی اعلام نمی‌کند." extra={<ReturnFlow/>}/>}
+export default function Page(){return <HelpCmsPage active="returns" cmsSlug="help-returns" title="شرایط بازگشت کالا" message="سیاست رسمی بازگشت کالا هنوز از سوی 60Online منتشر نشده است. تا زمان انتشار، این صفحه هیچ شرطی را به‌صورت ساختگی اعلام نمی‌کند." extra={<><ReturnFlow/><SupportEntry/></>}/>}

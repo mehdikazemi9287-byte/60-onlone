@@ -7,7 +7,7 @@ import { useAuth } from "@/lib/auth-context";
 import { mfa as mfaApi, type AdminAccess } from "@/lib/api";
 import { AdminMfa } from "./AdminMfa";
 import { AdminAccessContext } from "@/lib/admin-access";
-import { Menu, X, ArrowUpLeft, LayoutDashboard, Package, Truck, Users, Building2, ClipboardList, Boxes, Wallet, FileText, Image, Bell, ShieldCheck, BarChart3, Settings2, History, Receipt } from "lucide-react";
+import { Menu, X, ArrowUpLeft, LayoutDashboard, Package, Truck, Users, Building2, ClipboardList, Boxes, Wallet, FileText, Image, Bell, ShieldCheck, BarChart3, Settings2, History, Receipt, LifeBuoy } from "lucide-react";
 import s from "./admin.module.css";
 import { DashThemeToggle, useDashTheme } from "@/components/ui/DashTheme";
 export const adminNavigation = [
@@ -17,7 +17,7 @@ export const adminNavigation = [
  {label:"بررسی Offer و تاریخچه قیمت",href:"/admin/offers",icon:Truck},
  {label:"استعلام مشتریان",href:"/admin/inquiries",icon:Users}, {label:"حساب‌های سازمانی و فروشگاهی",href:"/admin/b2b",icon:Building2}, {label:"تسویه همکاران فروش",href:"/admin/affiliates",icon:Users}, {label:"سازمان‌ها و قراردادها",href:"/admin/organizations",icon:Building2},
  {label:"خرید سازمانی و پرونده‌ها",href:"/admin/cases",icon:ClipboardList}, {label:"مدیریت پک‌ها",href:"/admin/packs",icon:Boxes},
- {label:"مالی و تسویه",href:"/admin/settlements",icon:Wallet}, {label:"صورتحساب مودیان",href:"/admin/moadian",icon:Receipt}, {label:"مرجوعی‌ها",href:"/admin/returns",icon:Package},
+ {label:"مالی و تسویه",href:"/admin/settlements",icon:Wallet}, {label:"صورتحساب مودیان",href:"/admin/moadian",icon:Receipt}, {label:"مرجوعی‌ها",href:"/admin/returns",icon:Package}, {label:"تیکت‌های پشتیبانی",href:"/admin/support",icon:LifeBuoy},
  {label:"محتوا و ویرایش بصری",href:"/admin/content",icon:FileText}, {label:"کتابخانه رسانه",href:"/admin/media",icon:Image},
  {label:"اعلان‌ها و پیام‌ها",href:"/admin/notifications",icon:Bell}, {label:"دسترسی‌ها و سیاست‌ها",href:"/admin/access",icon:ShieldCheck},
  {label:"مشتریان شخصی",href:"/admin/customers",icon:Users}, {label:"سفارش‌های شخصی",href:"/admin/orders",icon:Package}, {label:"کاربران پلتفرم",href:"/admin/users",icon:Users},
@@ -28,7 +28,7 @@ export const adminNavigation = [
 const SECTION_ROLES:Record<string,string[]>={"/admin":["finance","support","catalog","marketing","content","logistics"],
  "/admin/catalog":["catalog"],"/admin/taxonomy":["catalog"],"/admin/catalog-review":["catalog"],"/admin/suppliers":["catalog"],"/admin/offers":["catalog"],
  "/admin/inquiries":["support"],"/admin/affiliates":["finance"],"/admin/cases":["support"],"/admin/packs":["marketing","catalog"],
- "/admin/settlements":["finance"],"/admin/moadian":["finance"],"/admin/returns":["support"],"/admin/content":["content"],"/admin/media":["content","catalog"],
+ "/admin/settlements":["finance"],"/admin/moadian":["finance"],"/admin/returns":["support"],"/admin/support":["support"],"/admin/content":["content"],"/admin/media":["content","catalog"],
  "/admin/notifications":["marketing","support"],"/admin/customers":["support"],"/admin/orders":["support","logistics","finance"],"/admin/reports":["finance","marketing"],"/admin/mfa":["finance","support","catalog","marketing","content","logistics"]};
 const canSee=(href:string,a:AdminAccess)=>a.super_admin||(SECTION_ROLES[href]??[]).some(r=>a.staff_roles.includes(r));
 const EditorState=createContext<(dirty:boolean)=>void>(()=>{});
