@@ -160,6 +160,20 @@ capture_removed() {
     git -C "$w" push -q git@github.com:mehdikazemi9287-byte/60-onlone.git "$br" && echo "pushed $br"
 }
 
+capture_images() {  # copy (not move) the 792 catalog photos from the legacy folder to a GitHub branch; server untouched
+  [ -f "$KEY" ] || { echo "no key"; exit 1; }
+  local src=/opt/60online/frontend/public/images/catalog w=/root/capture-catalog-images br
+  br="server-snapshot/catalog-images-$(date +%Y%m%d-%H%M)"
+  echo "source: $src  files: $(ls "$src" | wc -l)  size: $(du -sh "$src" | cut -f1)"
+  [ -e "$w" ] && mv "$w" "$w.old-$(date +%s)"
+  mkdir -p "$w/frontend/public/images/catalog" && cp -p "$src"/* "$w/frontend/public/images/catalog/"
+  git -C "$w" init -q -b "$br"
+  git -C "$w" add -A
+  git -C "$w" -c user.name="60online-prod" -c user.email="noreply@60online.ir" commit -q -m "server snapshot: catalog photos from /opt/60online/frontend/public/images/catalog (copied, nothing removed on the server)"
+  GIT_SSH_COMMAND="ssh -i $KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
+    git -C "$w" push -q git@github.com:mehdikazemi9287-byte/60-onlone.git "$br" && echo "pushed $br"
+}
+
 diag() {  # READ-ONLY: why do static chunks fail through the CDN? (2026-11-30)
   hr; echo "nginx site:"; sed 's/^/  /' /etc/nginx/sites-available/60online 2>/dev/null | grep -v '^\s*#' | grep -v '^\s*$'
   hr; echo "chunks referenced by the live homepage: direct :3000 / via nginx :80"
@@ -204,6 +218,7 @@ case "${1:-help}" in
   check) check ;;
   diag) diag ;;
   images) images ;;
+  capture-images) capture_images ;;
   inventory) inventory ;;
   install) shift; install "$@" ;;
   status) status ;;
