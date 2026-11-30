@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import ProductDetail from "./ProductDetail";
 import { metaDescription, serverStorefrontProduct, site } from "@/lib/server-catalog";
+import { serverProductReviews } from "@/lib/reviews";
+import { ProductReviews } from "@/components/stitch/reviews/ProductReviews";
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const d = await serverStorefrontProduct((await params).id);
@@ -20,6 +22,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const d = await serverStorefrontProduct((await params).id);
   if (!d) notFound();
   const p = d.product;
+  // Approved customer reviews only (Stitch 78). products.rating_x10 is an internal admin score and is never used.
+  const reviewProductId = typeof p.sku_id === "number" && p.sku_id > 0 ? p.sku_id : null;
+  const reviews = reviewProductId ? await serverProductReviews(p.slug) : null;
+  const rated = reviews && reviews.summary.count > 0 && reviews.summary.average != null ? reviews : null;
   const breadcrumb = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -48,12 +54,17 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     // price_minor is an integer count of Rials (CURRENCY=IRR, exponent 0): publish it as IRR unchanged.
     offers: priced.length ? priced.map((o) => ({ "@type": "Offer", priceCurrency: "IRR", price: o.price_minor!, seller: { "@type": "Organization", name: o.seller },
       availability: o.stock_state === "in_stock" ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" })) : undefined,
+    // Only with at least one approved review; values straight from the backend aggregate.
+    aggregateRating: rated ? { "@type": "AggregateRating", ratingValue: rated.summary.average, reviewCount: rated.summary.count, bestRating: 5, worstRating: 1 } : undefined,
+    review: rated ? rated.items.map((r) => ({ "@type": "Review", reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5, worstRating: 1 },
+      author: { "@type": "Person", name: r.author }, datePublished: r.created_at.slice(0, 10), name: r.title || undefined, reviewBody: r.body })) : undefined,
   };
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, "\\u003c") }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb).replace(/</g, "\\u003c") }} />
-      <ProductDetail key={p.slug} initial={d} />
+      <ProductDetail key={p.slug} initial={d}
+        reviews={reviewProductId ? <ProductReviews slug={p.slug} productId={reviewProductId} initial={reviews} /> : null} />
     </>
   );
 }
