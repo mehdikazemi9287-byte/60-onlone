@@ -65,7 +65,7 @@ export default function LogisticsAnalytics() {
     if (!data) return;
     const head = ["carrier", "shipments", "delivered", "on_time_rate_pct", "otif_rate_pct", "failure_rate_pct", "discrepancy_rate_pct", "avg_transit_days", "late_open"];
     const rows = data.by_carrier.map((c) => [c.name_fa, c.shipments, c.delivered, c.on_time_rate_pct ?? "", c.otif_rate_pct ?? "", c.failure_rate_pct ?? "", c.discrepancy_rate_pct ?? "", c.avg_transit_days ?? "", c.late_open]);
-    const csv = "﻿" + [head, ...rows].map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const csv = "﻿" + [head, ...rows].map((r) => r.map((v) => `"${(typeof v === "string" && /^[=+\-@\t\r]/.test(v) ? "'" + v : String(v)).replace(/"/g, '""')}"`).join(",")).join("\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     a.download = `logistics-carriers-${range.from ?? "all"}-${range.to ?? "now"}.csv`; a.click(); URL.revokeObjectURL(a.href);
   };
