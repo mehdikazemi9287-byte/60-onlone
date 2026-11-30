@@ -127,6 +127,14 @@ class ShoppingModeCartTest(_Helpers):
         self.assertEqual([i["product_id"] for i in personal_order["items"]], [a["id"]])
         self.assertEqual((personal_order["shopping_mode"], personal_order["credit_minor"]), ("personal", 0))
         self.assertEqual(personal_order["cash_minor"], personal_order["total_minor"])
+        for mode, expected in (("personal", personal_order), ("staff", staff_order)):
+            response = self.client.get("/api/v1/orders?shopping_mode="+mode, headers=auth)
+            self.assertEqual(response.status_code, 200, response.get_json())
+            self.assertEqual([o["order_number"] for o in response.get_json()["items"]], [expected["order_number"]])
+        self.assertEqual(self.client.get("/api/v1/orders?shopping_mode=wrong", headers=auth).status_code, 422)
+        _, stranger = self.new_customer()
+        self.assertEqual(self.client.get("/api/v1/orders?shopping_mode=staff", headers=stranger).get_json()["items"], [])
+
         debit, credit = self.trial_balance()
         self.assertEqual(debit, credit)
 

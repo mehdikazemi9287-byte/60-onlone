@@ -9,6 +9,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const p = d.product;
   return {
     title: p.title_fa + " | شصت‌آنلاین",
+    robots: d.sale_blocker === "category_not_on_sale" ? {index:false,follow:true} : undefined,
     description: p.description_fa || d.seo?.meta_description || "مشخصات، فروشندگان و استعلام شرایط تأمین " + p.title_fa,
     alternates: { canonical: site + "/products/" + encodeURIComponent(p.slug) },
   };

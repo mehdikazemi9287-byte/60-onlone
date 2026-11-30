@@ -177,7 +177,7 @@ export default function ProductDetail({ initial }: { initial: ProductPage }) {
                   </>
                 ) : (
                   <>
-                    <p className="inline-flex rounded-full bg-amber-50 px-3 py-1 text-sm font-bold text-amber-800 ring-1 ring-amber-200">قیمت با استعلام</p>
+                    <p className="inline-flex rounded-full bg-amber-50 px-3 py-1 text-sm font-bold text-amber-800 ring-1 ring-amber-200">{d.cta === "unavailable" ? "به‌زودی" : "قیمت با استعلام"}</p>
                     <p className="mt-2 text-xs leading-6 text-neutral-600">{SALE_BLOCKER_FA[d.sale_blocker ?? ""] ?? "خرید مستقیم این کالا فعلاً ممکن نیست."}</p>
                   </>
                 )}
@@ -195,7 +195,7 @@ export default function ProductDetail({ initial }: { initial: ProductPage }) {
                   <button type="button" onClick={add} disabled={busy} className="h-11 flex-1 rounded-full bg-ink px-5 text-sm font-bold text-white disabled:opacity-60">
                     {busy ? "در حال افزودن…" : "افزودن به سبد خرید"}</button>
                 </div>
-              ) : !personalAllowed ? null : (
+              ) : !personalAllowed || d.cta === "unavailable" ? null : (
                 <div className="flex flex-wrap items-end gap-2">
                   <label className="grid gap-1 text-xs font-bold text-neutral-700">تعداد
                     <input type="number" min="1" max="100000" value={qty} aria-label="تعداد" onChange={e => setQty(Math.min(100000, Math.max(1, Math.floor(Number(e.target.value)) || 1)))} className="h-11 w-24 rounded-xl border border-neutral-200 px-3 text-center font-bold" />
@@ -203,13 +203,13 @@ export default function ProductDetail({ initial }: { initial: ProductPage }) {
                   <Link href={`/requests/new?slug=${encodeURIComponent(p.slug)}&quantity=${qty}`} className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-ink px-3 py-3 text-center text-sm font-bold text-white">استعلام قیمت / درخواست خرید</Link>
                 </div>
               )}
-              {d.cta !== "add_to_cart" && personalAllowed && (
+              {d.cta === "request_quote" && personalAllowed && (
                 <StockAlert slug={p.slug} />
               )}
               {msg && <p role="status" className={cn("rounded-xl px-3 py-2 text-sm", msg.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-800")}>{msg.text}{msg.ok && <> — <Link href="/cart" className="font-bold underline">مشاهده سبد</Link></>}</p>}
               <div className="border-t border-neutral-100 pt-3">
                 <p className="mb-2 flex items-center gap-1 text-xs font-bold text-neutral-700"><Building2 className="h-4 w-4" /> خرید سازمانی / عمده</p>
-                {orgAllowed ? (inOrg ? <OrgRequestBox product={{ name: p.title_fa, master_product_id: p.master_product_id, image_url: p.images[0], sku: p.sku }} />
+                {d.cta === "unavailable" ? <p>این کالا در محدودهٔ فروش فعلی نیست.</p> : orgAllowed ? (inOrg ? <OrgRequestBox product={{ name: p.title_fa, master_product_id: p.master_product_id, image_url: p.images[0], sku: p.sku }} />
                   : <Link href="/org" className="text-xs font-bold text-brand-blue">خرید عمده یا سازمانی این کالا</Link>) : <p className="text-xs">این کالا فقط برای خرید شخصی عرضه می‌شود.</p>}
               </div>
             </div>

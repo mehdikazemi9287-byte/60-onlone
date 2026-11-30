@@ -458,9 +458,9 @@ export const checkout = {
 // ── Orders ───────────────────────────────────────────────────────────────────
 
 export const orders = {
-  list: (token: string, page = 1, pageSize = 10) =>
+  list: (token: string, page = 1, pageSize = 10, mode?: "personal" | "staff" | "org") =>
     request<{ items: import("./types").Order[]; total: number; page: number }>(
-      `/orders?page=${page}&page_size=${pageSize}`,
+      `/orders?page=${page}&page_size=${pageSize}${mode ? `&shopping_mode=${mode}` : ""}`,
       { token },
     ),
 
