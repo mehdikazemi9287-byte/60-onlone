@@ -160,8 +160,23 @@ capture_removed() {
     git -C "$w" push -q git@github.com:mehdikazemi9287-byte/60-onlone.git "$br" && echo "pushed $br"
 }
 
+diag() {  # READ-ONLY: why do static chunks fail through the CDN? (2026-11-30)
+  hr; echo "nginx site:"; sed 's/^/  /' /etc/nginx/sites-available/60online 2>/dev/null | grep -v '^\s*#' | grep -v '^\s*$'
+  hr; echo "chunks referenced by the live homepage: direct :3000 / via nginx :80"
+  curl -s -m 20 http://127.0.0.1:3000/ >/tmp/c-home.html
+  grep -o '/_next/static/[^"]*\.js' /tmp/c-home.html | sort -u >/tmp/c-chunks
+  while read -r u; do
+    a=$(curl -s -o /tmp/c-a -m 20 -w '%{http_code} %{size_download}' "http://127.0.0.1:3000$u")
+    b=$(curl -s -o /tmp/c-b -m 20 -w '%{http_code} %{size_download}' -H 'Host: 60online.ir' "http://127.0.0.1$u")
+    printf '  %-60s 3000=[%s] nginx=[%s]\n' "$u" "$a" "$b"
+  done </tmp/c-chunks
+  hr; echo "nginx error log (last 15):"; tail -n 15 /var/log/nginx/error.log 2>/dev/null | cut -c1-220
+  hr; echo "frontend log (last 15):"; docker logs --tail 15 sixty-frontend-1 2>&1 | cut -c1-220
+}
+
 case "${1:-help}" in
   check) check ;;
+  diag) diag ;;
   inventory) inventory ;;
   install) shift; install "$@" ;;
   status) status ;;
