@@ -48,7 +48,7 @@ function DashboardBody() {
     apiRequest<Loyalty>("/me/loyalty", { token }).then(setLoyalty).catch(fail("loyalty"));
     if (user?.role === "customer") {
       apiRequest<Credit>("/me/credit", { token }).then(setCredit).catch(fail("credit"));
-      ordersApi.list(token, 1, 5).then((r) => setOrders({ items: r.items as ListOrder[], total: r.total })).catch(fail("orders"));
+      ordersApi.list(token, 1, 5, "personal").then((r) => setOrders({ items: r.items as ListOrder[], total: r.total })).catch(fail("orders"));
     }
     apiRequest<{ items: SavedAddress[] }>("/me/addresses", { token }).then((r) => setAddresses(r.items)).catch(fail("addresses"));
     apiRequest<{ items: Notification[]; unread: number }>("/me/notifications", { token }).then(setNotes).catch(fail("notes"));

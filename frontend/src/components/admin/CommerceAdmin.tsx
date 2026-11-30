@@ -66,7 +66,7 @@ export function AdminPacks() {
 
 function PackEditor({ token, pack, onClose, onSaved }: { token: string; pack: AdminPack | null; onClose: () => void; onSaved: () => void }) {
   const [f, setF] = useState({ slug: pack?.slug ?? "", title_fa: pack?.title_fa ?? "", kind: pack?.kind ?? "theme", tier: pack?.tier ?? "",
-    audience: pack?.audience ?? "household", purpose_fa: pack?.purpose_fa ?? "", household_size: pack?.household_size ? String(pack.household_size) : "",
+    occasion: pack?.occasion ?? "", audience: pack?.audience ?? "household", purpose_fa: pack?.purpose_fa ?? "", household_size: pack?.household_size ? String(pack.household_size) : "",
     packaging_fa: pack?.packaging_fa ?? "", substitution_policy: pack?.substitution_policy ?? "same_type" });
   const [items, setItems] = useState<{ master_product_id: number; title_fa: string; quantity: number; required: boolean }[]>(
     pack?.items.map((i) => ({ master_product_id: i.master_product_id, title_fa: i.title_fa, quantity: i.quantity, required: i.required })) ?? []);
@@ -88,6 +88,7 @@ function PackEditor({ token, pack, onClose, onSaved }: { token: string; pack: Ad
           <label className={s.field}>عنوان<input className={s.input} value={f.title_fa} onChange={(e) => set("title_fa", e.target.value)} /></label>
           <label className={s.field}>نوع<select className={s.select} value={f.kind} onChange={(e) => set("kind", e.target.value)}>{Object.entries(KIND).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
           <label className={s.field}>سطح<select className={s.select} value={f.tier} onChange={(e) => set("tier", e.target.value)}>{Object.entries(TIER).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+          <label className={s.field}>مناسبت<input className={s.input} value={f.occasion} onChange={e=>set("occasion",e.target.value)} placeholder="مثلاً یلدا"/></label>
           <label className={s.field}>مخاطب<select className={s.select} value={f.audience} onChange={(e) => set("audience", e.target.value)}>{Object.entries(AUD).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
           <label className={s.field}>تعداد نفر (اختیاری)<input className={s.input} inputMode="numeric" value={f.household_size} onChange={(e) => set("household_size", e.target.value)} /></label>
           <label className={s.field}>بسته‌بندی<input className={s.input} value={f.packaging_fa} onChange={(e) => set("packaging_fa", e.target.value)} /></label>

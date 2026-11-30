@@ -297,6 +297,41 @@ def supplier_catalog_import():
     return jsonify(summary), 201
 
 
+@bp.post("/api/v1/supplier/catalog/file-import")
+@require_auth()
+def supplier_file_import():
+    from app.services import supplier_file_import as files
+    db = get_db()
+    sup = _get_supplier_or_404(g.current_user["id"], db)
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or type(body.get("dry_run")) is not bool:
+        raise ValidationError("نوع پیش‌نمایش باید مشخص باشد")
+    if not body["dry_run"] and body.get("confirmed") is not True:
+        raise ValidationError("تأیید ثبت فایل الزامی است")
+    rows = files.parse(body.get("filename"), body.get("content_base64"))
+    location_id = _int(body.get("supplier_location_id"), "supplier_location_id")
+    with db.write_transaction() as conn:
+        conn.execute("SAVEPOINT supplier_file_preview")
+        try:
+            result = supplier_catalog_import_service.import_catalog_batch(
+                conn, supplier_id=sup["id"], supplier_location_id=location_id,
+                submitted_by_user_id=g.current_user["id"], rows=rows)
+            result["rows"] = [{"line": rows[i]["_source_line"], "status": r["match_status"], "error": r["error_message"]}
+                              for i, r in enumerate(conn.execute(
+                                  "SELECT match_status,error_message FROM supplier_catalog_import_rows WHERE batch_id=? ORDER BY id",
+                                  (result["batch_id"],)).fetchall())]
+            if body["dry_run"]:
+                conn.execute("ROLLBACK TO SAVEPOINT supplier_file_preview")
+                result["batch_id"] = None
+            else:
+                from app.services import catalog_structure_service
+                result["structure"] = catalog_structure_service.apply(conn, create_skus=False)
+        finally:
+            conn.execute("RELEASE SAVEPOINT supplier_file_preview")
+    result["dry_run"] = body["dry_run"]
+    return jsonify(result), 200 if body["dry_run"] else 201
+
+
 # =========================================================================
 # ADMIN — /api/v1/admin/suppliers/*
 # =========================================================================

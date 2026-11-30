@@ -270,3 +270,25 @@ class OrgPricePrivacyTest(Phase6Base):
         self.assertEqual((ctx["tiers"], ctx["org_ids"], ctx["wholesale_eligible"], ctx["member_org_ids"]),
                          (["public"], [], False, [self.org_a]))
         self.assertEqual(ctx["memberships"][0]["price_tiers"], [])
+
+    def test_privacy_holds_with_live_admin_launch_scope(self):
+        """Merge 2026-11-30: the live admin launch scope (/admin/launch, launch_policy) switches the storefront to
+        separate code paths (availability_map / list_price_map / product). Wholesale and contract values must still
+        not reach unentitled viewers there, and the entitled buyer must still see them."""
+        r = self.client.put("/api/v1/admin/launch-policy", headers=self.admin_headers(), json={
+            "expected_version": 0, "confirmed": True,
+            "policy": {"enabled": True, "category_slugs": ["supermarket--oil--liquid"],
+                       "supplier_ids": [self.s1["supplier_id"], self.s2["supplier_id"]]}})
+        self.assertEqual(r.status_code, 200, r.get_json())
+        from app.services import launch_policy
+        with self.db.read_transaction() as conn:
+            self.assertIsNotNone(launch_policy.category_ids(conn))
+        wholesale = self.variants(WHOLESALE, WHOLESALE_TIER, ORG_ONLY_PRODUCT, CONTRACT_B_RETAIL)
+        contract_a = self.variants(CONTRACT_A)
+        for who in ("anonymous", "customer", "employee_a", "buyer_other_org"):
+            org = self.org_a if who in ("employee_a", "buyer_other_org") else None
+            secrets = contract_a if who == "buyer_other_org" else wholesale | contract_a
+            for name, (status, body) in self.calls(self.viewers[who], org_param=org).items():
+                self.assertEqual(self.found(body, secrets), set(), f"launch scope: {who} {name} {status}: {json.dumps(body, ensure_ascii=False)[:600]}")
+        body = self.client.get(f"/api/v1/storefront/products/{self.slug_a}").get_json()
+        self.assertIn(RETAIL, self.found(body, {RETAIL}))
