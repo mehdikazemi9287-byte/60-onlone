@@ -11,7 +11,8 @@
 #     curl -fsSL -m 120 -o /root/c.tgz github.com/mehdikazemi9287-byte/60-onlone/archive/<COMMIT>.tar.gz
 #     tar xzf /root/c.tgz -C /root/c --strip-components 1
 #
-# Owner's absolute rule: this tool deletes NOTHING. "inventory" only lists sizes so the owner can decide.
+# Owner's rule: nothing is deleted, except "cleanup-approved", which removes ONLY the items the owner approved by
+# name on 2026-11-29 (build cache, image tags of 2026-11-18/18b/19, journal older than 14 days).
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -83,10 +84,67 @@ status() {
   hr; echo "health:"; curl -s -m 10 http://127.0.0.1:8000/api/v1/health; echo
 }
 
+
+cleanup_approved() {
+  # Owner approval 2026-11-29 (chat, by name): Docker build cache, the old image tags of 2026-11-18/18b/19, and
+  # system journal older than 14 days. Live images (panels-20261128), rollback points (prev-20261121, prev-20261122,
+  # before-panels-20261128), databases, backups and code folders are NOT touched.
+  echo "before:"; df -h / | tail -1
+  docker builder prune -af 2>&1 | tail -2
+  for t in prev-20261118 prev-20261118b prev-20261119; do
+    for r in sixty-backend sixty-frontend; do
+      docker image inspect "$r:$t" >/dev/null 2>&1 && docker rmi "$r:$t" 2>&1 | tail -1
+    done
+  done
+  journalctl --vacuum-time=14d 2>&1 | tail -1
+  echo "after:"; df -h / | tail -1
+  echo "kept images:"; docker images --format '  {{.Repository}}:{{.Tag}}  {{.Size}}'
+}
+
+KEY=/root/.ssh/github-60online-capture
+capture_key() {
+  # Deploy key for repository 60-onlone only (owner approval 2026-11-29; to be removed when the site goes official).
+  mkdir -p /root/.ssh && chmod 700 /root/.ssh
+  [ -f "$KEY" ] || ssh-keygen -q -t ed25519 -N "" -C "60online-prod-capture" -f "$KEY"
+  echo "public key, in groups of 8 (type it without spaces):"
+  awk '{print $1}' "$KEY.pub"
+  awk '{print $2}' "$KEY.pub" | fold -w 8 | paste -sd ' '
+  echo "fingerprint:"; ssh-keygen -lf "$KEY.pub"
+}
+
+snapshot_one() {  # $1 source dir  $2 branch name  $3 message
+  local src="$1" br="$2" msg="$3" w
+  [ -d "$src" ] || { echo "skip $src (missing)"; return 0; }
+  w=/root/capture-$(basename "$src")-$(date +%Y%m%d%H%M%S)
+  git clone -q --depth 1 -b release/2026-11-22 https://github.com/mehdikazemi9287-byte/60-onlone "$w" || return 1
+  tar -C "$src" --exclude=.git --exclude=node_modules --exclude=.next --exclude=__pycache__ --exclude='*.db' \
+      --exclude='*.db-*' --exclude=secrets --exclude='.env' --exclude='.env.*' --exclude='*.pem' --exclude='*.key' \
+      --exclude='data' --exclude='.compose-*.yml' -cf - . | tar -C "$w" -xf -
+  git -C "$w" checkout -q -b "$br"
+  git -C "$w" add -A
+  git -C "$w" -c user.name="60online-prod" -c user.email="noreply@60online.ir" commit -q -m "$msg" || echo "(no changes vs release/2026-11-22)"
+  echo "changed files vs release/2026-11-22: $(git -C "$w" diff --name-only HEAD~1 HEAD 2>/dev/null | wc -l)"
+  GIT_SSH_COMMAND="ssh -i $KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
+    git -C "$w" push -q git@github.com:mehdikazemi9287-byte/60-onlone.git "$br" && echo "pushed $br"
+  echo "working copy kept at $w"
+}
+
+capture() {
+  [ -f "$KEY" ] || { echo "run: bash c.sh capture-key  (then add the key in GitHub)"; exit 1; }
+  local ts; ts=$(date +%Y%m%d-%H%M)
+  snapshot_one /opt/60online-rel-20261128-panels "server-snapshot/live-panels-20261128-$ts" \
+    "server snapshot: /opt/60online-rel-20261128-panels (code LIVE on 60online.ir since 2026-11-28), overlaid on release/2026-11-22; secrets/env/db/node_modules excluded; files removed in the snapshot are not reflected"
+  snapshot_one /opt/60online-new "server-snapshot/opt-60online-new-$ts" \
+    "server snapshot: /opt/60online-new working tree (uncommitted edits on the server), overlaid on release/2026-11-22; secrets/env/db/node_modules excluded"
+}
+
 case "${1:-help}" in
   check) check ;;
   inventory) inventory ;;
   install) shift; install "$@" ;;
   status) status ;;
+  cleanup-approved) cleanup_approved ;;
+  capture-key) capture_key ;;
+  capture) capture ;;
   *) sed -n '2,15p' "$0" ;;
 esac
