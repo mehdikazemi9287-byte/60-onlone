@@ -16,6 +16,7 @@ from app.api.v1 import health as health_api
 from app.api.v1 import logistics as logistics_api
 from app.api.v1 import orders as orders_api
 from app.api.v1 import addresses as addresses_api
+from app.api.v1 import support_tickets as support_tickets_api
 from app.api.v1 import organizations as organizations_api
 from app.api.v1 import settlement as settlement_api
 from app.api.v1 import suppliers as suppliers_api
@@ -173,6 +174,7 @@ def create_app(
         cart_api.bp,
         orders_api.bp,
         addresses_api.bp,
+        support_tickets_api.bp,
         credit_api.bp,
         organizations_api.bp,
         suppliers_api.bp,
