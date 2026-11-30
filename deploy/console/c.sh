@@ -138,6 +138,28 @@ capture() {
     "server snapshot: /opt/60online-new working tree (uncommitted edits on the server), overlaid on release/2026-11-22; secrets/env/db/node_modules excluded"
 }
 
+capture_removed() {
+  # Record files that exist in release/2026-11-22 but NOT in the live folder (moved/removed in the live version),
+  # as a second commit on the live snapshot branch. Only the snapshot branch changes; nothing on the server is touched.
+  [ -f "$KEY" ] || { echo "no key"; exit 1; }
+  local src=/opt/60online-rel-20261128-panels w br n
+  w=$(ls -d /root/capture-60online-rel-20261128-panels-* 2>/dev/null | sort | tail -1)
+  [ -n "$w" ] || { echo "run capture first"; exit 1; }
+  br=$(git -C "$w" rev-parse --abbrev-ref HEAD)
+  git -C "$w" ls-files | while read -r f; do
+    case "$f" in */data/*|data/*|*.db|deploy/.compose-*) continue ;; esac
+    [ -e "$src/$f" ] || printf '%s\n' "$f"
+  done > /root/live-missing-files.txt
+  n=$(wc -l < /root/live-missing-files.txt)
+  echo "files in release/2026-11-22 that the live folder does not have: $n"
+  head -60 /root/live-missing-files.txt
+  [ "$n" -gt 0 ] || return 0
+  git -C "$w" rm -q --pathspec-from-file=/root/live-missing-files.txt
+  git -C "$w" -c user.name="60online-prod" -c user.email="noreply@60online.ir" commit -q -m "server snapshot: files absent from the live folder /opt/60online-rel-20261128-panels ($n), so this branch equals the live code"
+  GIT_SSH_COMMAND="ssh -i $KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
+    git -C "$w" push -q git@github.com:mehdikazemi9287-byte/60-onlone.git "$br" && echo "pushed $br"
+}
+
 case "${1:-help}" in
   check) check ;;
   inventory) inventory ;;
@@ -146,5 +168,6 @@ case "${1:-help}" in
   cleanup-approved) cleanup_approved ;;
   capture-key) capture_key ;;
   capture) capture ;;
+  capture-removed) capture_removed ;;
   *) sed -n '2,15p' "$0" ;;
 esac
