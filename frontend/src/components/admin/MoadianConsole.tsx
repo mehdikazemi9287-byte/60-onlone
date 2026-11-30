@@ -44,7 +44,7 @@ function downloadPayload(shown: Shown) {
 function exportCsv(docs: Doc[]) {
   const head = ["taxid", "doc_type", "issuer_type", "issuer_supplier_id", "source_ref", "serial", "tbill_rial", "status", "submission_reference", "created_at"];
   const rows = docs.map((d) => [d.taxid, d.doc_type, d.issuer_type, d.issuer_supplier_id ?? "", d.source_ref, d.serial, d.tbill_minor, d.status, d.submission_reference ?? "", d.created_at]);
-  const csv = "\uFEFF" + [head, ...rows].map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const csv = "\uFEFF" + [head, ...rows].map((r) => r.map((v) => `"${(typeof v === "string" && /^[=+\-@\t\r]/.test(v) ? "'" + v : String(v)).replace(/"/g, '""')}"`).join(",")).join("\n");
   saveFile(`moadian-documents-${new Date().toISOString().slice(0, 10)}.csv`, "text/csv;charset=utf-8", csv);
 }
 

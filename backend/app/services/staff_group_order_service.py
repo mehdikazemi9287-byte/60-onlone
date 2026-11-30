@@ -256,10 +256,14 @@ def set_item(conn, *, user_id: int, group_id: int, pack_slug, quantity) -> dict:
     pack = conn.execute("SELECT id FROM packs WHERE slug = ?", (pack_slug.strip(),)).fetchone()
     if not pack or pack["id"] not in allowed_pack_ids(conn, g["organization_id"]):
         raise ValidationError("این پک در مزایای سازمان شما مجاز نیست", code="pack_not_allowed")
+    # Re-check "still open" in the same statement that touches the group row: on PostgreSQL (READ COMMITTED) a
+    # concurrent lock/cancel committed after our read makes this match 0 rows instead of editing a locked basket.
+    if conn.execute("UPDATE staff_group_orders SET updated_at = ? WHERE id = ? AND status = 'open'",
+                    (_now(), g["id"])).rowcount != 1:
+        raise ConflictError("سبد این سفارش گروهی قفل شده است", code="group_locked")
     conn.execute("""INSERT INTO staff_group_order_items (group_order_id, member_id, pack_id, quantity) VALUES (?,?,?,?)
                     ON CONFLICT (member_id, pack_id) DO UPDATE SET quantity = excluded.quantity, updated_at = ?""",
                  (g["id"], me["id"], pack["id"], qty, _now()))
-    conn.execute("UPDATE staff_group_orders SET updated_at = ? WHERE id = ?", (_now(), g["id"]))
     return _view(conn, g, user_id)
 
 
@@ -280,7 +284,9 @@ def lock(conn, *, user_id: int, group_id: int, ip_address: str | None = None) ->
     if not units:
         raise ConflictError("سبد گروهی هنوز خالی است", code="group_empty")
     now = _now()
-    conn.execute("UPDATE staff_group_orders SET status = 'locked', locked_at = ?, updated_at = ? WHERE id = ?", (now, now, group_id))
+    if conn.execute("UPDATE staff_group_orders SET status = 'locked', locked_at = ?, updated_at = ? WHERE id = ? AND status = 'open'",
+                    (now, now, group_id)).rowcount != 1:
+        raise ConflictError("این سفارش گروهی قبلاً قفل یا لغو شده است", code="group_not_open")
     for m in conn.execute("SELECT user_id FROM staff_group_order_members WHERE group_order_id = ?", (group_id,)).fetchall():
         notify(conn, m["user_id"], "staff_group_locked", f"سفارش گروهی «{g['title']}» نهایی شد",
                "سهم خود را به سبد پرسنلی منتقل و پرداخت کنید.", f"/benefits/group?id={group_id}")
@@ -293,7 +299,9 @@ def cancel(conn, *, user_id: int, group_id: int, ip_address: str | None = None) 
     g = _organizer(conn, group_id, user_id)
     if g["status"] != "open":
         raise ConflictError("فقط سفارش گروهی باز قابل لغو است", code="group_not_open")
-    conn.execute("UPDATE staff_group_orders SET status = 'cancelled', updated_at = ? WHERE id = ?", (_now(), group_id))
+    if conn.execute("UPDATE staff_group_orders SET status = 'cancelled', updated_at = ? WHERE id = ? AND status = 'open'",
+                    (_now(), group_id)).rowcount != 1:
+        raise ConflictError("فقط سفارش گروهی باز قابل لغو است", code="group_not_open")
     audit_service.record(conn, action="staff_group_order.cancelled", entity_type="staff_group_order", entity_id=group_id,
                          actor_user_id=user_id, ip_address=ip_address)
     return detail(conn, user_id=user_id, group_id=group_id)
@@ -315,10 +323,14 @@ def move_share_to_cart(conn, *, user_id: int, group_id: int, ip_address: str | N
                            WHERE i.member_id = ? AND i.quantity > 0 ORDER BY i.id""", (me["id"],)).fetchall()
     if not rows:
         raise ConflictError("سهم شما در این سفارش گروهی خالی است", code="share_empty")
+    # Claim the share BEFORE touching the cart: two concurrent requests (different or no Idempotency-Key) can both
+    # read share_status = 'open' on PostgreSQL; only the one whose conditional UPDATE matches may add the packs.
+    now = _now()
+    if conn.execute("UPDATE staff_group_order_members SET share_status = 'moved_to_cart', moved_at = ? "
+                    "WHERE id = ? AND share_status = 'open'", (now, me["id"])).rowcount != 1:
+        raise ConflictError("سهم شما قبلاً به سبد پرسنلی منتقل شده است", code="already_moved")
     for r in rows:
         cart_service.add_pack_lines(conn, user_id=user_id, slug=r["slug"], count=int(r["quantity"]), mode=shopping_mode.STAFF)
-    now = _now()
-    conn.execute("UPDATE staff_group_order_members SET share_status = 'moved_to_cart', moved_at = ? WHERE id = ?", (now, me["id"]))
     audit_service.record(conn, action="staff_group_order.share_moved_to_cart", entity_type="staff_group_order",
                          entity_id=group_id, actor_user_id=user_id,
                          metadata={"packs": len(rows), "units": sum(int(r["quantity"]) for r in rows)}, ip_address=ip_address)
