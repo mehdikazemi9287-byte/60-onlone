@@ -532,6 +532,12 @@ def assert_offer_sellable(conn, offer, *, channel: str, check_price: bool = True
                             details={"offer_id": offer["id"]})
     from app.services.product_channel_policy import require_sku
     require_sku(conn, int(offer["product_id"]), channel)
+    from app.services import sale_category_policy
+    if not sale_category_policy.product_allowed(conn, int(offer["product_id"])):
+        raise ConflictError(f"«{title}» فعلاً در فهرست فروش نیست", code="category_not_on_sale",
+                            details={"offer_id": offer["id"]})
+    from app.services import launch_policy
+    launch_policy.require_supplier(conn, int(offer["supplier_id"]))
 
 
 def plan_item(offer, *, quantity: int, selling_price_minor: int) -> dict:

@@ -122,6 +122,16 @@ def org_benefit_request(org_id: int, program_id: int):
                                                                         destination=data.get("destination"))))
 
 
+@bp.get("/me/shopping-access")
+@require_auth()
+def my_shopping_access():
+    """Which shopping modes and panels the signed-in user may use (D-2026-11-29-2). Read-only; the cart,
+    quote and checkout endpoints enforce the same rule on every write."""
+    from app.services import shopping_mode
+    with get_db().read_transaction() as conn:
+        return jsonify(shopping_mode.entitlements(conn, current_user()["id"]))
+
+
 @bp.get("/me/benefits")
 @require_auth()
 def my_benefits():

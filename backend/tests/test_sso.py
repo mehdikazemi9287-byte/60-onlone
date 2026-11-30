@@ -157,7 +157,7 @@ class SsoTest(AppTestCase):
     def test_exchange_returns_minimal_pricing_context(self):
         r = self.exchange(self.code())
         body = r.get_json()
-        self.assertEqual(body["pricing_context"], {"active": True, "tiers": ["public"], "org_ids": [],
+        self.assertEqual(body["pricing_context"], {"active": True, "tiers": ["public"], "org_ids": [], "member_org_ids": [],
                                                    "wholesale_eligible": False, "buyer_kinds": [], "memberships": []})
         self.assertRegex(body["user_ref"], r"^u[0-9]+\.[0-9a-f]{32}$")
         org = self.create_organization(name="سازمان آزمون SSO")["id"]

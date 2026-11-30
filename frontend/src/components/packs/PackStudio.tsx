@@ -1,6 +1,7 @@
 "use client";
 import { scopedDraftKey, pendingDraftKey } from "@/lib/client-draft-storage";
 import { useAuth } from "@/lib/auth-context";
+import { useModeAccess } from "@/lib/shopping-mode";
 // The single Pack Builder (/pack-builder). Redesigned 2026-11-17 to the approved Google Stitch look
 // (screens 62 desktop / 63 mobile, content of 55, customize popup 60): mint hero with 60AI input, 4-step
 // stepper, three build methods, occasion filters, uniform pack cards, sticky summary, collapsed
@@ -70,6 +71,9 @@ function PackStudioBody() {
   const [customizing, setCustomizing] = useState<PackDetail | null>(null);
   const [preset, setPreset] = useState<BudgetPreset | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  // D-2026-11-29-2: organizational extras (ستاد/logistics/charity procurement box, «قیمت سازمانی» badge) only for
+  // an active purchasing role.
+  const orgBuyer = useModeAccess().org;
   const readDraft = (raw: string | null): PackDraft | null => { try { const d = JSON.parse(raw ?? "null"); return d && Array.isArray(d.items) && d.items.every((i: { slug?: string; quantity?: number }) => typeof i.slug === "string" && Number.isInteger(i.quantity) && Number(i.quantity) > 0) ? {items: d.items, count: Number.isInteger(d.count) && d.count > 0 && d.count <= 100000 ? d.count : 1} : null; } catch { return null; } };
   const fromPack = (p: PackDetail, n?: number): PackDraft => ({ count: n ?? Math.max(1, p.min_order_qty), items: p.items.filter(i => i.slug).map(i => ({ slug: i.slug!, title: i.title_fa, quantity: i.quantity, imageUrl: i.image_url, priceMinor: null })) });
   useEffect(() => {
@@ -168,7 +172,7 @@ function PackStudioBody() {
             : !shown.length ? <div className={`${card} p-8 text-center`}><Package className="mx-auto h-8 w-8 text-[#9CA3AF]" strokeWidth={1.25} aria-hidden /><p className="mt-3 text-sm text-[#4B5563]">پکی در این دسته منتشر نشده است.</p><p className="mt-1 text-xs text-[#6B7280]">دسته دیگری را ببینید، با بودجه پیشنهاد بگیرید یا پک را دستی بسازید.</p>
                 <div className="mt-4 flex flex-wrap justify-center gap-2"><button type="button" className={btnSecondary} onClick={() => chooseMethod("budget")}>بر اساس بودجه</button><button type="button" className={btnSecondary} onClick={() => chooseMethod("scratch")}>انتخاب دستی</button></div></div>
             : <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{shown.map(p => <PackGridCard key={p.slug} p={p} good={good} used={used} selected={selected?.slug === p.slug}
-                onSelect={() => select(p)} onCustomize={() => setCustomizing(p)} compare={{ picked: picked.includes(p.slug), onPick: () => toggle(p.slug) }} />)}</div>}
+                orgBuyer={orgBuyer} onSelect={() => select(p)} onCustomize={() => setCustomizing(p)} compare={{ picked: picked.includes(p.slug), onPick: () => toggle(p.slug) }} />)}</div>}
           {picked.length >= 2 ? <Link href={`/packs/compare?slugs=${picked.join(",")}`} className={btnPrimary}><Scale className="h-4 w-4" aria-hidden /> مقایسه {toPersianNum(picked.length)} پک</Link>
             : picked.length === 1 ? <p className="text-xs text-[#6B7280]">برای مقایسه حداقل یک پک دیگر انتخاب کنید (حداکثر ۴).</p> : null}
         </section>}
@@ -176,7 +180,7 @@ function PackStudioBody() {
           <div><h2 id="budget-title" className={sectionTitle}>پک متناسب با بودجه شما</h2><p className={sectionSub}>ترکیب پیشنهادی از کالاهای واقعی کاتالوگ ساخته می‌شود و قابل ویرایش است.</p></div>
           <BudgetBuilder preset={preset} onOpen={(items, n) => open({ items, count: n })} />
         </section>}
-        <ProcurementServices pack={selected} count={count} onCharity={() => { setMethod("budget"); setPreset({ nonce: Date.now(), people: null, budgetToman: null, occasion: "charity" }); contentRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />
+        {orgBuyer && <ProcurementServices pack={selected} count={count} onCharity={() => { setMethod("budget"); setPreset({ nonce: Date.now(), people: null, budgetToman: null, occasion: "charity" }); contentRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />}
       </div>
       <div className="lg:col-span-4 lg:self-stretch">
         <PackSummaryPanel pack={selected} count={count} setCount={setCount} onContinue={continueSelected} onClear={() => setSelected(null)}

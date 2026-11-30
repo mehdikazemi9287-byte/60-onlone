@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { CatalogBrowser } from "@/components/catalog/CatalogBrowser";
+import { SearchCatalog } from "@/components/stitch/search/SearchCatalog";
+import { CatalogLoading } from "@/components/catalog/CatalogLoading";
 import { serverCategories, site } from "@/lib/server-catalog";
 export const dynamic = "force-dynamic";
 export async function generateMetadata({
@@ -40,8 +41,8 @@ export default async function Page({
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(bc).replace(/</g, "\\u003c") }} />
-      <Suspense fallback={<p>در حال دریافت…</p>}>
-        <CatalogBrowser categorySlug={slug} />
+      <Suspense fallback={<div className="container-page py-8"><h1 className="mb-4 text-2xl font-black text-mm-text">{cat.name_fa}</h1><CatalogLoading /></div>}>
+        <SearchCatalog categorySlug={slug} />
       </Suspense>
     </>
   );

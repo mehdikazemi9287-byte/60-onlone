@@ -1,19 +1,21 @@
 "use client";
 
 // Homepage — «مگامارکت» (Stitch screens 65 desktop / 66 mobile, approved by the owner on 2026-11-19).
-// Personal shopping comes first; organizational and bulk buying has its own separate box near the end.
+// Journey 2026-11-30 (owner instruction, docs/design/journey/REPORT.md): this page is for personal buyers only —
+// guests, customers, staff and also purchasing members (whose organizational work lives in /org). No bulk/organizational
+// copy or blocks here; exactly one pack entry (the «پک‌ها» section with one «پک خودت را بساز» CTA → /pack-builder).
 // Every product, category, pack, shop, brand, count, photo and price comes from the live API. Prices follow the existing
 // rule: a verified seller price, otherwise «قیمت پس از استعلام». Sections without real data are hidden, never faked:
 // there is no deal end time (so no countdown), no sales ranking (so «منتخب» rather than «پرفروش») and no club statistics
-// for guests. The three shopping modes only change what each card offers; the page and the cart are never reset.
+// for guests. The page is the same in every shopping mode; only the active cart (and the top strip) differs.
 
 import type { PageContent } from "@/lib/content-types";
 import { apiRequest, cart as cartApi, ApiError, catalog, categories as categoriesApi } from "@/lib/api";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeft, BadgeCheck, Boxes, Building2, ChevronLeft, ChevronRight, ClipboardList, Coins, FileText, Layers, LayoutGrid, MapPin,
-  Package, PackageCheck, Plus, ShieldCheck, ShoppingCart, Sparkles, Store, Truck, Undo2, Users, Wallet, Zap } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Boxes, Building2, ChevronLeft, ChevronRight, Coins, LayoutGrid,
+  Package, PackageCheck, Plus, ShieldCheck, ShoppingCart, Sparkles, Store, Truck, Undo2, Users, Zap } from "lucide-react";
 import { useGoodImages } from "@/lib/imageQuality";
 import { storefront, type PackDetail } from "@/lib/storefront";
 import { shops as shopsApi, type Shop } from "@/lib/shops";
@@ -21,7 +23,7 @@ import type { Category, Product } from "@/lib/types";
 import { cn, formatPrice, toPersianNum } from "@/lib/utils";
 import { loadPackDetails, packImages } from "@/components/packs/PackCard";
 import { useAuth } from "@/lib/auth-context";
-import { useModeAccess, useShoppingMode, type ModeAccess, type ShoppingMode } from "@/lib/shopping-mode";
+import { setShoppingMode, useModeAccess, useShoppingMode, type ModeAccess, type ShoppingMode } from "@/lib/shopping-mode";
 
 const WRAP = "mx-auto flex w-full max-w-[1360px] flex-col gap-6 px-4 py-4 md:gap-8 md:px-10 md:py-6";
 const CARD = "rounded-lg bg-white shadow-[0_1px_6px_rgba(17,24,39,0.05)]";
@@ -31,9 +33,8 @@ const SECONDARY = `${BTN} border border-mm-navy/25 bg-white text-mm-navy hover:b
 const PASTEL = ["#E8F1FB", "#FFF6DC", "#FDECEF", "#EFEBFA", "#E6F4EC", "#FDEFE3"];
 const hasImage = (p: Product) => !!p.image_url && !p.image_url.includes("picsum.photos");
 const retail = (p: Product) => !p.org_only && (p.allowed_channels ?? ["retail"]).includes("retail");
-const orgChannel = (p: Product) => (p.allowed_channels ?? ["organization"]).includes("organization");
 const priceText = (p: Product) => (p.purchasable && p.price_minor ? `${p.price_from ? "از " : ""}${formatPrice(p.price_minor)}` : "قیمت پس از استعلام");
-const bulkHref = (p: Product) => `/requests/new?slug=${encodeURIComponent(p.slug)}&quantity=1`;
+const quoteHref = (p: Product) => `/requests/new?slug=${encodeURIComponent(p.slug)}&quantity=1`;
 
 // ── Live catalog, fetched once per page view ───────────────────────────────
 let poolRequest: Promise<Product[]> | null = null;
@@ -126,35 +127,26 @@ function AddToCart({ p, label = "افزودن به سبد", className }: { p: Pr
 
 // ── Mode context strip: what the selected mode offers, or how to get access ──
 function ModeStrip({ mode, access }: { mode: ShoppingMode; access: ModeAccess }) {
+  // D-2026-11-29-2: mode is "personal" unless the server grants staff/org (useShoppingMode), so the branches
+  // below only run for entitled members; visitors never see a bulk/organizational hint here.
   if (mode === "personal") return (
     <section className="flex flex-col gap-3 rounded-lg bg-gradient-to-l from-mm-blue to-mm-navy px-4 py-3 text-white md:flex-row md:items-center md:justify-between md:px-6" aria-label="خرید شخصی">
       <div className="flex items-center gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/15"><BadgeCheck className="h-5 w-5 text-honey" /></span>
-        <p className="text-sm leading-6 md:text-[15px]"><b className="font-black">خرید مستقیم برای همه</b> <span className="text-white/80">— بدون نیاز به کد سازمان؛ تکی بخرید یا عمده استعلام بگیرید.</span></p></div>
+        <p className="text-sm leading-6 md:text-[15px]"><b className="font-black">خرید مستقیم برای همه</b> <span className="text-white/80">— بدون نیاز به کد یا دعوت‌نامه؛ با قیمت تأییدشده‌ی فروشنده بخرید.</span></p></div>
       <a href="#today" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-white px-4 text-sm font-bold text-mm-blue">پیشنهادهای امروز</a>
     </section>);
+  // Entitled members only (useShoppingMode is fail-closed). The strip just says which cart is active; staff benefits
+  // and organizational work each have ONE entry in the header (/benefits, /org), not here.
   const staff = mode === "staff";
-  const ok = staff ? access.staff : access.org;
-  const title = staff ? "خرید پرسنل سازمان" : "خرید سازمانی و عمده";
-  let body: React.ReactNode, actions: React.ReactNode;
-  if (access.loading) { body = "در حال بررسی دسترسی شما…"; actions = null; }
-  else if (ok && staff) {
-    body = <>{access.orgName ? `کارمند ${access.orgName}؛ ` : ""}{access.openPrograms ? `${toPersianNum(access.openPrograms)} برنامه‌ی مزایای باز دارید.` : "برنامه‌ی مزایای باز ندارید؛ خرید عادی هم ممکن است."}</>;
-    actions = <Link href="/benefits" className={PRIMARY}><Wallet className="h-4 w-4" />مزایای من</Link>;
-  } else if (ok) {
-    body = <>{access.orgName ? `${access.orgName}؛ ` : ""}پک‌ساز، استعلام قیمت عمده و پنل سازمان در دسترس شماست.</>;
-    actions = <><Link href="/pack-builder" className={PRIMARY}><Boxes className="h-4 w-4" />پک‌ساز</Link><Link href="/requests/new" className={SECONDARY}>استعلام قیمت</Link><Link href="/organization" className={SECONDARY}>پنل سازمان</Link></>;
-  } else if (!access.signedIn) {
-    body = staff ? "برای دیدن مزایا و اعتبار کارکنان وارد شوید." : "برای خرید سازمانی وارد شوید یا سازمان خود را ثبت کنید.";
-    actions = <><Link href={`/login?next=${staff ? "/benefits" : "/organization"}`} className={PRIMARY}>ورود / عضویت</Link>{!staff && <Link href="/business" className={SECONDARY}>ثبت سازمان</Link>}</>;
-  } else {
-    body = staff ? "حساب شما هنوز عضو سازمان طرف قرارداد نیست؛ لینک دعوت را از مدیر سازمان بگیرید." : "حساب شما هنوز سازمانی نیست. سازمان خود را ثبت کنید یا بدون حساب سازمانی استعلام قیمت بگیرید.";
-    actions = staff ? <Link href="/business" className={SECONDARY}>ثبت سازمان</Link> : <><Link href="/business" className={PRIMARY}><Building2 className="h-4 w-4" />ثبت سازمان</Link><Link href="/requests/new" className={SECONDARY}>استعلام قیمت</Link></>;
-  }
+  const title = staff ? "خرید پرسنل" : "حالت خرید سازمانی فعال است";
+  const body: React.ReactNode = access.loading ? "در حال بررسی دسترسی شما…" : staff
+    ? <>{access.orgName ? `پرسنل ${access.orgName}؛ ` : ""}{access.openPrograms ? `${toPersianNum(access.openPrograms)} برنامه‌ی مزایای باز دارید.` : "برنامه‌ی مزایای باز ندارید؛ خرید عادی هم ممکن است."}</>
+    : <>کالاهایی که این‌جا به سبد می‌افزایید در سبد سازمانی ثبت می‌شوند؛ کارهای سازمان در پنل سازمان انجام می‌شود.</>;
   return (
     <section className="flex flex-col gap-3 rounded-lg border border-honey/50 bg-honey-tint px-4 py-3 md:flex-row md:items-center md:justify-between md:px-6" aria-live="polite" aria-label={title}>
       <div className="flex items-center gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-mm-navy text-honey">{staff ? <Users className="h-5 w-5" /> : <Building2 className="h-5 w-5" />}</span>
         <p className="text-sm leading-6 text-mm-text md:text-[15px]"><b className="font-black">{title}:</b> {body}</p></div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {!access.loading && <div className="flex flex-wrap gap-2"><button type="button" onClick={() => setShoppingMode("personal")} className={SECONDARY}>بازگشت به خرید شخصی</button></div>}
     </section>);
 }
 
@@ -181,7 +173,6 @@ function Hero({ slides, side }: { slides: Slide[]; side: React.ReactNode }) {
             <p className="text-[15px] leading-7 text-white/80 md:text-base">{s.body}</p>
             <div className="flex flex-wrap gap-2 pt-1">
               <Link href={s.href} className={cn(PRIMARY, "px-6")}>{s.cta}<ArrowLeft className="h-4 w-4" /></Link>
-              <Link href="/packs" className={`${BTN} bg-white/10 text-white hover:bg-white/20`}>پک‌های مناسبتی</Link>
             </div>
           </div>
           {s.img && <span className="mx-auto block h-40 w-40 shrink-0 rounded-lg bg-white p-3 md:h-64 md:w-64"><Img src={s.img} alt="" /></span>}
@@ -192,7 +183,7 @@ function Hero({ slides, side }: { slides: Slide[]; side: React.ReactNode }) {
           <button type="button" aria-label="اسلاید بعدی" onClick={() => setI((x) => (x + 1) % slides.length)} className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ChevronLeft className="h-5 w-5" /></button>
         </div>}
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1 lg:gap-6">{side}</div>
+      <div className="grid gap-4 lg:col-span-4">{side}</div>
     </section>);
 }
 function SideCard({ href, icon: Icon, tag, title, body, cta, tone }: { href: string; icon: typeof Zap; tag: string; title: string; body: string; cta: string; tone: "mint" | "honey" }) {
@@ -224,33 +215,30 @@ function Categories({ picks }: { picks: CatPick[] | null }) {
     </section>);
 }
 
-// ── Daily offers: real products with a verified price; org mode shows the organizational channel instead ──
-function Today({ items, mode }: { items: Product[] | null; mode: ShoppingMode }) {
+// ── Daily offers: real products with a verified seller price (personal shopping only) ──
+function Today({ items }: { items: Product[] | null }) {
   if (items && !items.length) return null;
-  const org = mode === "org";
   return (
-    <section id="today" className={cn("scroll-mt-40 rounded-lg p-4 md:p-6", org ? "bg-gradient-to-l from-[#F26B3A] via-[#F28C38] to-[#F5B041]" : "bg-mm-deep")} aria-label={org ? "قیمت سازمانی" : "پیشنهادهای امروز"}>
+    <section id="today" className="scroll-mt-40 rounded-lg bg-mm-deep p-4 md:p-6" aria-label="پیشنهادهای امروز">
       <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-lg bg-white/15">{org ? <Building2 className="h-6 w-6 text-white" /> : <Zap className="h-6 w-6 text-honey" />}</span>
-          <div><h2 className="text-lg font-black text-white md:text-[22px]">{org ? "قیمت سازمانی" : "پیشنهادهای امروز"}</h2>
-            <p className="mt-0.5 text-sm text-white/80">{org ? "کالاهای قابل‌عرضه به سازمان‌ها؛ قیمت عمده پس از استعلام اعلام می‌شود" : "کالاهای موجود با قیمت تأییدشده‌ی فروشنده؛ تکی بخرید یا عمده سفارش دهید"}</p></div></div>
-        <Link href={org ? "/business/catalog" : "/category"} className="inline-flex min-h-11 items-center gap-1 self-start rounded-lg bg-white/15 px-4 text-sm font-bold text-white hover:bg-white/25 md:self-auto">مشاهده‌ی همه<ArrowLeft className="h-4 w-4" /></Link>
+        <div className="flex items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-lg bg-white/15"><Zap className="h-6 w-6 text-honey" /></span>
+          <div><h2 className="text-lg font-black text-white md:text-[22px]">پیشنهادهای امروز</h2>
+            <p className="mt-0.5 text-sm text-white/80">کالاهای موجود با قیمت تأییدشده‌ی فروشنده</p></div></div>
+        <Link href="/category" className="inline-flex min-h-11 items-center gap-1 self-start rounded-lg bg-white/15 px-4 text-sm font-bold text-white hover:bg-white/25 md:self-auto">مشاهده‌ی همه<ArrowLeft className="h-4 w-4" /></Link>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
         {(items ?? Array.from({ length: 4 }, () => null)).map((p, i) => p ? (
           <article key={p.id} className="flex gap-3 rounded-lg bg-white p-3 lg:flex-col lg:p-4">
             <Link href={`/products/${p.slug}`} className="relative block h-28 w-28 shrink-0 rounded-lg bg-[#F5F7FA] p-2 lg:h-48 lg:w-full">
               <Img src={p.image_url} alt={p.name} />
-              {!org && p.purchasable && <span className="absolute right-1.5 top-1.5 rounded-full bg-honey px-2 py-0.5 text-[11px] font-black text-mm-deep">موجود</span>}
+              {p.purchasable && <span className="absolute right-1.5 top-1.5 rounded-full bg-honey px-2 py-0.5 text-[11px] font-black text-mm-deep">موجود</span>}
             </Link>
             <div className="flex min-w-0 flex-1 flex-col">
               <span className="line-clamp-1 text-xs text-mm-muted">{[p.brand, p.category?.name].filter(Boolean).join(" • ")}</span>
               <Link href={`/products/${p.slug}`} className="mt-1 line-clamp-2 text-[15px] font-bold leading-6 text-mm-text">{p.name}</Link>
-              <b className="mt-2 text-base font-black tabular-nums text-mm-blue">{org ? "قیمت پس از استعلام" : priceText(p)}</b>
+              <b className="mt-2 text-base font-black tabular-nums text-mm-blue">{priceText(p)}</b>
               <div className="mt-auto grid grid-cols-2 gap-2 pt-3">
-                {org ? <Link href={bulkHref(p)} className={cn(PRIMARY, "col-span-2 px-2")}><ClipboardList className="h-4 w-4" />درخواست قیمت عمده</Link>
-                  : <>{p.purchasable ? <AddToCart p={p} className="px-2" /> : <Link href={`/products/${p.slug}`} className={cn(PRIMARY, "px-2")}>مشاهده</Link>}
-                    <Link href={bulkHref(p)} className={cn(SECONDARY, "px-2")}><Layers className="h-4 w-4" />خرید عمده</Link></>}
+                {p.purchasable ? <AddToCart p={p} className="col-span-2 px-2" /> : <Link href={`/products/${p.slug}`} className={cn(PRIMARY, "col-span-2 px-2")}>مشاهده</Link>}
               </div>
             </div>
           </article>) : <span key={i} className="h-40 animate-pulse rounded-lg bg-white/20 lg:h-[380px]" />)}
@@ -258,21 +246,23 @@ function Today({ items, mode }: { items: Product[] | null; mode: ShoppingMode })
     </section>);
 }
 
-// ── Occasion / family packs as photo cards ──────────────────────────────────
-function Packs({ mode }: { mode: ShoppingMode }) {
+// ── «پک‌ها»: the homepage's ONLY pack entry — real published packs + one «پک خودت را بساز» CTA (/pack-builder).
+// The three building methods (ready / budget / manual) live inside /pack-builder. Packs whose required items are
+// organization-only are not offered here (pack.allowed_channels from the server).
+const retailPack = (p: PackDetail) => !p.allowed_channels?.length || p.allowed_channels.includes("retail");
+function Packs() {
   const [packs, setPacks] = useState<PackDetail[] | null>(null);
   useEffect(() => { let off = false; loadPackDetails().then((p) => !off && setPacks(p)).catch(() => !off && setPacks([])); return () => { off = true; }; }, []);
-  const shown = useMemo(() => packs ? packs.filter((p) => p.items.length).slice(0, 3) : null, [packs]);
+  const shown = useMemo(() => packs ? packs.filter((p) => p.items.length && retailPack(p)).slice(0, 3) : null, [packs]);
   const good = useGoodImages((shown ?? []).flatMap((p) => p.items.map((i) => i.image_url)));
-  if (shown && !shown.length) return null;
   const used = new Set<string>();
   return (
     <section id="packs" className="scroll-mt-40 rounded-lg bg-[#EEF2F6] p-4 md:p-6" aria-labelledby="home-packs">
-      <div className="mb-4 flex items-center justify-between gap-3"><div>
-        <div className="flex flex-wrap items-center gap-2"><span className="rounded-md bg-honey px-2.5 py-0.5 text-xs font-black text-mm-deep">مناسبتی و معیشتی</span>
-          <h2 id="home-packs" className="text-lg font-black text-mm-text md:text-[22px]">پک‌های مناسبتی و خانواده</h2></div>
-        <p className="mt-1 text-sm text-mm-muted">یک بسته برای خانه یا چندتایی برای سازمان؛ اقلام و قیمت از کاتالوگ واقعی</p></div>
-        <Link href="/packs" className="inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-bold text-mm-blue">همه‌ی پک‌ها<ArrowLeft className="h-4 w-4" /></Link></div>
+      <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between"><div>
+        <h2 id="home-packs" className="text-lg font-black text-mm-text md:text-[22px]">پک‌ها</h2>
+        <p className="mt-1 text-sm text-mm-muted">پک‌های آماده برای خانه و خانواده؛ اقلام و قیمت از کاتالوگ واقعی. پک آماده را شخصی کنید یا با بودجه‌ی خودتان بسازید.</p></div>
+        <Link href="/pack-builder" className={cn(PRIMARY, "shrink-0 self-start px-5 md:self-auto")}><Boxes className="h-4 w-4" />پک خودت را بساز</Link></div>
+      {shown && !shown.length ? <p className={cn(CARD, "p-5 text-sm leading-7 text-mm-muted")}>فعلاً پک آماده‌ای منتشر نشده است؛ می‌توانید پک خودتان را از کالاهای کاتالوگ بسازید.</p> :
       <div className="grid gap-4 md:grid-cols-3">
         {(shown ?? [null, null, null]).map((p, i) => {
           if (!p) return <span key={i} className="h-96 animate-pulse rounded-lg bg-white/70" />;
@@ -294,18 +284,15 @@ function Packs({ mode }: { mode: ShoppingMode }) {
               <p className="mt-1 line-clamp-2 text-sm leading-6 text-mm-muted">{p.purpose_fa}</p>
               <div className="mt-3 flex items-baseline justify-between gap-2 border-t border-[#EEF0F3] pt-3"><span className="text-sm text-mm-muted">{p.min_order_qty > 1 ? `حداقل ${toPersianNum(p.min_order_qty)} پک` : "خرید تکی ممکن است"}</span>
                 <b className="text-base font-black tabular-nums text-mm-blue">{price}</b></div>
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                <Link href={href} className={cn(mode === "org" ? SECONDARY : PRIMARY, "px-2")}>{mode === "org" ? "مشاهده‌ی اقلام" : "مشاهده و خرید"}</Link>
-                <Link href="/pack-builder" className={cn(mode === "org" ? PRIMARY : SECONDARY, "px-2")}><Boxes className="h-4 w-4" />{mode === "org" ? "سفارش در پک‌ساز" : "خرید عمده"}</Link>
-              </div>
+              <Link href={href} className={cn(PRIMARY, "mt-3 px-2")}>مشاهده و خرید</Link>
             </article>);
         })}
-      </div>
+      </div>}
     </section>);
 }
 
 // ── Curated picks (no sales ranking exists in the API, so they are labelled «منتخب», not «پرفروش») ──
-function Picks({ items, mode }: { items: Product[] | null; mode: ShoppingMode }) {
+function Picks({ items }: { items: Product[] | null }) {
   const [tab, setTab] = useState("");
   const tabs = useMemo(() => {
     if (!items) return [];
@@ -332,12 +319,12 @@ function Picks({ items, mode }: { items: Product[] | null; mode: ShoppingMode })
             <div className="flex min-w-0 flex-1 flex-col">
               <span className="line-clamp-1 text-xs text-mm-muted">{p.brand || p.category?.name || " "}</span>
               <Link href={`/products/${p.slug}`} className="mt-0.5 line-clamp-2 text-sm font-bold leading-6 text-mm-text md:min-h-[48px]">{p.name}</Link>
-              <b className="mt-1 text-[15px] font-black tabular-nums text-mm-blue">{mode === "org" ? "قیمت پس از استعلام" : priceText(p)}</b>
+              <b className="mt-1 text-[15px] font-black tabular-nums text-mm-blue">{priceText(p)}</b>
             </div>
             <div className="shrink-0 md:mt-3">
-              {mode !== "org" && p.purchasable
+              {p.purchasable
                 ? <AddToCart p={p} label="افزودن" className="px-3 md:w-full" />
-                : <Link href={bulkHref(p)} aria-label={`استعلام ${p.name}`} className={cn(SECONDARY, "px-3 md:w-full")}><Plus className="h-4 w-4" />استعلام</Link>}
+                : <Link href={quoteHref(p)} aria-label={`استعلام ${p.name}`} className={cn(SECONDARY, "px-3 md:w-full")}><Plus className="h-4 w-4" />استعلام</Link>}
             </div>
           </article>) : <span key={i} className="h-28 animate-pulse rounded-lg bg-black/5 md:h-[300px]" />)}
       </div>
@@ -405,55 +392,12 @@ function Club() {
     </section>);
 }
 
-// ── Separate box: organizational & bulk buying (pack builder, RFQ, org panel, provinces network) ──
-type StoreRow = { province: string };
-function OrgBox({ access }: { access: ModeAccess }) {
-  const [stores, setStores] = useState<StoreRow[] | null>(null);
-  useEffect(() => { apiRequest<{ items: StoreRow[] }>("/stores").then((r) => setStores(r.items)).catch(() => setStores([])); }, []);
-  const provinces = useMemo(() => new Set((stores ?? []).map((s) => s.province).filter(Boolean)).size, [stores]);
-  const tiles: [typeof Zap, string, string, string][] = [
-    [ClipboardList, "استعلام قیمت (RFQ)", "قیمت عمده و زمان تحویل را از فروشندگان بگیرید", "/requests/new"],
-    [FileText, "پیش‌فاکتورها", "پیش‌فاکتورهای صادرشده و وضعیت آن‌ها", "/me/proformas"],
-    [Building2, "پنل سازمان", "اعتبار، گردش تأیید، سفارش‌ها و مزایای کارکنان", access.org ? "/organization" : "/org"],
-    [MapPin, "شبکه‌ی فروشگاه‌های استانی", stores && stores.length ? `${toPersianNum(stores.length)} فروشگاه در ${toPersianNum(provinces)} استان` : "فروشگاه‌های طرف قرارداد برای تحویل و بازدید", "/stores"],
-  ];
-  return (
-    <section id="org" className="scroll-mt-40 overflow-hidden rounded-lg border-2 border-mm-navy bg-white" aria-labelledby="home-org">
-      <div className="flex flex-col gap-3 bg-mm-deep px-5 py-4 text-white md:flex-row md:items-center md:justify-between md:px-8">
-        <div className="flex items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-lg bg-white/15"><Building2 className="h-6 w-6 text-honey" /></span>
-          <div><h2 id="home-org" className="text-lg font-black md:text-[22px]">خرید سازمانی و عمده</h2>
-            <p className="mt-0.5 text-sm text-white/75">سازمان‌ها، هتل‌ها، مساجد و هیئت‌ها، مراسم و خیریه‌ها؛ پک‌های معیشتی و مناسبتی به تعداد</p></div></div>
-        {!access.loading && !access.org && <Link href="/business" className={cn(PRIMARY, "self-start md:self-auto")}>ثبت سازمان</Link>}
-      </div>
-      <div className="grid gap-4 p-4 md:p-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-6">
-        {/* Pack-builder entry — same three routes as before (/pack-builder, ?mode=budget, ?mode=scratch); its internals are untouched. */}
-        <div className="flex flex-col justify-between gap-4 rounded-lg bg-mm-mint p-5 md:p-6">
-          <div><p className="text-sm font-bold text-[#2F6B4F]">پک‌ساز شصت‌آنلاین</p>
-            <h3 className="mt-1 text-xl font-black leading-9 text-mm-navy md:text-2xl">بودجه یا نیازت را بگو؛ پک مناسب بساز.</h3>
-            <p className="mt-2 text-[15px] leading-7 text-mm-muted">پک آماده انتخاب کنید، بر اساس بودجه بسازید یا اقلام را دستی بچینید؛ سپس خرید کنید یا پیش‌فاکتور بگیرید.</p></div>
-          <div className="flex flex-wrap gap-2">
-            <Link href="/pack-builder" className={PRIMARY}><Boxes className="h-4 w-4" />شروع پک‌سازی</Link>
-            <Link href="/pack-builder?mode=budget" className={SECONDARY}>بر اساس بودجه</Link>
-            <Link href="/pack-builder?mode=scratch" className={SECONDARY}>ساخت دستی</Link>
-          </div>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {tiles.map(([Icon, t, d, href]) => (
-            <Link key={t} href={href} className="group flex flex-col gap-2 rounded-lg border border-[#E3E8EE] p-4 transition hover:border-mm-blue hover:shadow-md">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#EEF2F6] text-mm-blue group-hover:bg-mm-blue group-hover:text-white"><Icon className="h-5 w-5" /></span>
-              <b className="text-[15px] font-black text-mm-text">{t}</b><span className="text-sm leading-6 text-mm-muted">{d}</span>
-            </Link>))}
-        </div>
-      </div>
-    </section>);
-}
-
 // ── Trust badges: only commitments the platform actually implements ───────
 const TRUST: [typeof Zap, string, string, string][] = [
   [ShieldCheck, "قیمت تأییدشده", "قیمت فقط از پیشنهاد تأییدشده‌ی فروشنده؛ در غیر این صورت استعلام", "/help/buying"],
   [Undo2, "۷ روز کاری حق انصراف", "انصراف از خرید طبق قانون تجارت الکترونیکی", "/help/returns"],
   [Truck, "پیگیری سفارش", "وضعیت ارسال و تحویل هر سفارش را ببینید", "/orders"],
-  [PackageCheck, "پیش‌فاکتور برای سازمان‌ها", "استعلام، پیش‌فاکتور و سفارش سازمانی در یک مسیر", "/me/proformas"],
+  [PackageCheck, "پیش‌فاکتور رسمی", "پیش از پرداخت، از سبد خرید خود پیش‌فاکتور بگیرید", "/me/proformas"],
 ];
 function Trust() {
   return (
@@ -484,12 +428,12 @@ export default function FigmaHome({ previewContent }: { previewContent?: PageCon
     return out;
   }, [base, extra, cats]);
   const pool = useVerified(raw);
-  const inMode = useMemo(() => pool ? pool.filter(mode === "org" ? orgChannel : retail) : null, [pool, mode]);
+  // Personal catalog in every mode (journey 2026-11-30): organizational prices and channels live in /org only.
+  const inMode = useMemo(() => pool ? pool.filter(retail) : null, [pool]);
   const today = useMemo(() => {
     if (!inMode) return null;
-    const sellable = inMode.filter((p) => mode === "org" || (p.purchasable && p.price_minor && (p.stock ?? 1) > 0));
-    return diversify(sellable, 4);
-  }, [inMode, mode]);
+    return diversify(inMode.filter((p) => p.purchasable && p.price_minor && (p.stock ?? 1) > 0), 4);
+  }, [inMode]);
   const picks = useMemo(() => inMode && today ? diversify(inMode, 15, new Set(today.map((p) => p.id))) : null, [inMode, today]);
   const catPicks = useMemo<CatPick[] | null>(() => {
     if (!cats || !pool) return null;
@@ -510,27 +454,26 @@ export default function FigmaHome({ previewContent }: { previewContent?: PageCon
   const hero = configured?.blocks.find((b) => b.key === "hero");
   const slides = useMemo<Slide[]>(() => {
     const first: Slide = { key: "main", tag: "خرید روزانه‌ی خانه", title: hero?.title || "خرید روزانه‌ی خانه،\nاز فروشندگان تأییدشده",
-      body: hero?.body || "هر کالا را تکی بخرید یا برای خانواده و سازمان عمده سفارش دهید؛ قیمت فقط از پیشنهاد تأییدشده‌ی فروشنده.",
+      body: hero?.body || "هر کالا را برای خود و خانواده بخرید؛ قیمت فقط از پیشنهاد تأییدشده‌ی فروشنده.",
       href: hero?.link || "/category", cta: hero?.button_label || "شروع خرید", img: hero?.image_url || catPicks?.find((c) => c.img)?.img };
     const more = (catPicks ?? []).filter((c) => c.img && c.img !== first.img).slice(0, 3).map((c): Slide => ({ key: c.cat.slug, tag: "دسته‌ی پرکالا",
       title: c.cat.name, body: `${toPersianNum(c.cat.product_count)} کالا در این دسته؛ قیمت و موجودی از فروشندگان واقعی.`, href: `/category/${c.cat.slug}`, cta: "مشاهده‌ی کالاها", img: c.img }));
     return [first, ...more];
   }, [hero, catPicks]);
 
-  const order = ["mode", "hero", "categories", "today", "packs", "picks", "brands", "club", "organization", "trust"].filter((k) => !hidden.has(k));
+  // "organization" (the former bulk/RFQ box and the separate pack-builder block) is gone from this page; the key stays
+  // out of the list so an old CMS toggle for it is simply ignored.
+  const order = ["mode", "hero", "categories", "today", "packs", "picks", "brands", "club", "trust"].filter((k) => !hidden.has(k));
   const sections: Record<string, React.ReactNode> = {
     mode: <ModeStrip mode={mode} access={access} />,
-    hero: <Hero slides={slides} side={<>
-      <SideCard href="/packs" icon={Package} tone="mint" tag="خرید تکی یا عمده" title="پک‌های مناسبتی و معیشتی" body="یلدا، نوروز، رمضان و پک ماهانه‌ی خانواده؛ با اقلام واقعی کاتالوگ" cta="مشاهده‌ی پک‌ها" />
-      <SideCard href="/assistant" icon={Sparkles} tone="honey" tag="60AI" title="دستیار خرید هوشمند" body="نیازتان را بنویسید؛ از کاتالوگ واقعی پیشنهاد پک یا کالا می‌گیرید" cta="گفت‌وگو با دستیار" />
-    </>} />,
+    hero: <Hero slides={slides} side={
+      <SideCard href="/assistant" icon={Sparkles} tone="honey" tag="60AI" title="دستیار خرید هوشمند" body="بپرسید چه بخرید؛ کالای مناسب، قیمت روز و موجودی را از کاتالوگ واقعی برایتان پیدا می‌کند." cta="گفت‌وگو با دستیار" />} />,
     categories: <Categories picks={catPicks} />,
-    today: <Today items={today} mode={mode} />,
-    packs: <Packs mode={mode} />,
-    picks: <Picks items={picks} mode={mode} />,
+    today: <Today items={today} />,
+    packs: <Packs />,
+    picks: <Picks items={picks} />,
     brands: <Booths />,
     club: <Club />,
-    organization: <OrgBox access={access} />,
     trust: <Trust />,
   };
   return <div className="bg-mm-bg"><div className={WRAP} dir="rtl">{order.map((key) => <Fragment key={key}>{sections[key]}</Fragment>)}</div></div>;

@@ -1,13 +1,20 @@
 "use client";
-import { MODES, useShoppingMode } from "@/lib/shopping-mode";
+import { MODES, useModeAccess, useShoppingMode } from "@/lib/shopping-mode";
 import { cn } from "@/lib/utils";
 
-/** Three-mode shopping switch. Changing it only changes what the page offers; nothing is cleared or reloaded. */
+/**
+ * Shopping-mode switch, shown only to a signed-in user the server grants more than the personal mode
+ * (D-2026-11-29-2): an employee sees «شخصی | پرسنل سازمان», a purchasing role also «سازمانی و عمده».
+ * Guests and ordinary customers get nothing (personal is implicit). Changing it only changes what the page
+ * offers; nothing is cleared or reloaded (each mode keeps its own cart on the server).
+ */
 export function ModeSwitch({ tone = "dark", className }: { tone?: "dark" | "light"; className?: string }) {
   const [mode, setMode] = useShoppingMode();
+  const access = useModeAccess();
+  if (access.loading || access.modes.length < 2) return null;
   return (
     <div role="radiogroup" aria-label="حالت خرید" className={cn("inline-flex items-center gap-1 rounded-lg p-1", tone === "dark" ? "bg-white/10" : "bg-[#EEF2F6]", className)}>
-      {MODES.map((m) => {
+      {MODES.filter((m) => access.modes.includes(m.key)).map((m) => {
         const on = m.key === mode;
         return (
           <button key={m.key} type="button" role="radio" aria-checked={on} onClick={() => setMode(m.key)}

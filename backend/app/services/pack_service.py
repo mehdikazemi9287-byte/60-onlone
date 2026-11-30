@@ -12,6 +12,7 @@ from app.core.errors import ConflictError, NotFoundError, ValidationError
 from app.services import sale_eligibility as se
 from app.services import product_channel_policy as policy
 from app.services import text_norm as tn
+from app.services import launch_policy
 
 KIND_FA = {"livelihood": "معیشتی", "occasion": "مناسبتی", "theme": "موضوعی", "organizational": "سازمانی", "custom": "سفارشی"}
 TIER_FA = {"economy": "اقتصادی", "standard": "استاندارد", "complete": "کامل", "premium": "ممتاز", "executive": "ویژه مدیران"}
@@ -64,7 +65,10 @@ def _summary(conn, pack, items: list[dict]) -> dict:
 
 def _published(conn):
     prov = ",".join(f"'{p}'" for p in se.allowed_provenance())
-    return conn.execute(f"SELECT * FROM packs WHERE status='published' AND provenance IN ({prov}) ORDER BY sort_order, id").fetchall()
+    rows = conn.execute(f"SELECT * FROM packs WHERE status='published' AND provenance IN ({prov}) ORDER BY sort_order, id").fetchall()
+    visible = launch_policy.visible_product_ids(conn)
+    if visible is None:return rows
+    return [p for p in rows if (items := _items(conn,p["id"])) and all(i["sku_id"] in visible for i in items)]
 
 
 def list_packs(conn, *, kind=None, audience=None) -> list[dict]:

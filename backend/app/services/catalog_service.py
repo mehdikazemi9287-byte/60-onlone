@@ -7,7 +7,7 @@ import json
 from app.core.db import Database
 from app.core.errors import NotFoundError, ValidationError
 from app.core.money import format_minor
-from app.services import sale_eligibility
+from app.services import sale_eligibility, launch_policy
 from app.services import product_channel_policy as policy
 
 MAX_PAGE_SIZE = 48
@@ -36,7 +36,7 @@ def _image_url(row) -> str | None:
     return urls[0] if urls else None
 
 
-def _product_dict(row, exponent: int, verified_offer=None) -> dict:
+def _product_dict(row, exponent: int, verified_offer=None, exact_stock: bool = False) -> dict:
     price_minor = int(verified_offer["selling_price_minor"]) if verified_offer is not None else None
     available = int(verified_offer["available"]) if verified_offer is not None else None
     return {
@@ -58,7 +58,9 @@ def _product_dict(row, exponent: int, verified_offer=None) -> dict:
         "rating": None,
         "in_stock": verified_offer is not None,
         "purchasable": verified_offer is not None,
-        "quantity_available": available,
+        # Exact counts move when an organization reserves a bulk order: only viewers entitled to
+        # organization prices (price_entitlement) get them; everyone else gets in_stock only.
+        "quantity_available": available if exact_stock else None,
     }
 
 
@@ -121,6 +123,7 @@ def search_products(
     page: int = 1,
     page_size: int = DEFAULT_PAGE_SIZE,
     sort: str = "newest",
+    exact_stock: bool = False,
 ) -> dict:
     if page < 1:
         raise ValidationError("page باید بزرگتر از صفر باشد")
@@ -185,10 +188,13 @@ def search_products(
         publication_params,
     )
     items = [
-        _product_dict(r, exponent, sale_eligibility.eligible_offer_db(db, int(r["id"])))
+        _product_dict(r, exponent, sale_eligibility.eligible_offer_db(db, int(r["id"])), exact_stock)
         for r in rows
     ]
     items.extend(_publication_dict(r, exponent) for r in publication_rows)
+    with db.read_transaction() as conn:
+        visible = launch_policy.visible_product_ids(conn)
+    if visible is not None:items = [item for item in items if item["id"] in visible]
     if sort == "price_asc":
         items.sort(key=lambda x: (x["price_minor"] is None, x["price_minor"] or 0, -x["id"]))
     elif sort == "price_desc":
@@ -212,7 +218,7 @@ def search_products(
     }
 
 
-def get_product_by_slug(db: Database, slug: str, *, exponent: int) -> dict:
+def get_product_by_slug(db: Database, slug: str, *, exponent: int, exact_stock: bool = False) -> dict:
     row = db.query_one(
         """
         SELECT p.*, c.slug AS category_slug, c.name_fa AS category_name_fa,
@@ -243,6 +249,6 @@ def get_product_by_slug(db: Database, slug: str, *, exponent: int) -> dict:
         data = _publication_dict(publication, exponent)
         data["description_fa"] = publication["description_fa"]
         return data
-    data = _product_dict(row, exponent, sale_eligibility.eligible_offer_db(db, int(row["id"])))
+    data = _product_dict(row, exponent, sale_eligibility.eligible_offer_db(db, int(row["id"])), exact_stock)
     data["description_fa"] = row["description_fa"]
     return data

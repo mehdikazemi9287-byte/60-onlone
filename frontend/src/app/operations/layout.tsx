@@ -1,2 +1,2 @@
-import PanelShell from "@/components/organization/PanelShell";
-export default function Layout({children}:{children:React.ReactNode}){return <PanelShell>{children}</PanelShell>}
+import OpsShell from "@/components/organization/OpsShell";
+export default function Layout({children}:{children:React.ReactNode}){return <OpsShell>{children}</OpsShell>}

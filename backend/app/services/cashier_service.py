@@ -166,8 +166,13 @@ def buyer_context(conn, *, user_id: int | None = None, organization_id: int | No
             raise NotFoundError("سازمان یافت نشد", code="organization_not_found")
         member = None
         if user_id is not None:
+            # Organization (wholesale/contract) pricing is for PURCHASING roles only (price_entitlement): a plain
+            # employee is answered exactly like a non-member, so the reply never confirms the membership either.
+            from app.services.price_entitlement import PURCHASING_ROLES
+            marks = ",".join("?" * len(PURCHASING_ROLES))
             member = conn.execute("SELECT id FROM organization_memberships WHERE organization_id=? AND user_id=? "
-                                  "AND status='active'", (organization_id, user_id)).fetchone()
+                                  f"AND status='active' AND role IN ({marks})",
+                                  (organization_id, user_id, *PURCHASING_ROLES)).fetchone()
         if member is None and not platform_admin:
             raise NotFoundError("سازمان یافت نشد", code="organization_not_found")
         if org["status"] != "active":
@@ -233,6 +238,9 @@ def _ineligible_reasons(conn, o, ctx: dict, quantity: int, now: _dt.datetime) ->
         reasons.append("pricing_mode")
     if ctx["channel"] not in policy.channels(policy.effective(conn, o["product_id"], o["channel"])):
         reasons.append("channel_unavailable")
+    from app.services import sale_category_policy
+    if not sale_category_policy.product_allowed(conn, int(o["product_id"])):
+        reasons.append("category_not_on_sale")
     if o["valid_until"] and str(o["valid_until"])[:10] < now.date().isoformat():
         reasons.append("offer_expired")
     if int(o["selling_price_minor"]) <= 0:
@@ -323,13 +331,17 @@ def _snapshot_line(conn, o, ctx: dict, quantity: int, now: _dt.datetime, cat_cac
 
 
 def _offer_public(o, reasons: list[str], quantity: int) -> dict:
+    # An offer outside the buyer's channel (e.g. an organization-only offer seen by a retail buyer) carries a price
+    # this buyer may not see: no price and no stock signal (price_entitlement).
+    hidden = "channel_unavailable" in reasons
     return {"offer_id": int(o["id"]), "supplier_id": int(o["supplier_id"]),
             "seller_name": o["shop_title"] or o["display_name"], "shop_slug": o["shop_slug"],
             "seller_kind": o["seller_kind"], "official": o["seller_kind"] == "brand",
             "health_status": o["health_status"] if o["health_status"] != "suspended" else None,
-            "unit_price_minor": int(o["selling_price_minor"]), "quantity": quantity,
-            "in_stock": int(o["stock_quantity"]) - int(o["stock_reserved"]) > 0,
-            "lead_time_days": o["lead_time_days"], "eligible": not reasons, "reasons": reasons}
+            "unit_price_minor": None if hidden else int(o["selling_price_minor"]), "quantity": quantity,
+            "in_stock": None if hidden else int(o["stock_quantity"]) - int(o["stock_reserved"]) > 0,
+            "lead_time_days": o["lead_time_days"], "eligible": not reasons,
+            "reasons": ["channel_unavailable"] if hidden else reasons}
 
 
 # ── buy box ──────────────────────────────────────────────────────────────────
@@ -623,6 +635,8 @@ def quote(conn, items, buyer_ctx: dict | None = None, *, now: _dt.datetime | Non
                 unavailable.append({**it, "reasons": ["offer_not_found"]})
                 continue
             reasons = _ineligible_reasons(conn, o, ctx, q, now)
+            if "channel_unavailable" in reasons:
+                reasons = ["channel_unavailable"]  # no stock/price hints about an offer outside this buyer's channel
             if reasons:
                 unavailable.append({**it, "product_id": int(o["product_id"]), "reasons": reasons})
                 continue

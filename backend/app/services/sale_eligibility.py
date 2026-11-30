@@ -18,6 +18,8 @@ except ImportError:  # pragma: no cover
 
 from app.core.errors import ConflictError
 from app.services import product_channel_policy as policy
+from app.services import launch_policy
+from app.services import sale_category_policy as category_policy
 
 # Explicit go-live lock. Real sales additionally need a real payment gateway (see checkout_service).
 STOREFRONT_SALES_ENABLED = False
@@ -66,7 +68,10 @@ def sales_enabled() -> bool:
 
 
 def _sql() -> str:
-    return _ELIGIBLE_SQL.format(prov=",".join(f"'{p}'" for p in allowed_provenance())).replace("so.channel IN ('retail', 'both')", policy.offer_sql("so.product_id","so.channel","retail"))
+    sql = _ELIGIBLE_SQL.format(prov=",".join(f"'{p}'" for p in allowed_provenance())).replace("so.channel IN ('retail', 'both')", policy.offer_sql("so.product_id","so.channel","retail"))
+    # LAUNCH V1 category lock (no-op when SALE_CATEGORY_ALLOWLIST is unset); kept before ORDER BY
+    # because storefront_service.availability_map strips the ORDER BY/LIMIT tail.
+    return sql.replace("\nORDER BY so.selling_price_minor ASC", category_policy.sql_condition("so.product_id") + "\nORDER BY so.selling_price_minor ASC", 1)
 
 
 def _test_override_enabled() -> bool:
@@ -83,24 +88,27 @@ WHERE p.id=? AND p.is_active=1 AND p.base_price_minor>0"""
 
 
 def eligible_offer_conn(conn: sqlite3.Connection, product_id: int):
+    if not launch_policy.product_allowed(conn, product_id):
+        return None
     override = _test_override_enabled()
     if not sales_enabled() and not override:
         return None
-    offer = conn.execute(_sql(), (product_id,)).fetchone()
-    if offer is None and override:
+    sql = _sql()
+    scope = launch_policy.read(conn)
+    if scope.get("enabled") is not False:
+        ids = scope.get("supplier_ids", [])
+        safe = ids if isinstance(ids, list) and all(type(i) is int and i > 0 for i in ids) else []
+        sql = sql.replace("WHERE so.product_id = ?", "WHERE so.product_id = ? AND so.supplier_id IN (" + (",".join(str(i) for i in safe) or "NULL") + ")")
+    offer = conn.execute(sql, (product_id,)).fetchone()
+    if offer is None and override and launch_policy.category_ids(conn) is None:
         # Unit-test harness only (TEST_SALES_OVERRIDE): legacy base price + inventory.
-        return conn.execute(_LEGACY_OVERRIDE_SQL + " AND " + policy.product_sql("p.id","retail"), (product_id,)).fetchone()
+        return conn.execute(_LEGACY_OVERRIDE_SQL + " AND " + policy.product_sql("p.id","retail") + category_policy.sql_condition("p.id"), (product_id,)).fetchone()
     return offer
 
 
 def eligible_offer_db(db, product_id: int):
-    override = _test_override_enabled()
-    if not sales_enabled() and not override:
-        return None
-    offer = db.query_one(_sql(), (product_id,))
-    if offer is None and override:
-        return db.query_one(_LEGACY_OVERRIDE_SQL + " AND " + policy.product_sql("p.id","retail"), (product_id,))
-    return offer
+    with db.read_transaction() as conn:
+        return eligible_offer_conn(conn, product_id)
 
 
 def unit_price(conn: sqlite3.Connection, offer, quantity: int, channel: str = "retail",
@@ -122,7 +130,14 @@ def unit_price(conn: sqlite3.Connection, offer, quantity: int, channel: str = "r
 
 
 def require_sale_eligible(conn: sqlite3.Connection, product_id: int):
+    launch_policy.require_product(conn, product_id)
     offer = eligible_offer_conn(conn, product_id)
+    if offer is None and not category_policy.product_allowed(conn, product_id):
+        raise ConflictError(
+            "این کالا فعلاً در فهرست فروش نیست؛ به‌زودی عرضه می‌شود",
+            code="category_not_on_sale",
+            details={"product_id": product_id},
+        )
     if offer is None:
         raise ConflictError(
             "قیمت و موجودی این کالا هنوز برای فروش تأیید نشده است",

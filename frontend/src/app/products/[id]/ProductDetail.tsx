@@ -1,39 +1,46 @@
 "use client";
 
-// Marketplace product page. Everything comes from /storefront/products/:slug — REAL products and sellers
-// only. A price appears only from a seller offer whose price and stock were confirmed in the last 24h;
-// otherwise the page offers a quote / purchase request instead of any estimated price.
+// Marketplace product page — layout from Stitch 08 (desktop) / 12 (mobile), megamarket tokens.
+// Everything comes from /storefront/products/:slug — REAL products and sellers only. A price appears only
+// from a seller offer whose price and stock were confirmed in the last 24h; otherwise the page offers a
+// quote / purchase request instead of any estimated price. Stitch elements without an API (ratings,
+// reviews, discount badges, customization services, seller phone) are intentionally not rendered.
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Building2, CheckCircle2, Clock, ImageOff, PackageCheck, ShieldCheck, Store } from "lucide-react";
+import { AlertTriangle, BadgeCheck, Building2, CheckCircle2, ChevronLeft, Clock, ImageOff, Layers, PackageCheck, Receipt, ShieldCheck, ShoppingCart, Store, User } from "lucide-react";
 import { addProductToOrgDraft } from "@/lib/procurement/draft";
 import { apiRequest, cart as cartApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
+import { useModeAccess, useShoppingMode } from "@/lib/shopping-mode";
 import { useOrganization } from "@/components/organization/Dashboard";
-import { PRICING_MODE_FA, SALE_BLOCKER_FA, storefront, type Card, type Offer, type ProductPage, type SpecGroup } from "@/lib/storefront";
+import { PRICING_MODE_FA, SALE_BLOCKER_FA, storefront, type Card, type Offer, type ProductPage } from "@/lib/storefront";
 import { cn, faDate, formatPrice, toPersianNum } from "@/lib/utils";
 import { isTinyImage } from "@/components/product/ProductCard";
 import { BuyBoxOffers } from "@/components/product/BuyBoxOffers";
+import { ProductGallery } from "@/components/stitch/product/ProductGallery";
+import { QtyStepper } from "@/components/stitch/product/QtyStepper";
+import { SpecPanel } from "@/components/stitch/product/SpecPanel";
 
 const STOCK_FA: Record<Offer["stock_state"], string> = { in_stock: "موجود", out_of_stock: "ناموجود", unknown: "موجودی تأییدنشده" };
+const card = "rounded-2xl border border-neutral-200 bg-white";
 
 function OrgRequestBox({ product }: { product: { name: string; master_product_id?: number | null; image_url?: string | null; sku?: string } }) {
   const [qty, setQty] = useState(1);
   const [lines, setLines] = useState<number | null>(null);
   return (
-    <div className="grid gap-2 sm:grid-cols-[120px_1fr]">
-      <label className="grid gap-1 text-xs font-bold text-neutral-700">تعداد
-        <input type="number" min={1} max={100000} inputMode="numeric" value={qty} aria-label="تعداد برای درخواست سازمانی"
-          onChange={(e) => setQty(Math.min(100000, Math.max(1, Math.floor(Number(e.target.value)) || 1)))}
-          className="h-11 rounded-xl border border-neutral-200 bg-white px-3 text-center text-sm font-bold tabular-nums" />
-      </label>
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-sm font-bold text-mm-text">تعداد درخواست سازمانی</span>
+        <QtyStepper value={qty} min={1} max={100000} onChange={setQty} label="تعداد برای درخواست سازمانی" />
+      </div>
       {lines == null ? (
         <button type="button" onClick={() => setLines(addProductToOrgDraft(product, qty))}
-          className="h-11 self-end rounded-full bg-ink px-4 text-sm font-bold text-white hover:bg-primary-700">افزودن به درخواست سازمانی</button>
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-ink px-4 text-sm font-bold text-white hover:bg-brand-blueDark">
+          <Building2 className="h-4 w-4" aria-hidden="true" />افزودن به درخواست سازمانی</button>
       ) : (
-        <Link href="/organization/compose" className="flex h-11 items-center justify-center self-end rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white">
+        <Link href="/organization/compose" className="flex h-12 items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white">
           افزوده شد · ادامه در میز سفارش ({toPersianNum(lines)} قلم)
         </Link>
       )}
@@ -53,7 +60,7 @@ function StockAlert({ slug }: { slug: string }) {
     catch { /* already available or not found: the page state stays honest */ } finally { setBusy(false); }
   };
   return (
-    <button type="button" onClick={toggle} disabled={busy} className="flex h-11 w-full items-center justify-center rounded-xl border border-brand-navy text-sm font-bold text-brand-navy disabled:opacity-60">
+    <button type="button" onClick={toggle} disabled={busy} className="flex h-11 w-full items-center justify-center rounded-xl border border-neutral-200 bg-mm-bg text-sm font-bold text-ink hover:border-ink disabled:opacity-60">
       {status === "active" ? "خبرم می‌کنید ✓ (لغو)" : status === "notified" ? "موجود شد؛ اطلاع داده شد" : "موجود شد خبرم کن"}
     </button>
   );
@@ -64,15 +71,40 @@ function MiniCard({ c }: { c: Card }) {
   const ref = useRef<HTMLImageElement>(null);
   useEffect(() => { const el = ref.current; if (el?.complete && (el.naturalWidth === 0 || isTinyImage(el))) setBad(true); }, []);
   return (
-    <Link href={`/products/${c.slug}`} className="flex min-w-0 flex-col gap-2 rounded-2xl border border-neutral-200 bg-white p-3 hover:border-brand-blue">
-      <span className="flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-neutral-50">
+    <Link href={`/products/${c.slug}`} className="flex min-w-0 flex-col gap-2 rounded-2xl border border-neutral-200 bg-white p-3 transition-colors hover:border-ink">
+      <span className="flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-mm-bg">
         {c.image_url && !bad ? <img ref={ref} src={c.image_url} alt={c.title_fa} className="h-full w-full object-contain p-2"
           onError={() => setBad(true)} onLoad={(e) => { if (isTinyImage(e.currentTarget)) setBad(true); }} /> : <ImageOff className="h-8 w-8 text-neutral-300" />}
       </span>
-      <span className="line-clamp-2 min-h-[40px] text-sm font-bold text-neutral-900">{c.title_fa}</span>
-      <span className="text-xs text-neutral-500">{c.brand_fa}{c.variant_count > 1 ? ` · ${toPersianNum(c.variant_count)} مدل` : ""}</span>
-      <span className="text-sm font-black text-brand-navy">{c.price_minor != null ? formatPrice(c.price_minor) : "استعلام قیمت"}</span>
+      <span className="line-clamp-2 min-h-[40px] text-sm font-bold text-mm-text">{c.title_fa}</span>
+      <span className="text-xs text-mm-muted">{c.brand_fa}{c.variant_count > 1 ? ` · ${toPersianNum(c.variant_count)} مدل` : ""}</span>
+      <span className="text-sm font-black text-ink">{c.price_minor != null ? formatPrice(c.price_minor) : "استعلام قیمت"}</span>
     </Link>
+  );
+}
+
+/** Radio card for a purchase path (Stitch «انتخاب شیوه خرید و ساختار قیمت»). */
+function ModeCard({ selected, onSelect, title, subtitle, price, priceNote, children }: {
+  selected: boolean; onSelect: () => void; title: string; subtitle: string; price: React.ReactNode; priceNote?: string; children?: React.ReactNode;
+}) {
+  return (
+    <button type="button" role="radio" aria-checked={selected} onClick={onSelect}
+      className={cn("w-full rounded-xl border p-3.5 text-right transition-colors", selected ? "border-honey bg-honey-tint" : "border-neutral-200 bg-mm-bg hover:border-neutral-300")}>
+      <span className="flex items-start gap-3">
+        <span className={cn("mt-1 flex h-5 w-5 flex-none items-center justify-center rounded-full border-2", selected ? "border-ink" : "border-neutral-300 bg-white")}>
+          {selected && <span className="h-2.5 w-2.5 rounded-full bg-ink" />}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-black text-mm-text">{title}</span>
+          <span className="mt-0.5 block text-xs leading-5 text-mm-muted">{subtitle}</span>
+        </span>
+        <span className="flex-none text-left">
+          <span className="block text-base font-black tabular-nums text-ink">{price}</span>
+          {priceNote && <span className="block text-[11px] text-mm-muted">{priceNote}</span>}
+        </span>
+      </span>
+      {children}
+    </button>
   );
 }
 
@@ -80,32 +112,32 @@ export default function ProductDetail({ initial }: { initial: ProductPage }) {
   const { token } = useAuth();
   const router = useRouter();
   const [d, setD] = useState(initial);
-  const [img, setImg] = useState(0);
   const eligible = d.offers.find((o) => o.eligible);
   const moq = eligible?.min_order_quantity ?? 1;
   const [qty, setQty] = useState(moq);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const p = d.product;
-  const allowed=d.allowed_channels??p.allowed_channels??["retail","organization"];
-  const personalAllowed=allowed.includes("retail"),orgAllowed=allowed.includes("organization");
-  // Broken or sub-200px source images are dropped so the gallery shows the explicit no-image state.
-  const [badImages, setBadImages] = useState<string[]>([]);
-  const images = p.images.filter((u) => !badImages.some((b) => b.endsWith(u)));
-  const dropImage = (src: string) => { setBadImages((b) => (b.includes(src) ? b : [...b, src])); setImg(0); };
-  // Server-rendered images can finish loading before hydration (no onLoad), so re-check them after mount.
-  const gallery = useRef<HTMLElement>(null);
-  useEffect(() => {
-    gallery.current?.querySelectorAll("img").forEach((el) => {
-      if (el.complete && (el.naturalWidth === 0 || isTinyImage(el))) dropImage(el.src);
-    });
-  });
+  const allowed = d.allowed_channels ?? p.allowed_channels ?? ["retail", "organization"];
+  const personalAllowed = allowed.includes("retail"), orgAllowed = allowed.includes("organization");
   const org = useOrganization(!!token);
   const inOrg = org.orgs.length > 0;
+  const [globalMode] = useShoppingMode();
+  // D-2026-11-29-2: the organizational/bulk path (org card, org prices, OrgRequestBox) exists only for an active
+  // purchasing role; visitors and ordinary customers see personal buying alone.
+  const orgBuyer = useModeAccess().org;
 
   // Organization/contract tiers are only returned to signed-in organization members.
   useEffect(() => { if (token) storefront.product(p.slug, token).then(setD).catch(() => {}); }, [token, p.slug]);
-  useEffect(() => { setImg(0); setQty(moq); setMsg(null); }, [p.slug, moq]);
+  useEffect(() => { setQty(moq); setMsg(null); }, [p.slug, moq]);
+
+  const comingSoon = d.cta === "coming_soon" || d.cta === "unavailable"; // "unavailable" = live 2026-11-28 launch scope
+  const showPersonal = !comingSoon && (d.cta === "add_to_cart" || personalAllowed);
+  const showOrg = !comingSoon && orgAllowed && orgBuyer;
+  const orgOnlyHidden = !comingSoon && !showPersonal && !showOrg;
+  // Which purchase path is open: follows the header shopping mode, never changes it.
+  const [picked, setPicked] = useState<"personal" | "org" | null>(null);
+  const mode: "personal" | "org" = picked ?? (globalMode === "org" && showOrg ? "org" : showPersonal ? "personal" : "org");
 
   const add = async () => {
     if (!token) { router.push(`/login?next=/products/${encodeURIComponent(p.slug)}`); return; }
@@ -116,171 +148,223 @@ export default function ProductDetail({ initial }: { initial: ProductPage }) {
     finally { setBusy(false); }
   };
 
+  const unitGross = d.price_minor != null ? (d.price_incl_vat_minor ?? d.price_minor) : null;
+  const hasQtyTiers = (eligible?.tiers.retail.length ?? 0) > 0;
+  // Organization tier prices exist only for signed-in organization members (real API data).
+  const orgTiers = d.offers.flatMap((o) => o.tiers.organization);
+  const orgFrom = orgTiers.length ? orgTiers.reduce((a, b) => (b.unit_price_minor < a.unit_price_minor ? b : a)) : null;
   const specGroups = (d.spec_groups ?? []).filter((g) => g.items.length > 0);
+  const seller = eligible ?? d.offers[0];
+  const lastCategory = d.breadcrumbs[d.breadcrumbs.length - 1];
+  const cartBar = d.cta === "add_to_cart" && mode === "personal";
+
+  const msgBox = msg && <p role="status" className={cn("rounded-xl px-3 py-2 text-sm", msg.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-800")}>{msg.text}{msg.ok && <> — <Link href="/cart" className="font-bold underline">مشاهده سبد</Link></>}</p>;
+
+  const personalPrice = unitGross != null ? formatPrice(unitGross) : d.list_price_minor ? formatPrice(d.list_price_minor) : <span className="text-sm text-amber-800">قیمت با استعلام</span>;
+  const personalPriceNote = unitGross != null ? (d.vat_bps ? "با مالیات بر ارزش افزوده" : undefined) : d.list_price_minor ? "قیمت فهرست تأمین‌کننده" : undefined;
+
   return (
-    <div className="container-page py-6" dir="rtl">
-      <nav aria-label="مسیر" className="mb-4 flex flex-wrap items-center gap-1 text-xs text-neutral-500">
-        <Link href="/" className="hover:text-brand-blue">خانه</Link>
-        {d.breadcrumbs.map((b) => <span key={b.slug} className="flex items-center gap-1">/<Link href={`/category/${b.slug}`} className="hover:text-brand-blue">{b.name_fa}</Link></span>)}
-        <span className="flex min-w-0 items-center gap-1">/<span aria-current="page" className="max-w-[16rem] truncate text-neutral-700">{p.title_fa}</span></span>
-      </nav>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        <section ref={gallery} aria-label="تصاویر" className="min-w-0">
-          <div className="flex aspect-square items-center justify-center overflow-hidden rounded-3xl border border-neutral-200 bg-white">
-            {images[img] ? <img src={images[img]} alt={p.title_fa} className="h-full w-full object-contain p-6"
-                onError={(e) => dropImage(e.currentTarget.src)} onLoad={(e) => { if (isTinyImage(e.currentTarget)) dropImage(e.currentTarget.src); }} />
-              : <span className="flex flex-col items-center gap-2 text-sm text-neutral-400"><ImageOff className="h-12 w-12" />تصویر معتبر ثبت نشده است</span>}
-          </div>
-          {images.length > 1 && <div className="mt-3 flex gap-2 overflow-x-auto">{images.map((u, i) => (
-            <button key={u} type="button" onClick={() => setImg(i)} aria-label={`تصویر ${toPersianNum(i + 1)}`}
-              className={cn("h-16 w-16 flex-none overflow-hidden rounded-xl border bg-white", i === img ? "border-brand-blue" : "border-neutral-200")}>
-              <img src={u} alt="" className="h-full w-full object-contain p-1"
-                onError={(e) => dropImage(e.currentTarget.src)} onLoad={(e) => { if (isTinyImage(e.currentTarget)) dropImage(e.currentTarget.src); }} /></button>))}</div>}
-        </section>
+    <div className={cn("bg-mm-bg", cartBar && "pb-28 lg:pb-0")} dir="rtl">
+      <div className="container-page py-4 lg:py-6">
+        <nav aria-label="مسیر" className="mb-4 flex flex-wrap items-center gap-1 text-xs text-mm-muted">
+          <Link href="/" className="hover:text-ink">خانه</Link>
+          {d.breadcrumbs.map((b) => <span key={b.slug} className="flex items-center gap-1"><ChevronLeft className="h-3 w-3" aria-hidden="true" /><Link href={`/category/${b.slug}`} className="hover:text-ink">{b.name_fa}</Link></span>)}
+          <span className="flex min-w-0 items-center gap-1"><ChevronLeft className="h-3 w-3" aria-hidden="true" /><span aria-current="page" className="max-w-[16rem] truncate text-mm-text">{p.title_fa}</span></span>
+        </nav>
 
-        <section className="min-w-0 space-y-4">
-          <div>
-            {p.brand_fa && <span className="text-sm font-bold text-brand-blue">{p.brand_fa}</span>}
-            <h1 className="mt-1 text-xl font-black leading-9 text-brand-navy md:text-2xl">{p.title_fa}</h1>
-            <p className="mt-1 text-xs text-neutral-500">کد کالا: <span dir="ltr">{p.sku}</span>{p.variant_label ? ` · ${p.variant_label}` : ""}</p>
-          </div>
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(340px,1fr)] lg:gap-x-8 lg:gap-y-5">
+          {/* Mobile: gallery first (Stitch 12); desktop: title above gallery (Stitch 08). */}
+          <ProductGallery images={p.images} title={p.title_fa} className="lg:col-start-1 lg:row-start-2" />
 
-          {d.variants.length > 1 && (
-            <div>
-              <p className="mb-2 text-sm font-bold text-neutral-800">انتخاب مدل / اندازه</p>
-              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="انتخاب مدل">
-                {d.variants.map((v) => (
-                  <Link key={v.slug} href={`/products/${v.slug}`} role="radio" aria-checked={v.selected} scroll={false}
-                    className={cn("rounded-xl border px-3 py-2 text-sm font-bold", v.selected ? "border-brand-navy bg-brand-navy text-white" : "border-neutral-200 bg-white text-neutral-800 hover:border-brand-blue")}>
-                    {v.label ?? v.title_fa}
-                    {v.price_minor != null && <span className="block text-[11px] font-normal opacity-80">{formatPrice(v.price_minor)}</span>}
-                  </Link>))}
-              </div>
+          <header className={cn(card, "p-4 lg:col-start-1 lg:row-start-1 lg:border-0 lg:bg-transparent lg:p-0")}>
+            <div className="flex flex-wrap items-center gap-2">
+              {p.brand_fa && <span className="text-sm font-bold text-mm-blue lg:rounded-full lg:bg-white lg:px-3 lg:py-1 lg:ring-1 lg:ring-neutral-200">{p.brand_fa}</span>}
+              {lastCategory && <Link href={`/category/${lastCategory.slug}`} className="hidden rounded-full bg-honey-tint px-3 py-1 text-xs font-bold text-ink lg:inline-block">{lastCategory.name_fa}</Link>}
+              <span className="ms-auto rounded-lg bg-mm-bg px-2.5 py-1 text-xs text-mm-muted ring-1 ring-neutral-200 lg:ms-0">کد کالا: <span dir="ltr" className="font-bold">{p.sku}</span></span>
             </div>
-          )}
+            <h1 className="mt-3 text-[22px] font-black leading-[1.6] text-mm-text md:text-[26px]">{p.title_fa}</h1>
+            {p.variant_label && <p className="mt-1 text-sm text-mm-muted">{p.variant_label}</p>}
+          </header>
 
-          <div className="rounded-2xl border border-neutral-200 bg-white p-4">
-            {d.price_minor != null ? (
-              <>
-                <p className="text-2xl font-black text-brand-navy">{formatPrice(d.price_incl_vat_minor ?? d.price_minor)}</p>
-                {d.unit_price && <p className="mt-0.5 text-xs font-bold text-neutral-600 tabular-nums">{d.unit_price.label_fa}: {formatPrice(Math.round(d.unit_price.price_minor * (1 + (d.vat_bps ?? 0) / 10000)))}</p>}
-                {d.vat_bps ? <p className="text-[11px] text-neutral-500">با احتساب {toPersianNum(d.vat_bps / 100)}٪ مالیات بر ارزش افزوده</p> : null}
-                <p className="mt-1 flex items-center gap-1 text-xs text-emerald-700"><CheckCircle2 className="h-4 w-4" /> قیمت و موجودی تأییدشده فروشنده (۲۴ ساعت اخیر)</p>
-              </>
-            ) : (
-              <>
-                {d.list_price_minor ? (
-                  <>
-                    <p className="text-xs font-bold text-neutral-500">آخرین قیمت اعلامی تأمین‌کننده{faDate(d.list_price_at) ? ` · ${faDate(d.list_price_at)}` : ""}</p>
-                    <p className="mt-1 text-2xl font-black text-brand-navy tabular-nums">{formatPrice(d.list_price_minor)}</p>
-                    <p className="mt-2 text-xs leading-6 text-neutral-600">این قیمت فهرست تأمین‌کننده است، نه قیمت نهایی فروش؛ قیمت نهایی و موجودی هنگام استعلام تأیید می‌شود.</p>
-                  </>
+          <aside className="min-w-0 space-y-4 lg:col-start-2 lg:row-span-3 lg:row-start-1">
+            <div className="space-y-4 lg:sticky lg:top-4">
+              <section aria-label="خرید" className={cn(card, "p-4 sm:p-5")}>
+                {seller && (
+                  <div className="mb-4 flex items-center gap-3 border-b border-neutral-100 pb-4">
+                    <span className="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-mm-bg text-ink"><Store className="h-5 w-5" aria-hidden="true" /></span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-[15px] font-black text-mm-text">{seller.seller}
+                        {seller.provenance === "test" && <span className="mr-2 rounded bg-violet-100 px-1.5 text-[10px] font-bold text-violet-800">TEST</span>}</span>
+                      <span className="block text-xs text-mm-muted">{eligible ? "فروشندهٔ دارای قیمت تأییدشده" : "تأمین‌کنندهٔ این کالا"}{seller.seller_city ? ` · ${seller.seller_city}` : ""}</span>
+                    </span>
+                  </div>
+                )}
+
+                {d.variants.length > 1 && (
+                  <div className="mb-4">
+                    <p className="mb-2 text-sm font-black text-mm-text">انتخاب مدل / اندازه</p>
+                    <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="انتخاب مدل">
+                      {d.variants.map((v) => (
+                        <Link key={v.slug} href={`/products/${v.slug}`} role="radio" aria-checked={v.selected} scroll={false}
+                          className={cn("rounded-xl border px-3 py-2 text-sm font-bold", v.selected ? "border-ink bg-ink text-white" : "border-neutral-200 bg-white text-mm-text hover:border-ink")}>
+                          {v.label ?? v.title_fa}
+                          {v.price_minor != null && <span className="block text-[11px] font-normal opacity-80">{formatPrice(v.price_minor)}</span>}
+                        </Link>))}
+                    </div>
+                  </div>
+                )}
+
+                {comingSoon ? (
+                  <div className="space-y-2">
+                    <p className="rounded-xl bg-honey-tint px-3 py-3 text-center text-base font-black text-ink ring-1 ring-honey/50">به‌زودی</p>
+                    {d.sale_blocker && SALE_BLOCKER_FA[d.sale_blocker] && <p className="text-xs leading-6 text-mm-muted">{SALE_BLOCKER_FA[d.sale_blocker]}</p>}
+                  </div>
                 ) : (
                   <>
-                    <p className="inline-flex rounded-full bg-amber-50 px-3 py-1 text-sm font-bold text-amber-800 ring-1 ring-amber-200">قیمت با استعلام</p>
-                    <p className="mt-2 text-xs leading-6 text-neutral-600">{SALE_BLOCKER_FA[d.sale_blocker ?? ""] ?? "خرید مستقیم این کالا فعلاً ممکن نیست."}</p>
+                    {!orgOnlyHidden && <div className="mb-3 flex items-center justify-between gap-2">
+                      <h2 className="flex items-center gap-2 text-sm font-black text-mm-text"><Layers className="h-4 w-4" aria-hidden="true" />انتخاب شیوهٔ خرید و ساختار قیمت</h2>
+                    </div>}
+                    <div role="radiogroup" aria-label="شیوهٔ خرید" className="space-y-2.5">
+                      {showOrg && (
+                        <ModeCard selected={mode === "org"} onSelect={() => setPicked("org")} title="خرید عمده و سازمانی"
+                          subtitle="ثبت در میز سفارش سازمان؛ قیمت پلکانی یا قراردادی"
+                          price={orgFrom ? <>از {formatPrice(orgFrom.unit_price_minor)}</> : <span className="text-sm text-mm-muted">با استعلام</span>}
+                          priceNote={orgFrom ? `حداقل ${toPersianNum(orgFrom.min_qty)} عدد` : undefined} />
+                      )}
+                      {showPersonal && (
+                        <ModeCard selected={mode === "personal"} onSelect={() => setPicked("personal")} title="خرید تک و خانوار"
+                          subtitle={eligible ? `حداقل سفارش: ${toPersianNum(moq)}${eligible.max_order_quantity ? ` · حداکثر ${toPersianNum(eligible.max_order_quantity)}` : ""}` : "خرید شخصی"}
+                          price={personalPrice} priceNote={personalPriceNote} />
+                      )}
+                    </div>
+                    {!orgAllowed && orgBuyer && <p className="mt-2 text-xs text-mm-muted">این کالا فقط برای خرید شخصی عرضه می‌شود.</p>}
+                    {orgOnlyHidden && <p className="rounded-lg bg-mm-bg px-3 py-3 text-xs leading-6 text-mm-muted">این کالا فقط برای سازمان‌های طرف قرارداد عرضه می‌شود. <Link href="/business" className="font-bold text-mm-blue underline">ورود سازمان‌ها</Link></p>}
+                    {d.org_only && showOrg && <p className="mt-2 rounded-lg bg-sky-50 px-3 py-2 text-xs font-bold text-sky-900">بسته‌بندی عمده / ویژه سازمان‌ها؛ فقط از مسیر خرید سازمانی قابل سفارش است.</p>}
+
+                    <div className="mt-4 space-y-3">
+                      {mode === "personal" && showPersonal && (
+                        <>
+                          {d.price_minor != null ? (
+                            <div className="space-y-0.5">
+                              {d.unit_price && <p className="text-xs font-bold text-mm-text tabular-nums">{d.unit_price.label_fa}: {formatPrice(Math.round(d.unit_price.price_minor * (1 + (d.vat_bps ?? 0) / 10000)))}</p>}
+                              {d.vat_bps ? <p className="text-[11px] text-mm-muted">با احتساب {toPersianNum(d.vat_bps / 100)}٪ مالیات بر ارزش افزوده</p> : null}
+                              <p className="flex items-center gap-1 text-xs text-emerald-700"><CheckCircle2 className="h-4 w-4" /> قیمت و موجودی تأییدشده فروشنده (۲۴ ساعت اخیر)</p>
+                            </div>
+                          ) : d.list_price_minor ? (
+                            <div>
+                              <p className="text-xs font-bold text-mm-muted">آخرین قیمت اعلامی تأمین‌کننده{faDate(d.list_price_at) ? ` · ${faDate(d.list_price_at)}` : ""}</p>
+                              <p className="mt-1 text-xs leading-6 text-neutral-600">این قیمت فهرست تأمین‌کننده است، نه قیمت نهایی فروش؛ قیمت نهایی و موجودی هنگام استعلام تأیید می‌شود.</p>
+                            </div>
+                          ) : (
+                            <div>
+                              <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs leading-6 text-amber-900">{SALE_BLOCKER_FA[d.sale_blocker ?? ""] ?? "خرید مستقیم این کالا فعلاً ممکن نیست."}</p>
+                            </div>
+                          )}
+
+                          {d.cta === "add_to_cart" ? (
+                            <div className="hidden space-y-3 lg:block">
+                              <div className="flex items-center justify-between gap-3 rounded-xl bg-mm-bg p-3">
+                                <span className="text-sm font-bold text-mm-text">تعداد<span className="block text-xs font-normal text-mm-muted">حداقل {toPersianNum(moq)} عدد</span></span>
+                                <QtyStepper value={qty} min={moq} max={eligible?.max_order_quantity ?? 999} onChange={setQty} label="تعداد" />
+                              </div>
+                              {unitGross != null && !hasQtyTiers && (
+                                <p className="flex items-center justify-between text-sm"><span className="font-bold text-mm-text">جمع برآورد</span><span className="font-black tabular-nums text-ink">{formatPrice(unitGross * qty)}</span></p>
+                              )}
+                              <button type="button" onClick={add} disabled={busy} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-bold text-white hover:bg-brand-blueDark disabled:opacity-60">
+                                <ShoppingCart className="h-4 w-4" aria-hidden="true" />{busy ? "در حال افزودن…" : "افزودن به سبد خرید"}</button>
+                            </div>
+                          ) : (
+                            <>
+                              <div className="flex items-center justify-between gap-3 rounded-xl bg-mm-bg p-3">
+                                <span className="text-sm font-bold text-mm-text">تعداد</span>
+                                <QtyStepper value={qty} min={1} max={100000} onChange={setQty} label="تعداد" />
+                              </div>
+                              <Link href={`/requests/new?slug=${encodeURIComponent(p.slug)}&quantity=${qty}`}
+                                className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-ink px-3 py-3 text-center text-sm font-bold text-white hover:bg-brand-blueDark">
+                                <Receipt className="h-4 w-4" aria-hidden="true" />استعلام قیمت / درخواست خرید</Link>
+                              {d.cta === "request_quote" && <StockAlert slug={p.slug} />}
+                            </>
+                          )}
+                          <div className={cn(d.cta === "add_to_cart" && "hidden lg:block")}>{msgBox}</div>
+                        </>
+                      )}
+                      {mode === "org" && showOrg && (
+                        inOrg ? <OrgRequestBox product={{ name: p.title_fa, master_product_id: p.master_product_id, image_url: p.images[0], sku: p.sku }} />
+                          : <Link href="/org" className="flex h-12 items-center justify-center gap-2 rounded-xl border border-ink text-sm font-bold text-ink hover:bg-ink hover:text-white">
+                              <Building2 className="h-4 w-4" aria-hidden="true" />خرید عمده یا سازمانی این کالا</Link>
+                      )}
+                    </div>
                   </>
                 )}
-                {d.org_only && <p className="mt-2 rounded-lg bg-sky-50 px-3 py-2 text-xs font-bold text-sky-900">بسته‌بندی عمده / ویژه سازمان‌ها؛ فقط از مسیر خرید سازمانی قابل سفارش است.</p>}
-              </>
-            )}
-            <div className="mt-4 space-y-3">
-              {d.cta === "add_to_cart" ? (
-                <div className="flex flex-wrap items-end gap-2">
-                  <label className="grid gap-1 text-xs font-bold text-neutral-700">تعداد
-                    <input type="number" inputMode="numeric" min={moq} max={eligible?.max_order_quantity ?? 999} value={qty} aria-label="تعداد"
-                      onChange={(e) => setQty(Math.max(moq, Math.floor(Number(e.target.value)) || moq))}
-                      className="h-11 w-24 rounded-xl border border-neutral-200 px-3 text-center font-bold tabular-nums" />
-                  </label>
-                  <button type="button" onClick={add} disabled={busy} className="h-11 flex-1 rounded-full bg-ink px-5 text-sm font-bold text-white disabled:opacity-60">
-                    {busy ? "در حال افزودن…" : "افزودن به سبد خرید"}</button>
-                </div>
-              ) : !personalAllowed ? null : (
-                <div className="flex flex-wrap items-end gap-2">
-                  <label className="grid gap-1 text-xs font-bold text-neutral-700">تعداد
-                    <input type="number" min="1" max="100000" value={qty} aria-label="تعداد" onChange={e => setQty(Math.min(100000, Math.max(1, Math.floor(Number(e.target.value)) || 1)))} className="h-11 w-24 rounded-xl border border-neutral-200 px-3 text-center font-bold" />
-                  </label>
-                  <Link href={`/requests/new?slug=${encodeURIComponent(p.slug)}&quantity=${qty}`} className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-ink px-3 py-3 text-center text-sm font-bold text-white">استعلام قیمت / درخواست خرید</Link>
-                </div>
-              )}
-              {d.cta !== "add_to_cart" && personalAllowed && (
-                <StockAlert slug={p.slug} />
-              )}
-              {msg && <p role="status" className={cn("rounded-xl px-3 py-2 text-sm", msg.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-800")}>{msg.text}{msg.ok && <> — <Link href="/cart" className="font-bold underline">مشاهده سبد</Link></>}</p>}
-              <div className="border-t border-neutral-100 pt-3">
-                <p className="mb-2 flex items-center gap-1 text-xs font-bold text-neutral-700"><Building2 className="h-4 w-4" /> خرید سازمانی / عمده</p>
-                {orgAllowed ? (inOrg ? <OrgRequestBox product={{ name: p.title_fa, master_product_id: p.master_product_id, image_url: p.images[0], sku: p.sku }} />
-                  : <Link href="/org" className="text-xs font-bold text-brand-blue">خرید عمده یا سازمانی این کالا</Link>) : <p className="text-xs">این کالا فقط برای خرید شخصی عرضه می‌شود.</p>}
-              </div>
-            </div>
-          </div>
 
-          <section aria-label="فروشندگان" className="rounded-2xl border border-neutral-200 bg-white p-4">
-            <h2 className="mb-3 flex items-center gap-2 text-base font-black text-brand-navy"><Store className="h-5 w-5" /> فروشندگان این کالا</h2>
-            {!d.offers.length ? (
-              <p className="text-sm leading-7 text-neutral-600">با ثبت استعلام، درخواست شما برای تأمین‌کنندگان این کالا ارسال می‌شود و قیمت روز، موجودی و زمان تحویل به شما اعلام می‌شود.</p>
-            ) : (
-              <ul className="divide-y divide-neutral-100">
-                {d.offers.map((o) => (
-                  <li key={o.offer_id} className="grid gap-2 py-3 sm:grid-cols-[1fr_auto]">
-                    <div className="min-w-0">
-                      <p className="font-bold text-neutral-900">{o.seller}{o.seller_city ? <span className="text-xs font-normal text-neutral-500"> · {o.seller_city}</span> : null}
-                        {o.provenance === "test" && <span className="mr-2 rounded bg-violet-100 px-1.5 text-[10px] font-bold text-violet-800">TEST</span>}</p>
-                      <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-neutral-600">
-                        <span>{PRICING_MODE_FA[o.pricing_mode] ?? o.pricing_mode}</span>
-                        <span className="flex items-center gap-1"><PackageCheck className="h-3.5 w-3.5" />{STOCK_FA[o.stock_state]}{o.available != null && o.stock_state === "in_stock" ? ` (${toPersianNum(o.available)})` : ""}</span>
-                        <span>حداقل سفارش: {toPersianNum(o.min_order_quantity)}{o.max_order_quantity ? ` · حداکثر ${toPersianNum(o.max_order_quantity)}` : ""}</span>
-                        {o.lead_time_days != null && <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />تأمین {toPersianNum(o.lead_time_days)} روز</span>}
-                      </p>
-                      {(o.tiers.retail.length > 0 || o.tiers.organization.length > 0) && (
-                        <div className="mt-2 flex flex-wrap gap-2">
-                          {o.tiers.retail.map((t, i) => <span key={`r${i}`} className="rounded-lg bg-sky-50 px-2 py-1 text-[11px] text-sky-900">{toPersianNum(t.min_qty)}{t.max_qty ? `–${toPersianNum(t.max_qty)}` : "+"} عدد: {formatPrice(t.unit_price_minor)}</span>)}
-                          {o.tiers.organization.map((t, i) => <span key={`o${i}`} className="rounded-lg bg-emerald-50 px-2 py-1 text-[11px] text-emerald-900">سازمانی{t.contract ? " (قرارداد)" : ""} {toPersianNum(t.min_qty)}{t.max_qty ? `–${toPersianNum(t.max_qty)}` : "+"}: {formatPrice(t.unit_price_minor)}</span>)}
-                        </div>)}
-                    </div>
-                    <div className="text-left text-sm font-black text-brand-navy">{o.price_minor != null ? formatPrice(o.price_minor) : o.list_price_minor ? <span className="block">{formatPrice(o.list_price_minor)}<span className="block text-[10px] font-bold text-neutral-500">قیمت فهرست{faDate(o.list_price_at) ? ` · ${faDate(o.list_price_at)}` : ""}</span></span> : <span className="text-xs font-bold text-amber-700">قیمت تأییدنشده</span>}</div>
-                  </li>))}
-              </ul>
-            )}
-            {!d.sales_enabled && d.offers.some((o) => o.price_minor != null) && (
-              <p className="mt-2 flex items-start gap-1 text-xs text-amber-800"><AlertTriangle className="h-4 w-4 flex-none" /> خرید آنلاین تا اتصال درگاه پرداخت فعال نیست؛ از «درخواست خرید» استفاده کنید.</p>)}
-          </section>
-          <BuyBoxOffers slug={p.slug} vatBps={d.vat_bps} />
-        </section>
+                <ul className="mt-5 space-y-2 border-t border-neutral-100 pt-4 text-xs leading-6 text-mm-muted">
+                  <li className="flex gap-2"><ShieldCheck className="mt-0.5 h-4 w-4 flex-none text-ink" aria-hidden="true" />مشخصات کالا از منبع رسمی برند ثبت شده است. قیمتی که می‌بینید همیشه قیمت تأییدشده فروشنده است، نه قیمت تخمینی.</li>
+                  {showOrg && <li className="flex gap-2"><Building2 className="mt-0.5 h-4 w-4 flex-none text-ink" aria-hidden="true" />خرید سازمانی از مسیر میز سفارش سازمان ثبت و پیگیری می‌شود.</li>}
+                </ul>
+              </section>
+
+              <section aria-label="فروشندگان" className={cn(card, "p-4 sm:p-5")}>
+                <h2 className="mb-3 flex items-center gap-2 text-base font-black text-mm-text"><Store className="h-5 w-5" aria-hidden="true" /> فروشندگان این کالا</h2>
+                {!d.offers.length ? (
+                  <p className="text-sm leading-7 text-neutral-600">با ثبت استعلام، درخواست شما برای تأمین‌کنندگان این کالا ارسال می‌شود و قیمت روز، موجودی و زمان تحویل به شما اعلام می‌شود.</p>
+                ) : (
+                  <ul className="space-y-2">
+                    {d.offers.map((o) => (
+                      <li key={o.offer_id} className="rounded-xl bg-mm-bg p-3">
+                        <div className="flex items-start justify-between gap-3">
+                          <p className="min-w-0 font-bold text-mm-text">{o.seller}{o.seller_city ? <span className="text-xs font-normal text-mm-muted"> · {o.seller_city}</span> : null}
+                            {o.provenance === "test" && <span className="mr-2 rounded bg-violet-100 px-1.5 text-[10px] font-bold text-violet-800">TEST</span>}</p>
+                          <div className="flex-none text-left text-sm font-black text-ink">{o.price_minor != null ? formatPrice(o.price_minor) : o.list_price_minor ? <span className="block">{formatPrice(o.list_price_minor)}<span className="block text-[10px] font-bold text-mm-muted">قیمت فهرست{faDate(o.list_price_at) ? ` · ${faDate(o.list_price_at)}` : ""}</span></span> : <span className="text-xs font-bold text-amber-700">قیمت تأییدنشده</span>}</div>
+                        </div>
+                        <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-mm-muted">
+                          <span>{PRICING_MODE_FA[o.pricing_mode] ?? o.pricing_mode}</span>
+                          <span className="flex items-center gap-1"><PackageCheck className="h-3.5 w-3.5" />{STOCK_FA[o.stock_state]}{o.available != null && o.stock_state === "in_stock" ? ` (${toPersianNum(o.available)})` : ""}</span>
+                          <span>حداقل سفارش: {toPersianNum(o.min_order_quantity)}{o.max_order_quantity ? ` · حداکثر ${toPersianNum(o.max_order_quantity)}` : ""}</span>
+                          {o.lead_time_days != null && <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />تأمین {toPersianNum(o.lead_time_days)} روز</span>}
+                        </p>
+                        {(o.tiers.retail.length > 0 || o.tiers.organization.length > 0) && (
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {o.tiers.retail.map((t, i) => <span key={`r${i}`} className="rounded-lg bg-white px-2 py-1 text-[11px] text-mm-text ring-1 ring-neutral-200"><User className="ml-1 inline h-3 w-3" aria-hidden="true" />{toPersianNum(t.min_qty)}{t.max_qty ? `–${toPersianNum(t.max_qty)}` : "+"} عدد: {formatPrice(t.unit_price_minor)}</span>)}
+                            {o.tiers.organization.map((t, i) => <span key={`o${i}`} className="rounded-lg bg-honey-tint px-2 py-1 text-[11px] text-ink ring-1 ring-honey/40">سازمانی{t.contract ? " (قرارداد)" : ""} {toPersianNum(t.min_qty)}{t.max_qty ? `–${toPersianNum(t.max_qty)}` : "+"}: {formatPrice(t.unit_price_minor)}</span>)}
+                          </div>)}
+                      </li>))}
+                  </ul>
+                )}
+                {!d.sales_enabled && d.offers.some((o) => o.price_minor != null) && (
+                  <p className="mt-2 flex items-start gap-1 text-xs text-amber-800"><AlertTriangle className="h-4 w-4 flex-none" /> خرید آنلاین تا اتصال درگاه پرداخت فعال نیست؛ از «درخواست خرید» استفاده کنید.</p>)}
+              </section>
+              <BuyBoxOffers slug={p.slug} vatBps={d.vat_bps} />
+            </div>
+          </aside>
+
+          <div className="min-w-0 lg:col-start-1 lg:row-start-3">
+            <SpecPanel description={p.description_fa} groups={specGroups} specs={p.specs} />
+          </div>
+        </div>
+
+        {d.alternatives.length > 0 && <section className="mt-8"><h2 className="mb-3 flex items-center gap-2 text-lg font-black text-mm-text md:text-[22px]"><BadgeCheck className="h-5 w-5 text-honey" aria-hidden="true" />جایگزین‌های هم‌نوع</h2>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{d.alternatives.slice(0, 8).map((c) => <MiniCard key={c.slug} c={c} />)}</div></section>}
+        {d.related.length > 0 && <section className="mt-8"><h2 className="mb-3 text-lg font-black text-mm-text md:text-[22px]">کالاهای مرتبط</h2>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{d.related.slice(0, 8).map((c) => <MiniCard key={c.slug} c={c} />)}</div></section>}
       </div>
 
-      {(p.description_fa || p.specs.length > 0 || specGroups.length > 0) && (
-        <section className="mt-8 grid gap-6 lg:grid-cols-2">
-          {p.description_fa && <div className="rounded-2xl border border-neutral-200 bg-white p-5"><h2 className="mb-2 text-base font-black text-brand-navy">معرفی کالا</h2><p className="text-sm leading-8 text-neutral-700">{p.description_fa}</p></div>}
-          {specGroups.length > 0 ? <SpecTable groups={specGroups} /> : p.specs.length > 0 && <div className="rounded-2xl border border-neutral-200 bg-white p-5"><h2 className="mb-2 text-base font-black text-brand-navy">مشخصات</h2>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">{p.specs.map((s) => <div key={s.label} className="contents"><dt className="text-neutral-500">{s.label}</dt><dd className="font-bold text-neutral-800">{typeof s.value === "object" ? JSON.stringify(s.value) : String(s.value)}</dd></div>)}</dl></div>}
-        </section>
+      {cartBar && (
+        // Mobile sticky purchase bar (Stitch 12): quantity stepper + add to cart with the live total.
+        // Below 768px it sits on top of the site's bottom tab bar (64px + safe area); the 60AI button is lifted
+        // above it on this page only (scoped <style>, removed when the bar unmounts).
+        <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-40 border-t border-neutral-200 bg-white/95 px-4 pb-3 pt-3 shadow-[0_-4px_16px_rgba(10,39,53,0.06)] backdrop-blur md:bottom-0 md:pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+          <style>{"@media (max-width:767px){.assistant-fab{bottom:calc(148px + env(safe-area-inset-bottom))!important}button.fixed.bottom-20.left-4{bottom:calc(212px + env(safe-area-inset-bottom))!important}}"
+            + "@media (min-width:768px) and (max-width:1023px){button.fixed.bottom-20.left-4{bottom:88px!important}}"}</style>
+          {msgBox && <div className="mb-2">{msgBox}</div>}
+          <div className="flex items-center gap-2">
+            <QtyStepper value={qty} min={moq} max={eligible?.max_order_quantity ?? 999} onChange={setQty} label="تعداد" className="h-12 flex-none" compact />
+            <button type="button" onClick={add} disabled={busy} className="flex h-12 min-w-0 flex-1 items-center justify-between gap-2 rounded-xl bg-ink px-3 text-white disabled:opacity-60">
+              <span className="flex items-center gap-1.5 whitespace-nowrap text-sm font-bold"><ShoppingCart className="h-4 w-4" aria-hidden="true" />{busy ? "در حال افزودن…" : "افزودن به سبد"}</span>
+              {unitGross != null && <span className="truncate text-[13px] font-black tabular-nums">{formatPrice(hasQtyTiers ? unitGross : unitGross * qty)}</span>}
+            </button>
+          </div>
+        </div>
       )}
-      <p className="mt-6 flex items-center gap-1 text-xs text-neutral-500"><ShieldCheck className="h-4 w-4" /> مشخصات کالا از منبع رسمی برند ثبت شده است. قیمتی که می‌بینید همیشه قیمت تأییدشده فروشنده است، نه قیمت تخمینی.</p>
-
-      {d.alternatives.length > 0 && <section className="mt-8"><h2 className="mb-3 text-lg font-black text-brand-navy">جایگزین‌های هم‌نوع</h2>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{d.alternatives.slice(0, 8).map((c) => <MiniCard key={c.slug} c={c} />)}</div></section>}
-      {d.related.length > 0 && <section className="mt-8"><h2 className="mb-3 text-lg font-black text-brand-navy">کالاهای مرتبط</h2>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{d.related.slice(0, 8).map((c) => <MiniCard key={c.slug} c={c} />)}</div></section>}
-    </div>
-  );
-}
-
-/** Phase 6 grouped specification table (display groups as headings). */
-function SpecTable({ groups }: { groups: SpecGroup[] }) {
-  return (
-    <div className="min-w-0 rounded-2xl border border-neutral-200 bg-white p-5">
-      <h2 className="mb-3 text-base font-black text-brand-navy">مشخصات فنی</h2>
-      {groups.map((g) => (
-        <table key={g.group_fa} className="mb-4 w-full table-fixed border-collapse text-sm last:mb-0">
-          <caption className="mb-1 text-right text-xs font-black text-brand-blue">{g.group_fa}</caption>
-          <tbody>{g.items.map((i) => (
-            <tr key={i.code} className="border-t border-neutral-100">
-              <th scope="row" className="w-2/5 py-2 pl-3 text-right align-top font-normal text-neutral-500">{i.label_fa}</th>
-              <td className="break-words py-2 font-bold text-neutral-800">{i.value_fa}</td>
-            </tr>))}</tbody>
-        </table>
-      ))}
     </div>
   );
 }

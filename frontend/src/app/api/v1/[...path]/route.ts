@@ -18,6 +18,7 @@ async function proxy(
     "authorization",
     "x-supplier-id",
     "idempotency-key",
+    "x-shopping-mode",
     "accept",
   ]) {
     const value = request.headers.get(name);
