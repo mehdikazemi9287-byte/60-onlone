@@ -56,7 +56,7 @@
 |---|---|
 | `cd backend && python3 -m pytest -q tests/test_w3_orgcat.py` | PASS (۹ آزمون: جریان کامل، جداسازی سازمان، نبود فیلد داخلی، لغو/قفل خالی، نیاز به برنامهٔ باز، فقط پک منتشرشده، پنهان‌شدن پک لغو انتشارشده، اعتبارسنجی و محدودیت نرخ فرم، دسترسی مدیر) |
 | آزمون‌های مرتبط (`test_cart_api`، `test_checkout_welfare`، `test_org_price_privacy`، `test_pack_builder_occasions`، `test_pg_migration_parity`، `test_phase8_postgresql_migrations`، `test_price_privacy`، `test_shopping_mode_separation`، `test_p0_batch2_security`، `test_account_contexts`) | PASS (۹۲ گذشت، ۱ رد شده) |
-| کل مجموعهٔ آزمون بک‌اند | FULL_SUITE_RESULT |
+| کل مجموعهٔ آزمون بک‌اند | NOT_RUN (کامل) — پس از ~۱۰ دقیقه فقط ~۱۵٪ اجرا شده بود (برآورد بیش از یک ساعت)، طبق دستور متوقف شد؛ در همان بخش اجراشده هیچ شکستی نبود |
 | `cd frontend && npx tsc --noEmit -p .` | PASS |
 | `npx next build` (mock موقت فونت Nunito در `/tmp`، کامیت‌نشده) | PASS — `/packs/catalogs`، `/benefits/group`، `/admin/packs/catalogs` ساخته شدند |
 | بررسی دیداری: Flask محلی + SQLite دورریختنی در `/tmp` با دادهٔ برچسب‌دار «آزمایشی (نمونهٔ محلی)» + `next start` + Chrome headless | PASS برای چیدمان و جریان (ساخت، پیوستن، افزودن، قفل، انتقال سهم به سبد پرسنلی، پرداخت پرسنلی) |
