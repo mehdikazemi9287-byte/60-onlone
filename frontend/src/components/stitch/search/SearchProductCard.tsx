@@ -9,6 +9,7 @@ import type { Product } from "@/lib/types";
 import { useAuth } from "@/lib/auth-context";
 import { cart as cartApi, ApiError } from "@/lib/api";
 import { useWishlist } from "@/lib/wishlist";
+import { useModeAccess } from "@/lib/shopping-mode";
 import { isTinyImage } from "@/components/product/ProductCard";
 import { cn, formatPrice, toPersianNum } from "@/lib/utils";
 
@@ -55,6 +56,8 @@ function AddButton({ productId }: { productId: number }) {
 }
 
 export function SearchProductCard({ product }: { product: Product }) {
+  // Journey 2026-11-30: organization-only wording only for a purchasing member; everyone else gets a neutral label.
+  const orgBuyer = useModeAccess().org;
   const wishlist = useWishlist();
   const [imageFailed, setImageFailed] = useState(false);
   const soon = isComingSoon(product);
@@ -114,7 +117,7 @@ export function SearchProductCard({ product }: { product: Product }) {
           {soon ? (
             <p className="text-xs leading-5 text-mm-muted"><b className="text-mm-navy">به‌زودی</b> — فروش این دسته هنوز آغاز نشده است.</p>
           ) : priceHidden ? (
-            <span className="inline-flex w-fit rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-mm-muted ring-1 ring-line">قیمت فقط برای مشتریان سازمانی</span>
+            <span className="inline-flex w-fit rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-mm-muted ring-1 ring-line">{orgBuyer ? "قیمت فقط برای مشتریان سازمانی" : "برای خرید شخصی عرضه نمی‌شود"}</span>
           ) : product.price_minor != null ? (
             <div className="flex flex-col items-start md:items-end">
               {discountPct > 0 && <span className="text-[11px] text-mm-muted line-through tabular-nums">{formatPrice(product.original_price_minor!)}</span>}
@@ -144,7 +147,7 @@ export function SearchProductCard({ product }: { product: Product }) {
             <span className="flex h-11 flex-1 items-center justify-center rounded-lg bg-mm-bg text-xs font-bold text-mm-muted">در حال حاضر ناموجود</span>
           ) : product.price_minor == null ? (
             <span className="flex h-11 flex-1 items-center justify-center rounded-lg border border-mm-navy px-2 text-center text-xs font-bold text-mm-navy group-hover:bg-mm-navy group-hover:text-white">
-              {product.org_only ? "ویژه خرید سازمانی" : product.list_price_minor ? "انتخاب و استعلام" : "درخواست قیمت روز"}</span>
+              {product.org_only ? (orgBuyer ? "ویژه خرید سازمانی" : "جزئیات کالا") : product.list_price_minor ? "انتخاب و استعلام" : "درخواست قیمت روز"}</span>
           ) : <span className="flex-1" />}
           <span aria-hidden title="مشاهدهٔ جزئیات" className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-mm-bg text-mm-navy transition group-hover:bg-honey-tint md:flex"><Eye className="h-4 w-4" /></span>
         </div>

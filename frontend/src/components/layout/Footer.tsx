@@ -8,12 +8,11 @@ import { useModeAccess } from "@/lib/shopping-mode";
 
 // Mega-market footer (2026-11-19, navy). Contact details and trust
 // badges (اینماد / ساماندهی) are intentionally absent until official data exists.
+// Journey 2026-11-30: personal links for everyone + ONE access-dependent entry (پنل سازمان / مزایای پرسنل / ورود سازمان‌ها).
 const LINKS: [string, string][] = [
-  ["خرید سازمانی و عمده", "/org"],
-  ["مزایای کارکنان", "/benefits"],
   ["پیش‌فاکتورها", "/me/proformas"],
-  ["پک‌ساز", "/pack-builder"],
-  ["شبکهٔ فروشگاه‌های طرف قرارداد", "/stores"],
+  ["پک‌ها", "/pack-builder"],
+  ["شبکهٔ فروشگاه‌ها", "/stores"],
   ["در شصت‌آنلاین بفروشید", "/sell"],
   ["پیگیری سفارش", "/orders"],
 ];
@@ -41,8 +40,8 @@ function Col({ title, items }: { title: string; items: [string, string][] }) {
 export function Footer() {
   // D-2026-11-29-2: organizational links only for members the server grants them; everyone else gets «ورود سازمان‌ها».
   const access = useModeAccess();
-  const links = LINKS.filter(([, href]) => (href !== "/org" || access.org) && (href !== "/benefits" || access.staff));
-  if (!access.staff && !access.org) links.splice(links.length - 1, 0, ["ورود سازمان‌ها", "/business"]);
+  const links = [...LINKS];
+  if (!access.loading) links.push(access.org ? ["پنل سازمان", "/org"] : access.staff ? ["مزایای پرسنل", "/benefits"] : ["ورود سازمان‌ها", "/business"]);
   const [cats, setCats] = useState<[string, string][]>([]);
   useEffect(() => {
     let cancelled = false;
@@ -59,7 +58,7 @@ export function Footer() {
             <span className="flex h-14 w-14 items-center justify-center rounded-lg bg-white p-1"><Image src="/brand/60online-app-icon.png" alt="" width={512} height={512} className="h-full w-auto" /></span>
             <b className="text-xl font-extrabold text-white">شصت‌آنلاین</b>
           </Link>
-          <p className="mt-4 max-w-xs text-sm leading-7 text-white/70">{access.org ? "مگامارکت خرید شخصی، پرسنل سازمان‌ها و خرید سازمانی و عمده؛ با قیمت تأییدشده‌ی فروشنده یا استعلام." : access.staff ? "مگامارکت خرید شخصی و پرسنل سازمان‌ها؛ با قیمت تأییدشده‌ی فروشنده یا استعلام." : "مگامارکت خرید روزانه؛ با قیمت تأییدشده‌ی فروشنده یا استعلام."}</p>
+          <p className="mt-4 max-w-xs text-sm leading-7 text-white/70">مگامارکت خرید روزانه؛ با قیمت تأییدشده‌ی فروشنده یا استعلام.</p>
         </div>
         {cats.length > 0 && <Col title="دسته‌بندی‌های پرطرفدار" items={cats} />}
         <Col title="خدمات" items={links} />
