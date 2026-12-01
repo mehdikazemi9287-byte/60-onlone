@@ -261,7 +261,7 @@ function CoinRedeem({
 }
 
 function PaymentStep({
-  quote, method, onMethod, onNext, onBack, token, onCoins, staffMode,
+  quote, method, onMethod, onNext, onBack, token, onCoins, staffMode, cart,
 }: {
   quote: CheckoutQuote;
   method: PaymentMethod;
@@ -272,6 +272,8 @@ function PaymentStep({
   onCoins: (coins: number, q: CheckoutQuote) => void;
   /** «پرسنل سازمان» mode: shows the Stitch-83 allocation block when the quote reports organization credit. */
   staffMode: boolean;
+  /** Staff cart lines for the Stitch-83 «اقلام تخصیص‌یافته» list (same /cart response the page already holds). */
+  cart?: Cart;
 }) {
   const options = [
     {
@@ -300,7 +302,7 @@ function PaymentStep({
 
   return (
     <div className="space-y-5">
-      {staffMode && quote.has_organization_credit && <StaffAllocationCard quote={quote} method={method} />}
+      {staffMode && <StaffAllocationCard quote={quote} method={method} cart={cart} token={token} />}
 
       <SectionCard icon={<CreditCard />} title="شیوهٔ پرداخت">
       <div className="space-y-3">
@@ -750,7 +752,7 @@ export default function CheckoutPage() {
           )}
           {step === 1 && (
             <PaymentStep quote={quote} method={method} onMethod={setMethod} onNext={() => setStep(2)} onBack={() => setStep(0)}
-              token={token!} onCoins={(coins, q) => { setRedeemCoins(coins); setQuote(q); }} staffMode={mode === "staff"} />
+              token={token!} onCoins={(coins, q) => { setRedeemCoins(coins); setQuote(q); }} staffMode={mode === "staff"} cart={cart} />
           )}
           {step === 2 && (
             <ConfirmStep cart={cart} quote={quote} address={address} addressId={addressId} method={method} onBack={() => setStep(1)} token={token!} redeemCoins={redeemCoins} />

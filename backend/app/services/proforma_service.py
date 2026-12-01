@@ -47,12 +47,18 @@ def create(conn, *, user_id: int, now: _dt.datetime | None = None, mode: str = s
 
 
 def get(conn, *, user_id: int, number: str) -> dict:
-    row = conn.execute("SELECT p.*, o.legal_name FROM proformas p LEFT JOIN organizations o ON o.id=p.organization_id "
+    row = conn.execute("SELECT p.*, o.legal_name, o.national_id AS org_national_id, o.economic_code AS org_economic_code, "
+                       "o.billing_address AS org_billing_address FROM proformas p "
+                       "LEFT JOIN organizations o ON o.id=p.organization_id "
                        "WHERE p.number=? AND p.user_id=?", (number, user_id)).fetchone()
     if row is None:
         raise NotFoundError("پیش‌فاکتور یافت نشد", code="proforma_not_found")
-    return {"number": row["number"], "organization": row["legal_name"], "created_at": row["created_at"],
-            "valid_until": row["valid_until"], "expired": row["valid_until"] <= _iso(_now()),
+    # Buyer identity for printed documents (contract / Setad inquiry): the proforma owner's own organization only.
+    org = None if row["organization_id"] is None else {
+        "legal_name": row["legal_name"], "national_id": row["org_national_id"],
+        "economic_code": row["org_economic_code"], "billing_address": row["org_billing_address"]}
+    return {"number": row["number"], "organization": row["legal_name"], "organization_details": org,
+            "created_at": row["created_at"], "valid_until": row["valid_until"], "expired": row["valid_until"] <= _iso(_now()),
             "used": row["used_order_id"] is not None, **json.loads(row["snapshot_json"])}
 
 

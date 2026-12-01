@@ -78,7 +78,7 @@ export default function SellPage() {
         </ul>
         <div className="flex flex-wrap gap-3">
           <Link href="/login?next=/sell" className="rounded-full bg-ink px-6 py-3 font-bold text-white">ورود و ساخت غرفه</Link>
-          <Link href="/terms" className="rounded-xl border border-neutral-300 px-6 py-3 font-bold text-neutral-800">قوانین غرفه‌داری</Link>
+          <Link href="/help/terms" className="rounded-xl border border-neutral-300 px-6 py-3 font-bold text-neutral-800">قوانین غرفه‌داری</Link>
         </div>
       </div>
     );
@@ -169,7 +169,7 @@ export default function SellPage() {
       </label>
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={form.accept_terms} onChange={(e) => setForm({ ...form, accept_terms: e.target.checked })} />
-        <span><Link href="/terms" className="underline">قوانین غرفه‌داری</Link>، کارمزد و دورهٔ امانت را می‌پذیرم.</span>
+        <span><Link href="/help/terms" className="underline">قوانین غرفه‌داری</Link>، کارمزد و دورهٔ امانت را می‌پذیرم.</span>
       </label>
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
       {!form.accept_terms && <p className="text-xs text-neutral-500">برای ثبت، پذیرفتن قوانین لازم است.</p>}

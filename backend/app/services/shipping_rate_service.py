@@ -38,6 +38,9 @@ def _ceil_div(a: int, b: int) -> int:
     return -(-a // b)
 
 
+MAX_PARCELS = 1000
+
+
 def resolve_parcels(conn: sqlite3.Connection, parcels: list) -> list[dict]:
     """Each parcel: explicit dims/weight, or {product_id[, seller_offer_id], quantity} from specs."""
     if not isinstance(parcels, list) or not parcels:
@@ -49,6 +52,8 @@ def resolve_parcels(conn: sqlite3.Connection, parcels: list) -> list[dict]:
         qty = p.get("quantity", 1)
         if isinstance(qty, bool) or not isinstance(qty, int) or qty < 1:
             raise ValidationError("تعداد بسته نامعتبر است", code="invalid_quantity")
+        if len(out) + qty > MAX_PARCELS:  # the quote endpoint is public: bound the work per request
+            raise ValidationError(f"حداکثر {MAX_PARCELS} بسته در هر استعلام", code="too_many_parcels")
         if p.get("product_id") is not None:
             spec = pss.get_spec(conn, product_id=int(p["product_id"]),
                                 seller_offer_id=p.get("seller_offer_id"))
@@ -230,8 +235,9 @@ def quote_shipping(conn: sqlite3.Connection, origin: dict, destination: dict, pa
 
 def public_option(o: dict) -> dict:
     """Buyer-facing view: never exposes internal carrier cost or tariff breakdown."""
+    # "source" (live carrier API vs local tariff table) lets the UI label tariff prices as an estimate.
     keys = ("quote_id", "provider_code", "service_level", "service_name_fa", "price_minor",
-            "eta_days_min", "eta_days_max", "billable_weight_g", "cod")
+            "eta_days_min", "eta_days_max", "billable_weight_g", "cod", "source")
     return {k: o[k] for k in keys if k in o}
 
 

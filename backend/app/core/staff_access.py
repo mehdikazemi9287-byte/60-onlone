@@ -45,6 +45,8 @@ _RULES: tuple[tuple[str, frozenset[str] | None, frozenset[str]], ...] = (
     ("/api/v1/admin/dashboard", READ, ALL_STAFF),
     ("/api/v1/admin/reports", READ, frozenset({F, M})),
     # Finance
+    # Read-only general ledger / treasury (Stitch 68): finance only, never marketing.
+    ("/api/v1/admin/ledger", READ, frozenset({F})),
     ("/api/v1/admin/suppliers/<int:supplier_id>/payables", None, frozenset({F})),
     ("/api/v1/admin/settlement-batches", None, frozenset({F})),
     ("/api/v1/admin/affiliate-payouts", None, frozenset({F})),
@@ -82,6 +84,7 @@ _RULES: tuple[tuple[str, frozenset[str] | None, frozenset[str]], ...] = (
     ("/api/v1/admin/routing", None, frozenset({L})),
     ("/api/v1/admin/routing-exceptions", None, frozenset({L})),
     ("/api/v1/admin/carriers", None, frozenset({L})),
+    ("/api/v1/admin/logistics", None, frozenset({L})),
     ("/api/v1/admin/locations", None, frozenset({L})),
     ("/api/v1/admin/suppliers/<int:supplier_id>/locations", None, frozenset({L, C})),
     # Support
@@ -94,6 +97,7 @@ _RULES: tuple[tuple[str, frozenset[str] | None, frozenset[str]], ...] = (
     ("/api/v1/admin/procurement/cases", READ, frozenset({S})),
     ("/api/v1/exceptions", None, frozenset({S, L})),
     ("/api/v1/admin/b2b/applications", None, frozenset({S})),
+    ("/api/v1/admin/support", None, frozenset({S})),  # support tickets queue (0088)
     # Catalog and suppliers. Linking a login to a supplier is access control: super-admin only.
     ("/api/v1/admin/suppliers/<int:supplier_id>/user", None, frozenset()),
     ("/api/v1/admin/suppliers", READ, frozenset({C, S, F, L})),

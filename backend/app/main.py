@@ -16,6 +16,8 @@ from app.api.v1 import health as health_api
 from app.api.v1 import logistics as logistics_api
 from app.api.v1 import orders as orders_api
 from app.api.v1 import addresses as addresses_api
+from app.api.v1 import reviews as reviews_api
+from app.api.v1 import support_tickets as support_tickets_api
 from app.api.v1 import organizations as organizations_api
 from app.api.v1 import settlement as settlement_api
 from app.api.v1 import suppliers as suppliers_api
@@ -26,6 +28,7 @@ from app.api.v1 import admin_product_content as admin_product_content_api
 from app.api.v1 import admin_product_identity as admin_product_identity_api
 from app.api.v1 import admin_taxonomy as admin_taxonomy_api
 from app.api.v1 import admin_console as admin_console_api
+from app.api.v1 import admin_ledger as admin_ledger_api
 from app.api.v1 import admin_media as admin_media_api
 from app.api.v1 import admin_content as admin_content_api
 from app.api.v1 import admin_dashboard as admin_dashboard_api
@@ -76,8 +79,10 @@ from app.api.v1 import price_feeds as price_feeds_api
 from app.api.v1 import vambi as vambi_api
 from app.api.v1 import vambi_feed as vambi_feed_api
 from app.api.v1 import federated_issuer as federated_issuer_api
+from app.api.v1 import orgcat as orgcat_api
 from app.api.v1 import b2b as b2b_api
 from app.api.v1 import admin_partner_api, finance_exports as finance_exports_api, logistics_v2 as logistics_v2_api
+from app.api.v1 import logistics_docs as logistics_docs_api
 from app.core.config import Settings, load_settings
 from app.core.db import Database, DatabaseBackend, make_backend
 from app.core.errors import ApiError
@@ -173,6 +178,8 @@ def create_app(
         cart_api.bp,
         orders_api.bp,
         addresses_api.bp,
+        reviews_api.bp,
+        support_tickets_api.bp,
         credit_api.bp,
         organizations_api.bp,
         suppliers_api.bp,
@@ -189,6 +196,7 @@ def create_app(
         admin_content_api.bp,
         admin_media_api.bp,
         admin_console_api.bp,
+        admin_ledger_api.bp,
         admin_taxonomy_api.bp,
         admin_product_content_api.bp,
         admin_product_identity_api.bp,
@@ -230,6 +238,7 @@ def create_app(
         admin_partner_api.bp,
         finance_exports_api.bp,
         logistics_v2_api.bp,
+        logistics_docs_api.bp,
         consumer_rights_api.bp,
         in_person_api.bp,
         seller_direct_api.bp,
@@ -241,6 +250,7 @@ def create_app(
         vambi_feed_api.sso_bp,
         b2b_api.bp,
         federated_issuer_api.bp,
+        orgcat_api.bp,
     ):
         app.register_blueprint(blueprint)
 

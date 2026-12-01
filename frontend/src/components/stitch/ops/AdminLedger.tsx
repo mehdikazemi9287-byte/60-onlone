@@ -2,14 +2,17 @@
 // /admin/reports — Stitch 68 «پیشخوان خزانه‌داری و دفتر کل», bound ONLY to the real report the backend has:
 //   GET /api/v1/admin/reports/overview → personal_orders_by_status, organization_requests_by_status,
 //   document_totals_by_currency (total_minor is an integer STRING; money_definition = stored order document
-//   totals, NOT collected revenue). Ledger journal, bank reconciliation, VAT and installment blocks of the
-//   design have no API → shown as «به‌زودی» with no numbers.
+//   totals, NOT collected revenue). Wave 3: the double-entry ledger part (trial balance, journal, chart of
+//   accounts, VAT 2010 / refundable 2060, supplier payables) lives in LedgerBooks → /api/v1/admin/ledger/*
+//   (read-only, super-admin + «مالی»). Bank reconciliation, Vandapay installments and Moadian aggregates
+//   have no data source → «به‌زودی» with no numbers.
 import { useCallback, useEffect, useState } from "react";
-import { BarChart3, BookOpen, Building2, Landmark, Receipt, RefreshCw, Scale, ShoppingBag, Wallet } from "lucide-react";
+import { BarChart3, Building2, FilePenLine, Landmark, Receipt, RefreshCw, Scale, ShoppingBag, Wallet } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { apiRequest } from "@/lib/api";
 import { toPersianNum } from "@/lib/utils";
 import { statusInfo } from "@/components/stitch/account/orderStatus";
+import LedgerBooks from "./LedgerBooks";
 import { Alert, Chip, EmptyState, Kpi, OpsButton, OpsHero, OpsSection, Soon, T, groupMinor } from "./OpsUi";
 
 type Count = { status: string; count: number };
@@ -61,7 +64,7 @@ export default function AdminLedger() {
   return (
     <div className="flex flex-col gap-5" dir="rtl">
       <OpsHero icon={Landmark} eyebrow="گزارش‌های مدیریتی" title="پیشخوان خزانه‌داری و گزارش‌های مالی"
-        desc={<>جمع‌بندی اسناد سفارش و درخواست‌های سازمانی از Backend جاری. ارقام مبلغ، <b>جمع مبلغ ثبت‌شدهٔ اسناد</b> است؛ درآمد وصول‌شده یا ماندهٔ تسویه نیست و ارزها با هم جمع نمی‌شوند.</>}
+        desc={<>نمای کلی سفارش‌ها و درخواست‌های سازمانی، و دفتر کل دوطرفهٔ پلتفرم (تراز آزمایشی، دفتر روزنامه، مالیات پرداختنی و بدهی‌ها). در نمای کلی، مبلغ <b>جمع مبلغ ثبت‌شدهٔ اسناد سفارش</b> است، نه درآمد وصول‌شده؛ ارقام دفتر کل از آرتیکل‌های قطعی محاسبه می‌شوند.</>}
         actions={<OpsButton primary disabled={busy || !token} onClick={load}><RefreshCw size={16} aria-hidden="true" />به‌روزرسانی</OpsButton>}>
         {asOf && <p className="mt-3 border-t border-line pt-3 text-xs text-neutral-500">آخرین دریافت: {asOf}</p>}
       </OpsHero>
@@ -94,11 +97,12 @@ export default function AdminLedger() {
             </tr>)}</tbody></table></div> : <EmptyState>داده‌ای در این محدوده ثبت نشده است.</EmptyState>}
         </OpsSection>
       </>}
+      <LedgerBooks />
       <div className="grid gap-3 md:grid-cols-2">
-        <Soon icon={BookOpen} title="دفتر کل دوطرفه و اسناد حسابداری" text="سرور هنوز API دفتر کل (سند، حساب بدهکار/بستانکار، تراز) ارائه نمی‌کند؛ هیچ سند نمونه‌ای نمایش داده نمی‌شود. اتصال سپیدار نیز فعال نیست." />
-        <Soon icon={RefreshCw} title="موتور تطبیق خودکار بانکی (شاپرک/پایا)" text="اتصال بانکی وجود ندارد؛ پرداخت تسویه‌ها بیرون از سامانه انجام و در «مالی و تسویه» با شمارهٔ پیگیری ثبت می‌شود." />
-        <Soon icon={Receipt} title="مالیات بر ارزش افزوده و کارپوشهٔ مودیان" text="گزارش تجمیعی مالیات در این صفحه هنوز API ندارد. صورتحساب‌ها از بخش «صورتحساب مودیان» قابل پیگیری است." />
+        <Soon icon={RefreshCw} title="موتور تطبیق خودکار بانکی (شاپرک/پایا)" text="اتصال بانکی و صورت‌حساب بانک به سامانه وصل نیست؛ پرداخت تسویه‌ها بیرون از سامانه انجام و در «مالی و تسویه» با شمارهٔ پیگیری ثبت می‌شود." />
+        <Soon icon={Receipt} title="تجمیع فصلی مالیات و ارسال کارپوشهٔ مودیان" text="ماندهٔ حساب مالیات پرداختنی (۲۰۱۰) بالا نمایش داده شده است؛ گزارش فصلی اظهارنامه و ارسال تجمیعی به سامانهٔ مودیان هنوز API ندارد. صورتحساب‌ها از بخش «صورتحساب مودیان» قابل پیگیری است." />
         <Soon icon={Wallet} title="اقساط وندایپی و مطالبات معوق" text="داده‌ای از سرویس اقساط به این پیشخوان متصل نشده است." />
+        <Soon icon={FilePenLine} title="صدور سند دستی اصلاحی" text="دفتر کل فقط‌افزودنی است و این صفحه عمداً فقط‌خواندنی است؛ ثبت سند اصلاحی نیازمند روال تأیید دونفره است که هنوز طراحی و پیاده نشده است." />
       </div>
     </div>
   );

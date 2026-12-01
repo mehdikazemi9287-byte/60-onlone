@@ -5,6 +5,7 @@
 //   POST /me/recurring {organization_id}, /me/recurring/{id}/{pause|resume|cancel}, /quote, /runs
 // Lists belong to the member who created them (server rule); this page does not show other members' lists.
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { CalendarClock, CheckCircle2, Download, FileSignature, FileText, Repeat, Stamp, Trash2 } from "lucide-react";
 import { PrintHead, PrintSheet, SignBoxes } from "@/components/print/PrintSheet";
 import { jalaliToIso } from "@/lib/jalali";
@@ -198,6 +199,7 @@ function Body() {
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" className={btnGhost} aria-expanded={quote?.id === l.id} onClick={() => showQuote(l.id)}>پیش‌فاکتور</button>
                 <button type="button" className={`${btnGhost} inline-flex items-center gap-1.5`} onClick={() => printDraft(l)}><FileText className="h-4 w-4" />پیش‌نویس PDF</button>
+                <Link className={`${btnGhost} inline-flex items-center gap-1.5`} href={`/organization/supply-contracts/${l.id}/print`}><FileSignature className="h-4 w-4" />قرارداد A4</Link>
                 {l.status === "active" && <button type="button" className={btnGhost} disabled={busyId === l.id} onClick={() => act(l, "pause")}>توقف</button>}
                 {l.status === "paused" && <button type="button" className={btnGhost} disabled={busyId === l.id} onClick={() => act(l, "resume")}>ادامه</button>}
                 <button type="button" className={`${btnGhost} text-red-700`} disabled={busyId === l.id} onClick={() => act(l, "cancel")}>لغو</button>

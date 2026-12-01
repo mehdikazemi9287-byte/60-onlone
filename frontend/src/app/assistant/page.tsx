@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { AssistantClient } from "./AssistantClient";
 
 export const metadata: Metadata = {
-  title: "دستیار خرید هوشمند | شصت‌آنلاین",
+  title: "دستیار خرید هوشمند",
   description:
-    "دستیار حرفه‌ای خرید شصت‌آنلاین: نوع پک، تعداد نفرات و بودجه را به فارسی بگویید تا از کاتالوگ واقعی، پیش‌نویس پک ساخته و برای ویرایش به پک‌ساز منتقل شود. بدون قیمت یا کالای ساختگی.",
+    "دستیار خرید شصت‌آنلاین: نوع پک، تعداد نفرات و بودجه را به فارسی بگویید تا از کاتالوگ واقعی پیش‌نویس پک ساخته شود.",
   alternates: { canonical: "https://60online.ir/assistant" },
 };
 

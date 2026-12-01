@@ -2,7 +2,14 @@
 const nextConfig = { distDir: process.env.REVIEW_DIST_DIR || ".next", experimental: {cpus: 1},
   webpack(config) { config.cache = false; return config; },
   async redirects() {
-    return [{ source: "/favicon.ico", destination: "/icon.svg", permanent: true }];
+    return [
+      { source: "/favicon.ico", destination: "/icon.svg", permanent: true },
+      // SEO: one URL per text. /terms and /privacy show the same CMS pages as /help/terms and /help/privacy
+      // (lib/legal-pages.ts canonical); /packs was a temporary redirect to the single pack builder.
+      { source: "/terms", destination: "/help/terms", statusCode: 301 },
+      { source: "/privacy", destination: "/help/privacy", statusCode: 301 },
+      { source: "/packs", destination: "/pack-builder", statusCode: 301 },
+    ];
   },
   images: {
     remotePatterns: [

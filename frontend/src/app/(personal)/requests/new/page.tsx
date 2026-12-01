@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Requests from "@/components/Requests";
 export const metadata = {
-  title: "ثبت درخواست | شصت‌آنلاین",
+  title: "ثبت درخواست",
   robots: { index: false, follow: false },
 };
 export default function Page() {

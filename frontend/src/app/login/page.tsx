@@ -52,9 +52,9 @@ function LoginPageInner() {
         <>
           <p>
             ورود شما به‌معنای پذیرش{" "}
-            <Link href="/terms" className="font-bold text-mm-blue underline underline-offset-2">شرایط و قوانین</Link>
+            <Link href="/help/terms" className="font-bold text-mm-blue underline underline-offset-2">شرایط و قوانین</Link>
             {" "}و{" "}
-            <Link href="/privacy" className="font-bold text-mm-blue underline underline-offset-2">حریم خصوصی</Link>
+            <Link href="/help/privacy" className="font-bold text-mm-blue underline underline-offset-2">حریم خصوصی</Link>
             {" "}است.
           </p>
           <p>
@@ -239,8 +239,8 @@ function OtpForm({ onDone }: { onDone: () => void }) {
               <label className="mt-2 flex items-start gap-2.5 text-xs leading-6 text-mm-muted">
                 <input type="checkbox" required className="mt-1 h-4 w-4 accent-mm-blue" checked={terms} onChange={(e) => setTerms(e.target.checked)} />
                 <span>
-                  <a href="/terms" target="_blank" className="font-bold text-mm-blue underline">شرایط استفاده</a> و{" "}
-                  <a href="/privacy" target="_blank" className="font-bold text-mm-blue underline">حریم خصوصی</a> را می‌پذیرم.
+                  <a href="/help/terms" target="_blank" className="font-bold text-mm-blue underline">شرایط استفاده</a> و{" "}
+                  <a href="/help/privacy" target="_blank" className="font-bold text-mm-blue underline">حریم خصوصی</a> را می‌پذیرم.
                 </span>
               </label>
             </div>

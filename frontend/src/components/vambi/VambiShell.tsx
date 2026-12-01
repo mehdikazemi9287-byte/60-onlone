@@ -1,15 +1,17 @@
-import { Nunito } from "next/font/google";
 
 // Vambi's own chrome: no 60Online header/footer — an independent identity inside the same ecosystem.
 // Logo vectors: Figma file "Vambi — Logo" (component Vambi/Mark), exported to /public/vambi/mark.svg.
-const nunito = Nunito({ subsets: ["latin"], weight: ["900"], display: "swap" });
+// Wordmark font: system rounded-sans stack instead of next/font/google (Nunito), so `next build` works offline
+// (Google Fonts is unreachable from Iran/CI). No Nunito file ships in node_modules, so nothing is bundled;
+// a locally installed Nunito is still used first when present.
+const wordmark = { fontFamily: '"Nunito", ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif' } as const;
 
 export function VambiMark({ size = 44 }: { size?: number }) {
   return (
     <span className="inline-flex items-center gap-2" aria-label="وامبی">
       <img src="/vambi/mark.svg" alt="" width={Math.round(size * 1.43)} height={size} style={{ height: size, width: "auto" }} />
       <span className="flex flex-col leading-none">
-        <span className={`${nunito.className} text-[22px] font-black tracking-tight text-[#102B7A]`} dir="ltr">
+        <span style={wordmark} className="text-[22px] font-black tracking-tight text-[#102B7A]" dir="ltr">
           VAMB<span className="relative">ı<span className="absolute -top-[3px] left-1/2 h-[7px] w-[7px] -translate-x-1/2 rounded-full bg-[#FF8A00]" /></span>
         </span>
         <span className="text-xs font-bold text-[#102B7A]">وامبی</span>
@@ -22,7 +24,7 @@ export function VambiHeroLogo() {
   return (
     <div className="flex flex-col items-center">
       <img src="/vambi/mark.svg" alt="" width={300} height={209} className="h-auto w-[230px] md:w-[300px]" />
-      <span className={`${nunito.className} mt-1 text-6xl font-black tracking-tight text-[#102B7A] md:text-7xl`} dir="ltr">
+      <span style={wordmark} className="mt-1 text-6xl font-black tracking-tight text-[#102B7A] md:text-7xl" dir="ltr">
         VAMB<span className="relative">ı<span className="absolute -top-[8px] left-1/2 h-[18px] w-[18px] -translate-x-1/2 rounded-full bg-gradient-to-b from-[#FFC233] to-[#FF7A00] md:h-[22px] md:w-[22px]" /></span>
       </span>
       <span className="mt-1 flex items-center gap-4 text-2xl font-bold text-[#102B7A]">
