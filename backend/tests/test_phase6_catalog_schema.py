@@ -262,7 +262,7 @@ class FacetTest(Phase6Base):
         self.assertIsNone(d["unit_price"])  # no verified price yet
         self.assertEqual(d["seo"]["breadcrumb_list"]["@type"], "BreadcrumbList")
         self.assertIn({"@type": "PropertyValue", "name": "نوع روغن", "value": "آفتابگردان"}, d["seo"]["product_jsonld"]["additionalProperty"])
-        self.assertIn("شصت آنلاین", d["seo"]["meta_title"])
+        self.assertIn("شصت‌آنلاین", d["seo"]["meta_title"])
         with self.db.read_transaction() as conn:
             up = cq.unit_price(conn, m["master_id"], 1_200_000)
         self.assertEqual((up["basis"], up["price_minor"]), ("l", 800_000))

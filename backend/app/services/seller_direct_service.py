@@ -61,7 +61,7 @@ def claim(conn, *, code: str, user_id: int, now: _dt.datetime | None = None) -> 
     # A buyer the platform already brought to this seller is not the seller's to claim.
     if conn.execute("SELECT 1 FROM fulfillment_orders fo JOIN orders o ON o.id=fo.order_id "
                     "WHERE fo.supplier_id=? AND o.user_id=? LIMIT 1", (sid, user_id)).fetchone():
-        raise ConflictError("شما قبلاً از طریق شصت آنلاین از این فروشنده خرید کرده‌اید؛ این دعوت برای مشتریان تازه است",
+        raise ConflictError("شما قبلاً از طریق شصت‌آنلاین از این فروشنده خرید کرده‌اید؛ این دعوت برای مشتریان تازه است",
                             code="existing_platform_customer")
     cur = conn.execute("UPDATE seller_direct_invites SET claimed_by=?, claimed_at=? WHERE id=? AND claimed_at IS NULL",
                        (user_id, _iso(now), int(inv["id"])))

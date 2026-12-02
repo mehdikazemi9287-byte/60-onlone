@@ -1,4 +1,4 @@
-"""وامبی (Vambi): جستجو و مقایسهٔ قیمت درون اکوسیستم شصت آنلاین.
+"""وامبی (Vambi): جستجو و مقایسهٔ قیمت درون اکوسیستم شصت‌آنلاین.
 
   GET /api/v1/vambi/search?q=&category=&page=&sort=relevance|price_asc|sellers
 Each result is one exact product (SKU) with every in-ecosystem seller's offer side by side: VAT-inclusive price,

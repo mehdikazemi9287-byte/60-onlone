@@ -16,7 +16,7 @@ POLICY_FIELDS = ("required_attribute_codes", "min_images", "title_template", "ma
 DEFAULT_POLICY = {"min_images": 1, "max_title_length": 150, "banned_words": "", "required_attribute_codes": "", "withdrawal_exempt_default": "none",
                   "requires_cold_chain": 0, "is_perishable": 0, "is_fragile": 0, "is_hazardous": 0, "tax_category": "STANDARD",
                   "return_window_days": 7, "commission_hint_bps": None, "title_template": "{product_type} {brand} {model}",
-                  "meta_title_template": "خرید {name} | شصت آنلاین", "meta_description_template": "خرید آنلاین {name} از دسته {category} در شصت آنلاین."}
+                  "meta_title_template": "خرید {name} | شصت‌آنلاین", "meta_description_template": "خرید آنلاین {name} از دسته {category} در شصت‌آنلاین."}
 # Score weights (sum 100), Digikala/Amazon style: required specs dominate, then images, title, recommended specs, text.
 W_REQUIRED, W_IMAGES, W_TITLE, W_RECOMMENDED, W_BRAND, W_DESC = 45, 20, 15, 10, 5, 5
 
@@ -211,7 +211,9 @@ def unit_price(conn, master_product_id: int, price_minor: int | None) -> dict | 
 
 
 def _fill(template: str, ctx: dict) -> str:
-    return re.sub(r"\s+", " ", re.sub(r"\{(\w+)\}", lambda m: str(ctx.get(m.group(1), "")), template or "")).strip()
+    out = re.sub(r"\s+", " ", re.sub(r"\{(\w+)\}", lambda m: str(ctx.get(m.group(1), "")), template or "")).strip()
+    # Seeded templates (migration 0065) spell the brand with a plain space; the brand is «شصت‌آنلاین» (ZWNJ).
+    return out.replace("شصت آنلاین", "شصت‌آنلاین")
 
 
 def seo(conn, *, category_id: int | None, path: list[dict], name: str, brand: str | None, slug: str, specs: list[dict],
@@ -240,7 +242,7 @@ def category_seo(conn, category_id: int) -> dict:
     chain = cs.ancestors(conn, category_id)
     policy = effective_policy(conn, category_id)
     name = chain[-1]["name_fa"]
-    return {"meta_title": _fill("خرید {category} | قیمت و مشخصات در شصت آنلاین", {"category": name})[:70],
+    return {"meta_title": _fill("خرید {category} | قیمت و مشخصات در شصت‌آنلاین", {"category": name})[:70],
             "meta_description": _fill(policy["meta_description_template"], {"name": name, "category": name})[:160],
             "canonical_path": f"/category/{chain[-1]['slug']}",
             "breadcrumbs": [{"slug": c["slug"], "name_fa": c["name_fa"], "level": c["level"]} for c in chain]}
