@@ -65,7 +65,7 @@ export function CatalogFlipbook({ slug, title, onClose }: { slug: string; title:
         className="flex max-h-full w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl outline-none" onClick={(e) => e.stopPropagation()}>
         {/* top bar */}
         <header className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3 md:px-6">
-          <img src="/brand/60online-app-icon.png" alt="شصت آنلاین" width={32} height={32} className="h-8 w-8 rounded-lg" />
+          <img src="/brand/60online-app-icon.png" alt="شصت‌آنلاین" width={32} height={32} className="h-8 w-8 rounded-lg" />
           <div className="min-w-0 flex-1">
             <h2 id="flipbook-title" className="truncate text-sm font-black text-neutral-900 md:text-base">{catalog?.title_fa ?? title}</h2>
             {catalog && <p className="text-[11px] text-neutral-500">{catalog.season_fa}{catalog.year_label ? ` — ${catalog.year_label}` : ""}</p>}

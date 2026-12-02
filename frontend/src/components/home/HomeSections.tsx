@@ -379,12 +379,14 @@ export default function FigmaHome({ previewContent, initial = EMPTY }: { preview
     if (!cats || !pool) return null;
     const taken = new Set<string>();
     return cats.slice().sort((a, b) => b.product_count - a.product_count).map((cat) => {
-      const own = pool.filter((x) => x.category?.slug === cat.slug);
+      // catProducts were fetched with ?category=<slug>, so they belong to it even when their own category is a deeper leaf
+      const own = [...pool.filter((x) => x.category?.slug === cat.slug), ...((catProducts ?? {})[cat.slug] ?? []).filter(ok)].filter((x) => x.image_url);
       const p = own.find((x) => !taken.has(x.image_url!)) ?? own[0];
-      if (p?.image_url) taken.add(p.image_url);
-      return { cat, img: p?.image_url };
+      const img = p?.image_url ?? cat.image_url ?? undefined;  // taxonomy image: categories whose products are not in the first page
+      if (img) taken.add(img);
+      return { cat, img };
     });
-  }, [cats, pool]);
+  }, [cats, pool, catProducts, ok]);
 
   const configured = previewContent ?? data.content;
   // The content panel can still hide a section it knows about; new sections are always shown.

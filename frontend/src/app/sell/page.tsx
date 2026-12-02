@@ -7,6 +7,7 @@ import { shops, HEALTH_LABEL, latinDigits, type Shop, type ShopApplication, type
 import { ApiError } from "@/lib/api";
 import { formatPrice } from "@/lib/utils";
 import { SellerTools } from "@/components/seller/SellerTools";
+import { ArrowLeft, BadgeCheck, CheckCircle2, Percent, Store, Wallet } from "lucide-react";
 
 const EMPTY: ShopApplication = {
   seller_kind: "shop", legal_name: "", shop_title: "", shop_slug: "", national_id: "",
@@ -57,28 +58,44 @@ export default function SellPage() {
     // A first-time seller sees what they get and what to prepare before being asked to sign in.
     // Figures come from the same sources as the sign-up form below (terms endpoint and FIELDS).
     return (
-      <div className="internal-page container-page max-w-3xl py-10 md:py-14">
-        <h1 className="mb-2 text-2xl font-black text-neutral-900 md:text-3xl">غرفه‌ات را در شصت آنلاین بساز</h1>
-        <p className="mb-6 text-neutral-600">به اعضای سازمان‌های طرف قرارداد، مشتری‌های عادی و خریدارهای عمده بفروش.</p>
-        <ul className="mb-8 grid gap-3 sm:grid-cols-3">
-          <li className="rounded-2xl border border-neutral-200 bg-[#FFFFFF] p-4"><b className="block text-neutral-900">ساخت غرفه رایگان</b><span className="text-sm text-neutral-600">هزینهٔ ثبت ندارد</span></li>
-          <li className="rounded-2xl border border-neutral-200 bg-[#FFFFFF] p-4"><b className="block text-neutral-900">کارمزد فقط از فروش</b><span className="text-sm text-neutral-600">غرفه‌دار ۹٪، فروش سازمانی ۵٪</span></li>
-          <li className="rounded-2xl border border-neutral-200 bg-[#FFFFFF] p-4"><b className="block text-neutral-900">تسویه</b><span className="text-sm text-neutral-600">{holdDays.toLocaleString("fa-IR")} روز بعد از تحویل سفارش</span></li>
+      <div className="internal-page container-page max-w-5xl py-6 md:py-10">
+        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-l from-mm-blue via-mm-navy to-mm-deep p-6 text-white md:p-10">
+          <span aria-hidden className="absolute -left-10 -top-10 h-40 w-40 rounded-full bg-honey/20 blur-2xl" />
+          <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-honey ring-1 ring-white/15"><Store className="h-3.5 w-3.5" aria-hidden />فروشندگان و برندها</span>
+          <h1 className="mb-3 text-2xl font-black leading-tight md:text-4xl">غرفه‌ات را در شصت‌آنلاین بساز</h1>
+          <p className="mb-6 max-w-2xl text-sm leading-7 text-white/80 md:text-base">به اعضای سازمان‌های طرف قرارداد، مشتری‌های عادی و خریدارهای عمده بفروش.</p>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/login?next=/sell" className="inline-flex items-center gap-2 rounded-xl bg-honey px-6 py-3 font-black text-mm-navy transition hover:bg-honey-hover">ورود و ساخت غرفه<ArrowLeft className="h-4 w-4" aria-hidden /></Link>
+            <Link href="/help/terms" className="rounded-xl px-6 py-3 font-bold text-white ring-1 ring-white/30 transition hover:bg-white/10">قوانین غرفه‌داری</Link>
+          </div>
+        </section>
+        <ul className="-mt-px grid gap-3 py-5 sm:grid-cols-3">
+          {[
+            { icon: BadgeCheck, t: "ساخت غرفه رایگان", d: "هزینهٔ ثبت ندارد" },
+            { icon: Percent, t: "کارمزد فقط از فروش", d: "غرفه‌دار ۹٪، فروش سازمانی ۵٪" },
+            { icon: Wallet, t: "تسویه", d: `${holdDays.toLocaleString("fa-IR")} روز بعد از تحویل سفارش` },
+          ].map(({ icon: Icon, t, d }) => (
+            <li key={t} className="flex items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-[#E9EDF2]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-honey-tint text-mm-navy"><Icon className="h-5 w-5" aria-hidden /></span>
+              <span><b className="block text-mm-text">{t}</b><span className="text-sm text-mm-muted">{d}</span></span>
+            </li>))}
         </ul>
-        <h2 className="mb-3 text-lg font-black text-neutral-900">مراحل</h2>
-        <ol className="mb-8 list-decimal space-y-2 pr-5 text-neutral-700">
-          <li>ورود یا ثبت‌نام با شمارهٔ همراه</li>
-          <li>فرم غرفه: نوع فروشنده (غرفه‌دار، برند رسمی یا شریک)، مشخصات و آدرس غرفه</li>
-          <li>بررسی درخواست توسط شصت آنلاین</li>
-          <li>بعد از تأیید: ثبت کالا، قیمت و موجودی از پنل فروشنده</li>
-        </ol>
-        <h2 className="mb-3 text-lg font-black text-neutral-900">آنچه لازم است آماده کنی</h2>
-        <ul className="mb-8 list-disc space-y-1 pr-5 text-neutral-700">
-          {FIELDS.map((f) => <li key={f.key}>{f.label}{f.optional ? " (اختیاری)" : ""}</li>)}
-        </ul>
-        <div className="flex flex-wrap gap-3">
-          <Link href="/login?next=/sell" className="rounded-full bg-ink px-6 py-3 font-bold text-white">ورود و ساخت غرفه</Link>
-          <Link href="/help/terms" className="rounded-xl border border-neutral-300 px-6 py-3 font-bold text-neutral-800">قوانین غرفه‌داری</Link>
+        <div className="grid gap-4 md:grid-cols-2">
+          <section className="rounded-2xl bg-white p-5 ring-1 ring-[#E9EDF2]" aria-labelledby="sell-steps">
+            <h2 id="sell-steps" className="mb-4 text-lg font-black text-mm-text">مراحل</h2>
+            <ol className="space-y-3">
+              {["ورود یا ثبت‌نام با شمارهٔ همراه", "فرم غرفه: نوع فروشنده (غرفه‌دار، برند رسمی یا شریک)، مشخصات و آدرس غرفه",
+                "بررسی درخواست توسط شصت‌آنلاین", "بعد از تأیید: ثبت کالا، قیمت و موجودی از پنل فروشنده"].map((s, i) => (
+                <li key={s} className="flex items-start gap-3 text-sm leading-6 text-mm-text">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mm-navy text-xs font-black text-white">{(i + 1).toLocaleString("fa-IR")}</span>{s}</li>))}
+            </ol>
+          </section>
+          <section className="rounded-2xl bg-white p-5 ring-1 ring-[#E9EDF2]" aria-labelledby="sell-prep">
+            <h2 id="sell-prep" className="mb-4 text-lg font-black text-mm-text">آنچه لازم است آماده کنی</h2>
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {FIELDS.map((f) => <li key={f.key} className="flex items-start gap-2 text-sm leading-6 text-mm-text"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-mm-blue" aria-hidden />{f.label}{f.optional ? " (اختیاری)" : ""}</li>)}
+            </ul>
+          </section>
         </div>
       </div>
     );
