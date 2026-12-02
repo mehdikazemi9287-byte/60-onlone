@@ -248,9 +248,9 @@ def otp_request():
     body = _json_body()
     settings = get_settings()
     with get_db().write_transaction() as conn:
-        out = otp_service.request_code(conn, phone=body.get("phone"), secret=settings.secret_key, ip_address=client_ip(),
-                                       production=settings.is_production)
-    return jsonify(out)
+        plan = otp_service.reserve_code(conn, phone=body.get("phone"), secret=settings.secret_key, ip_address=client_ip(),
+                                        production=settings.is_production, app_env=settings.app_env)
+    return jsonify(otp_service.deliver_code(plan))  # provider call after commit: never inside the DB write lock
 
 
 @bp.post("/otp/verify")
@@ -274,9 +274,10 @@ def phone_link_request():
     body = _json_body()
     settings = get_settings()
     with get_db().write_transaction() as conn:
-        out = otp_service.request_code(conn, phone=body.get("phone"), secret=settings.secret_key, purpose="link",
-                                       user_id=current_user()["id"], ip_address=client_ip(), production=settings.is_production)
-    return jsonify(out)
+        plan = otp_service.reserve_code(conn, phone=body.get("phone"), secret=settings.secret_key, purpose="link",
+                                        user_id=current_user()["id"], ip_address=client_ip(),
+                                        production=settings.is_production, app_env=settings.app_env)
+    return jsonify(otp_service.deliver_code(plan))
 
 
 @bp.post("/phone/verify")

@@ -75,8 +75,20 @@ def _hash(secret: str, phone: str, code: str) -> str:
     return hmac.new(secret.encode(), f"{phone}|{code}".encode(), hashlib.sha256).hexdigest()
 
 
-def request_code(conn: sqlite3.Connection, *, phone: str, secret: str, purpose: str = "login", user_id: int | None = None,
-                 ip_address: str | None = None, production: bool = False, sender=None, now: _dt.datetime | None = None) -> dict:
+def _console_allowed(app_env: str | None) -> bool:
+    """The in-memory console sender sends nothing: only development/test may use it (never staging/production)."""
+    return (app_env or "").strip().lower() in ("development", "test")
+
+
+def reserve_code(conn: sqlite3.Connection, *, phone: str, secret: str, purpose: str = "login", user_id: int | None = None,
+                 ip_address: str | None = None, production: bool = False, app_env: str | None = None, sender=None,
+                 now: _dt.datetime | None = None) -> dict:
+    """Phase 1, inside the DB transaction: limits, sender check, store the hashed challenge. No network call here.
+
+    Returns a delivery plan for deliver_code(), which must run AFTER the transaction commits, so a slow SMS
+    provider never holds the database write lock. The challenge already counts toward every limit, so a failed
+    or retried delivery cannot be used to pump SMS.
+    """
     phone = normalize_phone(phone)
     t = now or _now()
     hour_ago, minute_ago = _iso(t - _dt.timedelta(hours=1)), _iso(t - _dt.timedelta(seconds=RESEND_SECONDS))
@@ -100,19 +112,31 @@ def request_code(conn: sqlite3.Connection, *, phone: str, secret: str, purpose: 
         sender = sender or sender_from_env()
     except SmsError as exc:
         raise SmsUnavailable(str(exc)) from exc
-    if production and isinstance(sender, ConsoleSms):
+    console_refused = production or (app_env is not None and not _console_allowed(app_env))
+    if console_refused and isinstance(sender, ConsoleSms):
         raise SmsUnavailable("سرویس پیامک روی سرور تنظیم نشده است")
     code = f"{secrets.randbelow(1_000_000):06d}"
     # Earlier unused codes for this phone stop working once a new one is issued.
     conn.execute("UPDATE otp_challenges SET consumed_at=? WHERE phone=? AND consumed_at IS NULL", (_iso(t), phone))
     conn.execute("INSERT INTO otp_challenges (phone, purpose, user_id, code_hash, ip_address, expires_at, created_at) VALUES (?,?,?,?,?,?,?)",
                  (phone, purpose, user_id, _hash(secret, phone, code), ip_address, _iso(t + _dt.timedelta(seconds=CODE_TTL_SECONDS)), _iso(t)))
-    if not silent:
+    return {"phone": phone, "code": code, "silent": silent, "sender": sender}
+
+
+def deliver_code(plan: dict) -> dict:
+    """Phase 2, after commit: the provider call. "sent" is reported only once the provider accepted it."""
+    if not plan["silent"]:
         try:
-            sender.send_code(phone, code)
+            plan["sender"].send_code(plan["phone"], plan["code"])
         except SmsError as exc:
             raise SmsUnavailable(str(exc)) from exc
     return {"sent": True, "expires_in_seconds": CODE_TTL_SECONDS, "resend_in_seconds": RESEND_SECONDS}
+
+
+def request_code(conn: sqlite3.Connection, **kwargs) -> dict:
+    """Reserve and deliver in one call. Only for callers that are not inside a write transaction (and tests);
+    API routes use reserve_code() inside the transaction and deliver_code() after it."""
+    return deliver_code(reserve_code(conn, **kwargs))
 
 
 def claim_attempt(conn, *, phone, purpose: str, user_id: int | None = None, now=None) -> int:
