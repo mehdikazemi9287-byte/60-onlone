@@ -271,7 +271,12 @@ def create_app(
         if limiter is None:
             return
         from app.core.deps import client_ip
+        from app.core.internal_peers import is_exempt_peer
 
+        # The Next.js renderer calls the API for every visitor from one container address; a per-visitor budget
+        # on that address throttled page rendering for everyone (live /sitemap.xml 500). Direct TCP peer only.
+        if is_exempt_peer(request.remote_addr):
+            return
         ip = client_ip() or "unknown"
         key = f"ip:{ip}"
         if not limiter.is_allowed(key):

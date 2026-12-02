@@ -46,6 +46,7 @@ services:
       DOCUMENT_STORAGE_DIR: /data/documents
       PORT: "8000"
       RATE_LIMIT_PER_MINUTE: "120"
+      RATE_LIMIT_EXEMPT_HOSTS: frontend   # Next.js renderer (direct peer only); visitors stay limited
       TRUSTED_PROXY_HOPS: "1"
       CORS_ORIGINS: https://60online.ir,https://www.60online.ir
       GIT_SHA: "$GIT_SHA"
