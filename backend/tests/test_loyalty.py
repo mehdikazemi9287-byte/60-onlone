@@ -71,6 +71,20 @@ class LoyaltyServiceTest(LoyaltyTestBase):
         self.assertFalse(second["created"])
         self.assertEqual(second["balance_coins"], 60)  # not double-debited
 
+    def test_key_reused_by_another_user_is_conflict_without_their_entry(self):
+        other_id, _ = self._customer()
+        loyalty_service.earn(self.db, user_id=self.user_id, amount_coins=100, source="purchase")
+        loyalty_service.earn(self.db, user_id=other_id, amount_coins=100, source="purchase")
+        key = uuid.uuid4().hex
+        loyalty_service.redeem(self.db, user_id=self.user_id, amount_coins=40, idempotency_key=key)
+        with self.assertRaises(Exception) as ctx:
+            loyalty_service.redeem(self.db, user_id=other_id, amount_coins=40, idempotency_key=key)
+        self.assertEqual(getattr(ctx.exception, "status_code", None), 409)
+        with self.assertRaises(Exception) as ctx:  # same user, different amount
+            loyalty_service.redeem(self.db, user_id=self.user_id, amount_coins=10, idempotency_key=key)
+        self.assertEqual(getattr(ctx.exception, "status_code", None), 409)
+        self.assertEqual(loyalty_service.wallet(self.db, user_id=other_id)["balance_coins"], 100)
+
     def test_balance_isolated_per_user(self):
         other_id, _ = self._customer()
         loyalty_service.earn(self.db, user_id=self.user_id, amount_coins=100, source="purchase")
@@ -132,6 +146,14 @@ class LoyaltyApiTest(LoyaltyTestBase):
 
         wallet = self.client.get("/api/v1/me/loyalty", headers=self.headers)
         self.assertEqual(wallet.get_json()["balance_coins"], 250)
+
+    def test_redeem_cannot_tag_another_users_order(self):
+        _, other_headers = self._customer()
+        loyalty_service.earn(self.db, user_id=self.user_id, amount_coins=50, source="purchase")
+        row = self.db.query_one("SELECT id FROM orders LIMIT 1")
+        order_id = row["id"] if row else 999_999
+        r = self.client.post("/api/v1/me/loyalty/redeem", headers=self.headers, json={"amount_coins": 10, "order_id": order_id})
+        self.assertEqual(r.status_code, 404, r.get_json())
 
     def test_redeem_requires_auth(self):
         response = self.client.post("/api/v1/me/loyalty/redeem", json={"amount_coins": 10})

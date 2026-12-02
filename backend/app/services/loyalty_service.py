@@ -113,6 +113,16 @@ def order_coin_totals(conn: sqlite3.Connection, order_id: int) -> dict:
     return {"redeemed": int(row["redeemed"]), "earned": int(row["earned"])}
 
 
+def _replay_or_conflict(existing: sqlite3.Row, *, user_id: int, entry_type: str, amount_coins: int,
+                        order_id: int | None) -> None:
+    """Keys are global: a replay must be the same operation for the same user, or it is a 409 that reveals
+    nothing about the other entry (never another user's ledger row, never a silent no-op)."""
+    if (existing["entry_type"] != entry_type or int(existing["user_id"]) != int(user_id)
+            or abs(int(existing["amount_coins"])) != abs(int(amount_coins))
+            or (existing["order_id"] or None) != (order_id or None)):
+        raise ConflictError("این کلید یکتایی قبلاً برای درخواست دیگری استفاده شده است", code="idempotency_key_reused")
+
+
 def post_adjustment_conn(conn: sqlite3.Connection, *, user_id: int, amount_coins: int, order_id: int | None,
                          idempotency_key: str, actor_user_id: int | None, note: str) -> int:
     """Append one signed 'adjustment' entry inside the CALLER's transaction. Idempotent on the key.
@@ -121,6 +131,12 @@ def post_adjustment_conn(conn: sqlite3.Connection, *, user_id: int, amount_coins
         raise ValidationError("مقدار تعدیل کوین نامعتبر است")
     existing = _find_by_idempotency_key(conn, idempotency_key)
     if existing is not None:
+        # Replay returns the posted amount (a cancellation replay may compute a different cap from today's
+        # balance), but the same key for another user, order or entry type is a conflict, never a silent no-op.
+        if (existing["entry_type"] != ENTRY_ADJUSTMENT or int(existing["user_id"]) != int(user_id)
+                or (existing["order_id"] or None) != (order_id or None)
+                or (int(existing["amount_coins"]) > 0) != (amount_coins > 0)):
+            raise ConflictError("این کلید یکتایی قبلاً برای تعدیل دیگری استفاده شده است", code="idempotency_key_reused")
         return int(existing["amount_coins"])
     if amount_coins < 0 and balance(conn, user_id) + amount_coins < 0:
         raise ConflictError("تعدیل کوین موجودی را منفی می‌کند", code="loyalty_negative_balance")
@@ -175,6 +191,8 @@ def earn(
         if idempotency_key:
             existing = _find_by_idempotency_key(conn, idempotency_key)
             if existing is not None:
+                _replay_or_conflict(existing, user_id=user_id, entry_type=ENTRY_EARN, amount_coins=amount_coins,
+                                    order_id=order_id)
                 return {"entry": _entry_dict(existing), "balance_coins": balance(conn, user_id), "created": False}
         if order_id is not None and _order_cancelled(conn, order_id):
             # Customer cancelled the order before its coins were posted: nothing is earned for it.
@@ -220,6 +238,8 @@ def redeem(
         if idempotency_key:
             existing = _find_by_idempotency_key(conn, idempotency_key)
             if existing is not None:
+                _replay_or_conflict(existing, user_id=user_id, entry_type=ENTRY_REDEEM, amount_coins=amount_coins,
+                                    order_id=order_id)
                 return {"entry": _entry_dict(existing), "balance_coins": balance(conn, user_id), "created": False}
         if order_id is not None and _order_cancelled(conn, order_id):
             # Cancelled before the redemption was posted: the coins were never taken, so nothing to restore later.

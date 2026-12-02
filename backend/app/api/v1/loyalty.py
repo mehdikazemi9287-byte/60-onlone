@@ -10,7 +10,7 @@ from __future__ import annotations
 from flask import Blueprint, jsonify, request
 
 from app.core.deps import current_user, get_db, require_auth
-from app.core.errors import ConflictError, ValidationError
+from app.core.errors import ConflictError, NotFoundError, ValidationError
 from app.services import loyalty_service
 
 bp = Blueprint("loyalty", __name__, url_prefix="/api/v1")
@@ -52,6 +52,14 @@ def my_loyalty_transactions():
 @require_auth()  # any authenticated user — scoped to their own balance below
 def redeem_my_loyalty():
     body = request.get_json(silent=True) or {}
+    order_id = body.get("order_id")
+    if order_id is not None:
+        # Coins may be tagged only to the caller's own order (cancellation restores by order).
+        if isinstance(order_id, bool) or not isinstance(order_id, int):
+            raise ValidationError("order_id نامعتبر است")
+        with get_db().read_transaction() as conn:
+            if conn.execute("SELECT 1 FROM orders WHERE id=? AND user_id=?", (order_id, current_user()["id"])).fetchone() is None:
+                raise NotFoundError("سفارش یافت نشد", code="order_not_found")
     result = loyalty_service.redeem(
         get_db(),
         user_id=current_user()["id"],
