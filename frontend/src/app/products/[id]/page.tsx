@@ -5,6 +5,10 @@ import { metaDescription, serverStorefrontProduct, site } from "@/lib/server-cat
 import { serverProductReviews } from "@/lib/reviews";
 import { ProductReviews } from "@/components/stitch/reviews/ProductReviews";
 export const dynamic = "force-dynamic";
+function ogImage(p: { images?: unknown; image_url?: unknown }): string | null {
+  const first = Array.isArray(p.images) ? p.images.find((x) => typeof x === "string") : typeof p.image_url === "string" ? p.image_url : null;
+  return typeof first === "string" && first ? (first.startsWith("http") ? first : site + first) : null;
+}
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const d = await serverStorefrontProduct((await params).id);
   if (!d) return { title: "کالا یافت نشد", robots: { index: false } };
@@ -14,6 +18,9 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     robots: d.sale_blocker === "category_not_on_sale" ? {index:false,follow:true} : undefined,
     description: metaDescription(d.seo?.meta_description || p.description_fa) || "مشخصات، فروشندگان و استعلام شرایط تأمین " + p.title_fa,
     alternates: { canonical: site + "/products/" + encodeURIComponent(p.slug) },
+    // Social/share preview with the product's real catalogue photo (2026-12-02: og:image was missing).
+    openGraph: { title: p.title_fa, url: site + "/products/" + encodeURIComponent(p.slug), type: "website",
+      ...(ogImage(p) ? { images: [{ url: ogImage(p)! }] } : {}) },
     // Outside the launch sale categories: page stays reachable but is not indexed until it goes on sale.
     ...(d.noindex ? { robots: { index: false, follow: true } } : {}),
   };
