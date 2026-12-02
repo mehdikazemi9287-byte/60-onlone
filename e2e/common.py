@@ -2,10 +2,13 @@
 import json, os, sqlite3, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
 
-BASE = "http://127.0.0.1:3000"
-API = "http://127.0.0.1:8000/api/v1"
-DB = "/tmp/e2e/e2e.db"
-SHOTS = "/tmp/e2e/shots"
+# Overridable so several QA runs can share one machine (defaults unchanged).
+E2E_DIR = os.environ.get("E2E_DIR", "/tmp/e2e")
+BASE = os.environ.get("E2E_BASE", "http://127.0.0.1:3000")
+BACKEND = os.environ.get("E2E_BACKEND", "http://127.0.0.1:8000")
+API = BACKEND + "/api/v1"
+DB = os.environ.get("E2E_DB", f"{E2E_DIR}/e2e.db")
+SHOTS = os.environ.get("E2E_SHOTS", f"{E2E_DIR}/shots")
 os.makedirs(SHOTS, exist_ok=True)
 
 RESULTS = []
@@ -59,7 +62,7 @@ def browser(p, mobile=True):
         r = route.request
         if r.method in ("GET", "HEAD", "OPTIONS"):
             return route.continue_()
-        resp = route.fetch(url=r.url.replace(BASE, "http://127.0.0.1:8000"))
+        resp = route.fetch(url=r.url.replace(BASE, BACKEND))
         route.fulfill(response=resp)
 
     ctx.route("**/api/v1/**", fwd)
@@ -102,7 +105,8 @@ def visit(page, path, label=None, wait="networkidle"):
 
 
 def login_ui(page, email, pw, next_path="/"):
-    page.goto(f"{BASE}/login?next={next_path}", wait_until="networkidle")
+    # OTP is the default login tab now; the email/password form is behind ?method=password.
+    page.goto(f"{BASE}/login?method=password&next={next_path}", wait_until="networkidle")
     page.fill("input[type=email]", email)
     page.fill("input[type=password]", pw)
     page.locator("input[type=password]").press("Enter")
@@ -127,5 +131,21 @@ def shot(page, name):
 def summary(name):
     ok = sum(1 for r in RESULTS if r[1])
     print(f"== {name}: {ok}/{len(RESULTS)} passed")
-    with open(f"/tmp/e2e/result_{name}.json", "w") as f:
+    with open(f"{E2E_DIR}/result_{name}.json", "w") as f:
         json.dump({"results": RESULTS, "console": CONSOLE}, f, ensure_ascii=False, indent=1)
+
+
+def otp_code_from_db(phone, secret=None):
+    """[TEST ONLY] Recover the 6-digit OTP of the latest challenge by brute-forcing its HMAC with the *test*
+    SECRET_KEY (the console SMS sender keeps the plain code only in the backend's memory)."""
+    import hashlib, hmac
+    secret = (secret or os.environ.get("SECRET_KEY", "")).encode()
+    row = db().execute("SELECT code_hash FROM otp_challenges WHERE phone=? AND consumed_at IS NULL ORDER BY id DESC LIMIT 1",
+                       (phone,)).fetchone()
+    if not row:
+        return None
+    for i in range(1_000_000):
+        c = f"{i:06d}"
+        if hmac.new(secret, f"{phone}|{c}".encode(), hashlib.sha256).hexdigest() == row["code_hash"]:
+            return c
+    return None

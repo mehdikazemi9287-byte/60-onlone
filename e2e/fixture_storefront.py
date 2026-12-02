@@ -4,8 +4,8 @@ seed.py creates legacy `products` rows without master_products, and the storefro
 products joined to an active master. Synthetic rows are labeled provenance='test' (allowed only
 when TEST_SALES_OVERRIDE / APP_ENV=test). Offers' freshness stamps are refreshed.
 """
-import datetime, sqlite3, uuid
-c = sqlite3.connect("/tmp/e2e/e2e.db"); c.row_factory = sqlite3.Row
+import datetime, os, sqlite3, uuid
+c = sqlite3.connect(os.environ.get("E2E_DB", os.environ.get("E2E_DIR", "/tmp/e2e") + "/e2e.db")); c.row_factory = sqlite3.Row
 now = datetime.datetime.now(datetime.timezone.utc).isoformat()
 cats = {r["id"]: r["slug"] for r in c.execute("SELECT id, slug FROM categories")}
 n = 0
