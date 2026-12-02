@@ -1,6 +1,6 @@
 """Journey E: admin/finance & regulator view via API."""
 import datetime, sys
-sys.path.insert(0, "/tmp/e2e")
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
 from common import *
 
 c = db()

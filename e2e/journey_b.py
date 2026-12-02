@@ -1,6 +1,6 @@
 """Journey B: Gen Z on mobile: sign up, browse shops/brands, PWA install prompt, offline, stores."""
 import re, sys, time
-sys.path.insert(0, "/tmp/e2e")
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
 from common import *
 
 email = f"genz{int(time.time())}@example.com"

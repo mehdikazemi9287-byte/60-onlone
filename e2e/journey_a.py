@@ -1,6 +1,6 @@
 """Journey A: consumer/household on mobile: browse -> product -> cart -> checkout -> withdrawal."""
 import re, sys
-sys.path.insert(0, "/tmp/e2e")
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
 from common import *
 
 EMAIL, PW = "demo@60online.ir", "Demo!2345"

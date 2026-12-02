@@ -2,10 +2,13 @@
 import json, os, sqlite3, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
 
-BASE = "http://127.0.0.1:3000"
-API = "http://127.0.0.1:8000/api/v1"
-DB = "/tmp/e2e/e2e.db"
-SHOTS = "/tmp/e2e/shots"
+# Overridable so several QA runs can share one machine (defaults unchanged).
+E2E_DIR = os.environ.get("E2E_DIR", "/tmp/e2e")
+BASE = os.environ.get("E2E_BASE", "http://127.0.0.1:3000")
+BACKEND = os.environ.get("E2E_BACKEND", "http://127.0.0.1:8000")
+API = BACKEND + "/api/v1"
+DB = os.environ.get("E2E_DB", f"{E2E_DIR}/e2e.db")
+SHOTS = os.environ.get("E2E_SHOTS", f"{E2E_DIR}/shots")
 os.makedirs(SHOTS, exist_ok=True)
 
 RESULTS = []
@@ -59,7 +62,7 @@ def browser(p, mobile=True):
         r = route.request
         if r.method in ("GET", "HEAD", "OPTIONS"):
             return route.continue_()
-        resp = route.fetch(url=r.url.replace(BASE, "http://127.0.0.1:8000"))
+        resp = route.fetch(url=r.url.replace(BASE, BACKEND))
         route.fulfill(response=resp)
 
     ctx.route("**/api/v1/**", fwd)
@@ -127,5 +130,5 @@ def shot(page, name):
 def summary(name):
     ok = sum(1 for r in RESULTS if r[1])
     print(f"== {name}: {ok}/{len(RESULTS)} passed")
-    with open(f"/tmp/e2e/result_{name}.json", "w") as f:
+    with open(f"{E2E_DIR}/result_{name}.json", "w") as f:
         json.dump({"results": RESULTS, "console": CONSOLE}, f, ensure_ascii=False, indent=1)
