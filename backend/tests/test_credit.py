@@ -79,6 +79,17 @@ class AllocationTest(AppTestCase):
             )["n"], 1
         )
 
+    def test_reused_key_with_different_amount_is_a_conflict(self):
+        key = uuid.uuid4().hex
+        first = self.allocate(self.org["id"], self.org_admin, self.employee["id"], 90_000_000, key=key)
+        self.assertEqual(first.status_code, 201)
+        other = self.allocate(self.org["id"], self.org_admin, self.employee["id"], 10_000_000, key=key)
+        self.assertEqual(other.status_code, 409, other.get_json())
+        self.assertEqual(other.get_json()["error"]["code"], "idempotency_key_reused")
+        self.assertNotIn("allocation", other.get_json())
+        self.assertEqual(self.db.query_one(
+            "SELECT COUNT(*) n FROM credit_allocations WHERE organization_id = ?", (self.org["id"],))["n"], 1)
+
     def test_missing_idempotency_key_is_rejected(self):
         response = self.client.post(
             f"/api/v1/organizations/{self.org['id']}/credit-allocations",

@@ -16,6 +16,7 @@ Design rules this module holds to, each covered by a test:
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import secrets
 import sqlite3
@@ -148,13 +149,24 @@ def allocate_credit(
             category_slugs = None
 
     endpoint = f"POST /api/v1/organizations/{organization_id}/credit-allocations"
+    # The same key with a different member/amount/terms is a conflict, never a silent replay of the old grant.
+    request_digest = "sha256:" + hashlib.sha256(json.dumps(
+        {"membership_id": membership_id, "amount_minor": amount_minor, "expires_at": expires_at, "valid_from": valid_from,
+         "category_slugs": category_slugs, "per_transaction_limit_minor": per_transaction_limit_minor,
+         "period_limit_minor": period_limit_minor, "note": note},
+        sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest()
 
     with db.write_transaction() as conn:
         stored = conn.execute(
-            "SELECT response_json FROM idempotency_keys WHERE key = ? AND user_id = ? AND endpoint = ?",
+            "SELECT response_json, request_hash FROM idempotency_keys WHERE key = ? AND user_id = ? AND endpoint = ?",
             (idempotency_key, actor_user_id, endpoint),
         ).fetchone()
         if stored is not None:
+            old = stored["request_hash"] or ""
+            # Rows written before 2026-12-02 stored the allocation reference here: compare only real digests.
+            if old.startswith("sha256:") and old != request_digest:
+                raise ConflictError("این Idempotency-Key قبلاً برای درخواست دیگری استفاده شده است",
+                                    code="idempotency_key_reused")
             return False, json.loads(stored["response_json"])
 
         member = conn.execute(
@@ -242,7 +254,7 @@ def allocate_credit(
             INSERT INTO idempotency_keys (key, user_id, endpoint, request_hash, status_code, response_json, state)
             VALUES (?,?,?,?,?,?, 'completed')
             """,
-            (idempotency_key, actor_user_id, endpoint, reference, 201,
+            (idempotency_key, actor_user_id, endpoint, request_digest, 201,
              json.dumps(body, ensure_ascii=False)),
         )
         return True, body
