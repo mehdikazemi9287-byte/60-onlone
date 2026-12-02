@@ -45,7 +45,7 @@ export function VambiShell({ children }: { children: React.ReactNode }) {
       </header>
       <main className="flex-1">{children}</main>
       <footer className="border-t border-[#DCE3F7] py-6 text-center text-xs text-neutral-600">
-        وامبی فقط فروشنده‌های معتبرِ عضو اکوسیستم شصت آنلاین را مقایسه می‌کند.
+        وامبی فقط فروشنده‌های معتبرِ عضو اکوسیستم شصت‌آنلاین را مقایسه می‌کند.
       </footer>
     </div>
   );

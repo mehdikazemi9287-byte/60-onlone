@@ -503,13 +503,16 @@ def _count(values) -> list[dict]:
 def taxonomy(conn) -> list[dict]:
     data = _load(conn)
     counts: dict[int, set] = {}
+    images: dict[int, str] = {}  # first real catalogue image under each category (2026-12-02: no category tile without a picture)
     visible = launch_policy.visible_product_ids(conn)
     for s in data["skus"]:
         if visible is not None and s.id not in visible:continue
         for cid in s.search["path_ids"]:
             counts.setdefault(cid, set()).add(s.family_id or f"s{s.id}")
+            if s.images and cid not in images:
+                images[cid] = s.images[0]
     nodes = {cid: {"id": c["id"], "slug": c["slug"], "name_fa": c["name_fa"], "level": c["level"],
-                   "product_count": len(counts.get(cid, ())), "children": []}
+                   "product_count": len(counts.get(cid, ())), "image_url": images.get(cid), "children": []}
              for cid, c in data["cats"].items() if counts.get(cid)}
     roots = []
     for cid, node in sorted(nodes.items(), key=lambda kv: (data["cats"][kv[0]]["sort_order"], kv[0])):

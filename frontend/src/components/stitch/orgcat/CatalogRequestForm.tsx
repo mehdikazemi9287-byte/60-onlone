@@ -86,7 +86,7 @@ export function CatalogRequestForm({ catalogs, seasons }: { catalogs: { slug: st
             <input type="text" tabIndex={-1} autoComplete="off" value={f.website} onChange={set("website")} className="hidden" aria-hidden />
             <label className="flex items-start gap-2 text-xs leading-6 text-neutral-600">
               <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} required className="mt-1" />
-              با تماس کارشناس شصت آنلاین و نگهداری این اطلاعات برای پیگیری درخواست موافقم.
+              با تماس کارشناس شصت‌آنلاین و نگهداری این اطلاعات برای پیگیری درخواست موافقم.
             </label>
             {error && <p role="alert" className="rounded-xl bg-danger-50 p-3 text-sm text-danger-700">{error}</p>}
             <div className="flex flex-col-reverse gap-3 md:flex-row md:items-center md:justify-between">

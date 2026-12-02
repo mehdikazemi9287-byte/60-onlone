@@ -22,15 +22,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const d = await publishedContent(cmsSlug);
     return !!d && d.kind === "page" && !d.content.seo?.noindex;
   };
+  // No single source may turn the sitemap into a 500 (live 500 found 2026-12-02): each falls back to an empty list.
+  const safe = <T,>(p: Promise<T>, fallback: T, what: string) => p.catch((e) => { console.error(`[sitemap] ${what} failed:`, e); return fallback; });
   const [products, categories, packs, shops, help, legal] = await Promise.all([
-    allPublicProducts(),
-    serverCategories(),
+    safe(allPublicProducts(), [], "products"),
+    safe(serverCategories(), [], "categories"),
     // Newer sections must not take the whole sitemap down if their API fails.
     serverPacks().catch(() => []),
     serverShops().catch(() => []),
-    Promise.all(HELP_PAGES.map(async (p) => ((await published(p.cmsSlug)) ? p.path : null))),
+    safe(Promise.all(HELP_PAGES.map(async (p) => ((await published(p.cmsSlug)) ? p.path : null))), [], "help"),
     // Legal/contact pages: the canonical URL only (/terms and /privacy 301 to /help/*), once published.
-    Promise.all(LEGAL_PAGES.map(async (p) => ((await published(p.cmsSlug)) ? p.canonical : null))),
+    safe(Promise.all(LEGAL_PAGES.map(async (p) => ((await published(p.cmsSlug)) ? p.canonical : null))), [], "legal"),
   ]);
   const extra = [...new Set([...help, ...legal].filter((u): u is string => Boolean(u)))];
   return [

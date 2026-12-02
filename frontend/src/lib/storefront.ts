@@ -1,7 +1,7 @@
 // Marketplace storefront API (REAL products/offers only; prices only from verified offers).
 import { apiRequest } from "./api";
 
-export type TaxNode = { id: number; slug: string; name_fa: string; level: string; product_count: number; children: TaxNode[] };
+export type TaxNode = { id: number; slug: string; name_fa: string; level: string; product_count: number; image_url?: string | null; children: TaxNode[] };
 export type Facets = { brands: { value: string; count: number }[]; categories: { slug: string; name_fa: string; count: number }[]; availability: { value: string; count: number }[];
   sizes?: { value: string; count: number }[]; price_range?: { min: number; max: number } | null };
 /** Phase 6 typed attribute facet (counts ignore the facet's own filter). Numeric facets carry Latin-digit min/max. */

@@ -26,6 +26,7 @@ import { loadPackDetails, packImages } from "@/components/packs/PackCard";
 import { useAuth } from "@/lib/auth-context";
 import { setShoppingMode, useModeAccess, useShoppingMode, type ModeAccess, type ShoppingMode } from "@/lib/shopping-mode";
 import { HomeProductCard, ProductImg } from "./HomeProductCard";
+import { BrandTile } from "./BrandTile";
 import { RAIL_CATEGORIES, flatCategories } from "./homeConfig";
 
 export type Brand = { name: string; product_count: number; image_url: string | null };
@@ -286,19 +287,15 @@ function CategoryRail({ cat, items }: { cat: Category; items: Product[] }) {
     </section>);
 }
 
-// ── Brands (real brand names + their real product counts; no logos exist in the API) ──
+// ── Brands (real brand names + real product counts). 2026-12-02: tiles show the official logo when one is
+// registered in lib/brand-logos, otherwise a real product photo of the brand — never a bare letter. ──
 function Brands({ brands }: { brands: Brand[] | null }) {
   if (!brands || brands.length < 4) return null;
   return (
     <section aria-labelledby="home-brands" className={cn(CARD, "p-3 md:p-5")}>
-      <SectionHead id="home-brands" icon={BadgeCheck} title="برندهای شصت‌آنلاین" sub="برندهایی که بیشترین کالا را در کاتالوگ دارند" href="/brands" more="همه‌ی برندها" />
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] md:grid md:grid-cols-6 md:gap-3 lg:grid-cols-8 [&::-webkit-scrollbar]:hidden">
-        {brands.slice(0, 16).map((b) => (
-          <Link key={b.name} href={`/search?brand=${encodeURIComponent(b.name)}`} className="flex w-[104px] shrink-0 flex-col items-center gap-1.5 rounded-lg p-2 text-center ring-1 ring-[#EEF0F3] transition hover:ring-mm-blue md:w-auto">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-honey-tint text-lg font-black text-mm-navy" aria-hidden>{b.name.slice(0, 1)}</span>
-            <b className="line-clamp-1 text-[13px] text-mm-text">{b.name}</b>
-            <span className="text-[11px] text-mm-muted">{toPersianNum(b.product_count)} کالا</span>
-          </Link>))}
+      <SectionHead id="home-brands" icon={BadgeCheck} title="برندهای شصت‌آنلاین" sub="برندهایی که بیشترین کالا را در کاتالوگ دارند" href="/search" more="همه‌ی کالاها" />
+      <div className="-mx-1 flex gap-2.5 overflow-x-auto px-1 pb-2 pt-1 [scrollbar-width:none] md:grid md:grid-cols-6 md:gap-3 lg:grid-cols-8 [&::-webkit-scrollbar]:hidden">
+        {brands.slice(0, 16).map((b) => <BrandTile key={b.name} name={b.name} count={b.product_count} imageUrl={b.image_url} />)}
       </div>
     </section>);
 }
@@ -382,12 +379,14 @@ export default function FigmaHome({ previewContent, initial = EMPTY }: { preview
     if (!cats || !pool) return null;
     const taken = new Set<string>();
     return cats.slice().sort((a, b) => b.product_count - a.product_count).map((cat) => {
-      const own = pool.filter((x) => x.category?.slug === cat.slug);
+      // catProducts were fetched with ?category=<slug>, so they belong to it even when their own category is a deeper leaf
+      const own = [...pool.filter((x) => x.category?.slug === cat.slug), ...((catProducts ?? {})[cat.slug] ?? []).filter(ok)].filter((x) => x.image_url);
       const p = own.find((x) => !taken.has(x.image_url!)) ?? own[0];
-      if (p?.image_url) taken.add(p.image_url);
-      return { cat, img: p?.image_url };
+      const img = p?.image_url ?? cat.image_url ?? undefined;  // taxonomy image: categories whose products are not in the first page
+      if (img) taken.add(img);
+      return { cat, img };
     });
-  }, [cats, pool]);
+  }, [cats, pool, catProducts, ok]);
 
   const configured = previewContent ?? data.content;
   // The content panel can still hide a section it knows about; new sections are always shown.

@@ -58,7 +58,7 @@ export function BusinessApplication() {
       <label className="text-sm md:col-span-2">توضیح (اختیاری)<textarea className={field} rows={3} maxLength={1000} value={f.message} onChange={set("message")} /></label>
       <label className="flex items-start gap-2 text-xs leading-6 text-mm-muted md:col-span-2">
         <input type="checkbox" required className="mt-1.5" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-        <span>موافقم شصت آنلاین برای بررسی درخواست و عقد قرارداد با رابط معرفی‌شده تماس بگیرد. این اطلاعات فقط برای همین منظور نگهداری می‌شود و اگر قراردادی بسته نشود حداکثر پس از ۱۸۰ روز حذف می‌شود (<a href="/help/privacy" className="underline">حریم خصوصی</a>).</span>
+        <span>موافقم شصت‌آنلاین برای بررسی درخواست و عقد قرارداد با رابط معرفی‌شده تماس بگیرد. این اطلاعات فقط برای همین منظور نگهداری می‌شود و اگر قراردادی بسته نشود حداکثر پس از ۱۸۰ روز حذف می‌شود (<a href="/help/privacy" className="underline">حریم خصوصی</a>).</span>
       </label>
       <div className="md:col-span-2"><button disabled={state === "busy" || !consent} className="inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-mm-navy py-3 text-sm font-bold text-white transition hover:bg-mm-deep disabled:opacity-60 md:w-auto md:px-10">{state === "busy" ? "در حال ارسال…" : "ارسال درخواست"}</button></div>
     </form>

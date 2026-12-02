@@ -19,8 +19,8 @@ const SEASONS: { code: string; label: string }[] = [
 const canonical = `${site}/packs/catalogs`;
 
 export const metadata: Metadata = {
-  title: "آرشیو کاتالوگ‌های فصلی پک‌های مناسبتی | شصت آنلاین",
-  description: "کاتالوگ‌های فصلی پک‌های یلدا، نوروز و سایر مناسبت‌ها از پک‌های منتشرشدهٔ شصت آنلاین؛ ورق‌زدن آنلاین و درخواست کاتالوگ برای سازمان‌ها.",
+  title: "آرشیو کاتالوگ‌های فصلی پک‌های مناسبتی | شصت‌آنلاین",
+  description: "کاتالوگ‌های فصلی پک‌های یلدا، نوروز و سایر مناسبت‌ها از پک‌های منتشرشدهٔ شصت‌آنلاین؛ ورق‌زدن آنلاین و درخواست کاتالوگ برای سازمان‌ها.",
   alternates: { canonical },
   openGraph: { title: "آرشیو کاتالوگ‌های فصلی پک‌ها", url: canonical, images: ["/brand/60online-app-icon.png"] },
 };
@@ -32,7 +32,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   const items = data?.items ?? [];
   const seasons = data?.seasons?.length ? data.seasons : SEASONS;
   const jsonLd = items.length ? {
-    "@context": "https://schema.org", "@type": "ItemList", name: "کاتالوگ‌های فصلی پک‌های شصت آنلاین", url: canonical,
+    "@context": "https://schema.org", "@type": "ItemList", name: "کاتالوگ‌های فصلی پک‌های شصت‌آنلاین", url: canonical,
     itemListElement: items.map((c, i) => ({
       "@type": "ListItem", position: i + 1, name: c.title_fa,
       item: { "@type": "Collection", name: c.title_fa, ...(c.description_fa ? { description: c.description_fa } : {}),
@@ -51,12 +51,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
             </p>
             <h1 className="text-2xl font-black leading-[1.6] text-neutral-900 md:text-[32px]">آرشیو کاتالوگ‌های فصلی پک‌های مناسبتی</h1>
             <p className="mt-2 text-sm leading-7 text-neutral-600 md:text-base md:leading-8">
-              کاتالوگ‌های مناسبتی (یلدا، نوروز، رمضان و …) که از پک‌های منتشرشدهٔ شصت آنلاین ساخته شده‌اند. هر کاتالوگ را آنلاین ورق بزنید،
+              کاتالوگ‌های مناسبتی (یلدا، نوروز، رمضان و …) که از پک‌های منتشرشدهٔ شصت‌آنلاین ساخته شده‌اند. هر کاتالوگ را آنلاین ورق بزنید،
               اقلام واقعی هر پک را ببینید و برای خرید سازمانی، درخواست کاتالوگ و استعلام ثبت کنید.
             </p>
           </div>
           <a href="#catalog-request" className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-[0_1px_6px_rgba(17,24,39,0.06)] ring-1 ring-line transition hover:ring-mm-navy">
-            <img src="/brand/60online-app-icon.png" alt="نشان شصت آنلاین" width={48} height={48} className="h-12 w-12 rounded-xl" />
+            <img src="/brand/60online-app-icon.png" alt="نشان شصت‌آنلاین" width={48} height={48} className="h-12 w-12 rounded-xl" />
             <span>
               <b className="block text-sm text-neutral-900">درخواست کاتالوگ برای سازمان</b>
               <span className="block text-xs text-neutral-500">ثبت درخواست و تماس کارشناس فروش سازمانی</span>

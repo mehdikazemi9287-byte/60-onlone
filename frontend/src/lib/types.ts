@@ -32,6 +32,8 @@ export interface Category {
   icon: string | null;
   parent_id: number | null;
   product_count: number;
+  /** Real catalogue image under this category (storefront taxonomy); optional. */
+  image_url?: string | null;
 }
 
 export interface Product {

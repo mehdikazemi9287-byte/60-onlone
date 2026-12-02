@@ -58,18 +58,28 @@ export async function serverCategoryFirstPage(category: string) {
   };
 }
 export async function allPublicProducts() {
+  // Sitemap source. 2026-12-02: live /sitemap.xml answered 500 — one failed page (timeout / 429 / 5xx) threw and took the
+  // whole sitemap down. Now each page is retried briefly, and on a persistent failure the pages already read are returned.
   const items: { slug: string; availability?: string }[] = [];
+  const getPage = async (page: number) => {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const res = await fetch(origin + "/api/v1/storefront/products?group=sku&page_size=48&page=" + page,
+          { cache: "no-store", signal: AbortSignal.timeout(10000) });
+        if (res.ok) return await res.json() as { items: { slug: string; availability?: string }[]; total_pages: number };
+        if (res.status < 500 && res.status !== 429) break;
+      } catch { /* timeout / network: retry */ }
+      await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+    }
+    return null;
+  };
   for (let page = 1; page <= 1000; page++) {
-    const res = await fetch(
-      origin + "/api/v1/storefront/products?group=sku&page_size=48&page=" + page,
-      { cache: "no-store", signal: AbortSignal.timeout(10000) },
-    );
-    if (!res.ok) throw new Error("دریافت کاتالوگ ناموفق بود");
-    const data = await res.json();
+    const data = await getPage(page);
+    if (!data) { console.error(`[sitemap] catalogue page ${page} failed; serving ${items.length} products`); return items; }
     items.push(...data.items);
     if (page >= data.total_pages) return items;
   }
-  throw new Error("Catalog exceeds sitemap page limit");
+  return items;
 }
 /** Public shop page (first page of retail-channel offers only — backend public_shop never returns org/wholesale prices). */
 export const serverShop = cache(async (slug: string): Promise<{ shop: import("./shops").Shop; items: import("./shops").ShopItem[];
