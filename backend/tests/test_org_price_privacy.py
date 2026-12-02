@@ -131,6 +131,10 @@ class OrgPricePrivacyTest(Phase6Base):
             "vambi.search": "/api/v1/vambi/search?q=روغن", "vambi.search.price": "/api/v1/vambi/search?q=روغن&sort=price_asc",
             "shops.list": "/api/v1/shops", "shops.page": f"/api/v1/shops/{self.shop_slug}",
             "brands.list": "/api/v1/brands", "brands.page": f"/api/v1/brands/{self.s2['supplier_id']}",
+            # added 2026-12-02 (QA suite): remaining anonymous catalog surfaces
+            "catalog.selection": "/api/v1/catalog/selection?q=روغن", "storefront.pack_catalogs": "/api/v1/storefront/pack-catalogs",
+            "storefront.sale_categories": "/api/v1/storefront/sale-categories",
+            "catalog.product_a.reviews": f"/api/v1/products/{self.slug_a}/reviews",
         }
         if org_param is not None:
             gets["storefront.buybox_a_org"] = f"/api/v1/storefront/products/{self.slug_a}/offers?organization_id={org_param}"
