@@ -94,8 +94,10 @@ def visit(page, path, label=None, wait="networkidle"):
         issues.append(f"HTTP {status}")
     if d["dir"] != "rtl":
         issues.append(f"dir={d['dir']!r}")
-    if d["sw"] > d["iw"]:
-        issues.append(f"overflow sw={d['sw']}>iw={d['iw']}")
+    vw = (page.viewport_size or {}).get("width") or d["iw"]
+    # A mobile browser widens the layout viewport (innerWidth) to fit too-wide content, so compare with the device width.
+    if d["sw"] > vw or d["iw"] > vw:
+        issues.append(f"overflow sw={d['sw']} iw={d['iw']} > viewport {vw}")
     hard = [e for e in errs if "Failed to load resource" not in e[1]]
     soft = [e[1].split("@")[-1] for e in errs if "Failed to load resource" in e[1]]
     if hard:

@@ -88,10 +88,11 @@ export default function ProformaPage({ params }: { params: Promise<{ number: str
         <p className="mt-3 text-xs leading-6 text-ink-muted">اگر هنگام پرداخت مبلغ سبد از این پیش‌فاکتور بیشتر شده باشد، پرداخت انجام نمی‌شود تا بی‌خبر بیشتر نپردازید.</p>
       </section>
 
-      <div className="sticky bottom-[calc(76px+env(safe-area-inset-bottom))] z-10 mt-4 flex gap-2 rounded-3xl border border-line bg-white/95 p-3 backdrop-blur md:static md:border-0 md:bg-transparent md:p-0">
+      {/* Mobile (390px): five actions do not fit one row; wrap, with the pay button first on its own row. */}
+      <div className="sticky bottom-[calc(76px+env(safe-area-inset-bottom))] z-10 mt-4 flex flex-wrap gap-2 rounded-3xl border border-line bg-white/95 p-3 backdrop-blur md:static md:border-0 md:bg-transparent md:p-0">
         <Link href={`/me/proformas/${encodeURIComponent(pf.number)}/contract`} className="inline-flex min-h-11 items-center justify-center rounded-full border border-line-strong bg-white px-4 text-sm font-bold text-ink hover:border-ink">پیش‌نویس قرارداد A4</Link>
         <Link href={`/me/proformas/${encodeURIComponent(pf.number)}/setad`} className="inline-flex min-h-11 items-center justify-center rounded-full border border-line-strong bg-white px-4 text-sm font-bold text-ink hover:border-ink">برگهٔ استعلام ستاد</Link>
-        {!pf.expired && !pf.used && <Link href={`/checkout?proforma=${encodeURIComponent(pf.number)}`} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-ink px-6 text-sm font-bold text-white md:flex-none">پرداخت با همین پیش‌فاکتور</Link>}
+        {!pf.expired && !pf.used && <Link href={`/checkout?proforma=${encodeURIComponent(pf.number)}`} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-ink px-6 text-sm font-bold text-white max-md:order-first max-md:basis-full md:flex-none">پرداخت با همین پیش‌فاکتور</Link>}
         <button type="button" onClick={() => setPrinting(true)} aria-label="دانلود PDF" className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-line-strong bg-white px-3 text-sm font-bold text-ink hover:border-ink md:px-4"><FileDown className="h-4 w-4" /><span className="hidden md:inline">دانلود PDF</span></button>
         <button type="button" onClick={share} aria-label={copied ? "پیوند کپی شد" : "اشتراک"} className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-line-strong bg-white px-3 text-sm font-bold text-ink hover:border-ink md:px-4">
           {copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}<span className="hidden md:inline">{copied ? "پیوند کپی شد" : "اشتراک"}</span></button>
