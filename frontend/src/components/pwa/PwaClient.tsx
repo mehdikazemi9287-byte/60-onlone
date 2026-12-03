@@ -1,6 +1,7 @@
 "use client";
 
 // Registers /sw.js (production only) and shows an «نصب اپ» button only when the browser reports the app installable.
+// Mobile: sits above the 60AI button (.assistant-fab, bottom 76px + 56px tall), which otherwise covers it entirely.
 import { useEffect, useState } from "react";
 import { Download } from "lucide-react";
 
@@ -28,7 +29,7 @@ export function PwaClient() {
   };
   return (
     <button type="button" onClick={install}
-      className="fixed bottom-20 left-4 z-40 flex min-h-11 items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-bold text-white shadow-lg md:bottom-6">
+      className="fixed bottom-20 left-4 z-40 flex max-md:bottom-[calc(144px+env(safe-area-inset-bottom))] min-h-11 items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-bold text-white shadow-lg md:bottom-6">
       <Download className="h-4 w-4" aria-hidden="true" />نصب اپ
     </button>
   );
