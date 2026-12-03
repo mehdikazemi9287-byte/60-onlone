@@ -1,6 +1,6 @@
 """Journey F: recurring list (/me/recurring) create and preview (mobile)."""
 import re, sys
-sys.path.insert(0, "/tmp/e2e")
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
 from common import *
 
 with sync_playwright() as p:

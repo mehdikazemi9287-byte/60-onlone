@@ -45,6 +45,8 @@ class WithdrawalFlowTest(AppTestCase):
             w = rights.withdrawal_window(conn, user_id=fo["user_id"], order_number=fo["order_number"])
             self.assertTrue(w["open"])
             self.assertIn("بدون ذکر دلیل", w["notice_fa"])
+            self.assertIn("۷ روز کاری", w["notice_fa"])  # Persian digits in customer text
+            self.assertNotRegex(w["notice_fa"], r"[0-9]")
             r = rights.request_withdrawal(conn, user_id=fo["user_id"], order_number=fo["order_number"], data={})
             self.assertEqual(r["status"], "approved")
             self.assertEqual(r["kind"], "withdrawal")

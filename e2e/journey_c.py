@@ -1,6 +1,6 @@
 """Journey C: seller on desktop: sign up, /sell with Persian digits, admin approval, seller panel."""
 import re, sys, time
-sys.path.insert(0, "/tmp/e2e")
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
 from common import *
 
 ADMIN = token_for("admin@60online.ir", "Admin!2345")
