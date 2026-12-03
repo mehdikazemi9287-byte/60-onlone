@@ -11,7 +11,8 @@
 #   sudo bash deploy/release.sh status
 #
 # Fail-closed: any failed stage check stops before "switch" (live site untouched); exit code != 0 on any failure.
-# Owner's absolute rule: nothing is deleted here (no rm, no prune, no image/volume removal, no "down -v").
+# Owner's absolute rule: nothing is deleted here (no rm, no prune, no image/volume removal, no "down -v"), with ONE
+# owner-approved exception (2026-12-03): retention() after a successful live switch keeps the 2 newest rollback points.
 set -euo pipefail
 
 NEW="$(cd "$(dirname "$0")/.." && pwd)"
@@ -152,6 +153,25 @@ do_stage() {
   echo "== stage OK ($GIT_SHA)"
 }
 
+retention() {  # owner rule 2026-12-03: after a successful live switch keep only the 2 newest rollback points
+  # (image tags prev-*) and the 2 newest /opt/60online-rel-* checkouts (+ any folder a running container uses).
+  # Never touches databases, backups, media, :latest or other tags.
+  local r t inuse keep d
+  for r in sixty-backend sixty-frontend; do
+    for t in $(docker images "$r" --format '{{.Tag}}' | grep '^prev-' | sort -r | tail -n +3); do
+      docker rmi "$r:$t" >/dev/null 2>&1 && echo "  retention: untagged $r:$t" || true
+    done
+  done
+  docker image prune -f >/dev/null 2>&1 || true
+  inuse=$(docker ps -q | xargs -r docker inspect --format '{{ index .Config.Labels "com.docker.compose.project.working_dir" }}' 2>/dev/null | sort -u)
+  keep=$(ls -1dt /opt/60online-rel-* 2>/dev/null | head -n 2)
+  for d in $(ls -1dt /opt/60online-rel-* 2>/dev/null); do
+    echo "$keep" | grep -qx "$d" && continue; echo "$inuse" | grep -qx "$d" && continue
+    rm -rf "$d" && echo "  retention: removed $d"
+  done
+  df -h / | tail -1
+}
+
 case "${1:-status}" in
   stage)
     preflight; do_stage ;;
@@ -162,7 +182,8 @@ case "${1:-status}" in
     if ! bash "$UP" switch; then rollback_block; die "switch failed"; fi
     echo "== 5. live checks"
     if ! live_checks; then rollback_block; die "live check failed (site switched to $GIT_SHA)"; fi
-    echo "== live OK: $GIT_SHA"; rollback_block ;;
+    echo "== live OK: $GIT_SHA"; rollback_block
+    echo "== 6. retention (keep 2 newest rollback points)"; retention || true ;;
   rollback)
     [ "$(id -u)" = 0 ] || die "run as root"
     f="${2:-$HIST/last.env}"; [ -f "$f" ] || die "no release record $f"
