@@ -110,7 +110,7 @@ export function parseQuery(raw: string, knownBrands: string[]): ParsedQuery {
     budgetMin = parseAmount(m[1], m[2]); budgetMax = parseAmount(m[3], m[4]);
   } else if ((m = low.match(new RegExp(amt + "\\s*تا\\s*" + amt + "\\s*(تومان|تومن)?")))) {
     budgetMin = parseAmount(m[1], m[2]); budgetMax = parseAmount(m[3], m[4]);
-  } else if ((m = low.match(new RegExp("(زیر|کمتر از|تا|حداکثر|زیرِ)\\s*" + amt)))) {
+  } else if ((m = low.match(new RegExp("(زیر|کمتر از|تا|حداکثر|زیرِ|بودجه|بودجهٔ|بودجه‌ی)\\s*" + amt)))) {
     budgetMax = parseAmount(m[2], m[3]);
   } else if ((m = low.match(new RegExp("(بالای|بیشتر از|از|حداقل)\\s*" + amt)))) {
     budgetMin = parseAmount(m[2], m[3]);
@@ -373,7 +373,6 @@ export function buildPackDraft(
   groups = groups.filter((g) => !c.removeGroups.includes(g));
   if (!groups.length) groups = ["protein-fresh", "supermarket", "fresh-dairy-frozen", "nuts-local"]; // معیشتی default
 
-  const catName = (s: string) => categories.find((x) => x.slug === s)?.name_fa ?? s;
   const inGroups = products.filter((p) => groups.includes(p.category_slug));
   const priced = inGroups.filter((p) => p.price != null && (p.price as number) > 0);
   const unpriced = inGroups.filter((p) => p.price == null);
@@ -392,8 +391,9 @@ export function buildPackDraft(
   let items: PackDraftItem[] = [];
   let needsPriceConfirmation = false;
 
-  const grpLabels = groups.map(catName).join("، ");
-  explanation.push(`دسته‌های در نظر گرفته‌شده: ${grpLabels}.`);
+  // Only real category names reach the customer; an internal slug missing from the catalog is never shown raw.
+  const grpLabels = groups.map((g) => categories.find((x) => x.slug === g)?.name_fa).filter(Boolean).join("، ");
+  if (grpLabels) explanation.push(`دسته‌های در نظر گرفته‌شده: ${grpLabels}.`);
   if (c.purposeLabel) explanation.push(`نوع پک: ${c.purposeLabel}${c.tier ? ` (${c.tier === "economic" ? "اقتصادی" : c.tier === "premium" ? "باکیفیت" : "متعادل"})` : ""}.`);
   if (c.recipientCount) explanation.push(`تعداد نفرات: ${c.recipientCount}.`);
   if (effPerPerson) explanation.push(`بودجه هر نفر: حدود ${effPerPerson.toLocaleString("fa-IR")} تومان.`);
