@@ -11,7 +11,9 @@ const nextConfig = { distDir: process.env.REVIEW_DIST_DIR || ".next", experiment
       { source: "/packs", destination: "/pack-builder", statusCode: 301 },
     ];
   },
+  compress: true,
   images: {
+    formats: ["image/avif", "image/webp"],
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "ui-avatars.com" },
