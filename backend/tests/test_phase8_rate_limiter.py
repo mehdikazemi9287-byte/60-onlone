@@ -222,6 +222,50 @@ class TestRateLimitingMiddleware(AppTestCase):
             resp = client.get("/api/v1/health/live")
             self.assertEqual(resp.status_code, 200)
 
+    def test_internal_renderer_peer_is_not_throttled(self):
+        import os
+        from unittest import mock
+        client = self._make_app_with_limit(1)
+        with mock.patch.dict(os.environ, {"RATE_LIMIT_EXEMPT_HOSTS": "10.9.8.7"}):
+            for _ in range(5):
+                resp = client.get("/api/v1/health/live", environ_base={"REMOTE_ADDR": "10.9.8.7"})
+                self.assertEqual(resp.status_code, 200)
+            # A public client is still limited, even if it claims the renderer address in X-Forwarded-For.
+            client.get("/api/v1/health/live", environ_base={"REMOTE_ADDR": "203.0.113.5"},
+                       headers={"X-Forwarded-For": "10.9.8.7"})
+            resp = client.get("/api/v1/health/live", environ_base={"REMOTE_ADDR": "203.0.113.5"},
+                              headers={"X-Forwarded-For": "10.9.8.7"})
+            self.assertEqual(resp.status_code, 429)
+
+
+class TestInternalPeers(unittest.TestCase):
+    def setUp(self):
+        from app.core import internal_peers
+        internal_peers._reset_cache_for_tests()
+
+    def test_empty_spec_exempts_nobody(self):
+        from app.core.internal_peers import is_exempt_peer
+        self.assertFalse(is_exempt_peer("127.0.0.1", ""))
+        self.assertFalse(is_exempt_peer(None, "127.0.0.1"))
+
+    def test_ip_and_cidr(self):
+        from app.core.internal_peers import is_exempt_peer
+        self.assertTrue(is_exempt_peer("172.18.0.4", "172.18.0.0/16"))
+        self.assertTrue(is_exempt_peer("::ffff:172.18.0.4", "172.18.0.4"))
+        self.assertFalse(is_exempt_peer("172.19.0.4", "172.18.0.0/16"))
+        self.assertFalse(is_exempt_peer("not-an-ip", "172.18.0.0/16"))
+
+    def test_hostname_resolution_and_failure(self):
+        from unittest import mock
+        from app.core.internal_peers import is_exempt_peer
+        with mock.patch("socket.getaddrinfo", return_value=[(2, 1, 6, "", ("172.20.0.3", 0))]):
+            self.assertTrue(is_exempt_peer("172.20.0.3", "frontend", now=0.0))
+            self.assertFalse(is_exempt_peer("172.20.0.9", "frontend", now=1.0))
+        from app.core import internal_peers
+        internal_peers._reset_cache_for_tests()
+        with mock.patch("socket.getaddrinfo", side_effect=OSError("no such host")):
+            self.assertFalse(is_exempt_peer("172.20.0.3", "frontend", now=0.0))
+
 
 if __name__ == "__main__":
     unittest.main()

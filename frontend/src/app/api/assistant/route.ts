@@ -40,6 +40,21 @@ async function fetchCategories(): Promise<{ slug: string; name_fa: string }[]> {
   return data.items as { slug: string; name_fa: string }[];
 }
 
+// Every question used to re-read the whole public catalog (up to 50 pages + categories) from the API. The data
+// is public and identical for every visitor, so one shared copy is kept for a minute; failures are never cached.
+const CATALOG_TTL_MS = 60_000;
+let catalogCache: { at: number; data: Promise<[RawProduct[], { slug: string; name_fa: string }[]]> } | null = null;
+function publicCatalog() {
+  const now = Date.now();
+  if (catalogCache && now - catalogCache.at < CATALOG_TTL_MS) return catalogCache.data;
+  // Shared by every visitor, so not tied to one request's abort signal; bounded by its own timeout instead.
+  const data = Promise.all([fetchAllProducts(AbortSignal.timeout(30000)), fetchCategories()]);
+  const entry = { at: now, data };
+  catalogCache = entry;
+  data.catch(() => { if (catalogCache === entry) catalogCache = null; });
+  return data;
+}
+
 export async function GET(req: NextRequest) {
   const q = (req.nextUrl.searchParams.get("q") || "").slice(0, 300);
   if (!q.trim()) {
@@ -55,7 +70,7 @@ export async function GET(req: NextRequest) {
       const account = await fetchAccountContext(origin, token, intent);
       return NextResponse.json({ intent: "account", account }, { headers: { "cache-control": "no-store" } });
     }
-    const [products, categories] = await Promise.all([fetchAllProducts(req.signal), fetchCategories()]);
+    const [products, categories] = await publicCatalog();
     const result = runAssistant(q, products, categories);
     const packDraft = buildPackDraft(q, products, categories);
     return NextResponse.json({ intent: "catalog", ...result, packDraft }, { headers: { "cache-control": "no-store" } });

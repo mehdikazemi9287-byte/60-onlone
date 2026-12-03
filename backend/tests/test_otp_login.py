@@ -127,6 +127,44 @@ class OtpTest(AppTestCase):
         r = self.ver(ConsoleSms.outbox[self.N])
         self.assertEqual((r.status_code, r.get_json()["error"]["code"]), (401, "otp_not_allowed"))
 
+    def test_staging_refuses_console_sender(self):
+        # The console sender sends nothing: outside development/test it must fail, never report "sent".
+        with self.db.write_transaction() as conn:
+            with self.assertRaises(otp.SmsUnavailable):
+                otp.reserve_code(conn, phone=self.N, secret="s" * 40, app_env="staging")
+        with self.db.write_transaction() as conn:
+            plan = otp.reserve_code(conn, phone=self.N, secret="s" * 40, app_env="development")
+        self.assertEqual(otp.deliver_code(plan)["sent"], True)
+
+    def test_sms_provider_called_after_commit_and_failure_is_not_sent(self):
+        import os, sqlite3
+        from unittest import mock
+        from app.adapters.sms import SmsError
+        db_path = os.path.join(self.tmpdir, "test.db")
+        seen = {}
+
+        class ProbeSender:
+            def send_code(self, phone, code):
+                # A separate connection sees the challenge only if the write transaction already committed.
+                c = sqlite3.connect(db_path, timeout=0.2)
+                seen["committed"] = c.execute("SELECT COUNT(*) FROM otp_challenges WHERE phone=?", (phone,)).fetchone()[0]
+                c.close()
+
+        with mock.patch("app.services.otp_service.sender_from_env", return_value=ProbeSender()):
+            r = self.req()
+        self.assertEqual(r.status_code, 200, r.get_json())
+        self.assertEqual(seen.get("committed"), 1)
+
+        class FailingSender:
+            def send_code(self, phone, code):
+                raise SmsError("down")
+
+        self._age_codes()
+        with mock.patch("app.services.otp_service.sender_from_env", return_value=FailingSender()):
+            r = self.req()
+        self.assertEqual(r.status_code, 503)
+        self.assertNotEqual((r.get_json() or {}).get("sent"), True)
+
     def test_production_refuses_console_sender(self):
         with self.db.write_transaction() as conn:
             with self.assertRaises(otp.SmsUnavailable):

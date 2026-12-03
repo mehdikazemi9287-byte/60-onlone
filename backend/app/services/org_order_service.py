@@ -593,6 +593,9 @@ def create_order_rows(conn, *, user_id: int, organization_id: int | None, actor_
          address["recipient_name"], address["recipient_phone"], address["province"], address["city"],
          address["line1"], address["postal_code"], organization_id, credit_minor, cash_minor, intent_id, _sql_now()))
     order_id = int(cur.lastrowid)
+    # Separate worlds: an organization order belongs to the org panel ('org'), never the employee's staff/personal
+    # lists (a NULL mode with organization_id is read as 'staff' by order_service.list_orders).
+    conn.execute("UPDATE orders SET shopping_mode=? WHERE id=?", ("org" if organization_id else "personal", order_id))
     items = {}
     for l in lines:
         qty, unit = int(l["quantity"]), int(l["unit_price_minor"])

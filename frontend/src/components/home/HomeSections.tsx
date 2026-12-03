@@ -15,7 +15,7 @@ import type { PageContent } from "@/lib/content-types";
 import { apiRequest, normalizeProduct } from "@/lib/api";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, BadgeCheck, Boxes, Building2, ChevronLeft, ChevronRight, Coins, LayoutGrid,
+import { ArrowLeft, BadgeCheck, Boxes, Building2, ChevronLeft, ChevronRight, Coins,
   Package, Sparkles, Store, Users, Zap } from "lucide-react";
 import { useGoodImages } from "@/lib/imageQuality";
 import type { PackDetail, TaxNode } from "@/lib/storefront";
@@ -27,6 +27,7 @@ import { useAuth } from "@/lib/auth-context";
 import { setShoppingMode, useModeAccess, useShoppingMode, type ModeAccess, type ShoppingMode } from "@/lib/shopping-mode";
 import { HomeProductCard, ProductImg } from "./HomeProductCard";
 import { BrandTile } from "./BrandTile";
+import { categoryIcon } from "@/components/layout/categoryIcon";
 import { RAIL_CATEGORIES, flatCategories } from "./homeConfig";
 
 export type Brand = { name: string; product_count: number; image_url: string | null };
@@ -209,6 +210,12 @@ function SideCard({ href, icon: Icon, tag, title, body, cta, tone }: { href: str
 
 // ── Round category row (real categories with products; photo = a real product of that category) ──
 type CatPick = { cat: Category; img?: string };
+// Categories whose products have no photo at all (live: خانه و آشپزخانه, زیبایی و بهداشت): the category's own icon
+// on a soft tint instead of a generic grid (2026-12-02).
+function CatIcon({ slug, name }: { slug: string; name: string }) {
+  const Icon = categoryIcon(slug, name);
+  return <span className="flex h-full w-full items-center justify-center rounded-full bg-gradient-to-br from-honey-tint to-white"><Icon className="h-8 w-8 text-mm-navy" strokeWidth={1.5} aria-hidden /></span>;
+}
 function Categories({ picks }: { picks: CatPick[] | null }) {
   if (picks && !picks.length) return null;
   return (
@@ -218,7 +225,7 @@ function Categories({ picks }: { picks: CatPick[] | null }) {
         {(picks ?? Array.from({ length: 12 }, () => null)).slice(0, 12).map((c, i) => c ? (
           <Link key={c.cat.slug} href={`/category/${c.cat.slug}`} className="group flex w-[84px] shrink-0 flex-col items-center gap-2 rounded-lg p-1.5 text-center md:w-auto">
             <span className="flex h-[68px] w-[68px] items-center justify-center overflow-hidden rounded-full bg-[#F1F4F8] p-2.5 ring-1 ring-[#E9EDF2] transition group-hover:ring-2 group-hover:ring-mm-blue md:h-20 md:w-20">
-              {c.img ? <ProductImg src={c.img} alt="" /> : <LayoutGrid className="h-7 w-7 text-mm-blue" strokeWidth={1.6} aria-hidden />}</span>
+              {c.img ? <ProductImg src={c.img} alt="" /> : <CatIcon slug={c.cat.slug} name={c.cat.name} />}</span>
             <b className="line-clamp-2 text-xs font-bold leading-5 text-mm-text group-hover:text-mm-blue md:text-[13px]">{c.cat.name}</b>
           </Link>) : <span key={i} className="flex w-[84px] shrink-0 flex-col items-center gap-2 md:w-auto"><span className="h-[68px] w-[68px] animate-pulse rounded-full bg-black/5 md:h-20 md:w-20" /><span className="h-3 w-14 animate-pulse rounded bg-black/5" /></span>)}
       </div>
