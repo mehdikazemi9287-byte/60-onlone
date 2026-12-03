@@ -106,6 +106,8 @@ def visit(page, path, label=None, wait="networkidle"):
 
 def login_ui(page, email, pw, next_path="/"):
     page.goto(f"{BASE}/login?next={next_path}", wait_until="networkidle")
+    if not page.locator("input[type=email]").count():  # login opens on the OTP tab; switch to password
+        page.get_by_role("button", name="ورود با رمز عبور ثابت").click()
     page.fill("input[type=email]", email)
     page.fill("input[type=password]", pw)
     page.locator("input[type=password]").press("Enter")
