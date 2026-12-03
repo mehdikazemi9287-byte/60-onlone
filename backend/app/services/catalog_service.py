@@ -187,13 +187,14 @@ def search_products(
         """,
         publication_params,
     )
-    items = [
-        _product_dict(r, exponent, sale_eligibility.eligible_offer_db(db, int(r["id"])), exact_stock)
-        for r in rows
-    ]
-    items.extend(_publication_dict(r, exponent) for r in publication_rows)
     with db.read_transaction() as conn:
         visible = launch_policy.visible_product_ids(conn)
+    # Perf (PR #21): drop launch-hidden rows before resolving offers, and resolve the rest in one transaction.
+    if visible is not None:
+        rows = [r for r in rows if int(r["id"]) in visible]
+    offers = sale_eligibility.eligible_offers_db(db, (int(r["id"]) for r in rows))
+    items = [_product_dict(r, exponent, offers.get(int(r["id"])), exact_stock) for r in rows]
+    items.extend(_publication_dict(r, exponent) for r in publication_rows)
     if visible is not None:items = [item for item in items if item["id"] in visible]
     if sort == "price_asc":
         items.sort(key=lambda x: (x["price_minor"] is None, x["price_minor"] or 0, -x["id"]))

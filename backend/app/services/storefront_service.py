@@ -172,6 +172,16 @@ def offers_for(conn, sku_id: int, *, viewer_org_ids: tuple = (), viewer=None) ->
         return []
     rows = [r for r in rows if launch_policy.supplier_allowed(conn, r["supplier_id"])]
     eligible = se.eligible_offer_conn(conn, sku_id)
+    # One bounded query per 400 offers instead of one per offer (perf, PR #21); the privacy filters below are unchanged.
+    tier_rows: dict = {}
+    offer_ids = [row["id"] for row in rows]
+    for start in range(0, len(offer_ids), 400):
+        chunk = offer_ids[start:start + 400]
+        marks = ",".join("?" for _ in chunk)
+        for tier in conn.execute(f"""SELECT offer_id, channel, organization_id, min_qty, max_qty, unit_price_minor FROM offer_price_tiers
+                                     WHERE offer_id IN ({marks}) AND datetime(confirmed_at) >= datetime('now','-24 hours')
+                                     ORDER BY channel, min_qty""", chunk):
+            tier_rows.setdefault(tier["offer_id"], []).append(tier)
     out = []
     for o in rows:
         scope=policy.effective(conn,sku_id,o["channel"])
@@ -187,8 +197,7 @@ def offers_for(conn, sku_id: int, *, viewer_org_ids: tuple = (), viewer=None) ->
             stock_state = "out_of_stock"
         tiers = {"retail": [], "organization": []}
         if not b2b_hidden:
-            for t in conn.execute("""SELECT channel, organization_id, min_qty, max_qty, unit_price_minor FROM offer_price_tiers
-                                     WHERE offer_id=? AND datetime(confirmed_at) >= datetime('now','-24 hours') ORDER BY channel, min_qty""", (o["id"],)):
+            for t in tier_rows.get(o["id"], []):
                 if t["channel"] not in policy.channels(scope):continue
                 # A contract tier (organization_id set) is shown only to that organization's purchasing members, on ANY channel.
                 if t["organization_id"] is not None and not viewer.sees_contract(t["organization_id"]):

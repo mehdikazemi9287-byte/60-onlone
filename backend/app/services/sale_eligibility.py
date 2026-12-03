@@ -111,6 +111,25 @@ def eligible_offer_db(db, product_id: int):
         return eligible_offer_conn(conn, product_id)
 
 
+def eligible_offers_db(db, product_ids) -> dict:
+    """Resolve many catalog offers in ONE read transaction (perf, PR #21).
+
+    Deliberately calls eligible_offer_conn per product so the launch scope, supplier allowlist,
+    category lock and channel policy stay byte-for-byte identical to the single-product path.
+    No cache: price and stock remain authoritative on every request.
+    """
+    ids = list(dict.fromkeys(int(pid) for pid in product_ids))
+    result: dict = {}
+    if not ids:
+        return result
+    with db.read_transaction() as conn:
+        for pid in ids:
+            offer = eligible_offer_conn(conn, pid)
+            if offer is not None:
+                result[pid] = offer
+    return result
+
+
 def unit_price(conn: sqlite3.Connection, offer, quantity: int, channel: str = "retail",
                organization_id: int | None = None) -> int:
     """Offer price for a quantity: the matching confirmed tier (organization contract first), else base."""
