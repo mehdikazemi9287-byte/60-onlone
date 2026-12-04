@@ -102,7 +102,7 @@ export function CheckoutStepper({ step, steps }: { step: number; steps: string[]
         const done = i < current;
         const active = i === current;
         return (
-          <li key={label} className={cn("flex items-center gap-2 md:gap-3", i < all.length - 1 && "flex-1")} aria-current={active ? "step" : undefined}>
+          <li key={label} className={cn("flex min-w-0 items-center gap-2 md:gap-3", i < all.length - 1 && "flex-1")} aria-current={active ? "step" : undefined}>
             <span className={cn(
               "flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-sm font-black md:h-10 md:w-10",
               done ? "bg-mm-blue text-white" : active ? "bg-ink text-white ring-4 ring-honey/40" : "bg-neutral-100 text-neutral-400",
