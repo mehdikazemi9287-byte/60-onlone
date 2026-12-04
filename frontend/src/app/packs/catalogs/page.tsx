@@ -42,7 +42,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
 
   return (
     <div dir="rtl" className="pb-12">
-      {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />}
+      {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />}
       <section className="bg-gradient-to-b from-[#EAF1F9] to-transparent">
         <div className="container-page flex flex-col gap-5 py-8 md:flex-row md:items-center md:justify-between md:py-10">
           <div className="max-w-3xl">
