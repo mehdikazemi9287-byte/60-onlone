@@ -27,12 +27,13 @@ export function PackSummaryPanel({ pack, count, setCount, onContinue, onClear, s
   return (
     <aside aria-label="خلاصه پک شما" className={`${card} hidden p-5 lg:sticky lg:top-40 lg:block`}>
       <div className="flex items-center justify-between">
-        <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#112D46]"><ClipboardList className="h-4 w-4 text-[#034EA2]" strokeWidth={1.75} aria-hidden /> خلاصه پک شما</h2>
+        <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#112D46]"><ClipboardList className="h-4 w-4 text-[#034EA2]" strokeWidth={1.75} aria-hidden /> پیش‌نمایش سبد پک</h2>
+        {!pack && <span className="rounded-md bg-[#F3F6FA] px-2 py-0.5 text-[10px] font-bold text-[#034EA2]">پیش‌فاکتور رسمی</span>}
         {pack && <button type="button" onClick={onClear} aria-label="حذف انتخاب" className="flex h-8 w-8 items-center justify-center rounded-lg text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#111827]"><X className="h-4 w-4" /></button>}
       </div>
       {!pack ? (
         <div className="mt-4 rounded-xl border border-dashed border-[#E5E7EB] p-4 text-center">
-          <p className="text-xs leading-6 text-[#6B7280]">یک پک آماده را «انتخاب برای استعلام» کنید یا با بودجه و انتخاب دستی پک بسازید.</p>
+          <p className="text-xs leading-6 text-[#6B7280]">یک پک آماده را برای «استعلام قیمت و پیش‌فاکتور» انتخاب کنید یا با بودجه و انتخاب دستی پک بسازید.</p>
         </div>
       ) : (
         <div className="mt-4 space-y-4">

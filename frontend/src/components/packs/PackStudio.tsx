@@ -25,7 +25,7 @@ import { storefront, type PackDetail } from "@/lib/storefront";
 import { toPersianNum } from "@/lib/utils";
 
 type Method = "template" | "budget" | "scratch";
-const STEPS: [string, string][] = [["انتخاب روش", "پک آماده، بودجه یا دستی"], ["ساخت پک", "تغییر اقلام و تعداد"], ["بررسی", "قیمت، موجودی و تعداد"], ["خرید / استعلام", "سبد خرید یا پیش‌فاکتور"]];
+const STEPS: [string, string][] = [["انتخاب روش ساخت", "پک آماده، بودجه یا دستی"], ["چیدمان و سفارشی‌سازی", "تغییر اقلام و تعداد"], ["بازبینی و لجستیک", "قیمت، موجودی و ارسال"], ["استعلام و پیش‌فاکتور رسمی", "سبد خرید یا پیش‌فاکتور"]];
 
 const text = (p: PackDetail) => `${p.title_fa} ${p.purpose_fa} ${p.occasion ?? ""} ${p.kind_fa}`;
 const has = (re: RegExp) => (p: PackDetail) => re.test(text(p));
@@ -43,9 +43,9 @@ const GROUPS: [string, string, (p: PackDetail) => boolean][] = [
 // Older links used these group keys.
 const GROUP_ALIASES: Record<string, string> = { home: "livelihood", gift: "work" };
 const METHODS = [
-  ["template", "پک‌های آماده", Package, "ترکیب‌های منتشرشده را انتخاب و شخصی‌سازی کنید", "مشاهده پک‌ها"],
-  ["budget", "بر اساس بودجه", WalletCards, "سقف هزینه هر پک و تعداد پک‌ها را مشخص کنید", "شروع برآورد"],
-  ["scratch", "انتخاب دستی", SlidersHorizontal, "اقلام دلخواه را از کاتالوگ واقعی کنار هم بچینید", "ورود به کاتالوگ"],
+  ["template", "پک‌های آماده سازمانی", Package, "ترکیب‌های منتشرشده برای مناسبت‌ها و تیراژهای مختلف؛ انتخاب و شخصی‌سازی کنید", "مشاهده و انتخاب پکیج"],
+  ["budget", "ساخت بر اساس بودجه", WalletCards, "سقف هزینهٔ هر پک و تعداد پرسنل را بدهید؛ ترکیب پیشنهادی از کاتالوگ واقعی ساخته می‌شود", "شروع برآورد بودجه"],
+  ["scratch", "انتخاب دستی اقلام", SlidersHorizontal, "اقلام دلخواه را از کاتالوگ واقعی کالاها کنار هم بچینید", "ورود به کاتالوگ کالاها"],
 ] as const;
 
 export function Steps({ active }: { active: number }) {
@@ -138,15 +138,15 @@ function PackStudioBody() {
     {pending && <PendingAlert pending={pending} onReplace={() => { setDraft(pending); setSaved(null); setPending(null); try { localStorage.removeItem(pendingDraftKey("60o_pack_builder_draft")); } catch { /* unavailable storage */ } setRevision(x => x+1); }} onKeep={() => { setPending(null); try { localStorage.removeItem(pendingDraftKey("60o_pack_builder_draft")); } catch { /* unavailable storage */ } if (saved?.items.length) setDraft(saved); }} />}
 
     <section aria-labelledby="methods-title">
-      <h2 id="methods-title" className={sectionTitle}>روش ساخت پک</h2>
-      <p className={sectionSub}>از پک آماده شروع کنید، با بودجه پیشنهاد بگیرید یا اقلام را خودتان بچینید.</p>
-      <div className="mt-4 grid grid-cols-3 gap-2 md:gap-5" role="tablist" aria-label="روش ساخت پک">
+      <h2 id="methods-title" className="sr-only">روش ساخت پک</h2>
+      <div className="grid grid-cols-3 gap-2 md:gap-5" role="tablist" aria-label="روش ساخت پک">
         {METHODS.map(([key, label, Icon, description, cta], index) => {
           const on = method === key;
           return <button key={key} type="button" role="tab" aria-label={label} aria-selected={on} tabIndex={on ? 0 : -1}
             onKeyDown={e => { const move = e.key === "ArrowRight" ? -1 : e.key === "ArrowLeft" ? 1 : 0; if (move || e.key === "Home" || e.key === "End") { e.preventDefault(); const next = e.key === "Home" ? 0 : e.key === "End" ? 2 : (index + move + 3) % 3; const buttons = e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('button[role="tab"]'); buttons?.[next]?.focus(); buttons?.[next]?.click(); } }}
             onClick={() => chooseMethod(key)}
-            className={`group flex min-h-24 flex-col items-start rounded-xl border bg-white p-3 text-right transition md:min-h-40 md:p-5 ${on ? "border-[#034EA2] shadow-[0_0_0_1px_#034EA2,0_8px_24px_rgba(3,78,162,0.08)]" : "border-[#E5E7EB] shadow-[0_1px_2px_rgba(17,24,39,0.04)] hover:border-[#C7D2E0]"}`}>
+            className={`group relative flex min-h-24 flex-col items-start rounded-xl border bg-white p-3 text-right transition md:min-h-40 md:p-5 ${on ? "border-[#034EA2] shadow-[0_0_0_1px_#034EA2,0_8px_24px_rgba(3,78,162,0.08)]" : "border-[#E5E7EB] shadow-[0_1px_2px_rgba(17,24,39,0.04)] hover:border-[#C7D2E0]"}`}>
+            {index === 0 && <span className="absolute -top-2.5 left-3 rounded-full bg-[#034EA2] px-2 py-0.5 text-[10px] font-bold text-white md:left-4">روش پیشنهادی</span>}
             <span className={`flex h-9 w-9 items-center justify-center rounded-lg md:h-11 md:w-11 ${on ? "bg-[#034EA2] text-white" : "bg-[#F3F6FA] text-[#034EA2]"}`}><Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden /></span>
             <b className="mt-2 text-xs font-extrabold text-[#112D46] md:mt-4 md:text-base">{label}</b>
             <span className="mt-1 hidden text-xs leading-6 text-[#6B7280] md:block">{description}</span>
@@ -163,10 +163,11 @@ function PackStudioBody() {
             <div><h2 id="packs-title" className={sectionTitle}>پک‌های آماده</h2><p className={sectionSub}>پک‌های منتشرشده از کالاهای واقعی کاتالوگ؛ برای استعلام انتخاب یا شخصی‌سازی کنید.</p></div>
             {saved?.items.length ? <button type="button" onClick={() => setDraft(saved)} className="min-h-9 text-xs font-bold text-[#034EA2] hover:underline lg:hidden">ادامه پک ذخیره‌شده ({toPersianNum(saved.items.length)} نوع کالا)</button> : null}
           </div>
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0" role="group" aria-label="دسته‌بندی پک‌ها">
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:rounded-xl md:border md:border-[#E5E7EB] md:bg-white md:p-2" role="group" aria-label="دسته‌بندی پک‌ها">
             {GROUPS.map(([k, l]) => { const on = group === k; return <button key={k || "all"} type="button" aria-pressed={on} onClick={() => setGroup(k)}
               className={`min-h-9 shrink-0 rounded-lg px-3.5 text-xs font-bold transition ${on ? "bg-[#034EA2] text-white" : "border border-[#E5E7EB] bg-white text-[#4B5563] hover:text-[#111827]"}`}>{l}{packs ? ` (${toPersianNum(counts[k] ?? 0)})` : ""}</button>; })}
           </div>
+          {shown && shown.length > 0 && <p className="text-xs text-[#6B7280]">نمایش {toPersianNum(shown.length)} پک منتشرشده برای استعلام و صدور پیش‌فاکتور</p>}
           {error && <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-800">{error}<button type="button" className="inline-flex min-h-9 items-center gap-1 font-bold underline" onClick={() => {setError("");setRevision(x => x+1);}}><RefreshCw className="h-4 w-4" aria-hidden /> تلاش دوباره</button></div>}
           {shown === null ? !error && <div role="status" aria-label="در حال دریافت پک‌ها" className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map(i => <div key={i} className={`${card} h-[420px] animate-pulse`} />)}</div>
             : !shown.length ? <div className={`${card} p-8 text-center`}><Package className="mx-auto h-8 w-8 text-[#9CA3AF]" strokeWidth={1.25} aria-hidden /><p className="mt-3 text-sm text-[#4B5563]">پکی در این دسته منتشر نشده است.</p><p className="mt-1 text-xs text-[#6B7280]">دسته دیگری را ببینید، با بودجه پیشنهاد بگیرید یا پک را دستی بسازید.</p>
