@@ -19,7 +19,7 @@ const SEASONS: { code: string; label: string }[] = [
 const canonical = `${site}/packs/catalogs`;
 
 export const metadata: Metadata = {
-  title: "آرشیو کاتالوگ‌های فصلی پک‌های مناسبتی | شصت‌آنلاین",
+  title: "آرشیو کاتالوگ‌های فصلی پک‌های مناسبتی",
   description: "کاتالوگ‌های فصلی پک‌های یلدا، نوروز و سایر مناسبت‌ها از پک‌های منتشرشدهٔ شصت‌آنلاین؛ ورق‌زدن آنلاین و درخواست کاتالوگ برای سازمان‌ها.",
   alternates: { canonical },
   openGraph: { title: "آرشیو کاتالوگ‌های فصلی پک‌ها", url: canonical, images: ["/brand/60online-app-icon.png"] },

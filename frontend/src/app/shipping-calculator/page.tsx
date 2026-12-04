@@ -4,7 +4,7 @@ import ShippingCalculator from "@/components/stitch/logistics/ShippingCalculator
 // Stitch 54 — public shipping cost estimator. Main text is server-rendered; the calculator calls the public
 // POST /api/v1/shipping/quote (no internal carrier cost is returned). All prices are labelled «برآورد».
 export const metadata: Metadata = {
-  title: "محاسبه‌گر وزن و هزینهٔ حمل | شصت‌آنلاین",
+  title: "محاسبه‌گر وزن و هزینهٔ حمل",
   description: "برآورد وزن قابل‌محاسبه، حجم و هزینهٔ ارسال بسته‌ها با شرکت‌های حمل فعال شصت‌آنلاین بر اساس مبدأ، مقصد و ابعاد بسته.",
   alternates: { canonical: "/shipping-calculator" },
 };
