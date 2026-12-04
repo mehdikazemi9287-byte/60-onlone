@@ -5,11 +5,11 @@
 // from append-only entries on the server, never stored. Nothing here writes: no manual/adjusting voucher.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { BookOpen, CheckCircle2, ChevronLeft, ChevronRight, Download, Landmark, ListTree, Receipt, RotateCcw, Scale, Search, Truck, TriangleAlert, Undo2 } from "lucide-react";
+import { BookOpen, CheckCircle2, ChevronLeft, ChevronRight, Download, Landmark, ListTree, Receipt, RefreshCw, RotateCcw, Scale, Search, Truck, TriangleAlert, Undo2 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { ApiError, apiRequest } from "@/lib/api";
 import { toPersianNum } from "@/lib/utils";
-import { Alert, Chip, EmptyState, Kpi, OpsButton, OpsSection, T, groupMinor } from "./OpsUi";
+import { Alert, Chip, EmptyState, Kpi, OpsButton, OpsSection, Soon, T, groupMinor } from "./OpsUi";
 
 type Bal = { currency: string; entry_count: number; debit_minor: string; credit_minor: string; balance_minor: string };
 type Account = { code: string; name_fa: string; type: string; normal_side: "debit" | "credit"; balances: Bal[] };
@@ -137,43 +137,25 @@ export default function LedgerBooks() {
           note={summary ? `${toPersianNum(summary.transaction_count)} سند · بدهکار = بستانکار${totalsIrr ? "" : " (هنوز سندی ثبت نشده)"}` : undefined} />
       </section>
 
-      <OpsSection id="trial-balance" icon={Scale} title="تراز آزمایشی"
-        desc="گردش بدهکار و بستانکار هر حساب در بازهٔ انتخابی و ماندهٔ پایان بازه. مبالغ به ریال و دقیق (بدون گرد کردن). بازه بر اساس زمان ثبت سند است، پس هیچ سندی دو نیم نمی‌شود."
-        action={<OpsButton onClick={downloadCsv} disabled={!token}><Download size={16} aria-hidden="true" />خروجی CSV تراز</OpsButton>}>
-        <form className="mb-4 flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); setPage(1); setRange({ ...draft }); }}>
-          <label className="flex flex-col gap-1 text-xs font-bold text-neutral-600">از تاریخ (میلادی)
-            <input type="date" value={draft.from} onChange={(e) => setDraft({ ...draft, from: e.target.value })} className="h-11 rounded-xl border border-line-strong bg-white px-3 text-sm text-neutral-900" /></label>
-          <label className="flex flex-col gap-1 text-xs font-bold text-neutral-600">تا تاریخ (میلادی)
-            <input type="date" value={draft.to} onChange={(e) => setDraft({ ...draft, to: e.target.value })} className="h-11 rounded-xl border border-line-strong bg-white px-3 text-sm text-neutral-900" /></label>
-          <OpsButton primary type="submit" disabled={busy}>اعمال بازه</OpsButton>
-          {(range.from || range.to) && <OpsButton onClick={() => { setDraft({ from: "", to: "" }); setPage(1); setRange({ from: "", to: "" }); }}><RotateCcw size={16} aria-hidden="true" />همهٔ دوره‌ها</OpsButton>}
-        </form>
-        {!tb ? <EmptyState>در حال دریافت تراز…</EmptyState> : tb.rows.length === 0 ? <EmptyState>در این بازه هیچ سند حسابداری ثبت نشده است.</EmptyState> : <>
-          <div className={T.wrap}><table className={T.table}>
-            <thead className={T.thead}><tr><th className={T.th}>کد</th><th className={T.th}>سرفصل حساب</th><th className={T.th}>ماهیت</th><th className={T.th}>گردش بدهکار</th><th className={T.th}>گردش بستانکار</th><th className={T.th}>ماندهٔ پایان بازه</th></tr></thead>
-            <tbody>
-              {tb.rows.map((r) => <tr key={r.code + r.currency} className={T.tr}>
-                <td className={T.td + " font-bold tabular-nums text-brand-navy"}>{toPersianNum(r.code)}</td>
-                <td className={T.td}>{r.name_fa}</td>
-                <td className={T.td}><Chip>{TYPE_FA[r.type] ?? r.type}</Chip></td>
-                <td className={T.td + " tabular-nums"}>{money(r.debit_minor, r.currency)}</td>
-                <td className={T.td + " tabular-nums"}>{money(r.credit_minor, r.currency)}</td>
-                <td className={T.td + " font-black tabular-nums text-neutral-900"}>{money(r.closing_balance_minor, r.currency)}</td>
-              </tr>)}
-              {tb.totals.map((t) => <tr key={"t" + t.currency} className="border-t-2 border-line-strong bg-neutral-50 font-black">
-                <td className={T.td} colSpan={3}>جمع ({cur(t.currency)})</td>
-                <td className={T.td + " tabular-nums"}>{money(t.debit_minor, t.currency)}</td>
-                <td className={T.td + " tabular-nums"}>{money(t.credit_minor, t.currency)}</td>
-                <td className={T.td}>{t.balanced ? <Chip tone="mint">متوازن</Chip> : <Chip tone="danger">نامتوازن</Chip>}</td>
-              </tr>)}
-            </tbody></table></div>
-          <div role="status" className={"mt-3 flex items-start gap-2 rounded-xl p-3 text-sm leading-7 " + (tb.balanced ? "bg-mm-mint text-success-700" : "bg-danger-50 text-danger-700")}>
-            {tb.balanced ? <CheckCircle2 className="mt-1 h-4 w-4 shrink-0" aria-hidden /> : <TriangleAlert className="mt-1 h-4 w-4 shrink-0" aria-hidden />}
-            <span>کنترل تراز دوطرفه: {tb.balanced ? "جمع گردش بدهکار با جمع گردش بستانکار برابر است (بدون مغایرت)" : "جمع بدهکار و بستانکار برابر نیست؛ موضوع را به تیم فنی گزارش کنید"} · {toPersianNum(tb.transaction_count)} سند در این بازه</span>
-          </div>
-        </>}
-      </OpsSection>
-
+      <div className="grid items-start gap-5 lg:grid-cols-3">
+        <OpsSection className="lg:col-span-2" id="supplier-payables" icon={Landmark} title="میز کار تسویهٔ دومرحله‌ای غرفه‌داران"
+          desc="ناخالص سهم تأمین‌کننده از سفارش‌های تحویل‌شده (کارمزد هنگام ساخت دستهٔ تسویه کسر می‌شود)."
+          action={<OpsButton href="/admin/settlements">کارتابل تسویه<ChevronLeft size={16} aria-hidden="true" /></OpsButton>}>
+          {!suppliers.length ? <EmptyState>هنوز بدهی تأمین‌کننده‌ای ثبت نشده است.</EmptyState> :
+            <div className={T.wrap}><table className={T.table}>
+              <thead className={T.thead}><tr><th className={T.th}>تأمین‌کننده</th><th className={T.th}>آمادهٔ دسته‌بندی</th><th className={T.th}>در دستهٔ باز</th><th className={T.th}>تسویه‌شده</th></tr></thead>
+              <tbody>{suppliers.map((s) => <tr key={s.supplier_id} className={T.tr}>
+                <td className={T.td + " font-bold"}>{s.display_name}<span className="block text-[11px] font-normal text-neutral-500">{toPersianNum(s.entry_count)} ردیف</span></td>
+                <td className={T.td + " tabular-nums"}>{money(s.unbatched_minor)}</td>
+                <td className={T.td + " tabular-nums"}>{money(s.in_batch_minor)}</td>
+                <td className={T.td + " tabular-nums"}>{money(s.settled_minor)}</td>
+              </tr>)}</tbody></table></div>}
+          <p className="mt-3 text-[11px] leading-6 text-neutral-500">تأیید دونفره و ثبت شمارهٔ پیگیری پرداخت فقط در <Link href="/admin/settlements" className="font-bold text-brand-navy underline">مالی و تسویه</Link> انجام می‌شود.</p>
+        </OpsSection>
+        <OpsSection id="bank-reconcile" icon={RefreshCw} title="موتور تطبیق خودکار بانکی" desc="تطبیق تراکنش‌های شاپرک/پایا با اسناد دفتر کل">
+          <Soon icon={RefreshCw} title="به اتصال بانکی نیاز دارد" text="صورت‌حساب بانک به سامانه وصل نیست؛ پرداخت تسویه‌ها بیرون از سامانه انجام و در «مالی و تسویه» با شمارهٔ پیگیری ثبت می‌شود. تا اتصال، هیچ نرخ تطبیقی نمایش داده نمی‌شود." />
+        </OpsSection>
+      </div>
       <OpsSection id="journal" icon={BookOpen} title="دفتر روزنامه — اسناد مکانیزهٔ پلتفرم"
         desc="هر سند با همهٔ آرتیکل‌های بدهکار و بستانکار. اسناد فقط‌افزودنی‌اند و پس از ثبت ویرایش یا حذف نمی‌شوند. بازهٔ تاریخ همان بازهٔ تراز است.">
         <form className="mb-4 flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); setPage(1); setReference(refDraft.trim()); }}>
@@ -210,9 +192,43 @@ export default function LedgerBooks() {
           </nav>
         </>}
       </OpsSection>
-
-      <div className="flex flex-col gap-5">
-        <OpsSection id="accounts" icon={ListTree} title="سرفصل حساب‌ها و ماندهٔ کل"
+      <OpsSection id="trial-balance" icon={Scale} title="تراز آزمایشی"
+        desc="گردش بدهکار و بستانکار هر حساب در بازهٔ انتخابی و ماندهٔ پایان بازه. مبالغ به ریال و دقیق (بدون گرد کردن). بازه بر اساس زمان ثبت سند است، پس هیچ سندی دو نیم نمی‌شود."
+        action={<OpsButton onClick={downloadCsv} disabled={!token}><Download size={16} aria-hidden="true" />خروجی CSV تراز</OpsButton>}>
+        <form className="mb-4 flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); setPage(1); setRange({ ...draft }); }}>
+          <label className="flex flex-col gap-1 text-xs font-bold text-neutral-600">از تاریخ (میلادی)
+            <input type="date" value={draft.from} onChange={(e) => setDraft({ ...draft, from: e.target.value })} className="h-11 rounded-xl border border-line-strong bg-white px-3 text-sm text-neutral-900" /></label>
+          <label className="flex flex-col gap-1 text-xs font-bold text-neutral-600">تا تاریخ (میلادی)
+            <input type="date" value={draft.to} onChange={(e) => setDraft({ ...draft, to: e.target.value })} className="h-11 rounded-xl border border-line-strong bg-white px-3 text-sm text-neutral-900" /></label>
+          <OpsButton primary type="submit" disabled={busy}>اعمال بازه</OpsButton>
+          {(range.from || range.to) && <OpsButton onClick={() => { setDraft({ from: "", to: "" }); setPage(1); setRange({ from: "", to: "" }); }}><RotateCcw size={16} aria-hidden="true" />همهٔ دوره‌ها</OpsButton>}
+        </form>
+        {!tb ? <EmptyState>در حال دریافت تراز…</EmptyState> : tb.rows.length === 0 ? <EmptyState>در این بازه هیچ سند حسابداری ثبت نشده است.</EmptyState> : <>
+          <div className={T.wrap}><table className={T.table}>
+            <thead className={T.thead}><tr><th className={T.th}>کد</th><th className={T.th}>سرفصل حساب</th><th className={T.th}>ماهیت</th><th className={T.th}>گردش بدهکار</th><th className={T.th}>گردش بستانکار</th><th className={T.th}>ماندهٔ پایان بازه</th></tr></thead>
+            <tbody>
+              {tb.rows.map((r) => <tr key={r.code + r.currency} className={T.tr}>
+                <td className={T.td + " font-bold tabular-nums text-brand-navy"}>{toPersianNum(r.code)}</td>
+                <td className={T.td}>{r.name_fa}</td>
+                <td className={T.td}><Chip>{TYPE_FA[r.type] ?? r.type}</Chip></td>
+                <td className={T.td + " tabular-nums"}>{money(r.debit_minor, r.currency)}</td>
+                <td className={T.td + " tabular-nums"}>{money(r.credit_minor, r.currency)}</td>
+                <td className={T.td + " font-black tabular-nums text-neutral-900"}>{money(r.closing_balance_minor, r.currency)}</td>
+              </tr>)}
+              {tb.totals.map((t) => <tr key={"t" + t.currency} className="border-t-2 border-line-strong bg-neutral-50 font-black">
+                <td className={T.td} colSpan={3}>جمع ({cur(t.currency)})</td>
+                <td className={T.td + " tabular-nums"}>{money(t.debit_minor, t.currency)}</td>
+                <td className={T.td + " tabular-nums"}>{money(t.credit_minor, t.currency)}</td>
+                <td className={T.td}>{t.balanced ? <Chip tone="mint">متوازن</Chip> : <Chip tone="danger">نامتوازن</Chip>}</td>
+              </tr>)}
+            </tbody></table></div>
+          <div role="status" className={"mt-3 flex items-start gap-2 rounded-xl p-3 text-sm leading-7 " + (tb.balanced ? "bg-mm-mint text-success-700" : "bg-danger-50 text-danger-700")}>
+            {tb.balanced ? <CheckCircle2 className="mt-1 h-4 w-4 shrink-0" aria-hidden /> : <TriangleAlert className="mt-1 h-4 w-4 shrink-0" aria-hidden />}
+            <span>کنترل تراز دوطرفه: {tb.balanced ? "جمع گردش بدهکار با جمع گردش بستانکار برابر است (بدون مغایرت)" : "جمع بدهکار و بستانکار برابر نیست؛ موضوع را به تیم فنی گزارش کنید"} · {toPersianNum(tb.transaction_count)} سند در این بازه</span>
+          </div>
+        </>}
+      </OpsSection>
+      <OpsSection id="accounts" icon={ListTree} title="سرفصل حساب‌ها و ماندهٔ کل"
           desc="مانده از جمع آرتیکل‌ها محاسبه می‌شود (هیچ ماندهٔ ذخیره‌شده‌ای وجود ندارد)؛ دارایی و هزینه بدهکار-مثبت، بقیه بستانکار-مثبت.">
           {!accounts.length ? <EmptyState>هنوز هیچ حسابی در دفتر کل ساخته نشده است.</EmptyState> :
             <div className={T.wrap}><table className={T.table}>
@@ -225,21 +241,8 @@ export default function LedgerBooks() {
                 <td className={T.td + " font-black tabular-nums text-neutral-900"}>{money(b.balance_minor, b.currency)}</td>
               </tr>))}</tbody></table></div>}
         </OpsSection>
-        <OpsSection id="supplier-payables" icon={Landmark} title="بدهی به تأمین‌کنندگان"
-          desc="ناخالص سهم تأمین‌کننده از سفارش‌های تحویل‌شده (کارمزد هنگام ساخت دستهٔ تسویه کسر می‌شود)."
-          action={<OpsButton href="/admin/settlements">کارتابل تسویه<ChevronLeft size={16} aria-hidden="true" /></OpsButton>}>
-          {!suppliers.length ? <EmptyState>هنوز بدهی تأمین‌کننده‌ای ثبت نشده است.</EmptyState> :
-            <div className={T.wrap}><table className={T.table}>
-              <thead className={T.thead}><tr><th className={T.th}>تأمین‌کننده</th><th className={T.th}>آمادهٔ دسته‌بندی</th><th className={T.th}>در دستهٔ باز</th><th className={T.th}>تسویه‌شده</th></tr></thead>
-              <tbody>{suppliers.map((s) => <tr key={s.supplier_id} className={T.tr}>
-                <td className={T.td + " font-bold"}>{s.display_name}<span className="block text-[11px] font-normal text-neutral-500">{toPersianNum(s.entry_count)} ردیف</span></td>
-                <td className={T.td + " tabular-nums"}>{money(s.unbatched_minor)}</td>
-                <td className={T.td + " tabular-nums"}>{money(s.in_batch_minor)}</td>
-                <td className={T.td + " tabular-nums"}>{money(s.settled_minor)}</td>
-              </tr>)}</tbody></table></div>}
-          <p className="mt-3 text-[11px] leading-6 text-neutral-500">تأیید دونفره و ثبت شمارهٔ پیگیری پرداخت فقط در <Link href="/admin/settlements" className="font-bold text-brand-navy underline">مالی و تسویه</Link> انجام می‌شود.</p>
-        </OpsSection>
-      </div>
+
+
     </div>
   );
 }
