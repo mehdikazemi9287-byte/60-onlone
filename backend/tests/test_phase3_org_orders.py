@@ -91,6 +91,11 @@ class OrgOrderTests(Phase3Base):
         # PO reference reaches the invoice
         inv = self.client.get(f"/api/v1/orgs/{self.org_id}/orders/{order['id']}/invoice", headers=self.org_admin_h)
         self.assertEqual(inv.get_json()["invoice"]["po_reference"], "PO-1405-77")
+        # Stitch 26 list summary: real line count / quantity / first title from order_items
+        listed = self.client.get(f"/api/v1/orgs/{self.org_id}/orders", headers=self.org_admin_h).get_json()["items"]
+        row = next(x for x in listed if x["id"] == order["id"])
+        self.assertEqual((row["line_count"], row["item_quantity"]), (1, 3))
+        self.assertTrue(row["first_item_title"])
         # idempotent replay: same order, nothing reserved twice
         again = self._convert(self._body(pr_id, item, po_reference="PO-1405-77"))
         self.assertEqual(again.status_code, 200)

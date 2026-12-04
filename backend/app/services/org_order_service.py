@@ -1153,7 +1153,15 @@ def list_org_orders(conn, *, organization_id: int, actor_user_id: int) -> list[d
                                   o.cash_minor, s.po_reference, s.payment_method, s.cash_status, s.purchase_request_id
                            FROM orders o LEFT JOIN order_sources s ON s.order_id=o.id
                            WHERE o.organization_id=? ORDER BY o.id DESC LIMIT 500""", (organization_id,)).fetchall()
-    return [dict(r) for r in rows]
+    out = [dict(r) for r in rows]
+    # Stitch 26 «آخرین سفارش‌ها»: per-order line summary (read-only; same reader scope as the order itself).
+    for d in out:
+        lines = conn.execute("SELECT title_fa, quantity FROM order_items WHERE order_id=? ORDER BY id",
+                             (d["id"],)).fetchall()
+        d["line_count"] = len(lines)
+        d["item_quantity"] = sum(int(x["quantity"] or 0) for x in lines)
+        d["first_item_title"] = lines[0]["title_fa"] if lines else None
+    return out
 
 
 def invoice(conn, *, organization_id: int, order_id: int, actor_user_id: int) -> dict:
