@@ -84,6 +84,7 @@ from app.api.v1 import retail_network as retail_network_api
 from app.api.v1 import b2b as b2b_api
 from app.api.v1 import admin_partner_api, finance_exports as finance_exports_api, logistics_v2 as logistics_v2_api
 from app.api.v1 import logistics_docs as logistics_docs_api
+from app.api.v1 import careers as careers_api
 from app.core.config import Settings, load_settings
 from app.core.db import Database, DatabaseBackend, make_backend
 from app.core.errors import ApiError
@@ -253,6 +254,7 @@ def create_app(
         federated_issuer_api.bp,
         orgcat_api.bp,
         retail_network_api.bp,
+        careers_api.bp,
     ):
         app.register_blueprint(blueprint)
 

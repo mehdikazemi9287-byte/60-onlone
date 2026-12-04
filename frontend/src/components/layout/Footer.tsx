@@ -15,6 +15,7 @@ const LINKS: [string, string][] = [
   ["پک‌ها", "/pack-builder"],
   ["شبکهٔ فروشگاه‌ها", "/stores"],
   ["در شصت‌آنلاین بفروشید", "/sell"],
+  ["همکاری با ما", "/careers"],
   ["پیگیری سفارش", "/orders"],
 ];
 const HELP: [string, string][] = [
