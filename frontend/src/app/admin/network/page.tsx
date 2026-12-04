@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { apiRequest, ApiError } from "@/lib/api";
+import { Network } from "lucide-react";
+import { OpsHero } from "@/components/stitch/ops/OpsUi";
 import { useAuth } from "@/lib/auth-context";
 import { toPersianNum } from "@/lib/utils";
 import {
@@ -45,19 +47,17 @@ export default function AdminNetwork() {
     ["branches", "شعبه‌ها"], ["import", "ورود CSV شعبه‌ها"], ["sectors", "حوزه‌ها"]];
 
   return (
-    <section dir="rtl" className="space-y-4 p-4">
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="text-xl font-black">شبکهٔ فروشگاه‌ها</h1>
-          <p className="text-sm text-neutral-600">در صفحهٔ عمومی <a className="underline" href="/network" target="_blank" rel="noopener">/network</a> فقط شعبه‌های فعالِ زنجیره‌های با قرارداد فعال دیده می‌شوند.</p>
-        </div>
-        <div className="flex flex-wrap gap-2" role="tablist">
+    <section dir="rtl" className="flex flex-col gap-5">
+      {/* Same OpsHero header as the other Stitch admin pages (86/67/68/87) for a consistent admin design. */}
+      <OpsHero icon={Network} eyebrow="شبکهٔ فروشگاه‌ها" title="مدیریت زنجیره‌ها و شعبه‌های فروشگاهی"
+        desc={<>در صفحهٔ عمومی <a className="font-bold text-brand-navy underline" href="/network" target="_blank" rel="noopener">/network</a> فقط شعبه‌های فعالِ زنجیره‌های با قرارداد فعال دیده می‌شوند.</>}>
+        <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-3" role="tablist" aria-label="بخش‌های شبکهٔ فروشگاه‌ها">
           {tabs.map(([k, l]) => (
             <button key={k} role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setMsg(null); }}
-              className={`rounded-full px-4 py-1.5 text-sm font-bold ${tab === k ? "bg-[#102B7A] text-white" : "bg-white ring-1 ring-neutral-300"}`}>{l}</button>
+              className={`min-h-10 rounded-full px-4 text-sm font-bold ${tab === k ? "bg-mm-navy text-white" : "border border-line-strong bg-white text-brand-navy hover:border-mm-navy"}`}>{l}</button>
           ))}
         </div>
-      </header>
+      </OpsHero>
       {msg && <p role={msg.ok ? "status" : "alert"} className={`rounded-lg p-3 text-sm ${msg.ok ? "bg-green-50 text-green-800" : "bg-red-50 text-red-700"}`}>{msg.text}</p>}
 
       {token && tab === "chains" && <ChainsTable token={token} chains={chains} sectors={sectors ?? []} onSaved={loadChains} setMsg={setMsg} />}

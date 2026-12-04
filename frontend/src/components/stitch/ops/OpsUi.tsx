@@ -122,7 +122,9 @@ export function Alert({ ok, children }: { ok?: boolean; children: React.ReactNod
 
 /** Table classes matching the Stitch light-blue header rows. */
 export const T = {
-  wrap: "overflow-x-auto rounded-xl border border-line",
+  // `relative` keeps absolutely-positioned descendants (sr-only labels) inside the scroller: without it an RTL
+  // table wider than the phone widened the whole page (390px overflow on /admin).
+  wrap: "relative overflow-x-auto rounded-xl border border-line",
   table: "w-full min-w-[560px] text-right text-sm",
   thead: "bg-[#EEF3F9] text-xs font-bold text-brand-navy",
   th: "whitespace-nowrap px-3 py-2.5",
