@@ -1048,3 +1048,38 @@ html[data-theme="dark"] :is(.divide-line, .divide-neutral-100, .divide-neutral-2
   }
   .assistant-fab:active { background: #D4A43A; }
 }
+
+/* ── Stitch dark screens 02/04/05/09/20/21/22/28/33 (2026-12-04, ops fidelity pass) ──────────────────────────
+   Dark-only: every selector is under html[data-theme="dark"], so light mode is unchanged. Palette from the Stitch
+   dark HTML: canvas #0B1418, surface #111D23, sunken #17242C, line #1F2D35, ink #E8EEF1, muted #8FA2AD,
+   accent text #95CDF7, primary action #004E72 (border #1F4FA8), alert orange #FF6D41 / #FFB59F. */
+html[data-theme="dark"] { --dash-muted: #8fa2ad; --dash-sunken: #17242c; }
+/* megamarket text tokens (were left at their light values: dark-on-dark) */
+html[data-theme="dark"] :is(.text-mm-text, .text-mm-navy, .text-mm-deep, .text-\[\#111827\], .text-\[\#112D46\], .text-\[\#0a2735\], .text-\[\#0A2735\], .text-\[\#374151\], .text-\[\#33434C\], .text-\[\#102B7A\], .text-\[\#004e72\]) { color: var(--dash-ink) !important; }
+html[data-theme="dark"] :is(.text-mm-muted, .text-\[\#6B7280\], .text-\[\#4B5563\], .text-\[\#6B767D\], .text-\[\#9CA3AF\]) { color: var(--dash-muted) !important; }
+html[data-theme="dark"] :is(.text-mm-blue, .text-brand-blue, .text-\[\#034EA2\], .text-\[\#1748C9\]) { color: #95cdf7 !important; }
+/* canvases and light tinted panels */
+html[data-theme="dark"] :is(.bg-mm-bg, .bg-\[\#F9F9F9\], .bg-\[\#F5F7FA\], .bg-\[\#F7F9FB\]) { background-color: var(--dash-bg) !important; }
+html[data-theme="dark"] :is(.bg-\[\#EEF2F6\], .bg-\[\#F3F6FA\], .bg-\[\#F3F7FC\], .bg-mm-mint, .bg-\[\#EDF3EE\]) { background-color: var(--dash-sunken) !important; }
+html[data-theme="dark"] :is(.bg-\[\#EAF1F9\], .bg-\[\#EEF3F9\], .bg-mm-blue\/10) { background-color: rgb(149 205 247 / 0.1) !important; }
+html[data-theme="dark"] :is(.from-\[\#EAF1F9\], .from-honey-tint) { --tw-gradient-from: #17242c var(--tw-gradient-from-position) !important; --tw-gradient-to: rgb(23 36 44 / 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+html[data-theme="dark"] .bg-honey-tint { background-color: rgb(233 185 73 / 0.12) !important; }
+html[data-theme="dark"] :is(.text-\[\#8A6516\], .text-\[\#6B4E10\], .text-\[\#8A6414\]) { color: #f3d27a !important; }
+html[data-theme="dark"] :is(.bg-danger-50, .bg-success-50) { background-color: rgb(255 109 65 / 0.12) !important; }
+html[data-theme="dark"] .bg-success-50 { background-color: rgb(110 231 183 / 0.1) !important; }
+html[data-theme="dark"] :is(.text-danger-700, .text-danger-600, .text-\[\#B42318\]) { color: #ffb59f !important; }
+html[data-theme="dark"] :is(.text-success-700, .text-success-600, .text-\[\#2F6B4F\]) { color: #6ee7b7 !important; }
+html[data-theme="dark"] :is(.border-\[\#dcdfe1\], .border-\[\#E5E7EB\], .border-\[\#F3F4F6\], .border-\[\#E3E8EE\], .border-\[\#EEF0F3\], .border-\[\#DCE3F7\]) { border-color: var(--dash-line) !important; }
+html[data-theme="dark"] :is(.ring-\[\#E3E8EE\], .ring-\[\#E9EDF2\], .ring-\[\#DCE3F7\], .ring-neutral-200) { --tw-ring-color: var(--dash-line) !important; }
+/* primary actions: Stitch dark uses #004E72 with a #1F4FA8 edge instead of the light-mode navy / inverted ink */
+html[data-theme="dark"] :is(.bg-mm-navy, .bg-mm-deep, .bg-brand-navy, .bg-\[\#0A2735\], .bg-\[\#102B7A\], .bg-ink, .bg-neutral-900, .bg-primary-600) { background-color: #004e72 !important; color: #fff !important; }
+html[data-theme="dark"] :is(.hover\:bg-mm-deep:hover, .hover\:bg-mm-navy:hover) { background-color: #00628f !important; }
+html[data-theme="dark"] :is(.border-mm-navy, .border-brand-navy, .border-ink, .ring-mm-navy) { border-color: #1f4fa8 !important; --tw-ring-color: #1f4fa8; }
+html[data-theme="dark"] :is(.bg-mm-navy, .bg-mm-deep, .bg-ink) :is(.text-white, .text-white\/70, .text-white\/80) { color: inherit; }
+/* featured (gradient navy) KPI and hero cards */
+html[data-theme="dark"] .bg-gradient-to-bl.from-mm-navy, html[data-theme="dark"] .bg-gradient-to-l.from-mm-navy { background-image: linear-gradient(to bottom left, #004e72, #0b2a3a) !important; }
+/* tables: Stitch dark header row */
+html[data-theme="dark"] thead:is(.bg-\[\#EEF3F9\]) { background-color: var(--dash-sunken) !important; }
+html[data-theme="dark"] thead:is(.bg-\[\#EEF3F9\]) :is(th, .text-brand-navy) { color: var(--dash-muted) !important; }
+/* white cards on navy panels (e.g. support CTA) keep a readable light chip */
+html[data-theme="dark"] :is(.bg-mm-navy, .from-mm-navy) .bg-white { background-color: #e8eef1 !important; color: #0b1418 !important; }
