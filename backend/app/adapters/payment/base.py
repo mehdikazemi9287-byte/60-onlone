@@ -110,3 +110,12 @@ class RedirectPaymentProvider(PaymentProvider):
     @abc.abstractmethod
     def invoice_id_of(callback: dict) -> int | None:
         """Our invoice id (the payment intent id) as echoed back by the gateway, or None."""
+
+    # Gateways whose verify/reverse act on a reference read from the browser callback expose it here, so the
+    # checkout service can refuse a reference that already settled another order (never reverse or reuse it).
+    # When ``reference_bound_to_session`` is True the callback reference must equal the session handle we
+    # stored at initiate (payment_intents.provider_ref).
+    reference_bound_to_session: bool = False
+
+    def callback_reference(self, callback: dict) -> str | None:
+        return None
