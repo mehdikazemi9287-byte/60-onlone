@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarClock, Check, Copy, FileDown, Share2 } from "lucide-react";
+import { Building2, CalendarClock, Check, Copy, FileDown, Share2 } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { cn, formatPrice, faDate, toPersianNum } from "@/lib/utils";
@@ -13,7 +13,8 @@ import { PrintHead, PrintSheet } from "@/components/print/PrintSheet";
 
 type Proforma = { number: string; organization: string | null; created_at: string; valid_until: string; expired: boolean; used: boolean;
   items: { product_id: number; title_fa: string; sku: string; quantity: number; unit_price_minor: number; line_total_minor: number }[];
-  subtotal_minor: number; shipping_fee_minor: number; tax_minor: number; total_minor: number };
+  subtotal_minor: number; shipping_fee_minor: number; tax_minor: number; total_minor: number;
+  organization_details?: { legal_name: string | null; national_id: string | null; economic_code: string | null; billing_address: string | null } | null };
 
 export default function ProformaPage({ params }: { params: Promise<{ number: string }> }) {
   const { token } = useAuth();
@@ -58,6 +59,17 @@ export default function ProformaPage({ params }: { params: Promise<{ number: str
           <div className="col-span-2 md:col-span-1"><dt className="text-[11px] text-ink-faint">خریدار</dt><dd className="font-semibold text-ink">{pf.organization ?? "خرید شخصی"}</dd></div>
         </dl>
       </section>
+
+      {pf.organization_details && (
+        <section aria-labelledby="pf-party" className="mt-4 rounded-3xl border border-line bg-white p-5">
+          <h2 id="pf-party" className="flex items-center gap-2 text-[15px] font-bold text-ink"><Building2 className="h-4 w-4 text-mm-blue" />طرف حساب و خریدار حقوقی</h2>
+          <p className="mt-2 font-extrabold text-ink">{pf.organization_details.legal_name ?? pf.organization}</p>
+          <dl className="mt-2 grid grid-cols-2 gap-3 text-sm">
+            <div><dt className="text-[11px] text-ink-faint">شناسهٔ ملی</dt><dd className="font-semibold text-ink">{pf.organization_details.national_id ? toPersianNum(pf.organization_details.national_id) : "ثبت نشده"}</dd></div>
+            <div><dt className="text-[11px] text-ink-faint">کد اقتصادی</dt><dd className="font-semibold text-ink">{pf.organization_details.economic_code ? toPersianNum(pf.organization_details.economic_code) : "ثبت نشده"}</dd></div>
+            {pf.organization_details.billing_address && <div className="col-span-2"><dt className="text-[11px] text-ink-faint">نشانی</dt><dd className="text-ink">{pf.organization_details.billing_address}</dd></div>}
+          </dl>
+        </section>)}
 
       {pf.expired && !pf.used && <p role="alert" className="mt-4 rounded-2xl bg-amber-50 p-3 text-sm text-amber-800">مهلت این پیش‌فاکتور تمام شده است.</p>}
 

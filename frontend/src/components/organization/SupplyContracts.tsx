@@ -6,7 +6,7 @@
 // Lists belong to the member who created them (server rule); this page does not show other members' lists.
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { CalendarClock, CheckCircle2, Download, FileSignature, FileText, Repeat, Stamp, Trash2 } from "lucide-react";
+import { CalendarClock, CheckCircle2, Download, FileSignature, FileText, Headphones, Plus, Repeat, Stamp, Trash2, Truck } from "lucide-react";
 import { PrintHead, PrintSheet, SignBoxes } from "@/components/print/PrintSheet";
 import { jalaliToIso } from "@/lib/jalali";
 import { useAuth } from "@/lib/auth-context";
@@ -38,7 +38,8 @@ function Body() {
   const fromIso = from.trim() ? jalaliToIso(from) : null, toIso = to.trim() ? jalaliToIso(to) : null;
   const badFrom = !!from.trim() && !fromIso, badTo = !!to.trim() && !toIso;
   const shown = lists?.filter((l) => (!freq || l.frequency === freq) && (!st || l.status === st)
-    && (!fromIso || l.next_run_on >= fromIso) && (!toIso || l.next_run_on <= toIso)) ?? null;
+    && (!fromIso || l.next_run_on >= fromIso) && (!toIso || l.next_run_on <= toIso))
+    .sort((a, b) => (a.status === b.status ? a.next_run_on.localeCompare(b.next_run_on) : a.status === "active" ? -1 : 1)) ?? null;
 
   // PDF draft: an A4 print view (Persian text renders correctly via the browser's «Save as PDF»).
   const [draft, setDraft] = useState<{ list: RecurringList; quote: DraftQuote | null } | null>(null);
@@ -107,7 +108,8 @@ function Body() {
   };
 
   const active = lists?.filter((l) => l.status === "active") ?? [];
-  const next = active.map((l) => l.next_run_on).sort()[0];
+  const nextList = [...active].sort((a, b) => a.next_run_on.localeCompare(b.next_run_on))[0];
+  const next = nextList?.next_run_on;
 
   return (
     <div dir="rtl" className="space-y-5">
@@ -115,70 +117,51 @@ function Body() {
         <div><p className="flex items-center gap-1.5 text-[12px] font-bold text-mm-blue"><span className="h-1.5 w-1.5 rounded-full bg-mm-blue" />مدیریت تأمین پیوسته · میز کار سازمانی</p>
           <h1 className="text-2xl font-extrabold text-ink">قراردادهای تأمین دوره‌ای</h1>
           <p className="mt-1 max-w-2xl text-sm text-ink-muted">اقلام تکراری سازمان (آبدارخانه، اداری، بهداشتی) را یک‌بار تعریف کنید؛ در هر دوره پیش‌فاکتور با قیمت روز ساخته می‌شود و تا تأیید شما پرداختی انجام نمی‌شود.</p></div>
+        <div className="flex flex-wrap gap-2">
+          <a href="#supply-list" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-canvas-sunken px-4 text-sm font-bold text-ink hover:bg-line"><CalendarClock className="h-4 w-4" />زمان‌بندی محموله‌ها</a>
+          <a href="#new-supply" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-mm-deep px-4 text-sm font-bold text-white hover:bg-mm-navy"><Plus className="h-4 w-4" />ثبت قرارداد تأمین جدید</a>
+        </div>
       </header>
       <OrgSelector state={o} />
       <Flash msg={flash} />
 
       {token && orgId && <>
-        <div className="grid gap-3 md:grid-cols-3">
-          <section className="rounded-2xl border border-line bg-white p-5 md:col-span-2" aria-labelledby="ct-h">
-            <div className="mb-3 flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-canvas-sunken text-ink"><FileSignature className="h-5 w-5" strokeWidth={1.6} /></span>
-              <h2 id="ct-h" className="text-[15px] font-bold text-ink">قرارداد سازمان</h2>
-              {contract && <span className={cn("mr-auto rounded-full px-2.5 py-1 text-[11px] font-bold", contract.status === "active" ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800")}>{CONTRACT_FA[contract.status] ?? contract.status}</span>}</div>
-            {contract === undefined ? <p role="status" className="text-sm text-ink-faint">در حال بارگذاری…</p>
-              : contract === null ? <p className="text-sm text-ink-muted">قرارداد اعتباری فعالی برای این سازمان ثبت نشده است؛ فهرست‌های دوره‌ای با روش پرداخت عادی تسویه می‌شوند.</p>
-              : <dl className="grid grid-cols-2 gap-4 text-sm md:grid-cols-4">
-                <div><dt className="text-[11px] text-ink-faint">شمارهٔ قرارداد</dt><dd className="font-semibold text-ink">{contract.contract_number || contract.reference}</dd></div>
-                <div><dt className="text-[11px] text-ink-faint">سقف اعتبار</dt><dd className="font-semibold text-ink tabular-nums">{formatPrice(contract.effective_limit_minor ?? contract.limit_minor)}</dd></div>
-                <div><dt className="text-[11px] text-ink-faint">ماندهٔ قابل استفاده</dt><dd className="font-semibold text-ink tabular-nums">{formatPrice(contract.headroom_minor)}</dd></div>
-                <div><dt className="text-[11px] text-ink-faint">مهلت پرداخت</dt><dd className="font-semibold text-ink">{n(contract.due_days)} روز</dd></div>
-              </dl>}
+        <div className="grid gap-3 md:grid-cols-3" aria-label="خلاصهٔ قراردادهای تأمین">
+          <section className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white p-5">
+            <div><p className="text-xs text-ink-muted">قراردادهای فعال دورهٔ جاری</p>
+              <p className="mt-1 text-lg font-extrabold text-mm-blue">{n(active.length)} پیمان فعال تدارکات</p>
+              <p className="text-xs text-ink-muted">{n(active.length)} فعال هم‌اکنون · {n(lists?.filter((l) => l.status === "paused").length ?? 0)} متوقف موقت</p></div>
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-mm-blue/10 text-mm-blue"><CheckCircle2 className="h-6 w-6" /></span>
           </section>
-          <section className="rounded-2xl border border-line bg-white p-5" aria-label="خلاصه">
-            <div className="flex items-center gap-2 text-[11px] text-ink-faint"><CalendarClock className="h-4 w-4" />نوبت بعدی تأمین</div>
-            <p className="mt-2 text-xl font-extrabold text-ink">{next ? faDate(next) : "—"}</p>
-            <p className="mt-1 text-xs text-ink-muted">{n(active.length)} فعال · {n(lists?.filter((l) => l.status === "paused").length ?? 0)} متوقف موقت · از {n(lists?.length ?? 0)} فهرست</p>
+          <section className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white p-5">
+            <div><p className="text-xs text-ink-muted">تاریخ تحویل محمولهٔ بعدی</p>
+              <p className="mt-1 text-lg font-extrabold text-ink">{next ? faDate(next) : "—"}</p>
+              <p className="text-xs text-ink-muted">{nextList ? nextList.title : "قرارداد فعالی نیست"}</p></div>
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-mm-deep text-white"><Truck className="h-6 w-6" /></span>
+          </section>
+          <section className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white p-5" aria-labelledby="ct-h">
+            <div className="min-w-0"><p id="ct-h" className="text-xs text-ink-muted">قرارداد اعتباری سازمان {contract && <span className={cn("ms-1 rounded-full px-2 py-0.5 text-[10px] font-bold", contract.status === "active" ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800")}>{CONTRACT_FA[contract.status] ?? contract.status}</span>}</p>
+              {contract === undefined ? <p role="status" className="mt-1 text-sm text-ink-faint">در حال بارگذاری…</p>
+                : contract === null ? <p className="mt-1 text-sm text-ink-muted">ثبت نشده؛ تسویه با روش پرداخت عادی</p>
+                : <><p className="mt-1 text-lg font-extrabold text-ink tabular-nums">{formatPrice(contract.headroom_minor)}</p>
+                  <p className="text-xs text-ink-muted">ماندهٔ قابل استفاده · <span dir="ltr">{contract.contract_number || contract.reference}</span> · مهلت {n(contract.due_days)} روز</p></>}</div>
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-canvas-sunken text-ink"><FileSignature className="h-6 w-6" /></span>
           </section>
         </div>
 
-        <section aria-labelledby="st-h" className="rounded-2xl border border-line bg-white p-4 md:p-5">
-          <div className="mb-3 flex items-center gap-2"><Stamp className="h-4 w-4 text-ink" /><h2 id="st-h" className="text-[15px] font-bold text-ink">مهر و امضای سازمان روی پیش‌نویس</h2></div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {([["مهر سازمان", stamp, setStamp], ["امضای نماینده", sign, setSign]] as [string, string | null, (u: string | null) => void][]).map(([label, url, set]) => (
-              <div key={label} className="flex items-center gap-3 rounded-2xl border border-dashed border-line-strong p-3">
-                <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line" style={{ background: "#fff" }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {url ? <img src={url} alt={label} className="max-h-full max-w-full object-contain" /> : <Stamp className="h-6 w-6 text-ink-faint" strokeWidth={1.4} />}
-                </span>
-                <div className="flex-1"><p className="text-sm font-bold text-ink">{label}</p>
-                  <div className="mt-1.5 flex flex-wrap gap-2">
-                    <label className={`${btnGhost} cursor-pointer`}>{url ? "تغییر تصویر" : "انتخاب تصویر"}
-                      <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={pickImage(set)} /></label>
-                    {url && <button type="button" className={`${btnGhost} inline-flex items-center gap-1`} onClick={() => set(null)}><Trash2 className="h-3.5 w-3.5" />حذف</button>}
-                  </div></div>
-              </div>))}
-          </div>
-          {imgErr && <p role="alert" className="mt-2 text-xs text-red-700">{imgErr}</p>}
-          <p className="mt-2 text-[11px] text-ink-muted">تصاویر فقط روی همین دستگاه و همین صفحه برای چاپ پیش‌نویس استفاده می‌شوند؛ به سرور ارسال یا ذخیره نمی‌شوند. PNG بدون زمینه بهترین نتیجه را می‌دهد. این امضای تصویری جایگزین امضای الکترونیکی معتبر قانونی نیست.</p>
-        </section>
-
-        <NewList token={token} organizationId={orgId} label="تعریف تأمین دوره‌ای جدید" placeholder="مثلاً اقلام ماهانهٔ آبدارخانه"
-          onCreated={(l) => { setLists((c) => [l, ...(c ?? [])]); setFlash({ ok: true, text: "فهرست تأمین دوره‌ای سازمان ساخته شد." }); }} />
-
-        <section className="rounded-2xl border border-line bg-white p-4 md:p-5" aria-labelledby="ls-h">
+        <section id="supply-list" className="scroll-mt-40 rounded-2xl border border-line bg-white p-4 md:p-5" aria-labelledby="ls-h">
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-            <h2 id="ls-h" className="flex items-center gap-2 text-[15px] font-bold text-ink"><Repeat className="h-4 w-4" />فهرست‌های تأمین این سازمان</h2>
+            <h2 id="ls-h" className="flex items-center gap-2 text-[15px] font-bold text-ink"><Repeat className="h-4 w-4" />فهرست قراردادهای جاری سازمان <span className="rounded-full bg-canvas-sunken px-2 py-0.5 text-xs font-medium text-ink-muted">{n(shown?.length ?? 0)} پیمان</span></h2>
+            <span className="text-xs text-ink-muted">مرتب‌سازی بر اساس: <b className="text-ink">موعد تحویل نزدیک</b></span>
             <button type="button" onClick={exportCsv} disabled={!shown?.length} className={`${btnGhost} inline-flex items-center gap-1.5`}><Download className="h-4 w-4" />خروجی اکسل</button>
           </div>
-          <div role="search" aria-label="فیلتر فهرست‌ها" className="mb-4 grid grid-cols-2 gap-2 rounded-2xl bg-canvas p-3 md:grid-cols-4">
+          <div role="search" aria-label="فیلتر فهرست‌ها" className="mb-4 grid grid-cols-2 gap-2 rounded-2xl bg-canvas p-3">
             <label className="grid gap-1 text-[11px] font-semibold text-ink-muted">نوبت بعدی از تاریخ
               <input value={from} onChange={(e) => setFrom(e.target.value)} placeholder="۱۴۰۵/۰۸/۰۱" inputMode="numeric" aria-invalid={badFrom} className={`form-input text-sm ${badFrom ? "!border-red-400" : ""}`} /></label>
             <label className="grid gap-1 text-[11px] font-semibold text-ink-muted">تا تاریخ
               <input value={to} onChange={(e) => setTo(e.target.value)} placeholder="۱۴۰۵/۰۸/۳۰" inputMode="numeric" aria-invalid={badTo} className={`form-input text-sm ${badTo ? "!border-red-400" : ""}`} /></label>
-            <label className="grid gap-1 text-[11px] font-semibold text-ink-muted">دورهٔ ارسال
-              <select value={freq} onChange={(e) => setFreq(e.target.value)} className="form-input text-sm"><option value="">همه</option>{Object.entries(FREQ_FA).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-            <label className="grid gap-1 text-[11px] font-semibold text-ink-muted">وضعیت
-              <select value={st} onChange={(e) => setSt(e.target.value)} className="form-input text-sm"><option value="">همه</option><option value="active">فعال</option><option value="paused">متوقف</option></select></label>
+            <div className="col-span-2 flex flex-wrap gap-4"><Seg label="تناوب" value={freq} onChange={setFreq} options={[["", "همه دوره‌ها"], ...Object.entries(FREQ_FA)]} />
+            <Seg label="وضعیت" value={st} onChange={setSt} options={[["", "همه"], ["active", "در جریان"], ["paused", "متوقف موقت"]]} /></div>
             {(badFrom || badTo) && <p role="alert" className="col-span-full text-xs text-red-700">تاریخ را به شکل سال/ماه/روز شمسی بنویسید؛ مثل ۱۴۰۵/۰۸/۰۱</p>}
           </div>
           <ListState items={shown} error={error} empty={lists?.length ? "هیچ فهرستی با این فیلترها پیدا نشد." : "هنوز فهرست تأمین دوره‌ای برای این سازمان تعریف نکرده‌اید."} onRetry={() => setRetry((x) => x + 1)} />
@@ -201,7 +184,7 @@ function Body() {
                 <button type="button" className={`${btnGhost} inline-flex items-center gap-1.5`} onClick={() => printDraft(l)}><FileText className="h-4 w-4" />پیش‌نویس PDF</button>
                 <Link className={`${btnGhost} inline-flex items-center gap-1.5`} href={`/organization/supply-contracts/${l.id}/print`}><FileSignature className="h-4 w-4" />قرارداد A4</Link>
                 {l.status === "active" && <button type="button" className={btnGhost} disabled={busyId === l.id} onClick={() => act(l, "pause")}>توقف</button>}
-                {l.status === "paused" && <button type="button" className={btnGhost} disabled={busyId === l.id} onClick={() => act(l, "resume")}>ادامه</button>}
+                {l.status === "paused" && <button type="button" className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-mm-blue px-4 text-sm font-bold text-white disabled:opacity-60" disabled={busyId === l.id} onClick={() => act(l, "resume")}>ازسرگیری قرارداد</button>}
                 <button type="button" className={`${btnGhost} text-red-700`} disabled={busyId === l.id} onClick={() => act(l, "cancel")}>لغو</button>
               </div>
               {quote?.id === l.id && <QuoteView q={quote.q} err={quote.err} />}
@@ -209,6 +192,37 @@ function Body() {
             </li>)}
           </ul>
         </section>
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-white p-5">
+          <div className="flex items-start gap-3"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-mm-deep text-white"><Headphones className="h-5 w-5" /></span>
+            <div><h2 className="text-[15px] font-bold text-ink">نیاز به تغییر حجم عمده یا افزودن پیمان اختصاصی دارید؟</h2>
+              <p className="text-sm text-ink-muted">برای قراردادهای فصلی و تغییر اقلام عمده، تیکت تدارکات ثبت کنید یا قرارداد تازه تعریف کنید.</p></div></div>
+          <div className="flex flex-wrap gap-2"><Link href="/support" className={`${btnGhost} inline-flex items-center gap-1.5`}>ارسال تیکت به پشتیبانی</Link>
+            <a href="#new-supply" className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-mm-deep px-4 text-sm font-bold text-white"><FileText className="h-4 w-4" />درخواست قرارداد جدید</a></div>
+        </section>
+        <section aria-labelledby="st-h" className="rounded-2xl border border-line bg-white p-4 md:p-5">
+          <div className="mb-3 flex items-center gap-2"><Stamp className="h-4 w-4 text-ink" /><h2 id="st-h" className="text-[15px] font-bold text-ink">مهر و امضای سازمان روی پیش‌نویس</h2></div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {([["مهر سازمان", stamp, setStamp], ["امضای نماینده", sign, setSign]] as [string, string | null, (u: string | null) => void][]).map(([label, url, set]) => (
+              <div key={label} className="flex items-center gap-3 rounded-2xl border border-dashed border-line-strong p-3">
+                <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line" style={{ background: "#fff" }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {url ? <img src={url} alt={label} className="max-h-full max-w-full object-contain" /> : <Stamp className="h-6 w-6 text-ink-faint" strokeWidth={1.4} />}
+                </span>
+                <div className="flex-1"><p className="text-sm font-bold text-ink">{label}</p>
+                  <div className="mt-1.5 flex flex-wrap gap-2">
+                    <label className={`${btnGhost} cursor-pointer`}>{url ? "تغییر تصویر" : "انتخاب تصویر"}
+                      <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={pickImage(set)} /></label>
+                    {url && <button type="button" className={`${btnGhost} inline-flex items-center gap-1`} onClick={() => set(null)}><Trash2 className="h-3.5 w-3.5" />حذف</button>}
+                  </div></div>
+              </div>))}
+          </div>
+          {imgErr && <p role="alert" className="mt-2 text-xs text-red-700">{imgErr}</p>}
+          <p className="mt-2 text-[11px] text-ink-muted">تصاویر فقط روی همین دستگاه و همین صفحه برای چاپ پیش‌نویس استفاده می‌شوند؛ به سرور ارسال یا ذخیره نمی‌شوند. PNG بدون زمینه بهترین نتیجه را می‌دهد. این امضای تصویری جایگزین امضای الکترونیکی معتبر قانونی نیست.</p>
+        </section>
+
+        <div id="new-supply" className="scroll-mt-40"><NewList token={token} organizationId={orgId} label="تعریف تأمین دوره‌ای جدید" placeholder="مثلاً اقلام ماهانهٔ آبدارخانه"
+          onCreated={(l) => { setLists((c) => [l, ...(c ?? [])]); setFlash({ ok: true, text: "فهرست تأمین دوره‌ای سازمان ساخته شد." }); }} /></div>
+
       </>}
       {draft && <PrintSheet onDone={closeDraft}><ContractDraft orgName={o.org?.display_name ?? ""} contract={contract ?? null} list={draft.list} quote={draft.quote} stamp={stamp} sign={sign} /></PrintSheet>}
     </div>
@@ -238,5 +252,16 @@ function ContractDraft({ orgName, contract, list, quote, stamp, sign }: { orgNam
       {/* eslint-disable @next/next/no-img-element */}
       <SignBoxes labels={["نمایندهٔ سازمان خریدار", "شصت‌آنلاین"]} images={{ 0: <>{stamp && <img className="cp-stamp" src={stamp} alt="" />}{sign && <img className="cp-signature" src={sign} alt="" />}</> }} />
     </>
+  );
+}
+
+function Seg({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: [string, string][] }) {
+  return (
+    <div className="grid gap-1 text-[11px] font-semibold text-ink-muted" role="group" aria-label={label}>{label}
+      <div className="flex flex-wrap gap-1 rounded-xl bg-white p-1">
+        {options.map(([k, v]) => <button key={k || "all"} type="button" aria-pressed={value === k} onClick={() => onChange(k)}
+          className={cn("min-h-9 rounded-lg px-3 text-xs font-bold", value === k ? "bg-mm-deep text-white" : "text-ink-muted hover:text-ink")}>{v}</button>)}
+      </div>
+    </div>
   );
 }

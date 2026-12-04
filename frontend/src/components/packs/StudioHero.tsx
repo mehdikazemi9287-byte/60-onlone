@@ -35,14 +35,14 @@ export function StudioHero({ onIntent }: { onIntent: (intent: PackIntent) => voi
           </p>
         </div>
         <form onSubmit={submit} className="max-w-3xl" aria-label="دستیار هوشمند 60AI">
-          <div className="rounded-xl border border-white bg-white/90 p-3 shadow-[0_4px_16px_rgba(17,45,70,0.06)] md:p-4">
-            <label htmlFor="pack-ai-input" className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[#112D46]">
+          <div>
+            <label htmlFor="pack-ai-input" className="sr-only">
               <Sparkles className="h-4 w-4 text-[#034EA2]" strokeWidth={1.75} aria-hidden /> دستیار هوشمند 60AI
             </label>
             <div className="flex flex-col gap-2 sm:flex-row">
               <input id="pack-ai-input" value={text} onChange={(e) => setText(e.target.value)} maxLength={300}
                 placeholder="مثال: پک معیشتی ۵۰۰ نفره، هر پک تا ۱٫۵ میلیون"
-                className="h-11 min-w-0 flex-1 rounded-xl border border-[#E5E7EB] bg-white px-3 text-sm placeholder:text-[#9CA3AF] focus:border-[#034EA2] focus:outline-none focus:ring-4 focus:ring-[#034EA2]/10" />
+                className="h-12 min-w-0 flex-1 rounded-xl border border-white bg-white px-3 shadow-[0_1px_2px_rgba(17,24,39,0.04)] text-sm placeholder:text-[#9CA3AF] focus:border-[#034EA2] focus:outline-none focus:ring-4 focus:ring-[#034EA2]/10" />
               <button type="submit" className={btnPrimary}><Sparkles className="h-4 w-4" strokeWidth={1.75} aria-hidden /> پیشنهاد هوشمند 60AI</button>
             </div>
             {hint ? <p role="status" className="mt-2 text-xs leading-6 text-[#92400E]">{hint}</p>
