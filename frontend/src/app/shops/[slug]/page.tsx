@@ -53,13 +53,28 @@ export default async function ShopPage({ params }: { params: Promise<{ slug: str
               </p>
             </div>
           </div>
-          {shop.bio && <p className="mt-4 max-w-3xl border-t border-line pt-4 text-sm leading-8 text-neutral-700">{shop.bio}</p>}
+          {shop.bio && <p id="shop-about" className="mt-4 max-w-3xl scroll-mt-40 border-t border-line pt-4 text-sm leading-8 text-neutral-700">{shop.bio}</p>}
         </header>
+
+        {/* Stitch 93 fact row — only facts the public endpoint returns (no invented satisfaction, order or response stats). */}
+        <dl className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+          {([["کالای فعال", toPersianNum(total), Package], ["نوع غرفه", KIND_LABEL[shop.kind] ?? "غرفه", Store],
+            ["وضعیت", shop.official ? "برند رسمی" : "تأییدشده", BadgeCheck], ["محل", place || "—", MapPin]] as const).map(([label, value, Icon]) => (
+            <div key={label} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-4">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF4FF] text-mm-blue"><Icon className="h-5 w-5" aria-hidden /></span>
+              <div className="min-w-0"><dt className="text-xs text-neutral-500">{label}</dt><dd className="truncate text-base font-black text-neutral-900">{value}</dd></div>
+            </div>))}
+        </dl>
+
+        <nav aria-label="بخش‌های غرفه" className="mt-5 flex gap-2 overflow-x-auto border-b border-line pb-px [scrollbar-width:none]">
+          <a href="#shop-items" aria-current="true" className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-t-xl bg-mm-navy px-4 text-sm font-bold text-white">
+            <Package className="h-4 w-4" aria-hidden />همهٔ کالاهای غرفه ({toPersianNum(total)})</a>
+          {shop.bio && <a href="#shop-about" className="inline-flex min-h-11 shrink-0 items-center px-4 text-sm font-bold text-neutral-600 hover:text-mm-navy">درباره‌ی غرفه</a>}
+        </nav>
 
         <section aria-labelledby="shop-items" className="mt-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 id="shop-items" className="inline-flex items-center gap-2 rounded-xl bg-mm-navy px-4 py-2 text-sm font-bold text-white">
-              <Package className="h-4 w-4" aria-hidden />همهٔ کالاهای غرفه ({toPersianNum(total)} کالا)</h2>
+            <h2 id="shop-items" className="scroll-mt-40 text-base font-black text-neutral-900 md:text-lg">کالاهای غرفه</h2>
             <p className="text-xs text-neutral-500">قیمت‌ها قیمت خرید عادی (خرده‌فروشی) است.</p>
           </div>
           {items.length === 0 ? <p className="rounded-2xl bg-white p-8 text-center text-neutral-500 ring-1 ring-line">این غرفه هنوز کالایی برای فروش ندارد.</p> : (

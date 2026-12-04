@@ -12,6 +12,8 @@ Ideas taken from working marketplaces:
 """
 from __future__ import annotations
 
+import json
+
 import datetime as _dt
 import os
 import re
@@ -318,6 +320,15 @@ def _retail_offer_sql() -> str:
     return policy.offer_sql("o.product_id", "o.channel", "retail")
 
 
+def _first_image(raw: str | None) -> str | None:
+    """First catalog photo of the product (the same master_products.image_urls_json the storefront uses), or None."""
+    try:
+        urls = json.loads(raw or "[]")
+    except (TypeError, ValueError):
+        return None
+    return next((u for u in urls if isinstance(u, str) and u.strip()), None) if isinstance(urls, list) else None
+
+
 def public_shop(conn: sqlite3.Connection, slug: str, *, page: int = 1, size: int = 24) -> dict:
     s = conn.execute(
         "SELECT id FROM suppliers WHERE shop_slug=? AND status='active' AND onboarding_stage='approved' "
@@ -330,11 +341,13 @@ def public_shop(conn: sqlite3.Connection, slug: str, *, page: int = 1, size: int
     total = conn.execute("SELECT COUNT(*) " + base, (s["id"],)).fetchone()[0]
     rows = conn.execute(
         "SELECT p.slug, p.title_fa, o.selling_price_minor, o.pricing_mode, o.stock_quantity - o.stock_reserved AS available, "
-        "o.min_order_quantity " + base + " ORDER BY o.updated_at DESC LIMIT ? OFFSET ?",
+        "o.min_order_quantity, (SELECT m.image_urls_json FROM master_products m WHERE m.id=p.master_product_id) AS images "
+        + base + " ORDER BY o.updated_at DESC LIMIT ? OFFSET ?",
         (s["id"], size, (page - 1) * size)).fetchall()
     items = [{"slug": r["slug"], "title": r["title_fa"],
               "price_minor": r["selling_price_minor"] if r["pricing_mode"] == "fixed" else None,
-              "in_stock": (r["available"] or 0) > 0, "min_order_quantity": r["min_order_quantity"]} for r in rows]
+              "in_stock": (r["available"] or 0) > 0, "min_order_quantity": r["min_order_quantity"],
+              "image_url": _first_image(r["images"])} for r in rows]
     return {"shop": shop_view(conn, s["id"]), "items": items, "total": total, "page": page, "page_size": size}
 
 

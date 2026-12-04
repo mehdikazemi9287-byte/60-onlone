@@ -46,21 +46,26 @@ export function priceOf(p: Product): string | null {
   return p.purchasable && p.price_minor ? `${p.price_from ? "از " : ""}${formatPrice(p.price_minor)}` : null;
 }
 
-export function HomeProductCard({ p, className }: { p: Product; className?: string }) {
+/** `rowOnMobile` (Stitch 66): below md the card is a horizontal row — photo on the start side, text and price beside
+ * it, a compact action; from md up it is the normal vertical tile. */
+export function HomeProductCard({ p, className, rowOnMobile = false }: { p: Product; className?: string; rowOnMobile?: boolean }) {
   const href = `/products/${p.slug}`;
   const price = priceOf(p);
   const variants = p.variant_count ?? 1;
+  const row = rowOnMobile;
   return (
-    <article className={cn("group relative flex h-full flex-col rounded-lg bg-white p-3 ring-1 ring-[#E9EDF2] transition hover:shadow-[0_6px_20px_rgba(17,24,39,0.10)] hover:ring-[#D5DEE7]", className)}>
-      <Link href={href} className="relative block aspect-square overflow-hidden rounded-md bg-white p-2" tabIndex={-1} aria-hidden>
+    <article className={cn("group relative flex h-full rounded-lg bg-white p-3 ring-1 ring-[#E9EDF2] transition hover:shadow-[0_6px_20px_rgba(17,24,39,0.10)] hover:ring-[#D5DEE7]",
+      row ? "flex-row gap-3 md:flex-col md:gap-0" : "flex-col", className)}>
+      <Link href={href} className={cn("relative block aspect-square shrink-0 overflow-hidden rounded-md bg-white p-2", row && "w-24 max-md:self-start max-md:bg-[#F7F9FC] md:w-auto")} tabIndex={-1} aria-hidden>
         <span className="block h-full w-full transition duration-300 group-hover:scale-[1.04]"><ProductImg src={p.image_url} alt="" /></span>
         {variants > 1 && <span className="absolute bottom-1.5 right-1.5 inline-flex items-center gap-1 rounded-full bg-[#F3F6FA] px-2 py-0.5 text-[11px] font-bold text-mm-navy"><Layers className="h-3 w-3" aria-hidden />{toPersianNum(variants)} مدل</span>}
       </Link>
-      <span className="mt-2 line-clamp-1 min-h-[18px] text-[11px] text-mm-muted md:text-xs">{p.brand || p.category?.name || " "}</span>
-      <h3 className="mt-0.5 min-h-[42px] text-[13px] font-bold leading-[21px] text-mm-text md:text-sm md:leading-[22px] md:min-h-[44px]">
+      <div className={cn("flex min-w-0 flex-1 flex-col", row && "md:flex-none")}>
+      <span className={cn("mt-2 line-clamp-1 min-h-[18px] text-[11px] text-mm-muted md:text-xs", row && "max-md:mt-0")}>{p.brand || p.category?.name || " "}</span>
+      <h3 className={cn("mt-0.5 text-[13px] font-bold leading-[21px] text-mm-text md:min-h-[44px] md:text-sm md:leading-[22px]", !row && "min-h-[42px]")}>
         <Link href={href} className="line-clamp-2 hover:text-mm-blue">{p.name}</Link>
       </h3>
-      <div className="mt-2 flex min-h-[44px] flex-col justify-end">
+      <div className={cn("mt-2 flex flex-col justify-end", row ? "md:min-h-[44px]" : "min-h-[44px]")}>
         {price
           ? <b className="text-left text-[15px] font-black tabular-nums text-mm-text md:text-base">{price}</b>
           : <><span className="text-left text-[13px] font-bold text-mm-navy">قیمت پس از استعلام</span>
@@ -70,6 +75,7 @@ export function HomeProductCard({ p, className }: { p: Product; className?: stri
         {price
           ? <AddToCart p={p} />
           : <Link href={`/requests/new?slug=${encodeURIComponent(p.slug)}&quantity=1`} aria-label={`استعلام قیمت ${p.name}`} className={QUIET_BTN}><MessageSquareText className="h-4 w-4" aria-hidden />استعلام قیمت</Link>}
+      </div>
       </div>
     </article>);
 }
