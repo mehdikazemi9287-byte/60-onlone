@@ -11,7 +11,12 @@ type Account = { id: number; legal_name: string; buyer_kind: "organization" | "r
   credit_contract: { limit_minor: number; outstanding_minor: number; due_days: number; status: string; overdue: boolean } | null };
 type App = { id: number; buyer_kind: "organization" | "retailer"; legal_name: string; national_id: string | null;
   business_license_no: string | null; contact_name: string; phone: string; city: string | null; staff_band: string | null;
-  monthly_band: string | null; message: string | null; created_at: string };
+  monthly_band: string | null; message: string | null; created_at: string;
+  economic_code?: string | null; registration_no?: string | null; postal_code?: string | null; address?: string | null;
+  sector?: string | null; payment_preference?: string | null; rfq_items_json?: string | null };
+const SECTOR_FA: Record<string, string> = { private: "شرکت خصوصی", government: "دستگاه دولتی", health: "بیمارستان و درمان", hospitality: "هتل و پذیرایی", charity: "خیریه و مسجد", retail: "فروشگاه", other: "سایر" };
+const PAY_FA: Record<string, string> = { credit: "اعتباری مدت‌دار", cheque: "چک صیادی", cash: "نقدی" };
+const rfqRows = (j?: string | null): { description: string; quantity: number; unit: string | null; due_date: string | null }[] => { try { const v = JSON.parse(j ?? "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
 type Invite = { phone: string; role: string };
 
 const KIND_FA = { organization: "سازمان", retailer: "فروشگاه" } as const;
@@ -157,6 +162,8 @@ export default function B2BAdmin() {
                   <p className="font-bold">{a.legal_name} <span className="text-xs font-normal text-neutral-500">· {KIND_FA[a.buyer_kind]}{a.city ? ` · ${a.city}` : ""}</span></p>
                   <p className="text-sm text-neutral-600">{a.contact_name} · <span dir="ltr">{a.phone}</span>{a.monthly_band ? ` · خرید ماهانه: ${a.monthly_band}` : ""}{a.staff_band ? ` · کارکنان: ${a.staff_band}` : ""}</p>
                   {a.message && <p className="mt-1 text-sm">{a.message}</p>}
+                  {(a.economic_code || a.registration_no || a.address || a.sector || a.payment_preference) && <p className="mt-1 text-xs text-neutral-600">{[a.sector && `حوزه: ${SECTOR_FA[a.sector] ?? a.sector}`, a.economic_code && `کد اقتصادی: ${a.economic_code}`, a.registration_no && `شمارهٔ ثبت: ${a.registration_no}`, a.postal_code && `کد پستی: ${a.postal_code}`, a.payment_preference && `ترجیح تسویه: ${PAY_FA[a.payment_preference] ?? a.payment_preference}`].filter(Boolean).join(" · ")}{a.address ? <><br />{a.address}</> : null}</p>}
+                  {rfqRows(a.rfq_items_json).length > 0 && <ul className="mt-1 list-disc ps-5 text-xs text-neutral-700">{rfqRows(a.rfq_items_json).map((r, i) => <li key={i}>{r.description} — {r.quantity.toLocaleString("fa-IR")}{r.unit ? ` ${r.unit}` : ""}{r.due_date ? ` · موعد ${new Date(r.due_date).toLocaleDateString("fa-IR")}` : ""}</li>)}</ul>}
                 </div>
                 <div className="flex gap-2">
                   <button className={btn} onClick={() => fromApp(a)}>بررسی و باز کردن حساب</button>

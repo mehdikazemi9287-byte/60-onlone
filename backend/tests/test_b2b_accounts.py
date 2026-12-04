@@ -1,6 +1,8 @@
 """شروع سازمانی: one-step onboarding, phone invitations claimed at OTP login, public applications."""
 from __future__ import annotations
 
+import json
+
 from app.adapters.sms import ConsoleSms
 from tests.base import AppTestCase
 
@@ -125,3 +127,35 @@ class B2BTest(AppTestCase):
         self.client.post(f"/api/v1/admin/b2b/applications/{app_id}/reject", json={"note": "داخلی"}, headers=self.admin_headers())
         items = self.client.get("/api/v1/me/b2b-applications", headers=h).get_json()["items"]
         self.assertEqual(items[0]["status"], "rejected")
+
+
+class B2BApplicationRfqTests(AppTestCase):
+    """Stitch 80 (0093): optional registration / address / RFQ fields on the public application."""
+
+    BASE = {"buyer_kind": "organization", "legal_name": "شرکت آزمایشی", "contact_name": "علی رضایی",
+            "phone": "09123334466", "privacy_consent": True}
+
+    def post(self, **extra):
+        return self.client.post("/api/v1/b2b/applications", json={**self.BASE, **extra})
+
+    def test_rfq_fields_stored_and_visible_to_admin_only(self):
+        r = self.post(economic_code="۴۱۱۱۲۲۳۳۴۴۵۵", registration_no="۵۸۹۴۴۰", postal_code="1234567890",
+                      address="تهران، خیابان آزمایشی، پلاک ۱", sector="government", payment_preference="credit",
+                      rfq_items=[{"description": "کاغذ A4", "quantity": "۱۲۰۰", "unit": "بسته", "due_date": "2027-01-10"},
+                                 {"description": "  ", "quantity": 1}])
+        self.assertEqual(r.status_code, 201, r.get_json())
+        item = self.client.get("/api/v1/admin/b2b/applications", headers=self.admin_headers()).get_json()["items"][0]
+        self.assertEqual((item["economic_code"], item["postal_code"], item["sector"], item["payment_preference"]),
+                         ("411122334455", "1234567890", "government", "credit"))
+        self.assertEqual(json.loads(item["rfq_items_json"]),
+                         [{"description": "کاغذ A4", "quantity": 1200, "unit": "بسته", "due_date": "2027-01-10"}])
+        _, customer = self.new_customer()
+        self.assertEqual(self.client.get("/api/v1/admin/b2b/applications", headers=customer).status_code, 403)
+
+    def test_rfq_validation(self):
+        for bad in ({"sector": "x"}, {"payment_preference": "bitcoin"}, {"economic_code": "123"}, {"postal_code": "12ab"},
+                    {"rfq_items": "x"}, {"rfq_items": [{"description": "a", "quantity": 0}]},
+                    {"rfq_items": [{"description": "a", "quantity": 2, "due_date": "tomorrow"}]},
+                    {"rfq_items": [{"description": "a", "quantity": 1}] * 31}):
+            self.assertEqual(self.post(**bad).status_code, 422, bad)
+        self.assertEqual(self.post().status_code, 201)  # all new fields optional

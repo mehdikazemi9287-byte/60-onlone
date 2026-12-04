@@ -297,14 +297,73 @@ def submit_application(conn, *, data: dict, ip_address: str | None) -> dict:
         raise ValidationError("تعداد کارکنان نامعتبر است", details={"staff_band": list(STAFF_BANDS)})
     if monthly is not None and monthly not in MONTHLY_BANDS:
         raise ValidationError("حجم خرید ماهانه نامعتبر است", details={"monthly_band": list(MONTHLY_BANDS)})
+    extra = _rfq_fields(data)
     conn.execute(
         """INSERT INTO b2b_applications (buyer_kind, legal_name, national_id, business_license_no, contact_name, phone, city,
-               staff_band, monthly_band, message, ip_address, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+               staff_band, monthly_band, message, ip_address, created_at, economic_code, registration_no, postal_code, address,
+               sector, payment_preference, rfq_items_json) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
         (kind, _text(data, "legal_name", required=True), _national_id(data, required=False),
          _text(data, "business_license_no", required=False, lo=3, hi=40), _text(data, "contact_name", required=True, hi=120),
          phone, _text(data, "city", required=False, hi=60), staff, monthly, _text(data, "message", required=False, lo=1, hi=1000),
-         ip_address, _now()))
+         ip_address, _now(), extra["economic_code"], extra["registration_no"], extra["postal_code"], extra["address"],
+         extra["sector"], extra["payment_preference"], extra["rfq_items_json"]))
     return {"received": True}
+
+
+# Stitch 80: optional registration / address / RFQ fields (0093). Preferences only — final terms come from the contract.
+SECTORS = ("private", "government", "health", "hospitality", "charity", "retail", "other")
+PAYMENT_PREFERENCES = ("credit", "cheque", "cash")
+RFQ_MAX_ITEMS = 30
+
+
+def _digits(data: dict, key: str, lengths: tuple[int, ...]) -> str | None:
+    raw = str(data.get(key) or "").translate(_DIGITS).strip()
+    if not raw:
+        return None
+    if not raw.isdigit() or len(raw) not in lengths:
+        raise ValidationError(f"«{key}» نامعتبر است", details={key: "format"})
+    return raw
+
+
+def _rfq_fields(data: dict) -> dict:
+    sector, pay = data.get("sector"), data.get("payment_preference")
+    if sector is not None and sector not in SECTORS:
+        raise ValidationError("حوزهٔ فعالیت نامعتبر است", details={"sector": list(SECTORS)})
+    if pay is not None and pay not in PAYMENT_PREFERENCES:
+        raise ValidationError("شیوهٔ تسویه نامعتبر است", details={"payment_preference": list(PAYMENT_PREFERENCES)})
+    items = data.get("rfq_items")
+    clean = []
+    if items is not None:
+        if not isinstance(items, list) or len(items) > RFQ_MAX_ITEMS:
+            raise ValidationError("فهرست اقلام نامعتبر است", details={"rfq_items": f"list ≤ {RFQ_MAX_ITEMS}"})
+        for it in items:
+            if not isinstance(it, dict):
+                raise ValidationError("ردیف کالا نامعتبر است")
+            desc = it.get("description").strip() if isinstance(it.get("description"), str) else ""
+            if not desc:
+                continue  # an empty row the user did not fill
+            if len(desc) > 200:
+                raise ValidationError("شرح کالا طولانی است", details={"rfq_items": "description"})
+            qty = it.get("quantity")
+            if isinstance(qty, str):
+                qty = qty.translate(_DIGITS).strip()
+                qty = int(qty) if qty.isdigit() else None
+            if isinstance(qty, bool) or not isinstance(qty, int) or not 1 <= qty <= 10_000_000:
+                raise ValidationError("تعداد هر ردیف باید عدد مثبت باشد", details={"rfq_items": "quantity"})
+            unit = it.get("unit").strip()[:30] if isinstance(it.get("unit"), str) and it.get("unit").strip() else None
+            due = it.get("due_date") if isinstance(it.get("due_date"), str) and it.get("due_date").strip() else None
+            if due is not None:
+                try:
+                    due = _dt.date.fromisoformat(due.strip()).isoformat()
+                except ValueError:
+                    raise ValidationError("موعد تحویل نامعتبر است", details={"rfq_items": "due_date"})
+            clean.append({"description": desc, "quantity": qty, "unit": unit, "due_date": due})
+    return {"economic_code": _digits(data, "economic_code", (12,)),
+            "registration_no": _text(data, "registration_no", required=False, lo=1, hi=30),
+            "postal_code": _digits(data, "postal_code", (10,)),
+            "address": _text(data, "address", required=False, lo=5, hi=400),
+            "sector": sector, "payment_preference": pay,
+            "rfq_items_json": json.dumps(clean, ensure_ascii=False) if clean else None}
 
 
 APPLICATION_RETENTION_DAYS = 180
@@ -334,7 +393,8 @@ def list_applications(conn, *, status: str = "new") -> list[dict]:
         raise ValidationError("وضعیت نامعتبر است")
     return [dict(r) for r in conn.execute(
         "SELECT id, buyer_kind, legal_name, national_id, business_license_no, contact_name, phone, city, staff_band, "
-        "monthly_band, message, status, review_note, organization_id, created_at FROM b2b_applications WHERE status=? "
+        "monthly_band, message, status, review_note, organization_id, created_at, economic_code, registration_no, postal_code, "
+        "address, sector, payment_preference, rfq_items_json FROM b2b_applications WHERE status=? "
         "ORDER BY id DESC LIMIT 500", (status,))]
 
 
