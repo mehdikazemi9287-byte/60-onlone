@@ -712,12 +712,28 @@ class PostgreSQLBackend(DatabaseBackend):
         cols = [d[0] for d in cursor.description]
         return _PgRow(zip(cols, row))
 
+    # Same contract as SQLiteBackend (BEGIN IMMEDIATE): write transactions are serialised. Services use
+    # check-then-write patterns (balances, credit, stock, single-use codes) that rely on it, so every write
+    # transaction first takes one transaction-scoped advisory lock (released at COMMIT/ROLLBACK).
+    WRITE_LOCK_KEY = 60_060_060
+
     @contextmanager
     def write_transaction(self) -> Iterator[Any]:
-        """Yield a ``_PgConnectionShim`` with ``conn.execute()`` compatible with sqlite3."""
+        """Serialised read-write transaction; nested use joins the outer one (the outermost commits)."""
         conn = self.connection
         shim = _PgConnectionShim(conn)
+        depth = getattr(self._local, "write_depth", 0)
+        if depth:
+            self._local.write_depth = depth + 1
+            try:
+                yield shim
+            finally:
+                self._local.write_depth = depth
+            return
+        self._local.write_depth = 1
         try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT pg_advisory_xact_lock(%s)", (self.WRITE_LOCK_KEY,))
             yield shim
             conn.commit()
         except Exception:
@@ -726,12 +742,17 @@ class PostgreSQLBackend(DatabaseBackend):
             except Exception:
                 pass
             raise
+        finally:
+            self._local.write_depth = 0
 
     @contextmanager
     def read_transaction(self) -> Iterator[Any]:
         """Yield a ``_PgConnectionShim`` for read operations."""
         conn = self.connection
         shim = _PgConnectionShim(conn)
+        if getattr(self._local, "write_depth", 0):
+            yield shim  # inside a write transaction: never commit (or unlock) it early
+            return
         try:
             yield shim
             conn.commit()
