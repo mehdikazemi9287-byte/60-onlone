@@ -20,6 +20,11 @@ def _json_body() -> dict:
     return body
 
 
+def _refuse_sample_accounts(settings) -> bool:
+    from app.core.sample_accounts import LOCAL_ONLY_ENVIRONMENTS
+    return settings.app_env not in LOCAL_ONLY_ENVIRONMENTS
+
+
 @bp.post("/register")
 def register():
     body = _json_body()
@@ -43,6 +48,7 @@ def register():
         lockout_threshold=settings.login_lockout_threshold,
         lockout_seconds=settings.login_lockout_seconds,
         lockout_max_seconds=settings.login_lockout_max_seconds,
+        refuse_sample_accounts=_refuse_sample_accounts(settings),
     )
     return jsonify({"access_token": token, "token_type": "Bearer", "user": user}), 201
 
@@ -62,6 +68,7 @@ def login():
         lockout_threshold=settings.login_lockout_threshold,
         lockout_seconds=settings.login_lockout_seconds,
         lockout_max_seconds=settings.login_lockout_max_seconds,
+        refuse_sample_accounts=_refuse_sample_accounts(settings),
     )
     return jsonify(
         {

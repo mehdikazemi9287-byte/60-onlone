@@ -163,6 +163,7 @@ def authenticate(
     lockout_threshold: int = 5,
     lockout_seconds: int = 900,
     lockout_max_seconds: int = 86400,
+    refuse_sample_accounts: bool = False,
 ) -> tuple[str, dict]:
     normalized = normalize_email(email)
     row = db.query_one(
@@ -205,6 +206,15 @@ def authenticate(
         raise generic
     if not row["is_active"]:
         raise AuthenticationError("حساب کاربری غیرفعال است", code="account_disabled")
+    if refuse_sample_accounts:
+        from app.core.sample_accounts import is_sample_credential
+        if is_sample_credential(normalized, password):
+            # Publicly known sample credentials never open a session on a shared server.
+            with db.write_transaction() as conn:
+                audit_service.record(conn, action="user.login_sample_credential_refused", entity_type="user",
+                                     entity_id=row["id"], actor_user_id=None, metadata={},
+                                     ip_address=ip_address)
+            raise generic
 
     token = create_access_token(
         user_id=int(row["id"]),

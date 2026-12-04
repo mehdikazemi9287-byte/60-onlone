@@ -220,7 +220,8 @@ def load_settings() -> Settings:
     if app_env == "production":
         seed_on_start = False
     else:
-        seed_on_start = _bool("SEED_ON_START", True)
+        # Sample accounts carry published passwords: on by default only for local development/test.
+        seed_on_start = _bool("SEED_ON_START", app_env in ("development", "test"))
 
     admin_mfa_enforce = _optional("ADMIN_MFA_ENFORCE", "off" if app_env == "test" else "all").strip().lower()
     if admin_mfa_enforce not in ADMIN_MFA_MODES:
