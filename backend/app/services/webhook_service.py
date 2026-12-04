@@ -92,7 +92,7 @@ def process_webhook(
     except Exception as exc:
         log.exception("webhook: error applying event provider=%s event_id=%s",
                       provider_code, event.provider_event_id)
-        return {"outcome": "error", "reason": str(exc)}
+        return {"outcome": "error", "reason": "processing_failed"}
 
 
 def _apply_verified_event(
