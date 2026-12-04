@@ -146,7 +146,7 @@ export default function AdminDashboard() {
             note={busy ? "در حال دریافت…" : value === null ? "اطلاعات این شاخص در دسترس نیست." : note} />;
         })}
       </section>
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)]">
         <OpsSection id="attention" icon={ListChecks} title="صف رسیدگی" desc="نمونهٔ موارد باز هر حوزه" aria-busy={busy}>
           <div className="mb-3 hidden flex-wrap gap-2 md:flex" role="group" aria-label="فیلتر نوع کار">
             {queueFilters.map(({ value, label }) => <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}
