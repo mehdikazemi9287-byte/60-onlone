@@ -931,6 +931,25 @@ def _vandapay_context(db: Database, *, user_id: int, quote: dict) -> dict:
     }
 
 
+def _reference_already_settled(db: Database, provider_name: str, ref: str | None) -> bool:
+    """True when this gateway reference is already recorded as the payment of an order."""
+    if not ref:
+        return False
+    with db.read_transaction() as conn:
+        return conn.execute(
+            "SELECT 1 FROM payments WHERE provider = ? AND provider_ref = ? LIMIT 1", (provider_name, str(ref))
+        ).fetchone() is not None
+
+
+def _guarded_reverse(db: Database, provider: RedirectPaymentProvider, callback: dict) -> bool:
+    """Reverse a callback's payment unless its reference already settled a recorded order."""
+    ref = provider.callback_reference(callback)
+    if ref and _reference_already_settled(db, provider.name, ref):
+        log.warning("reverse skipped: reference already settled an order (provider %s)", provider.name)
+        return False
+    return provider.reverse(callback)
+
+
 def complete_redirect_payment(
     db: Database, *, provider_name: str, callback: dict, exponent: int = 0, ip_address: str | None = None,
 ) -> dict:
@@ -953,8 +972,14 @@ def complete_redirect_payment(
             intent = conn.execute("SELECT * FROM payment_intents WHERE id = ?", (invoice_id,)).fetchone()
     if intent is None or intent["provider"] != provider.name:
         log.warning("payment callback for unknown intent %r (provider %s)", invoice_id, provider.name)
-        provider.reverse(callback)
+        _guarded_reverse(db, provider, callback)
         return {"ok": False, "reason": "unknown_payment"}
+
+    browser_ref = provider.callback_reference(callback)
+    if provider.reference_bound_to_session and browser_ref != (intent["provider_ref"] or None):
+        # A reference that is not the session we opened for this intent: touch neither the intent nor the money.
+        log.warning("payment callback reference does not belong to intent %s (provider %s)", intent["id"], provider.name)
+        return {"ok": False, "reason": "payment_mismatch", "reference": intent["reference"]}
 
     # The gateway session handle we stored when the redirect was opened (trusted, from our DB).
     # Gateways that re-fetch the payment server-to-server (VandaPay) use only this, never a browser id.
@@ -966,9 +991,19 @@ def complete_redirect_payment(
                 "SELECT order_number FROM orders WHERE payment_intent_id = ?", (intent["id"],)
             ).fetchone()
         return {"ok": True, "order_number": row["order_number"] if row else None, "reference": reference}
+    if browser_ref and _reference_already_settled(db, provider.name, browser_ref):
+        # A gateway reference that already paid for a recorded order is never accepted again nor reversed.
+        log.warning("payment callback reuses a settled reference for intent %s (provider %s)", intent["id"], provider.name)
+        with db.write_transaction() as conn:
+            audit_service.record(
+                conn, action="payment.reference_reuse_refused", entity_type="payment_intent",
+                entity_id=intent["id"], actor_user_id=None, metadata={"provider": provider.name},
+                ip_address=ip_address,
+            )
+        return {"ok": False, "reason": "payment_reused", "reference": reference}
     if intent["status"] != "authorized":
         # Expired or released meanwhile: the stock/credit holds are gone, so the money must go back.
-        reversed_ok = provider.reverse(callback)
+        reversed_ok = _guarded_reverse(db, provider, callback)
         audit_kwargs = {"reversed": reversed_ok, "status": intent["status"]}
         with db.write_transaction() as conn:
             audit_service.record(
@@ -993,7 +1028,7 @@ def complete_redirect_payment(
                   idempotency_key=intent["idempotency_key"], payload_hash=intent["request_hash"],
                   ip_address=ip_address)
     if not result.succeeded:
-        provider.reverse(callback)
+        _guarded_reverse(db, provider, callback)
         _fail_attempt(db, error=PaymentFailedError(
             f"پرداخت ناموفق بود: {result.failure_reason or 'نامشخص'}", details={"provider": provider.name},
         ), **common)
@@ -1006,7 +1041,7 @@ def complete_redirect_payment(
         )
     except Exception as exc:  # the order could not be created: the money must not stay with us
         log.exception("order creation failed after verified payment, intent %s", intent["id"])
-        provider.reverse(callback)
+        _guarded_reverse(db, provider, callback)
         error = exc if isinstance(exc, ApiError) else PaymentFailedError("ثبت سفارش پس از پرداخت ناموفق بود")
         _fail_attempt(db, error=error, **common)
         return {"ok": False, "reason": "order_failed", "reference": reference}
