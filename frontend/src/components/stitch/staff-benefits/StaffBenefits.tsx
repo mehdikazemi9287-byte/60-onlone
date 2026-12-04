@@ -237,7 +237,7 @@ function SummaryCards({ credit, programs }: { credit: Credit | null; programs: P
       </section>
 
       {/* Desktop: stat tiles (Stitch 81) */}
-      <section className="hidden gap-4 md:grid md:grid-cols-3" aria-label="خلاصهٔ سهمیه">
+      <section className="hidden gap-4 md:grid md:grid-cols-2 xl:grid-cols-4" aria-label="خلاصهٔ سهمیه">
         <div className={`${card} flex flex-col gap-3 p-4`}>
           <div className="flex items-start justify-between">
             <div><div className={label}>اعتبار رفاهی سازمانی</div>
@@ -274,8 +274,38 @@ function SummaryCards({ credit, programs }: { credit: Credit | null; programs: P
           </div>
           <p className="text-xs leading-5 text-mm-muted">تسویهٔ مابه‌التفاوت با کسر اقساطی از حقوق هنوز در شصت‌آنلاین فعال نشده است.</p>
         </div>
+        <ClubTile />
       </section>
     </>
+  );
+}
+
+/* Stitch 81 fourth tile «امتیاز باشگاه رفاه پرسنل» — the member's own 60Club wallet (GET /me/loyalty). */
+type Loyalty = { balance_coins: number; tier: { name_fa: string; lifetime_coins: number; coins_to_next_tier: number | null; next_tier: { name_fa: string; min_lifetime_coins: number } | null } | null };
+function ClubTile() {
+  const { token } = useAuth();
+  const [l, setL] = useState<Loyalty | null | undefined>(undefined);
+  useEffect(() => {
+    if (!token) return;
+    const ac = new AbortController();
+    apiRequest<Loyalty>("/me/loyalty", { token, signal: ac.signal }).then((r) => { if (!ac.signal.aborted) setL(r); }).catch(() => { if (!ac.signal.aborted) setL(null); });
+    return () => ac.abort();
+  }, [token]);
+  const t = l?.tier;
+  const pct = t?.next_tier && t.next_tier.min_lifetime_coins > 0 ? Math.min(100, Math.round((t.lifetime_coins * 100) / t.next_tier.min_lifetime_coins)) : 100;
+  return (
+    <div className={`${card} flex flex-col gap-3 p-4`}>
+      <div className="flex items-start justify-between">
+        <div><div className="text-xs font-bold text-mm-muted">امتیاز باشگاه ۶۰کلاب</div>
+          <div className="mt-1 text-2xl font-black tabular-nums text-mm-text">{l ? toPersianNum(l.balance_coins) : "—"} <span className="text-sm font-bold">سکه ۶۰</span></div></div>
+        <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-honey-tint text-[#8A6414]"><Gift className="h-5 w-5" /></span>
+      </div>
+      {l === null ? <p className="text-xs text-mm-muted">اطلاعات باشگاه در دسترس نیست.</p> : t && (<>
+        <div className="flex justify-between text-xs text-mm-muted"><span>سطح: <b className="text-[#8A6414]">{t.name_fa}</b></span>{t.next_tier && <span>تا {t.next_tier.name_fa}: {toPersianNum(t.coins_to_next_tier ?? 0)}</span>}</div>
+        <div className="h-2 overflow-hidden rounded-full bg-neutral-100"><div className="h-full rounded-full bg-honey" style={{ width: `${Math.max(pct, 2)}%` }} /></div>
+      </>)}
+      <div className="mt-auto border-t border-line pt-3 text-xs"><Link href="/60club" className="font-bold text-mm-blue">باشگاه ۶۰کلاب</Link></div>
+    </div>
   );
 }
 
