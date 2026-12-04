@@ -168,3 +168,32 @@ class WebhookEmittersTest(AppTestCase):
             rows = conn.execute("SELECT event_key FROM partner_webhook_events WHERE event_type='settlement.completed'"
                                 ).fetchall()
         self.assertEqual([r[0] for r in rows], [f"settlement.completed:{b['id']}"])
+
+
+class ShopItemImageTest(AppTestCase):
+    """Stitch 93 (2026-12-04): public shop items carry the product's own catalog photo (or null) — never a placeholder."""
+
+    def test_public_shop_items_have_catalog_photo_or_null(self):
+        with self.db.write_transaction() as conn:
+            sid = conn.execute("""SELECT o.supplier_id FROM seller_offers o JOIN products p ON p.id=o.product_id
+                                  WHERE o.status='active' AND o.provenance='real' AND p.is_active=1
+                                  ORDER BY o.id LIMIT 1""").fetchone()[0]
+            conn.execute("UPDATE suppliers SET shop_slug='img-booth', shop_title='غرفه عکس', onboarding_stage='approved', "
+                         "status='active', provenance='real' WHERE id=?", (sid,))
+            mid = conn.execute("""SELECT p.master_product_id FROM seller_offers o JOIN products p ON p.id=o.product_id
+                                  WHERE o.supplier_id=? AND p.master_product_id IS NOT NULL LIMIT 1""", (sid,)).fetchone()
+        data = self.client.get("/api/v1/shops/img-booth").get_json()
+        self.assertTrue(data["items"])
+        self.assertTrue(all("image_url" in i for i in data["items"]))
+        if mid:
+            with self.db.write_transaction() as conn:
+                conn.execute("UPDATE master_products SET image_urls_json=? WHERE id=?",
+                             ('["https://cdn.example.test/a.jpg", "https://cdn.example.test/b.jpg"]', mid[0]))
+            items = self.client.get("/api/v1/shops/img-booth").get_json()["items"]
+            self.assertIn("https://cdn.example.test/a.jpg", [i["image_url"] for i in items])
+
+    def test_first_image_helper(self):
+        self.assertIsNone(shops._first_image(None))
+        self.assertIsNone(shops._first_image("not json"))
+        self.assertIsNone(shops._first_image('{"a": 1}'))
+        self.assertEqual(shops._first_image('["", "https://x.test/1.jpg"]'), "https://x.test/1.jpg")

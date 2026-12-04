@@ -27,6 +27,8 @@ export interface ShopItem {
   price_minor: number | null;
   in_stock: boolean;
   min_order_quantity: number;
+  /** First catalog photo of the product (backend 2026-12-04); null/absent → neutral icon, never a placeholder photo. */
+  image_url?: string | null;
 }
 
 export interface ShopBalance {

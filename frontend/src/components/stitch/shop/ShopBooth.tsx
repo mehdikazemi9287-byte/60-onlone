@@ -1,6 +1,6 @@
 "use client";
-// Stitch 93 shop booth pieces. ShopItemCard renders only fields of the public retail endpoint (no image is
-// returned for shop items, so a neutral icon is used — never a placeholder photo). ShopMoreItems appends
+// Stitch 93 shop booth pieces. ShopItemCard renders only fields of the public retail endpoint: the image is
+// the product's own catalog photo when the backend returns one, otherwise a neutral icon — never a placeholder photo). ShopMoreItems appends
 // later pages from the same public endpoint (shops.page), so prices stay retail-only.
 import { useState } from "react";
 import Link from "next/link";
@@ -11,7 +11,9 @@ import { formatPrice, toPersianNum } from "@/lib/utils";
 export function ShopItemCard({ item }: { item: ShopItem }) {
   return (
     <Link href={`/products/${item.slug}`} className="flex h-full flex-col rounded-2xl border border-line bg-white p-3 transition hover:border-mm-navy hover:shadow-[0_10px_30px_-22px_rgba(10,39,53,0.45)]">
-      <span className="flex aspect-[4/3] items-center justify-center rounded-xl bg-[#EEF3F9] text-mm-blue/60" aria-hidden="true"><Package className="h-9 w-9" /></span>
+      <span className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl bg-[#EEF3F9] text-mm-blue/60" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {item.image_url ? <img src={item.image_url} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full bg-white object-contain p-2" /> : <Package className="h-9 w-9" />}</span>
       <span className="mt-3 line-clamp-2 min-h-[3rem] text-sm font-bold leading-6 text-neutral-900">{item.title}</span>
       <span className="mt-auto flex items-end justify-between gap-2 pt-2">
         <span className="text-sm font-black tabular-nums text-brand-navy">{item.price_minor !== null ? formatPrice(item.price_minor) : "استعلام قیمت"}</span>
