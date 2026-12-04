@@ -26,7 +26,6 @@ import { loadPackDetails, packImages } from "@/components/packs/PackCard";
 import { useAuth } from "@/lib/auth-context";
 import { setShoppingMode, useModeAccess, useShoppingMode, type ModeAccess, type ShoppingMode } from "@/lib/shopping-mode";
 import { HomeProductCard, ProductImg } from "./HomeProductCard";
-import { BrandTile } from "./BrandTile";
 import { categoryIcon } from "@/components/layout/categoryIcon";
 import { RAIL_CATEGORIES, flatCategories } from "./homeConfig";
 
@@ -123,23 +122,6 @@ function SectionHead({ icon: Icon, title, sub, href, more = "مشاهده‌ی �
     </div>);
 }
 
-/** Horizontal product rail with scroll buttons on desktop and native swipe on mobile. */
-function Rail({ items, more, label }: { items: Product[]; more?: { href: string; text: string }; label: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const scroll = (dir: 1 | -1) => ref.current?.scrollBy({ left: dir * -ref.current.clientWidth * 0.8, behavior: "smooth" });
-  return (
-    <div className="relative">
-      <div ref={ref} role="list" aria-label={label} className="-mx-1 flex snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-smooth px-1 pb-1 [scrollbar-width:none] md:gap-3 [&::-webkit-scrollbar]:hidden">
-        {items.map((p) => <div role="listitem" key={p.id} className="w-[44vw] max-w-[200px] shrink-0 snap-start sm:w-[190px] lg:w-[200px]"><HomeProductCard p={p} /></div>)}
-        {more && <div role="listitem" className="w-[36vw] max-w-[160px] shrink-0 snap-start sm:w-[160px]">
-          <Link href={more.href} className="flex h-full min-h-[200px] flex-col items-center justify-center gap-3 rounded-lg bg-white text-center text-sm font-bold text-mm-blue ring-1 ring-[#E9EDF2] hover:ring-mm-blue">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-mm-blue"><ArrowLeft className="h-5 w-5" aria-hidden /></span>{more.text}</Link></div>}
-      </div>
-      <button type="button" onClick={() => scroll(-1)} aria-label="کالاهای قبلی" className="absolute -right-4 top-1/3 hidden h-11 w-11 items-center justify-center rounded-full bg-white text-mm-navy shadow-md ring-1 ring-[#E9EDF2] hover:text-mm-blue lg:flex"><ChevronRight className="h-5 w-5" /></button>
-      <button type="button" onClick={() => scroll(1)} aria-label="کالاهای بعدی" className="absolute -left-4 top-1/3 hidden h-11 w-11 items-center justify-center rounded-full bg-white text-mm-navy shadow-md ring-1 ring-[#E9EDF2] hover:text-mm-blue lg:flex"><ChevronLeft className="h-5 w-5" /></button>
-    </div>);
-}
-
 // ── Mode context strip ──
 function ModeStrip({ mode, access }: { mode: ShoppingMode; access: ModeAccess }) {
   // D-2026-11-29-2: mode is "personal" unless the server grants staff/org (useShoppingMode is fail-closed).
@@ -162,7 +144,7 @@ function ModeStrip({ mode, access }: { mode: ShoppingMode; access: ModeAccess })
     </section>);
 }
 
-// ── Hero slider: admin hero/banner blocks + the largest real categories with their own photo ──
+// ── Hero slider (Stitch 65: dark hero with tag, two CTAs and trust chips) + two stacked side cards ──
 type Slide = { key: string; tag: string; title: string; body: string; href: string; cta: string; img?: string; banner?: boolean };
 function Hero({ slides, side }: { slides: Slide[]; side: React.ReactNode }) {
   const [i, setI] = useState(0);
@@ -175,18 +157,25 @@ function Hero({ slides, side }: { slides: Slide[]; side: React.ReactNode }) {
   const s = slides[Math.min(i, slides.length - 1)];
   return (
     <section className="grid gap-3 lg:grid-cols-12 lg:gap-5" aria-roledescription="carousel" aria-label="پیشنهادهای ویژه">
-      <div className="relative flex min-h-[230px] overflow-hidden rounded-xl bg-mm-deep text-white md:min-h-[320px] lg:col-span-8 lg:min-h-[380px]"
+      <div className="relative flex min-h-[230px] overflow-hidden rounded-2xl bg-gradient-to-l from-mm-deep via-[#1B2A3A] to-[#3A4250] text-white shadow-sm md:min-h-[320px] lg:col-span-8 lg:min-h-[400px]"
         onMouseEnter={() => (paused.current = true)} onMouseLeave={() => (paused.current = false)}>
         {s.banner && s.img ? <Link href={s.href} className="absolute inset-0" aria-label={s.title}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={s.img} alt={s.title} className="h-full w-full object-cover" /></Link> : <>
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_80%,rgba(3,78,162,0.6),transparent_55%),radial-gradient(circle_at_90%_10%,rgba(233,185,73,0.18),transparent_40%)]" aria-hidden />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_12%_85%,rgba(3,78,162,0.55),transparent_55%),radial-gradient(circle_at_92%_8%,rgba(194,65,12,0.22),transparent_42%)]" aria-hidden />
           <div className="relative z-10 flex w-full items-center justify-between gap-4 p-5 pb-14 md:p-10" key={s.key}>
-            <div className="max-w-lg space-y-2.5 md:space-y-4">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-honey px-3 py-1 text-xs font-bold text-mm-deep md:text-[13px]"><Zap className="h-3.5 w-3.5" aria-hidden />{s.tag}</span>
+            <div className="max-w-xl space-y-3 md:space-y-4">
+              {s.tag && <span className="inline-flex items-center gap-1.5 rounded-full bg-[#843C00] px-3 py-1 text-xs font-bold text-white ring-1 ring-[#FFB284]/40 md:text-[13px]"><Zap className="h-3.5 w-3.5 text-honey" aria-hidden />{s.tag}</span>}
               <p className="whitespace-pre-line text-[21px] font-black leading-[1.6] md:text-[34px]">{s.title}</p>
               <p className="line-clamp-2 text-sm leading-7 text-white/80 md:text-base">{s.body}</p>
-              <Link href={s.href} className={cn(PRIMARY, "px-6")}>{s.cta}<ArrowLeft className="h-4 w-4" aria-hidden /></Link>
+              <ul className="hidden flex-wrap gap-2 text-xs text-white/85 sm:flex md:text-[13px]" aria-label="ویژگی‌ها">
+                <li className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 ring-1 ring-white/15"><BadgeCheck className="h-4 w-4 text-honey" aria-hidden />قیمت از پیشنهاد تأییدشده‌ی فروشنده</li>
+                <li className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 ring-1 ring-white/15"><Store className="h-4 w-4 text-honey" aria-hidden />خرید مستقیم از غرفه‌ها</li>
+              </ul>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <Link href={s.href} className={cn(BTN, "bg-[#C2410C] px-6 text-white shadow-sm hover:bg-[#9A3412]")}>{s.cta}<ArrowLeft className="h-4 w-4" aria-hidden /></Link>
+                <Link href="/category" className={cn(BTN, "hidden bg-white px-5 text-mm-navy hover:bg-[#EEF4FF] sm:inline-flex")}>همه‌ی دسته‌بندی‌ها</Link>
+              </div>
             </div>
             {s.img && <span className="hidden h-44 w-44 shrink-0 rounded-2xl bg-white p-3 sm:block md:h-64 md:w-64"><ProductImg src={s.img} alt="" /></span>}
           </div></>}
@@ -196,15 +185,21 @@ function Hero({ slides, side }: { slides: Slide[]; side: React.ReactNode }) {
           <button type="button" aria-label="اسلاید بعدی" onClick={() => setI((x) => (x + 1) % slides.length)} className="flex h-11 w-11 items-center justify-center rounded-full bg-black/20 hover:bg-black/30"><ChevronLeft className="h-5 w-5" /></button>
         </div>}
       </div>
-      <div className="grid grid-cols-2 gap-3 lg:col-span-4 lg:grid-cols-1 lg:gap-5">{side}</div>
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:col-span-4 lg:grid-cols-1 lg:gap-5">{side}</div>
     </section>);
 }
-function SideCard({ href, icon: Icon, tag, title, body, cta, tone }: { href: string; icon: typeof Zap; tag: string; title: string; body: string; cta: string; tone: "mint" | "honey" }) {
-  return <Link href={href} className={cn("group flex flex-col justify-between gap-2 rounded-xl p-4 ring-1 ring-black/[0.04] transition hover:-translate-y-0.5 hover:shadow-md md:gap-3 md:p-5", tone === "mint" ? "bg-mm-mint" : "bg-honey-tint")}>
-    <span className="flex items-start justify-between gap-2"><span className="flex h-10 w-10 items-center justify-center rounded-lg bg-mm-navy text-white md:h-11 md:w-11"><Icon className="h-5 w-5" aria-hidden /></span>
-      <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-mm-navy md:text-xs">{tag}</span></span>
-    <span><b className="block text-[15px] font-black text-mm-text md:text-lg">{title}</b><span className="mt-1 line-clamp-2 block text-xs leading-6 text-mm-muted md:text-sm">{body}</span></span>
-    <span className="inline-flex items-center gap-1 text-[13px] font-bold text-mm-blue md:text-sm">{cta}<ArrowLeft className="h-4 w-4 transition group-hover:-translate-x-0.5" aria-hidden /></span>
+/** Stitch 65 side cards: a light card (icon tile, pill, title, body, full-width dark button) and a dark navy card. */
+function SideCard({ href, icon: Icon, tag, title, body, cta, tone }: { href: string; icon: typeof Zap; tag: string; title: string; body: string; cta: string; tone: "light" | "dark" }) {
+  const dark = tone === "dark";
+  return <Link href={href} className={cn("group flex min-w-0 flex-col justify-between gap-2 overflow-hidden rounded-2xl p-3 sm:gap-3 sm:p-4 transition hover:-translate-y-0.5 hover:shadow-md md:p-5",
+    dark ? "bg-gradient-to-b from-[#4A6C9B] via-mm-blue to-mm-navy text-white" : "bg-[#EEF4FF] ring-1 ring-[#DEE9FA]")}>
+    <span className="flex items-start justify-between gap-2">
+      <span className={cn("rounded-full px-2.5 py-1 text-[11px] font-bold md:text-xs", dark ? "bg-[#843C00] text-white" : "bg-white text-mm-blue ring-1 ring-[#DEE9FA]")}>{tag}</span>
+      <span className={cn("flex h-11 w-11 items-center justify-center rounded-xl", dark ? "bg-white/15 text-honey" : "bg-mm-blue text-white")}><Icon className="h-5 w-5" aria-hidden /></span></span>
+    <span><b className={cn("block text-[15px] font-black md:text-lg", dark ? "text-white" : "text-mm-text")}>{title}</b>
+      <span className={cn("mt-1 line-clamp-2 hidden text-xs leading-6 sm:block md:text-sm", dark ? "text-white/80" : "text-mm-muted")}>{body}</span></span>
+    {dark ? <span className="inline-flex items-center gap-1 text-[13px] font-bold text-honey md:text-sm">{cta}<ArrowLeft className="h-4 w-4 transition group-hover:-translate-x-0.5" aria-hidden /></span>
+      : <span className="inline-flex min-h-11 items-center justify-center gap-1 rounded-lg bg-mm-navy px-2 text-center text-[12px] font-bold text-white sm:text-[13px] md:text-sm">{cta}<ArrowLeft className="h-4 w-4 transition group-hover:-translate-x-0.5" aria-hidden /></span>}
   </Link>;
 }
 
@@ -214,118 +209,148 @@ type CatPick = { cat: Category; img?: string };
 // on a soft tint instead of a generic grid (2026-12-02).
 function CatIcon({ slug, name }: { slug: string; name: string }) {
   const Icon = categoryIcon(slug, name);
-  return <span className="flex h-full w-full items-center justify-center rounded-full bg-gradient-to-br from-honey-tint to-white"><Icon className="h-8 w-8 text-mm-navy" strokeWidth={1.5} aria-hidden /></span>;
+  return <Icon className="h-7 w-7 text-mm-blue" strokeWidth={1.6} aria-hidden />;
 }
+/** Stitch 65/66 «دسته‌بندی‌های اصلی»: tile grid (8 on desktop, 3×2 on mobile) — round icon/photo, name, product count. */
 function Categories({ picks }: { picks: CatPick[] | null }) {
   if (picks && !picks.length) return null;
   return (
-    <section aria-labelledby="home-cats" className={cn(CARD, "p-3 md:p-5")}>
-      <SectionHead id="home-cats" title="خرید بر اساس دسته‌بندی" sub="دسته‌هایی که کالای واقعی دارند" href="/category" more="همه‌ی دسته‌ها" />
-      <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none] md:grid md:grid-cols-6 md:gap-3 lg:grid-cols-12 [&::-webkit-scrollbar]:hidden">
-        {(picks ?? Array.from({ length: 12 }, () => null)).slice(0, 12).map((c, i) => c ? (
-          <Link key={c.cat.slug} href={`/category/${c.cat.slug}`} className="group flex w-[84px] shrink-0 flex-col items-center gap-2 rounded-lg p-1.5 text-center md:w-auto">
-            <span className="flex h-[68px] w-[68px] items-center justify-center overflow-hidden rounded-full bg-[#F1F4F8] p-2.5 ring-1 ring-[#E9EDF2] transition group-hover:ring-2 group-hover:ring-mm-blue md:h-20 md:w-20">
+    <section aria-labelledby="home-cats">
+      <SectionHead id="home-cats" title="دسته‌بندی‌های اصلی خرید خانگی" sub="انتخاب سریع از دسته‌هایی که کالای واقعی دارند" href="/category" more="مشاهده‌ی همه‌ی دسته‌ها" />
+      <div className="grid grid-cols-3 gap-2.5 md:grid-cols-4 md:gap-3 lg:grid-cols-8">
+        {(picks ?? Array.from({ length: 8 }, () => null)).slice(0, 8).map((c, i) => c ? (
+          <Link key={c.cat.slug} href={`/category/${c.cat.slug}`} className={cn(CARD, "group flex flex-col items-center gap-2 px-2 py-4 text-center transition hover:-translate-y-0.5 hover:shadow-md hover:ring-mm-blue/40 md:py-5", i >= 6 && "max-md:hidden")}>
+            <span className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-[#EEF4FF] p-2 transition group-hover:bg-[#DEE9FA] md:h-16 md:w-16">
               {c.img ? <ProductImg src={c.img} alt="" /> : <CatIcon slug={c.cat.slug} name={c.cat.name} />}</span>
-            <b className="line-clamp-2 text-xs font-bold leading-5 text-mm-text group-hover:text-mm-blue md:text-[13px]">{c.cat.name}</b>
-          </Link>) : <span key={i} className="flex w-[84px] shrink-0 flex-col items-center gap-2 md:w-auto"><span className="h-[68px] w-[68px] animate-pulse rounded-full bg-black/5 md:h-20 md:w-20" /><span className="h-3 w-14 animate-pulse rounded bg-black/5" /></span>)}
+            <b className="line-clamp-2 text-[13px] font-black leading-5 text-mm-text group-hover:text-mm-blue md:text-sm">{c.cat.name}</b>
+            <span className="text-[11px] text-mm-muted md:text-xs">{toPersianNum(c.cat.product_count)} کالا</span>
+          </Link>) : <span key={i} className={cn(CARD, "flex h-[132px] animate-pulse flex-col items-center gap-2 py-5", i >= 6 && "max-md:hidden")}><span className="h-14 w-14 rounded-full bg-black/5" /><span className="h-3 w-14 rounded bg-black/5" /></span>)}
       </div>
     </section>);
 }
 
-// ── «پیشنهادهای امروز»: real products with a verified seller price, on a highlighted band ──
+// ── «پیشنهادهای امروز» (Stitch 65/66 «شگفت‌انگیز» band): real products with a verified seller price. No discount,
+// strike-through price or countdown — the API has none. Desktop: 4-up grid; mobile: horizontal rows. ──
 function Today({ items }: { items: Product[] | null }) {
   if (items && !items.length) return null;
   return (
-    <section id="today" className="scroll-mt-40 overflow-hidden rounded-xl bg-gradient-to-l from-mm-blue via-mm-navy to-mm-deep p-3 md:p-5" aria-labelledby="home-today">
-      <SectionHead id="home-today" icon={Zap} dark title="پیشنهادهای امروز" sub="کالاهای موجود با قیمت تأییدشده‌ی فروشنده" href="/search?availability=purchasable" more="مشاهده‌ی همه" />
-      {items ? <Rail items={items} label="پیشنهادهای امروز" more={{ href: "/search?availability=purchasable", text: "همه‌ی کالاهای قابل خرید" }} />
-        : <div className="flex gap-3 overflow-hidden">{Array.from({ length: 6 }, (_, i) => <span key={i} className="h-[330px] w-[44vw] max-w-[200px] shrink-0 animate-pulse rounded-lg bg-white/15" />)}</div>}
+    <section id="today" className="scroll-mt-40 overflow-hidden rounded-2xl bg-gradient-to-l from-[#B3261E] via-[#843C00] to-mm-deep p-3 shadow-sm md:p-6" aria-labelledby="home-today">
+      <div className="mb-3 flex items-center justify-between gap-3 md:mb-5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 text-honey md:h-11 md:w-11"><Zap className="h-5 w-5" aria-hidden /></span>
+          <div className="min-w-0"><h2 id="home-today" className="flex flex-wrap items-center gap-2 text-base font-black text-white md:text-2xl">پیشنهادهای امروز
+            <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-[#B3261E] md:text-xs">قیمت تأییدشده</span></h2>
+            <p className="mt-0.5 line-clamp-1 text-xs text-white/80 md:text-sm">کالاهای موجود با قیمت تأییدشده‌ی فروشنده برای سبد خانوار</p></div>
+        </div>
+        <Link href="/search?availability=purchasable" className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg bg-white/10 px-3 text-[13px] font-bold text-white ring-1 ring-white/25 hover:bg-white/20 md:text-sm">مشاهده‌ی همه<ArrowLeft className="h-4 w-4" aria-hidden /></Link>
+      </div>
+      <div role="list" aria-label="پیشنهادهای امروز" className="grid gap-2.5 md:grid-cols-2 md:gap-4 lg:grid-cols-4">
+        {(items ?? Array.from({ length: 4 }, () => null)).slice(0, 4).map((p, i) => p
+          ? <div role="listitem" key={p.id}><HomeProductCard p={p} rowOnMobile /></div>
+          : <span key={i} className="h-[132px] animate-pulse rounded-xl bg-white/15 md:h-[360px]" />)}
+      </div>
     </section>);
 }
 
-// ── «پک‌ها»: the homepage's ONLY pack entry — real published packs + one «پک خودت را بساز» CTA ──
+// ── «پک‌ها»: the homepage's ONLY pack entry — real published packs + one «پک خودت را بساز» CTA (Stitch 65 «پک‌های مناسبتی») ──
 function Packs({ packs }: { packs: PackDetail[] | null }) {
   const shown = useMemo(() => packs ? packs.filter((p) => p.items.length && retailPack(p)).slice(0, 3) : null, [packs]);
   const good = useGoodImages((shown ?? []).flatMap((p) => p.items.map((i) => i.image_url)));
   const used = new Set<string>();
   return (
-    <section id="packs" className="scroll-mt-40 rounded-xl bg-[#EEF2F6] p-3 md:p-6" aria-labelledby="home-packs">
-      <div className="mb-3 flex flex-col gap-3 md:mb-4 md:flex-row md:items-center md:justify-between"><div className="flex items-center gap-2.5">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-mm-navy text-honey md:h-10 md:w-10"><Package className="h-5 w-5" aria-hidden /></span>
-        <div><h2 id="home-packs" className="text-base font-black text-mm-text md:text-xl">پک‌ها</h2>
-          <p className="mt-0.5 text-xs text-mm-muted md:text-sm">پک‌های آماده برای خانه و خانواده؛ اقلام و قیمت از کاتالوگ واقعی</p></div></div>
+    <section id="packs" className={cn(CARD, "scroll-mt-40 p-3 md:p-8")} aria-labelledby="home-packs">
+      <div className="mb-4 flex flex-col gap-3 md:mb-6 md:flex-row md:items-end md:justify-between"><div className="flex items-start gap-2.5">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mm-navy text-honey md:h-11 md:w-11"><Package className="h-5 w-5" aria-hidden /></span>
+        <div><h2 id="home-packs" className="flex flex-wrap items-center gap-2 text-base font-black text-mm-text md:text-2xl">پک‌های آماده‌ی خانوار
+          <span className="rounded-full bg-[#843C00] px-2 py-0.5 text-[11px] font-bold text-white md:text-xs">بسته‌های آماده</span></h2>
+          <p className="mt-1 text-xs text-mm-muted md:text-sm">پک‌های آماده برای خانه و خانواده؛ اقلام و قیمت از کاتالوگ واقعی</p></div></div>
         <Link href="/pack-builder" className={cn(PRIMARY, "shrink-0 self-stretch px-5 md:self-auto")}><Boxes className="h-4 w-4" aria-hidden />پک خودت را بساز</Link></div>
-      {shown && !shown.length ? <p className={cn(CARD, "p-5 text-sm leading-7 text-mm-muted")}>فعلاً پک آماده‌ای منتشر نشده است؛ می‌توانید پک خودتان را از کالاهای کاتالوگ بسازید.</p> :
-      <div className="grid gap-3 md:grid-cols-3 md:gap-4">
+      {shown && !shown.length ? <p className="rounded-xl bg-[#F3F6FA] p-5 text-sm leading-7 text-mm-muted">فعلاً پک آماده‌ای منتشر نشده است؛ می‌توانید پک خودتان را از کالاهای کاتالوگ بسازید.</p> :
+      <div className="grid gap-3 md:grid-cols-3 md:gap-5">
         {(shown ?? [null, null, null]).map((p, i) => {
-          if (!p) return <span key={i} className="h-80 animate-pulse rounded-xl bg-white/70" />;
+          if (!p) return <span key={i} className="h-96 animate-pulse rounded-xl bg-black/5" />;
           const pics = packImages(p, good, 3, used);
           const href = `/packs/${p.slug}`;
           const price = p.price_minor != null ? (p.availability === "quote_only" ? `برآورد ${formatPrice(p.price_minor)}` : formatPrice(p.price_minor)) : "قیمت پس از استعلام";
           return (
-            <article key={p.slug} className={cn(CARD, "flex flex-col p-3 md:p-4")}>
-              <Link href={href} className="relative flex h-40 items-center justify-center gap-2 overflow-hidden rounded-lg bg-[#F8F7F4] p-3 md:h-48" aria-label={p.title_fa}>
+            <article key={p.slug} className="flex flex-col rounded-xl bg-white p-3 ring-1 ring-[#E4EAF1] transition hover:shadow-md md:p-4">
+              <Link href={href} className="relative flex h-44 items-center justify-center gap-2 overflow-hidden rounded-lg bg-[#EEF4FF] p-3 md:h-52" aria-label={p.title_fa}>
                 {good === null ? <span className="h-full w-full animate-pulse rounded-lg bg-white/70" />
                   : pics.length ? pics.map((src) => (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img key={src} src={src} alt="" loading="lazy" className="aspect-square h-full max-w-[32%] rounded-lg bg-white object-contain p-1.5" />))
                   : <Package className="h-12 w-12 text-mm-muted" strokeWidth={1.4} />}
-                <span className="absolute right-2.5 top-2.5 rounded-full bg-mm-navy px-2.5 py-1 text-xs font-bold text-white">{toPersianNum(p.item_count)} قلم کالا</span>
+                <span className="absolute right-2.5 top-2.5 rounded-full bg-mm-blue px-2.5 py-1 text-xs font-bold text-white">{toPersianNum(p.item_count)} قلم کالا</span>
               </Link>
-              <p className="mt-3 text-xs text-mm-muted">{[p.kind_fa, p.tier_fa, p.occasion].filter(Boolean).join(" · ")}</p>
-              <h3 className="mt-1 text-base font-black leading-7 text-mm-text md:text-lg"><Link href={href}>{p.title_fa}</Link></h3>
-              <p className="mt-1 line-clamp-2 text-sm leading-6 text-mm-muted">{p.purpose_fa}</p>
-              <div className="mt-auto flex items-baseline justify-between gap-2 border-t border-[#EEF0F3] pt-3"><span className="text-xs text-mm-muted md:text-sm">{p.min_order_qty > 1 ? `حداقل ${toPersianNum(p.min_order_qty)} پک` : "خرید تکی ممکن است"}</span>
-                <b className="text-base font-black tabular-nums text-mm-text">{price}</b></div>
-              <Link href={href} className={cn(SECONDARY, "mt-3 px-2")}>مشاهده و خرید</Link>
+              <h3 className="mt-3 text-base font-black leading-7 text-mm-text md:text-lg"><Link href={href} className="hover:text-mm-blue">{p.title_fa}</Link></h3>
+              <p className="mt-1 line-clamp-2 min-h-[48px] text-sm leading-6 text-mm-muted">{p.purpose_fa}</p>
+              <dl className="mt-3 grid grid-cols-2 gap-2 rounded-lg bg-[#F3F6FA] p-3 text-xs">
+                <div><dt className="text-mm-muted">نوع پک</dt><dd className="mt-0.5 font-bold text-mm-text">{[p.kind_fa, p.tier_fa].filter(Boolean).join(" · ") || "—"}</dd></div>
+                <div><dt className="text-mm-muted">حداقل سفارش</dt><dd className="mt-0.5 font-bold text-[#1F7A4D]">{p.min_order_qty > 1 ? `${toPersianNum(p.min_order_qty)} پک` : "خرید تکی"}</dd></div>
+              </dl>
+              <div className="mt-auto flex items-baseline justify-between gap-2 pt-4"><span className="text-xs text-mm-muted md:text-sm">قیمت خرید تکی:</span>
+                <b className="text-lg font-black tabular-nums text-mm-blue md:text-xl">{price}</b></div>
+              <Link href={href} className={cn(BTN, "mt-3 bg-mm-blue text-white hover:bg-mm-navy")}>مشاهده و خرید پک</Link>
             </article>);
         })}
       </div>}
     </section>);
 }
 
-// ── One rail per large category ──
-function CategoryRail({ cat, items }: { cat: Category; items: Product[] }) {
-  const id = `home-rail-${cat.slug}`;
+// ── «کالاهای منتخب سبد خانوار» (Stitch 65 «پرفروش و منتخب»; no sales ranking exists, so not «پرفروش»): one section
+// with category tabs. Every tab panel is in the HTML (inactive ones `hidden`) so all product links stay crawlable. ──
+function Selection({ tabs }: { tabs: { key: string; label: string; href: string; items: Product[] }[] | null }) {
+  const [on, setOn] = useState(0);
+  if (tabs && !tabs.length) return null;
   return (
-    <section aria-labelledby={id} className={cn(CARD, "p-3 md:p-5")}>
-      <SectionHead id={id} title={cat.name} sub={`${toPersianNum(cat.product_count)} کالا در این دسته`} href={`/category/${cat.slug}`} />
-      <Rail items={items} label={cat.name} more={{ href: `/category/${cat.slug}`, text: `همه‌ی ${cat.name}` }} />
-    </section>);
-}
-
-// ── Brands (real brand names + real product counts). 2026-12-02: tiles show the official logo when one is
-// registered in lib/brand-logos, otherwise a real product photo of the brand — never a bare letter. ──
-function Brands({ brands }: { brands: Brand[] | null }) {
-  if (!brands || brands.length < 4) return null;
-  return (
-    <section aria-labelledby="home-brands" className={cn(CARD, "p-3 md:p-5")}>
-      <SectionHead id="home-brands" icon={BadgeCheck} title="برندهای شصت‌آنلاین" sub="برندهایی که بیشترین کالا را در کاتالوگ دارند" href="/search" more="همه‌ی کالاها" />
-      <div className="-mx-1 flex gap-2.5 overflow-x-auto px-1 pb-2 pt-1 [scrollbar-width:none] md:grid md:grid-cols-6 md:gap-3 lg:grid-cols-8 [&::-webkit-scrollbar]:hidden">
-        {brands.slice(0, 16).map((b) => <BrandTile key={b.name} name={b.name} count={b.product_count} imageUrl={b.image_url} />)}
+    <section aria-labelledby="home-picks" className={cn(CARD, "p-3 md:p-6")}>
+      <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mm-blue text-white md:h-11 md:w-11"><Sparkles className="h-5 w-5" aria-hidden /></span>
+          <div className="min-w-0"><h2 id="home-picks" className="text-base font-black text-mm-text md:text-2xl">کالاهای منتخب سبد خانوار</h2>
+            <p className="mt-0.5 line-clamp-1 text-xs text-mm-muted md:text-sm">کالاهای دارای عکس و قیمت از دسته‌های پرکالای کاتالوگ</p></div>
+        </div>
+        {tabs && tabs.length > 1 && <div role="tablist" aria-label="دسته‌ها" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {tabs.map((t, n) => <button key={t.key} type="button" role="tab" id={`picks-tab-${n}`} aria-controls={`picks-panel-${n}`} aria-selected={n === on} onClick={() => setOn(n)}
+            className={cn("inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-[13px] font-bold transition", n === on ? "bg-mm-blue text-white" : "bg-[#EEF2F6] text-mm-muted hover:text-mm-text")}>{t.label}</button>)}
+        </div>}
       </div>
+      {tabs ? tabs.map((t, n) => (
+        <div key={t.key} role="tabpanel" id={`picks-panel-${n}`} aria-labelledby={`picks-tab-${n}`} hidden={n !== on}>
+          <div role="list" aria-label={t.label} className="grid gap-2.5 md:grid-cols-3 md:gap-4 lg:grid-cols-5">
+            {t.items.map((p, k) => <div role="listitem" key={p.id} className={cn(k >= 6 && "max-md:hidden")}><HomeProductCard p={p} rowOnMobile /></div>)}
+          </div>
+          <Link href={t.href} className="mt-4 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-mm-blue">مشاهده‌ی همه‌ی {t.label}<ArrowLeft className="h-4 w-4" aria-hidden /></Link>
+        </div>))
+        : <div className="grid gap-3 md:grid-cols-3 lg:grid-cols-5">{Array.from({ length: 5 }, (_, i) => <span key={i} className="h-[120px] animate-pulse rounded-lg bg-black/5 md:h-[340px]" />)}</div>}
     </section>);
 }
 
-// ── Booths (real approved shops) ──
+// ── Booths (Stitch 65 «غرفه‌ها»: avatar, name + check, bio, a 3-cell fact row, full-width entry button) — real approved shops only ──
+const KIND_FA: Record<Shop["kind"], string> = { shop: "غرفه", brand: "برند", partner: "همکار", supplier: "تأمین‌کننده" };
 function Booths({ shops }: { shops: Shop[] | null }) {
   const list = (shops ?? []).filter((s) => s.slug).slice(0, 3);
   if (!list.length) return null;
   return (
     <section aria-labelledby="home-booths">
-      <SectionHead id="home-booths" icon={Store} title="غرفه‌ها" sub="خرید مستقیم از فروشندگان حاضر در شصت‌آنلاین" href="/shops" more="همه‌ی غرفه‌ها" />
-      <div className="grid gap-3 md:grid-cols-3 md:gap-4">
+      <SectionHead id="home-booths" icon={Store} title="غرفه‌ها و فروشندگان شصت‌آنلاین" sub="خرید مستقیم از فروشندگان تأییدشده‌ی حاضر در شصت‌آنلاین" href="/shops" more="مشاهده‌ی همه‌ی غرفه‌ها" />
+      <div className="grid gap-3 md:grid-cols-3 md:gap-5">
         {list.map((s) => (
-          <article key={s.id} className={cn(CARD, "flex flex-col gap-3 p-4")}>
-            <div className="flex items-center gap-3">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#EEF2F6] text-xl font-black text-mm-blue">
+          <article key={s.id} className={cn(CARD, "flex min-w-0 flex-col gap-3 p-4 md:p-5")}>
+            <div className="flex items-start gap-3">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#EEF4FF] text-xl font-black text-mm-blue">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {s.logo_url ? <img src={s.logo_url} alt={`نشان ${s.title}`} className="h-full w-full object-contain" /> : s.title.slice(0, 1)}</span>
-              <div className="min-w-0"><b className="flex items-center gap-1 text-base font-black text-mm-text"><span className="truncate">{s.title}</span>{s.official && <BadgeCheck className="h-4 w-4 shrink-0 text-mm-blue" aria-label="غرفه‌ی رسمی" />}</b>
-                <span className="text-sm text-mm-muted">{[s.city, s.province].filter(Boolean).join("، ") || " "}</span></div>
+                {s.logo_url ? <img src={s.logo_url} alt={`نشان ${s.title}`} className="h-full w-full object-contain" /> : s.title.replace(/^\[[^\]]*\]\s*/, "").slice(0, 2)}</span>
+              <div className="min-w-0 flex-1"><b className="flex items-center gap-1 text-base font-black text-mm-text"><span className="truncate">{s.title}</span><BadgeCheck className="h-4 w-4 shrink-0 text-mm-blue" aria-label="غرفه‌ی تأییدشده" /></b>
+                {s.bio && <p className="mt-0.5 line-clamp-2 text-xs leading-6 text-mm-muted md:text-sm">{s.bio}</p>}</div>
+              {s.rating_x10 > 0 && <span className="shrink-0 rounded-full bg-[#EDF3EE] px-2 py-0.5 text-[11px] font-bold text-[#1F7A4D]">امتیاز {toPersianNum((s.rating_x10 / 10).toFixed(1))}</span>}
             </div>
-            {s.bio && <p className="line-clamp-2 text-sm leading-6 text-mm-muted">{s.bio}</p>}
-            <Link href={`/shops/${s.slug}`} className={cn(SECONDARY, "mt-auto")}>ورود به غرفه<ArrowLeft className="h-4 w-4" aria-hidden /></Link>
+            <dl className="grid grid-cols-3 divide-x divide-x-reverse divide-[#E4EAF1] rounded-lg bg-[#F3F6FA] py-2.5 text-center text-xs">
+              <div><dt className="text-mm-muted">نوع</dt><dd className="mt-0.5 font-bold text-mm-text">{KIND_FA[s.kind] ?? "غرفه"}</dd></div>
+              <div><dt className="text-mm-muted">وضعیت</dt><dd className="mt-0.5 font-bold text-[#843C00]">{s.official ? "رسمی" : "تأییدشده"}</dd></div>
+              <div><dt className="text-mm-muted">شهر</dt><dd className="mt-0.5 truncate px-1 font-bold text-mm-text">{s.city || s.province || "—"}</dd></div>
+            </dl>
+            <Link href={`/shops/${s.slug}`} className={cn(BTN, "mt-auto bg-[#EEF4FF] text-mm-blue hover:bg-[#DEE9FA]")}>ورود به غرفه و خرید مستقیم<ArrowLeft className="h-4 w-4" aria-hidden /></Link>
           </article>))}
       </div>
     </section>);
@@ -374,14 +399,16 @@ export default function FigmaHome({ previewContent, initial = EMPTY }: { preview
   const ok = useMemo(() => (p: Product) => retail(p) && hasImage(p) && (good === null || good.has(p.image_url!)), [good]);
   const pool = useMemo(() => candidates ? candidates.filter(ok) : null, [candidates, ok]);
 
-  const today = useMemo(() => pool && buyable ? diversify(pool.filter((p) => p.purchasable && p.price_minor && (p.stock ?? 1) > 0), 12) : null, [pool]);
-  const rails = useMemo(() => {
-    if (!cats || !catProducts) return null;
+  const today = useMemo(() => pool && buyable ? diversify(pool.filter((p) => p.purchasable && p.price_minor && (p.stock ?? 1) > 0), 4) : null, [pool]);
+  const picks = useMemo(() => {
+    if (!cats || !catProducts || !pool) return null;
     const skip = new Set((today ?? []).map((p) => p.id));
-    return cats.slice().sort((a, b) => b.product_count - a.product_count).slice(0, RAIL_CATEGORIES)
-      .map((cat) => ({ cat, items: dedupe((catProducts[cat.slug] ?? []).filter(ok), 14, skip) }))
-      .filter((r) => r.items.length >= 4);
-  }, [cats, catProducts, ok, today]);
+    const top = cats.slice().sort((a, b) => b.product_count - a.product_count).slice(0, RAIL_CATEGORIES)
+      .map((cat) => ({ key: cat.slug, label: cat.name, href: `/category/${cat.slug}`, items: dedupe((catProducts[cat.slug] ?? []).filter(ok), 10, skip) }))
+      .filter((r) => r.items.length >= 2);
+    const all = diversify(pool, 10, skip);
+    return [...(all.length >= 2 ? [{ key: "all", label: "همه‌ی کالاها", href: "/search", items: all }] : []), ...top.slice(0, 4)];
+  }, [cats, catProducts, pool, ok, today]);
   const catPicks = useMemo<CatPick[] | null>(() => {
     if (!cats || !pool) return null;
     const taken = new Set<string>();
@@ -410,26 +437,20 @@ export default function FigmaHome({ previewContent, initial = EMPTY }: { preview
     return [first, ...admin, ...more];
   }, [hero, catPicks, banners.map((b) => b.id).join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // CMS keys kept from the previous homepage ("picks" now means the category rails); "trust" moved to the footer.
-  // Keys are the CMS home_section keys: "picks" = the category rails, "brands" = booths + brands.
-  const order = ["mode", "hero", "categories", "today", "railsA", "packs", "railsB", "brands", "club"]
-    .filter((k) => !hidden.has(k.startsWith("rails") ? "picks" : k));
-  const railsNode = rails === null
-    ? <div className={cn(CARD, "p-3 md:p-5")} aria-hidden><span className="mb-4 block h-6 w-40 animate-pulse rounded bg-black/5" /><div className="flex gap-3 overflow-hidden">{Array.from({ length: 6 }, (_, i) => <span key={i} className="h-[330px] w-[44vw] max-w-[200px] shrink-0 animate-pulse rounded-lg bg-black/5" />)}</div></div>
-    : rails.slice(0, 2).map((r) => <CategoryRail key={r.cat.slug} cat={r.cat} items={r.items} />);
-  const railsMore = rails?.slice(2).map((r) => <CategoryRail key={r.cat.slug} cat={r.cat} items={r.items} />) ?? null;
+  // CMS home_section keys: "picks" = the tabbed selection, "brands" = booths (brand tiles left the homepage with the
+  // Stitch 65 layout, 2026-12-04), "packs", "today", "categories", "hero", "mode", "club".
+  const order = ["mode", "hero", "categories", "today", "packs", "picks", "brands", "club"].filter((k) => !hidden.has(k));
   const sections: Record<string, React.ReactNode> = {
     mode: <ModeStrip mode={mode} access={access} />,
     hero: <Hero slides={slides} side={<>
-      <SideCard href="/assistant" icon={Sparkles} tone="honey" tag="60AI" title="دستیار خرید هوشمند" body="بپرسید چه بخرید؛ کالای مناسب، قیمت روز و موجودی را از کاتالوگ واقعی پیدا می‌کند." cta="گفت‌وگو با دستیار" />
-      <SideCard href="/60club" icon={Coins} tone="mint" tag="۶۰کلاب" title="باشگاه مشتریان" body="با هر خرید سکه‌ی ۶۰کوین بگیرید و در خرید بعدی خرج کنید." cta="آشنایی با ۶۰کلاب" />
+      <SideCard href="/assistant" icon={Sparkles} tone="light" tag="60AI" title="دستیار خرید هوشمند" body="بپرسید چه بخرید؛ کالای مناسب، قیمت روز و موجودی را از کاتالوگ واقعی پیدا می‌کند." cta="گفت‌وگو با دستیار" />
+      <SideCard href="/60club" icon={Coins} tone="dark" tag="۶۰کلاب" title="باشگاه مشتریان ۶۰کلاب" body="با هر خرید سکه‌ی ۶۰کوین بگیرید و در خرید بعدی خرج کنید." cta="آشنایی با ۶۰کلاب" />
     </>} />,
     categories: <Categories picks={catPicks} />,
     today: <Today items={today} />,
-    railsA: railsNode,
     packs: <Packs packs={data.packs} />,
-    railsB: railsMore,
-    brands: <><Booths shops={data.shops} /><Brands brands={data.brands} /></>,
+    picks: <Selection tabs={picks} />,
+    brands: <Booths shops={data.shops} />,
     club: <Club />,
   };
   return <div className="bg-mm-bg"><div className={WRAP} dir="rtl">{order.map((key) => <Fragment key={key}>{sections[key]}</Fragment>)}</div></div>;
