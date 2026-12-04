@@ -51,10 +51,9 @@ export default function SellPage() {
   if (mine === undefined && error) {
     return <div className="internal-page container-page py-20 text-center text-red-600">{error}</div>;
   }
-  if (loading || mine === undefined) {
-    return <div className="internal-page container-page py-20 text-center text-neutral-400">در حال بارگذاری…</div>;
-  }
-  if (!token) {
+  // SEO: the public seller landing is also the server-rendered/initial view (auth is unknown on the server),
+  // so search engines see the real heading and text instead of a loading placeholder.
+  if (loading || !token) {
     // A first-time seller sees what they get and what to prepare before being asked to sign in.
     // Figures come from the same sources as the sign-up form below (terms endpoint and FIELDS).
     return (
@@ -101,6 +100,9 @@ export default function SellPage() {
     );
   }
 
+  if (mine === undefined) {
+    return <div className="internal-page container-page py-20 text-center text-neutral-400">در حال بارگذاری…</div>;
+  }
   if (mine) {
     const { shop, balance } = mine;
     return (
