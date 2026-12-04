@@ -101,6 +101,29 @@ cleanup_approved() {
   echo "kept images:"; docker images --format '  {{.Repository}}:{{.Tag}}  {{.Size}}'
 }
 
+cleanup_20261203() {
+  # Owner approval 2026-12-03 ~17:50 Berlin (chat, by name, after the read-only inventory): (1) old 60online image
+  # tags (rollback points before today's release), (2) old release checkouts /opt/60online-rel-* except the two
+  # newest, (3) Claude's download archives in /root/v and /root/v2. KEPT: :latest, sixtystage, prev-20261203-105152
+  # (today's rollback point), panels-20261128 (running), vambi-*, postgres, any folder a running container uses,
+  # /srv/60online/data (live DB), /root/backups-60online, /opt/60online, /opt/60online-new, the Vambi tool itself.
+  echo "before:"; df -h / | tail -1
+  for t in prev-20261203-103811 prev-20261202-195416 prev-20261202-194655 prev-20261201-044559 \
+           prev-20261130-174614 prev-20261130-160942 prev-20261130-132832 prev-20261121 prev-20261122 before-panels-20261128; do
+    for r in sixty-backend sixty-frontend; do
+      docker image inspect "$r:$t" >/dev/null 2>&1 && { docker rmi "$r:$t" >/dev/null 2>&1 && echo "  untagged $r:$t" || echo "  kept $r:$t (in use)"; }
+    done
+  done
+  docker image prune -f 2>&1 | tail -1   # only layers no tag points to any more
+  inuse=$(docker ps -q | xargs -r docker inspect --format '{{ index .Config.Labels "com.docker.compose.project.working_dir" }}' 2>/dev/null | sort -u)
+  keep=$(ls -1dt /opt/60online-rel-* 2>/dev/null | head -n 2)
+  for d in $(ls -1dt /opt/60online-rel-* 2>/dev/null); do
+    if echo "$keep" | grep -qx "$d" || echo "$inuse" | grep -qx "$d"; then echo "  kept $d"; else rm -rf "$d" && echo "  removed $d"; fi
+  done
+  for f in /root/v/*.tar.gz /root/v2/*.tar.gz; do [ -f "$f" ] && rm -f "$f" && echo "  removed $f"; done
+  echo "after:"; df -h / | tail -1
+}
+
 KEY=/root/.ssh/github-60online-capture
 capture_key() {
   # Deploy key for repository 60-onlone only (owner approval 2026-11-29; to be removed when the site goes official).
@@ -223,6 +246,7 @@ case "${1:-help}" in
   install) shift; install "$@" ;;
   status) status ;;
   cleanup-approved) cleanup_approved ;;
+  cleanup-20261203) cleanup_20261203 ;;
   capture-key) capture_key ;;
   capture) capture ;;
   capture-removed) capture_removed ;;
