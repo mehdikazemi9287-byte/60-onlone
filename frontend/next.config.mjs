@@ -12,6 +12,7 @@ const nextConfig = { distDir: process.env.REVIEW_DIST_DIR || ".next", experiment
     ];
   },
   compress: true,
+  poweredByHeader: false, // do not advertise the framework (X-Powered-By)
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [

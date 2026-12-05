@@ -69,6 +69,7 @@ export default function AdminLedger() {
         {asOf && <p className="mt-3 border-t border-line pt-3 text-xs text-neutral-500">آخرین دریافت: {asOf}</p>}
       </OpsHero>
       {error && <Alert>{error}</Alert>}
+      <LedgerBooks />
       {!data && busy && <EmptyState>در حال دریافت اطلاعات…</EmptyState>}
       {data && <>
         <section className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4" aria-label="شاخص‌ها">
@@ -97,9 +98,7 @@ export default function AdminLedger() {
             </tr>)}</tbody></table></div> : <EmptyState>داده‌ای در این محدوده ثبت نشده است.</EmptyState>}
         </OpsSection>
       </>}
-      <LedgerBooks />
       <div className="grid gap-3 md:grid-cols-2">
-        <Soon icon={RefreshCw} title="موتور تطبیق خودکار بانکی (شاپرک/پایا)" text="اتصال بانکی و صورت‌حساب بانک به سامانه وصل نیست؛ پرداخت تسویه‌ها بیرون از سامانه انجام و در «مالی و تسویه» با شمارهٔ پیگیری ثبت می‌شود." />
         <Soon icon={Receipt} title="تجمیع فصلی مالیات و ارسال کارپوشهٔ مودیان" text="ماندهٔ حساب مالیات پرداختنی (۲۰۱۰) بالا نمایش داده شده است؛ گزارش فصلی اظهارنامه و ارسال تجمیعی به سامانهٔ مودیان هنوز API ندارد. صورتحساب‌ها از بخش «صورتحساب مودیان» قابل پیگیری است." />
         <Soon icon={Wallet} title="اقساط وندایپی و مطالبات معوق" text="داده‌ای از سرویس اقساط به این پیشخوان متصل نشده است." />
         <Soon icon={FilePenLine} title="صدور سند دستی اصلاحی" text="دفتر کل فقط‌افزودنی است و این صفحه عمداً فقط‌خواندنی است؛ ثبت سند اصلاحی نیازمند روال تأیید دونفره است که هنوز طراحی و پیاده نشده است." />

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpen, CalendarDays, FileStack, Layers, Package, ShieldCheck } from "lucide-react";
+import { BookOpen, CalendarDays, FileStack, Layers, Package, Search, ShieldCheck } from "lucide-react";
 import { site } from "@/lib/server-catalog";
 import { serverPackCatalogs } from "@/lib/orgcat-server";
 import { CatalogFlipbookButton } from "@/components/stitch/orgcat/CatalogFlipbook";
@@ -9,7 +9,8 @@ import { toPersianNum } from "@/lib/utils";
 
 // Stitch 57 (desktop) / 59 (mobile) archive + 58 flipbook modal. Server-rendered from GET /storefront/pack-catalogs
 // (backend migration 0090): only admin-published catalogs and, inside them, only published + visible packs.
-// Hidden (no API): PDF download/file size/page count, year filter, «ارسال آنی PDF به واتساپ/ایمیل».
+// Search (?q=) and year (?year=) filter the real published list server-side (2026-12-04 fidelity pass).
+// Hidden (no API): PDF download/file size/page count, «ارسال آنی PDF به واتساپ/ایمیل».
 
 const SEASONS: { code: string; label: string }[] = [
   { code: "yalda", label: "یلدا و زمستان" }, { code: "nowruz", label: "نوروز و بهار" }, { code: "ramadan", label: "ماه رمضان" },
@@ -25,11 +26,21 @@ export const metadata: Metadata = {
   openGraph: { title: "آرشیو کاتالوگ‌های فصلی پک‌ها", url: canonical, images: ["/brand/60online-app-icon.png"] },
 };
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ season?: string }> }) {
-  const { season: raw } = await searchParams;
+export default async function Page({ searchParams }: { searchParams: Promise<{ season?: string; q?: string; year?: string }> }) {
+  const { season: raw, q: rawQ, year: rawYear } = await searchParams;
   const season = SEASONS.some((s) => s.code === raw) ? raw : undefined;
   const data = await serverPackCatalogs(season);
-  const items = data?.items ?? [];
+  const all = data?.items ?? [];
+  const years = Array.from(new Set(all.map((c) => c.year_label).filter((y): y is string => !!y))).sort().reverse();
+  const q = (rawQ ?? "").trim().slice(0, 80);
+  const year = rawYear && years.includes(rawYear) ? rawYear : undefined;
+  const items = all.filter((c) => (!year || c.year_label === year)
+    && (!q || [c.title_fa, c.description_fa ?? "", c.season_fa, ...c.packs.map((p) => p.title_fa)].join(" ").includes(q)));
+  const qs = (extra: Record<string, string | undefined>) => {
+    const u = new URLSearchParams(); const v = { season, q: q || undefined, year, ...extra };
+    Object.entries(v).forEach(([k, x]) => { if (x) u.set(k, x); });
+    const t = u.toString(); return `/packs/catalogs${t ? "?" + t : ""}`;
+  };
   const seasons = data?.seasons?.length ? data.seasons : SEASONS;
   const jsonLd = items.length ? {
     "@context": "https://schema.org", "@type": "ItemList", name: "کاتالوگ‌های فصلی پک‌های شصت‌آنلاین", url: canonical,
@@ -42,7 +53,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
 
   return (
     <div dir="rtl" className="pb-12">
-      {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />}
+      {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />}
       <section className="bg-gradient-to-b from-[#EAF1F9] to-transparent">
         <div className="container-page flex flex-col gap-5 py-8 md:flex-row md:items-center md:justify-between md:py-10">
           <div className="max-w-3xl">
@@ -66,13 +77,31 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
       </section>
 
       <div className="container-page space-y-8">
-        <nav aria-label="فیلتر مناسبت" className="flex flex-wrap items-center gap-2 rounded-2xl bg-white p-3 shadow-[0_1px_6px_rgba(17,24,39,0.05)] ring-1 ring-line md:p-4">
-          <span className="flex items-center gap-1.5 text-xs font-bold text-neutral-600"><Layers className="h-4 w-4" aria-hidden />دسته‌بندی مناسبت:</span>
-          <Link href="/packs/catalogs" className={pill(!season)} aria-current={!season ? "page" : undefined}>همهٔ مناسبت‌ها</Link>
-          {seasons.map((s) => (
-            <Link key={s.code} href={`/packs/catalogs?season=${s.code}`} className={pill(season === s.code)} aria-current={season === s.code ? "page" : undefined}>{s.label}</Link>
-          ))}
-        </nav>
+        <div className="space-y-3 rounded-2xl bg-white p-3 shadow-[0_1px_6px_rgba(17,24,39,0.05)] ring-1 ring-line md:p-4">
+          <form action="/packs/catalogs" method="get" role="search" className="flex gap-2">
+            {season && <input type="hidden" name="season" value={season} />}
+            {year && <input type="hidden" name="year" value={year} />}
+            <label className="relative flex-1"><span className="sr-only">جستجو در کاتالوگ‌ها</span>
+              <Search className="pointer-events-none absolute right-3 top-3 h-4 w-4 text-neutral-400" aria-hidden />
+              <input name="q" defaultValue={q} maxLength={80} placeholder="جستجو در عنوان کاتالوگ‌ها، مناسبت یا نام پک…" className="min-h-11 w-full rounded-xl bg-[#F3F7FC] pr-9 pl-3 text-sm outline-none focus:ring-2 focus:ring-mm-blue" /></label>
+            <button className="min-h-11 rounded-xl bg-mm-navy px-4 text-sm font-bold text-white">جستجو</button>
+          </form>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            {years.length > 0 && (
+              <nav aria-label="سال انتشار" className="flex flex-wrap items-center gap-2">
+                <span className="flex items-center gap-1.5 text-xs font-bold text-neutral-600"><CalendarDays className="h-4 w-4" aria-hidden />سال انتشار:</span>
+                <Link href={qs({ year: undefined })} className={pill(!year)} aria-current={!year ? "page" : undefined}>همه</Link>
+                {years.map((y) => <Link key={y} href={qs({ year: y })} className={pill(year === y)} aria-current={year === y ? "page" : undefined}>{y}</Link>)}
+              </nav>)}
+            <nav aria-label="فیلتر مناسبت" className="flex flex-wrap items-center gap-2">
+              <span className="flex items-center gap-1.5 text-xs font-bold text-neutral-600"><Layers className="h-4 w-4" aria-hidden />دسته‌بندی مناسبت:</span>
+              <Link href={qs({ season: undefined })} className={pill(!season)} aria-current={!season ? "page" : undefined}>همهٔ مناسبت‌ها</Link>
+              {seasons.map((s) => (
+                <Link key={s.code} href={qs({ season: s.code })} className={pill(season === s.code)} aria-current={season === s.code ? "page" : undefined}>{s.label}</Link>
+              ))}
+            </nav>
+          </div>
+        </div>
 
         <section aria-labelledby="catalogs-title">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -87,7 +116,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
           ) : items.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-line-strong bg-neutral-50 p-8 text-center">
               <BookOpen className="mx-auto h-8 w-8 text-neutral-400" aria-hidden />
-              <p className="mt-2 text-sm font-bold text-neutral-700">{season ? "برای این مناسبت هنوز کاتالوگی منتشر نشده است." : "هنوز کاتالوگ فصلی منتشر نشده است."}</p>
+              <p className="mt-2 text-sm font-bold text-neutral-700">{q || year ? "کاتالوگی با این جستجو یا سال پیدا نشد." : season ? "برای این مناسبت هنوز کاتالوگی منتشر نشده است." : "هنوز کاتالوگ فصلی منتشر نشده است."}</p>
               <p className="mt-1 text-xs text-neutral-500">پک‌های منتشرشده را در <Link href="/pack-builder" className="font-bold text-mm-blue">پک‌ساز</Link> ببینید یا درخواست کاتالوگ ثبت کنید.</p>
             </div>
           ) : (
@@ -125,7 +154,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
           )}
         </section>
 
-        <CatalogRequestForm catalogs={items.map((c) => ({ slug: c.slug, title_fa: c.title_fa }))} seasons={seasons} />
+        <CatalogRequestForm catalogs={all.map((c) => ({ slug: c.slug, title_fa: c.title_fa }))} seasons={seasons} />
       </div>
     </div>
   );

@@ -19,3 +19,9 @@
 .shortcuts>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .shortcuts a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:54px;padding:12px;border:1px solid var(--dash-line,#ecedee);border-radius:10px;background:var(--dash-surface,#fff);font-size:13px}
 @media(max-width:600px){.entryLinks{display:grid;grid-template-columns:1fr;width:100%}.entryLinks a{justify-content:space-between}.dashboardContext{width:100%}.queueFilters{display:none}.queueFilterMobile{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:12px}.queueFilterMobile select{min-width:0;flex:1;min-height:44px;border:1px solid var(--dash-line,#ecedee);border-radius:10px;padding:8px;background:var(--dash-bg,#F7F7F5)}.shortcuts>div{grid-template-columns:1fr;gap:12px}}
+
+/* Stitch dark 02: active nav item is the #004E72 action blue (not an inverted light pill) */
+:global(html[data-theme="dark"]) .sidebar nav .active{background:#004E72;color:#E8EEF1;box-shadow:inset 0 0 0 1px rgb(31 79 168/.5)}
+:global(html[data-theme="dark"]) .primary{background:#004E72;color:#fff}
+/* Mobile: the closed off-canvas sidebar must not widen the page (horizontal scroll at 390px) nor take focus */
+@media(max-width:900px){.sidebar{visibility:hidden;transition:transform .2s,visibility .2s}.sidebar.open{visibility:visible}}

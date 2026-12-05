@@ -39,7 +39,7 @@ export function Header(){
  const access=useModeAccess();
  const [mobileOpen,setMobileOpen]=useState(false);const pathname=usePathname();const {user,token,loading}=useAuth();const [cartCount,setCartCount]=useState(0);const [navCategories,setNavCategories]=useState<Category[]>([]);const [theme,toggleTheme]=useDashTheme();
  useEffect(()=>{let cancelled=false;categoriesApi.list().then(items=>!cancelled&&setNavCategories(items.filter(i=>i.product_count>0).slice(0,5))).catch(()=>{});return()=>{cancelled=true}},[]);
- useEffect(()=>{if(!token){setCartCount(0);return}const refresh=()=>cartApi.get(token).then(c=>setCartCount(c.item_count)).catch(()=>{});refresh();window.addEventListener("60online:cart-changed",refresh);return()=>window.removeEventListener("60online:cart-changed",refresh)},[token]);
+ useEffect(()=>{/* supplier accounts have no cart (backend 403) */if(!token||user?.role==="supplier"){setCartCount(0);return}const refresh=()=>cartApi.get(token).then(c=>setCartCount(c.item_count)).catch(()=>{});refresh();window.addEventListener("60online:cart-changed",refresh);return()=>window.removeEventListener("60online:cart-changed",refresh)},[token,user?.role]);
  useEffect(()=>{if(!mobileOpen)return;const previous=document.body.style.overflow;document.body.style.overflow="hidden";const escape=(event:KeyboardEvent)=>{if(event.key==="Escape")setMobileOpen(false)};window.addEventListener("keydown",escape);return()=>{document.body.style.overflow=previous;window.removeEventListener("keydown",escape)}},[mobileOpen]);
  useEffect(()=>setMobileOpen(false),[pathname]);
  const accountHref=loading?"/login":user?"/account":"/login";const close=()=>setMobileOpen(false);

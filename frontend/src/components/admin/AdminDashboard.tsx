@@ -4,13 +4,46 @@ import Link from "next/link";
 import { ArrowLeft, RefreshCw, Clock3, ShieldCheck, LayoutDashboard, Inbox, Building2, FileText, ImageOff, Truck, Wallet, ListChecks, Plug, BarChart3, Store } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
-import { toPersianNum } from "@/lib/utils";
+import { faDate, toPersianNum } from "@/lib/utils";
+import { ORDER_STATUS_FA } from "@/lib/commerce";
 import {
   attentionLabels, filterAttention, formatSnapshotTime, metricValue,
   operationsState, parseDashboard, queueFilters,
   type Dashboard, type QueueFilter,
 } from "./dashboard-state";
-import { Alert, Chip, EmptyState, Kpi, OpsButton, OpsHero, OpsSection, Soon, T } from "@/components/stitch/ops/OpsUi";
+import { Alert, Chip, EmptyState, Kpi, OpsButton, OpsHero, OpsSection, Soon, T, groupMinor } from "@/components/stitch/ops/OpsUi";
+
+type RecentOrder = { id: number; order_number: string; full_name?: string | null; placed_at?: string | null; status: string; total_minor: string | number; currency?: string };
+/** Stitch 86 main table «مدیریت سفارش‌ها» — latest real personal orders from /admin/orders (hidden when the role cannot read it). */
+function RecentOrders({ token }: { token: string }) {
+  const [rows, setRows] = useState<RecentOrder[] | null>(null);
+  const [total, setTotal] = useState<number | null>(null);
+  const [state, setState] = useState<"loading" | "ready" | "hidden" | "error">("loading");
+  useEffect(() => {
+    const c = new AbortController();
+    apiRequest<{ items: RecentOrder[]; total?: number }>("/admin/orders?page=1&page_size=6", { token, signal: c.signal, cache: "no-store" })
+      .then((r) => { setRows(r.items.slice(0, 6)); setTotal(typeof r.total === "number" ? r.total : null); setState("ready"); })
+      .catch((e: { status?: number }) => { if (!c.signal.aborted) setState(e?.status === 403 || e?.status === 404 ? "hidden" : "error"); });
+    return () => c.abort();
+  }, [token]);
+  if (state === "hidden") return null;
+  return <OpsSection id="recent-orders" icon={FileText} title="مدیریت سفارش‌های اخیر" desc="آخرین سفارش‌های ثبت‌شده در سامانه؛ برای جزئیات سند، پرداخت و ارسال وارد هر سفارش شوید."
+    action={<OpsButton href="/admin/orders">همهٔ سفارش‌ها<ArrowLeft size={15} aria-hidden="true" /></OpsButton>}>
+    {state === "loading" ? <EmptyState>در حال دریافت سفارش‌ها…</EmptyState>
+      : state === "error" ? <EmptyState>فهرست سفارش‌ها دریافت نشد.</EmptyState>
+      : !rows?.length ? <EmptyState>هنوز سفارشی ثبت نشده است.</EmptyState>
+      : <div className={T.wrap}><table className={T.table}>
+        <thead className={T.thead}><tr><th className={T.th}>شناسه و تاریخ</th><th className={T.th}>خریدار</th><th className={T.th}>مبلغ کل (ریال)</th><th className={T.th}>وضعیت</th><th className={T.th}><span className="sr-only">اقدام</span></th></tr></thead>
+        <tbody>{rows.map((o) => <tr key={o.id} className={T.tr}>
+          <td className={T.td}><p dir="ltr" className="text-right font-black text-mm-blue">{o.order_number}</p><p className="text-[11px] text-neutral-500">{toPersianNum(faDate(o.placed_at))}</p></td>
+          <td className={T.td + " font-bold text-neutral-900"}>{o.full_name || "—"}</td>
+          <td className={T.td + " font-black tabular-nums text-neutral-900"}>{groupMinor(o.total_minor) ?? "—"}</td>
+          <td className={T.td}><Chip tone={o.status === "cancelled" ? "danger" : o.status === "delivered" ? "mint" : o.status === "pending" ? "honey" : "navy"}>{ORDER_STATUS_FA[o.status] ?? "وضعیت نامشخص"}</Chip></td>
+          <td className={T.td}><Link href={`/admin/orders/${o.id}`} className="inline-flex items-center gap-1 text-xs font-bold text-brand-navy">جزئیات سند<ArrowLeft size={14} aria-hidden="true" /></Link></td>
+        </tr>)}</tbody></table></div>}
+    {state === "ready" && total !== null && rows && rows.length > 0 && <p className="mt-3 text-[11px] text-neutral-500">نمایش {toPersianNum(rows.length)} از {toPersianNum(total)} سفارش</p>}
+  </OpsSection>;
+}
 
 const cards = [
   ["personal_today", "استعلام شخصی امروز", "/admin/inquiries", "در بازهٔ روزِ منطقه زمانی انتخاب‌شده"],
@@ -113,7 +146,7 @@ export default function AdminDashboard() {
             note={busy ? "در حال دریافت…" : value === null ? "اطلاعات این شاخص در دسترس نیست." : note} />;
         })}
       </section>
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)]">
         <OpsSection id="attention" icon={ListChecks} title="صف رسیدگی" desc="نمونهٔ موارد باز هر حوزه" aria-busy={busy}>
           <div className="mb-3 hidden flex-wrap gap-2 md:flex" role="group" aria-label="فیلتر نوع کار">
             {queueFilters.map(({ value, label }) => <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}
@@ -165,6 +198,7 @@ export default function AdminDashboard() {
           </OpsSection>
         </div>
       </div>
+      {token && <RecentOrders token={token} />}
       <div className="grid gap-3 md:grid-cols-2">
         <Soon icon={BarChart3} title="تفکیک فروش بر اساس هاب استانی و نمودار ساعتی" text="سرور هنوز گزارش فروش به تفکیک استان/ساعت ارائه نمی‌کند؛ تا آماده شدن آن، عددی نمایش داده نمی‌شود. گزارش وضعیت سفارش‌ها در «گزارش‌ها» موجود است." />
         <Soon icon={Store} title="غرفه‌داران و تأمین‌کنندگان برتر" text="رتبه‌بندی بر اساس فروش و رضایت خریدار هنوز API ندارد. فهرست تأمین‌کنندگان از منوی «تأمین‌کنندگان» در دسترس است." />

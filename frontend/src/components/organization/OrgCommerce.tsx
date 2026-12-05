@@ -3,10 +3,12 @@
 // Organization panel — phase 3–4: org orders (invoice/cancel), monthly statement, credit contract & weekly
 // statements, welfare plans, preferred sellers and approval rules. Server enforces roles; UI hides what a role can't do.
 import { useEffect, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { Landmark } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { ApiError, newIdempotencyKey } from "@/lib/api";
 import { latinDigits } from "@/lib/shops";
-import { formatPrice, faDate } from "@/lib/utils";
+import { formatPrice, faDate, toPersianNum } from "@/lib/utils";
 import {
   apiRequest, errText, FINANCE_ROLES, ORDER_STATUS_FA,
   downloadAuthed, type ApprovalRule, type CreditContract, type CreditStatement, type OrgInvoice, type OrgOrderRow, type PreferredSeller, type WelfarePlan,
@@ -177,38 +179,107 @@ function CreditBody({ token, orgId }: Ctx) {
   const [retry, setRetry] = useState(0);
   const [contract, cErr] = useLoad<{ c: CreditContract | null }>(`/orgs/${orgId}/credit-contract`, token, retry, (r: { contract: CreditContract | null }) => ({ c: r.contract }));
   const [stmts, sErr] = useLoad<CreditStatement[]>(`/orgs/${orgId}/statements`, token, retry, (r: { statements: CreditStatement[] }) => r.statements);
+  const [orgInfo] = useLoad<OrgHead>(`/organizations/${orgId}`, token, retry, (r: { organization: OrgHead }) => r.organization);
   const c = contract?.c;
   return (
     <>
-      <Card title="قرارداد اعتباری">
-        {cErr ? <ListState items={null} error={cErr} empty="" onRetry={() => setRetry((x) => x + 1)} />
-          : !contract ? <ListState items={null} error={null} empty="" />
-          : !c ? <p className="rounded-xl bg-neutral-50 p-4 text-center text-sm text-neutral-500">قرارداد اعتباری فعالی برای این سازمان ثبت نشده است.</p>
-          : (
-            <>
-              {c.status === "frozen" && <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">اعتبار مسدود است{c.freeze_reason === "overdue" ? "؛ صورت‌حساب سررسیدگذشته دارید." : "."}</p>}
-              <CreditGauge c={c} />
-              {c.ramp_enabled && c.ramp_pct !== undefined && c.ramp_pct < 100 && (
-                <p className="rounded-xl bg-primary-50 p-3 text-sm text-primary-800">سقف پلکانی: الان {n(c.ramp_pct)}٪ سقف قرارداد ({formatPrice(c.effective_limit_minor ?? 0)}) قابل استفاده است. هر دو صورت‌حساب که به‌موقع پرداخت شود یک پله بالا می‌رود؛ دیرکرد آن را به پلهٔ اول برمی‌گرداند.</p>)}
-              <p className="text-xs text-neutral-500">قرارداد <span dir="ltr">{c.contract_number ?? c.reference}</span>{c.funder_name ? ` · تأمین‌کننده: ${c.funder_name}` : ""} · صورت‌حساب هفتگی، مهلت پرداخت {n(c.due_days)} روز</p>
-            </>
-          )}
-      </Card>
+      {/* Stitch 69 header: organization identity + the two header actions */}
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-neutral-200 bg-white p-5">
+        <div className="flex min-w-0 items-center gap-4">
+          <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-mm-blue text-white"><Landmark size={26} aria-hidden /></span>
+          <div className="min-w-0">
+            <h1 className="text-xl font-black text-mm-text">{orgInfo?.legal_name ?? orgInfo?.display_name ?? "اعتبار و بودجهٔ سازمان"}</h1>
+            <p className="mt-1 flex flex-wrap gap-x-4 text-xs text-neutral-500">
+              {orgInfo?.national_id && <span>شناسهٔ ملی: <b className="text-mm-text">{toPersianNum(orgInfo.national_id)}</b></span>}
+              {orgInfo?.billing?.economic_code && <span>کد اقتصادی: <b className="text-mm-text">{toPersianNum(orgInfo.billing.economic_code)}</b></span>}
+              <span>اعتبار و صورت‌حساب هفتگی سازمان</span>
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <a href="#org-statements" className={btnGhost}>ریز گردش اعتبار</a>
+          <Link href="/support" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-mm-blue px-4 text-sm font-bold text-white hover:bg-mm-navy">درخواست افزایش سقف اعتبار</Link>
+        </div>
+      </section>
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <Card title="وضعیت سقف اعتباری سازمان">
+          {cErr ? <ListState items={null} error={cErr} empty="" onRetry={() => setRetry((x) => x + 1)} />
+            : !contract ? <ListState items={null} error={null} empty="" />
+            : !c ? <p className="rounded-xl bg-neutral-50 p-4 text-center text-sm text-neutral-500">قرارداد اعتباری فعالی برای این سازمان ثبت نشده است.</p>
+            : (
+              <>
+                {c.status === "frozen" && <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">اعتبار مسدود است{c.freeze_reason === "overdue" ? "؛ صورت‌حساب سررسیدگذشته دارید." : "."}</p>}
+                <CreditGauge c={c} />
+                {c.ramp_enabled && c.ramp_pct !== undefined && c.ramp_pct < 100 && (
+                  <p className="rounded-xl bg-primary-50 p-3 text-sm text-primary-800">سقف پلکانی: الان {n(c.ramp_pct)}٪ سقف قرارداد ({formatPrice(c.effective_limit_minor ?? 0)}) قابل استفاده است. هر دو صورت‌حساب که به‌موقع پرداخت شود یک پله بالا می‌رود؛ دیرکرد آن را به پلهٔ اول برمی‌گرداند.</p>)}
+                <p className="rounded-xl bg-neutral-50 p-3 text-xs text-neutral-500">قرارداد <span dir="ltr">{c.contract_number ?? c.reference}</span>{c.funder_name ? ` · تأمین‌کننده: ${c.funder_name}` : ""} · صورت‌حساب هفتگی، مهلت پرداخت {n(c.due_days)} روز</p>
+              </>
+            )}
+        </Card>
+        <Soon title="شاخص انطباق نقدینگی" text="میانگین دورهٔ بازپرداخت و روند مصرف ماهانه پس از ثبت چند دورهٔ صورت‌حساب محاسبه می‌شود." />
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Soon title="سهمیهٔ بودجهٔ تفکیک‌شدهٔ واحدها و مناسبت‌ها" text="تفکیک بودجه بین واحدهای سازمان هنوز در سامانه تعریف نشده است." />
+        <Soon title="گردش کار تأییدات مالی سازمانی" text="تأیید چندمرحله‌ای با امضای دیجیتال برای فاکتورها هنوز فعال نیست؛ قواعد تأیید خرید در «سیاست خرید و تأیید» است." />
+      </div>
+      <OrgInvoices token={token} orgId={orgId} />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Soon title="شیوهٔ تسویهٔ سه‌مرحله‌ای شرکتی" text="تسویهٔ مرحله‌ای (پیش‌پرداخت، پس از بارنامه، پس از تحویل) هنوز در قرارداد اعتباری تعریف نمی‌شود." />
+        <Soon title="درگاه تسویهٔ مالی و اسناد خزانه" text="بارگذاری فیش واریز یا ثبت چک صیادی از پنل سازمان هنوز فعال نیست." />
+      </div>
       <OrgReports token={token} orgId={orgId} />
-      <SoonCard />
-      <Card title="صورت‌حساب‌های هفتگی">
-        <ListState items={stmts} error={sErr} empty="هنوز صورت‌حسابی صادر نشده است." onRetry={() => setRetry((x) => x + 1)} />
-        {stmts && stmts.length > 0 && (
-          <Table head={["دوره", "مصرف", "پرداخت", "مانده", "سررسید", "وضعیت"]}>
-            {stmts.map((s) => (
-              <tr key={s.id}><td className="p-2">{faDate(s.period_start)} تا {faDate(s.period_end)}</td><td className="p-2">{formatPrice(s.usage_minor)}</td>
-                <td className="p-2">{formatPrice(s.payments_minor)}</td><td className="p-2 font-bold">{formatPrice(s.closing_minor)}</td><td className="p-2">{faDate(s.due_at)}</td>
-                <td className={`p-2 ${s.status === "overdue" ? "font-bold text-red-700" : ""}`}>{STMT_FA[s.status] ?? s.status}</td></tr>
-            ))}
-          </Table>
-        )}
-      </Card>
+      <div id="org-statements" className="scroll-mt-24">
+        <Card title="صورت‌حساب‌های هفتگی (ریز گردش اعتبار)">
+          <ListState items={stmts} error={sErr} empty="هنوز صورت‌حسابی صادر نشده است." onRetry={() => setRetry((x) => x + 1)} />
+          {stmts && stmts.length > 0 && (
+            <Table head={["دوره", "مصرف", "پرداخت", "مانده", "سررسید", "وضعیت"]}>
+              {stmts.map((s) => (
+                <tr key={s.id}><td className="p-2">{faDate(s.period_start)} تا {faDate(s.period_end)}</td><td className="p-2">{formatPrice(s.usage_minor)}</td>
+                  <td className="p-2">{formatPrice(s.payments_minor)}</td><td className="p-2 font-bold">{formatPrice(s.closing_minor)}</td><td className="p-2">{faDate(s.due_at)}</td>
+                  <td className={`p-2 ${s.status === "overdue" ? "font-bold text-red-700" : ""}`}>{STMT_FA[s.status] ?? s.status}</td></tr>
+              ))}
+            </Table>
+          )}
+        </Card>
+      </div>
     </>
+  );
+}
+
+type OrgHead = { display_name: string; legal_name: string | null; national_id: string | null; billing?: { economic_code: string | null } };
+
+/** Stitch 69 «مدیریت فاکتورهای رسمی»: the organization's real invoices (one per org order, GET /orgs/:id/orders). */
+function OrgInvoices({ token, orgId }: { token: string; orgId: string }) {
+  const [retry, setRetry] = useState(0);
+  const [rows, error] = useLoad<OrgOrderRow[]>(`/orgs/${orgId}/orders`, token, retry, (r: { items: OrgOrderRow[] }) => r.items);
+  return (
+    <Card title="مدیریت فاکتورهای رسمی سازمان">
+      <ListState items={rows} error={error} empty="هنوز فاکتوری برای سازمان صادر نشده است." onRetry={() => setRetry((x) => x + 1)} />
+      {rows && rows.length > 0 && (
+        <>
+          <Table head={["شمارهٔ فاکتور", "تاریخ", "سهم اعتبار", "سهم نقدی", "مبلغ نهایی", "وضعیت سند", "عملیات"]}>
+            {rows.slice(0, 10).map((r) => (
+              <tr key={r.id}>
+                <td className="p-2 font-bold" dir="ltr">INV-{r.order_number}</td><td className="p-2">{faDate(r.placed_at)}</td>
+                <td className="p-2">{formatPrice(r.credit_minor)}</td><td className="p-2">{formatPrice(r.cash_minor)}</td>
+                <td className="p-2 font-black">{formatPrice(r.total_minor)}</td>
+                <td className="p-2"><span className="rounded-full bg-mm-blue/10 px-2 py-0.5 text-xs font-bold text-mm-blue">{ORDER_STATUS_FA[r.status] ?? r.status}</span></td>
+                <td className="p-2"><Link href="/organization/b2b-orders" className="text-xs font-bold text-mm-blue">فاکتور و جزئیات</Link></td>
+              </tr>))}
+          </Table>
+          <p className="text-xs text-neutral-500">نمایش {n(Math.min(10, rows.length))} از {n(rows.length)} سند. ارسال به سامانهٔ مؤدیان از سمت شصت‌آنلاین انجام می‌شود.</p>
+        </>
+      )}
+    </Card>
+  );
+}
+
+function Soon({ title, text }: { title: string; text: string }) {
+  return (
+    <section className="rounded-2xl border border-dashed border-neutral-300 bg-white p-5">
+      <div className="flex items-center justify-between gap-2"><h2 className="font-black text-mm-text">{title}</h2><span className="rounded-full bg-honey-tint px-2 py-0.5 text-2xs font-bold text-amber-900">به‌زودی</span></div>
+      <p className="mt-2 text-sm leading-7 text-neutral-500">{text}</p>
+    </section>
   );
 }
 
@@ -240,23 +311,6 @@ function CreditGauge({ c }: { c: CreditContract }) {
           </div>
         </div>)}
     </div>
-  );
-}
-
-/** Stitch 69 sections with no backend yet — shown honestly, no numbers. */
-function SoonCard() {
-  return (
-    <Card title="بخش‌های در راه">
-      <ul className="grid gap-2 text-sm sm:grid-cols-3">
-        {[["سهمیهٔ بودجهٔ واحدها و مناسبت‌ها", "تفکیک بودجه بین واحدهای سازمان هنوز در سامانه تعریف نشده است."],
-          ["کارپوشهٔ سامانهٔ مؤدیان برای سازمان", "ارسال صورتحساب به مؤدیان فعلاً فقط از سمت شصت‌آنلاین انجام می‌شود."],
-          ["درگاه ثبت فیش و چک صیادی", "بارگذاری سند پرداخت از پنل سازمان هنوز فعال نیست."]].map(([t, d]) => (
-          <li key={t} className="rounded-xl border border-dashed border-neutral-300 p-3">
-            <div className="flex items-center justify-between gap-2"><b className="font-black text-mm-text">{t}</b><span className="rounded-full bg-honey-tint px-2 py-0.5 text-2xs font-bold text-amber-900">به‌زودی</span></div>
-            <p className="mt-1 text-xs leading-6 text-neutral-500">{d}</p>
-          </li>))}
-      </ul>
-    </Card>
   );
 }
 

@@ -84,6 +84,12 @@ class ExternalCreditProvider(RedirectPaymentProvider):
             raise GatewayError(f"{self.name} refused the purchase: {res.get('message') or 'no token'}")
         return RedirectInstruction(url=url, method="GET", fields={}, provider=self.name, provider_ref=str(token))
 
+    reference_bound_to_session = True  # the callback token must be the one issued for this intent
+
+    def callback_reference(self, callback: dict) -> str | None:
+        token = callback.get(self._f("token")) or callback.get("token")
+        return str(token).strip() if token else None
+
     def verify(self, callback: dict, *, expected_amount_minor: int, currency: str) -> PaymentResult:
         token = callback.get(self._f("token")) or callback.get("token")
         if not token:

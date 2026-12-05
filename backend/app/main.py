@@ -95,6 +95,8 @@ from app.core.rate_limiter import FailClosedRateLimiter, InMemoryRateLimiter, No
 
 logger = logging.getLogger("60online")
 
+_REQUEST_ID = __import__("re").compile(r"[A-Za-z0-9._:-]{1,128}")
+
 
 def create_app(
     settings: Settings | None = None,
@@ -263,7 +265,9 @@ def create_app(
     def _stamp_request():
         import uuid
 
-        g.request_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
+        # Echoed in a response header and in logs: accept only a short token, otherwise make our own.
+        supplied = request.headers.get("X-Request-ID") or ""
+        g.request_id = supplied if _REQUEST_ID.fullmatch(supplied) else str(uuid.uuid4())
         g.request_start = time.monotonic()
 
     # ---- Rate limiting ---------------------------------------------------

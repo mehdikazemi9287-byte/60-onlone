@@ -17,7 +17,8 @@ python -m scripts.migrate
 # Production guard: never seed demo data in production.
 # In non-production environments SEED_ON_START=1 is the default.
 _APP_ENV="${APP_ENV:-development}"
-_SEED="${SEED_ON_START:-1}"
+# Sample data (accounts with published passwords) is seeded by default only in development/test.
+case "${_APP_ENV}" in development|test) _SEED="${SEED_ON_START:-1}" ;; *) _SEED="${SEED_ON_START:-0}" ;; esac
 
 if [ "${_APP_ENV}" = "production" ]; then
   echo "→ production environment — skipping seed (SEED_ON_START ignored)"

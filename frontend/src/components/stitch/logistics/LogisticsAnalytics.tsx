@@ -126,14 +126,11 @@ export default function LogisticsAnalytics() {
         </OpsSection>
       </div>
 
-      <OpsSection icon={PackageCheck} title="وضعیت مرسوله‌ها">
-        {!data ? <EmptyState>در حال بارگذاری…</EmptyState> : (
-          <div className="flex flex-wrap gap-2">{Object.entries(data.by_status).map(([k, v]) =>
-            <Link key={k} href="/admin/logistics/shipments" className="rounded-xl border border-line px-3 py-2 text-sm"><span className="text-neutral-500">{SHIP_STATUS_FA[k] ?? k}: </span><b>{fa(v)}</b></Link>)}
-            {data.totals.late_open > 0 && <Chip tone="danger">{fa(data.totals.late_open)} مرسولهٔ باز از مهلت تحویل گذشته</Chip>}</div>)}
+      <OpsSection icon={Sparkles} title="هشدارها و پیشنهادهای هوشمند لجستیک" desc="پیشنهادهای خودکار بهینه‌سازی باربری و انبارداری">
+        <Soon icon={Sparkles} title="موتور پیشنهاد هنوز راه‌اندازی نشده" text="پیشنهادهای خودکار بهینه‌سازی باربری هنوز موتور و داده ندارد؛ هیچ توصیهٔ نمونه‌ای نمایش داده نمی‌شود." />
       </OpsSection>
 
-      <OpsSection icon={Truck} title="جدول کارایی شرکت‌های حمل" desc="برای ناوگان اختصاصی، راننده و خودرو هنوز فیلدی در سامانه ثبت نمی‌شود؛ کارایی به تفکیک شرکت حمل نمایش داده می‌شود.">
+      <OpsSection icon={Truck} title="جدول کارایی تفکیکی ناوگان و شرکت‌های حمل" desc="برای ناوگان اختصاصی، راننده و خودرو هنوز فیلدی در سامانه ثبت نمی‌شود؛ کارایی به تفکیک شرکت حمل نمایش داده می‌شود.">
         {!data ? <EmptyState>در حال بارگذاری…</EmptyState> : data.by_carrier.length === 0 ? <EmptyState>در این بازه مرسوله‌ای ثبت نشده است.</EmptyState> : (
           <div className={T.wrap}><table className={cn(T.table, "min-w-[760px]")}>
             <thead className={T.thead}><tr>{["شرکت حمل", "کل مرسوله‌ها", "تحویل‌شده", "تحویل به‌موقع", "OTIF", "نرخ مغایرت", "ناموفق/مرجوع", "میانگین روز تحویل", "باز و دیرکرد"].map((h) =>
@@ -148,10 +145,16 @@ export default function LogisticsAnalytics() {
               </tr>))}</tbody></table></div>)}
       </OpsSection>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <OpsSection icon={PackageCheck} title="وضعیت مرسوله‌ها">
+        {!data ? <EmptyState>در حال بارگذاری…</EmptyState> : (
+          <div className="flex flex-wrap gap-2">{Object.entries(data.by_status).map(([k, v]) =>
+            <Link key={k} href="/admin/logistics/shipments" className="rounded-xl border border-line px-3 py-2 text-sm"><span className="text-neutral-500">{SHIP_STATUS_FA[k] ?? k}: </span><b>{fa(v)}</b></Link>)}
+            {data.totals.late_open > 0 && <Chip tone="danger">{fa(data.totals.late_open)} مرسولهٔ باز از مهلت تحویل گذشته</Chip>}</div>)}
+      </OpsSection>
+
+      <div className="grid gap-4 md:grid-cols-2">
         <Soon icon={Users} title="راننده و خودروی ناوگان اختصاصی" text="جدول راننده/پلاک/نوع خودرو API و داده ندارد؛ پس از ثبت ناوگان در سامانه اضافه می‌شود." />
         <Soon icon={ShieldCheck} title="شاخص رضایت گیرنده (CSAT)" text="نظرسنجی پس از تحویل هنوز ثبت نمی‌شود." />
-        <Soon icon={Sparkles} title="هشدارها و پیشنهادهای هوشمند" text="پیشنهادهای خودکار بهینه‌سازی باربری هنوز موتور و داده ندارد." />
       </div>
     </div>
   );
