@@ -1,0 +1,240 @@
+"use client";
+
+// «سفارش عمده و مراسم» — one form for every non-ordinary purchase (docs/specs/BULK-ORDER-SCENARIO-2026-12-07-FA.md).
+// Data: GET /bulk-orders/meta, POST /bulk-orders/preview (server prices), POST /bulk-orders, GET /bulk-orders.
+// The client never sends or computes a price; it only renders what the server classified.
+import Link from "next/link";
+import { FormEvent, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { apiRequest, catalog, newIdempotencyKey } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
+import { faDate, formatPrice, toPersianNum } from "@/lib/utils";
+
+type Opt = { code: string; label_fa: string };
+type Meta = { occasions: Opt[]; buyer_kinds: Opt[]; substitutions: Opt[]; max_lines: number };
+type Row = { key: string; slug?: string; title: string; quantity: number; unit: string; brand_preference: string; substitution: string };
+type PricedLine = { title_fa: string; quantity: number; unit: string | null; price_kind: string; price_kind_fa: string;
+  unit_price_minor: number | null; line_total_minor: number | null; lead_time_days: number | null };
+type Summary = { line_count: number; priced_count: number; inquiry_count: number; all_priced: boolean;
+  priced_subtotal_minor: number; total_minor: number | null; max_lead_time_days: number | null; excludes: string };
+type Mine = { tracking_code: string; occasion_fa: string; status_fa: string; need_date: string | null; created_at: string };
+
+const field = "w-full rounded-xl border border-gray-300 bg-white p-2.5 text-sm dark:bg-transparent";
+const KIND_STYLE: Record<string, string> = {
+  priced: "bg-green-50 text-green-800", tiered: "bg-blue-50 text-blue-800", inquiry: "bg-amber-50 text-amber-800",
+};
+let seq = 0;
+const blank = (): Row => ({ key: "r" + ++seq, title: "", quantity: 1, unit: "", brand_preference: "", substitution: "same_tier" });
+
+export default function BulkOrder() {
+  const { user, token, loading } = useAuth();
+  const router = useRouter();
+  const [meta, setMeta] = useState<Meta | null>(null);
+  const [buyerKind, setBuyerKind] = useState("person"), [groupName, setGroupName] = useState("");
+  const [occasion, setOccasion] = useState(""), [needDate, setNeedDate] = useState(""), [city, setCity] = useState("");
+  const [note, setNote] = useState(""), [orgs, setOrgs] = useState<{ id: number; name: string }[]>([]), [org, setOrg] = useState("");
+  const [rows, setRows] = useState<Row[]>([blank()]);
+  const [query, setQuery] = useState(""), [results, setResults] = useState<{ slug: string; name: string }[]>([]);
+  const [priced, setPriced] = useState<{ lines: PricedLine[]; summary: Summary } | null>(null);
+  const [mine, setMine] = useState<Mine[]>([]);
+  const [error, setError] = useState(""), [busy, setBusy] = useState(false);
+  const key = useRef("");
+
+  useEffect(() => { key.current = newIdempotencyKey(); apiRequest<Meta>("/bulk-orders/meta").then(setMeta).catch((e) => setError(e.message)); }, []);
+  useEffect(() => {
+    if (!token) return;
+    apiRequest<{ items: Mine[] }>("/bulk-orders", { token }).then((r) => setMine(r.items)).catch(() => undefined);
+    apiRequest<{ items: { id: number; name?: string; name_fa?: string; display_name?: string }[] }>("/organizations", { token })
+      .then((r) => setOrgs(r.items.map((o) => ({ id: o.id, name: o.display_name || o.name_fa || o.name || "سازمان " + o.id }))))
+      .catch(() => setOrgs([]));
+  }, [token]);
+  // Any change invalidates the shown prices and the idempotency key (a different request is a different case).
+  useEffect(() => { setPriced(null); key.current = newIdempotencyKey(); }, [buyerKind, groupName, occasion, needDate, city, note, org, rows]);
+
+  if (loading) return <p className="py-8">در حال بررسی ورود…</p>;
+  if (!user || !token)
+    return (
+      <section className="card p-6 my-6">
+        <p className="mb-4">برای ثبت سفارش عمده و پیگیری آن، با شماره‌ی موبایل وارد شوید.</p>
+        <Link className="btn-primary inline-block" href={"/login?next=" + encodeURIComponent("/bulk")}>ورود با موبایل</Link>
+      </section>
+    );
+
+  const set = (k: string, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === k ? { ...r, ...patch } : r)));
+  const payload = () => ({
+    buyer_kind: buyerKind, occasion, need_date: needDate || null, city: city || null, note: note || null,
+    group_name: buyerKind === "group" ? groupName : null,
+    organization_id: buyerKind === "organization" && org ? Number(org) : null,
+    lines: rows.filter((r) => r.slug || r.title.trim()).map((r) => ({
+      ...(r.slug ? { slug: r.slug } : { title: r.title.trim() }), quantity: r.quantity, unit: r.unit || null,
+      brand_preference: r.brand_preference || null, substitution: r.substitution })),
+  });
+
+  async function search(e: FormEvent) {
+    e.preventDefault();
+    if (!query.trim()) return;
+    try {
+      const r = await catalog.list({ q: query.trim(), page_size: 8 });
+      setResults(r.items.map((p) => ({ slug: p.slug, name: p.name })));
+    } catch (err) { setError((err as Error).message); }
+  }
+  function addProduct(p: { slug: string; name: string }) {
+    if (rows.some((r) => r.slug === p.slug)) return;
+    setRows((rs) => [...rs.filter((r) => r.slug || r.title.trim()), { ...blank(), slug: p.slug, title: p.name }]);
+    setResults([]); setQuery("");
+  }
+  async function check() {
+    setError(""); setBusy(true);
+    try { setPriced(await apiRequest("/bulk-orders/preview", { token: token!, method: "POST", body: JSON.stringify(payload()) })); }
+    catch (err) { setError((err as Error).message); } finally { setBusy(false); }
+  }
+  async function submit() {
+    if (busy) return;
+    setError(""); setBusy(true);
+    try {
+      const r = await apiRequest<{ bulk_order: { tracking_code: string } }>("/bulk-orders", {
+        token: token!, method: "POST", headers: { "Idempotency-Key": key.current }, body: JSON.stringify(payload()) });
+      router.push("/bulk/" + r.bulk_order.tracking_code);
+    } catch (err) { setError((err as Error).message); setBusy(false); }
+  }
+
+  const max = meta?.max_lines ?? 60;
+  return (
+    <div className="space-y-6">
+      {mine.length > 0 && (
+        <section className="card p-4">
+          <h2 className="font-bold mb-3">پرونده‌های من</h2>
+          <ul className="divide-y">
+            {mine.map((m) => (
+              <li key={m.tracking_code} className="py-2 flex flex-wrap justify-between gap-2 text-sm">
+                <Link className="font-medium text-blue-700" href={"/bulk/" + m.tracking_code}>{m.tracking_code}</Link>
+                <span>{m.occasion_fa}</span><span>{m.status_fa}</span><span className="text-gray-500">{faDate(m.created_at)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="card p-4 space-y-4">
+        <h2 className="font-bold">۱. برای چه کسی و چه مناسبتی؟</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="text-sm">خریدار
+            <select className={field} value={buyerKind} onChange={(e) => setBuyerKind(e.target.value)}>
+              {meta?.buyer_kinds.filter((b) => b.code !== "organization" || orgs.length > 0)
+                .map((b) => <option key={b.code} value={b.code}>{b.label_fa}</option>)}
+            </select>
+          </label>
+          {buyerKind === "group" && (
+            <label className="text-sm">نام مجموعه
+              <input className={field} value={groupName} maxLength={120} onChange={(e) => setGroupName(e.target.value)} placeholder="مثلاً هیئت محله" />
+            </label>
+          )}
+          {buyerKind === "organization" && (
+            <label className="text-sm">سازمان
+              <select className={field} value={org} onChange={(e) => setOrg(e.target.value)}>
+                <option value="">انتخاب کنید</option>
+                {orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+              </select>
+            </label>
+          )}
+          <label className="text-sm">مناسبت
+            <select className={field} value={occasion} onChange={(e) => setOccasion(e.target.value)}>
+              <option value="">انتخاب کنید</option>
+              {meta?.occasions.map((o) => <option key={o.code} value={o.code}>{o.label_fa}</option>)}
+            </select>
+          </label>
+          <label className="text-sm">تاریخ نیاز (اختیاری)
+            <input type="date" className={field} value={needDate} onChange={(e) => setNeedDate(e.target.value)} />
+          </label>
+          <label className="text-sm">شهر تحویل
+            <input className={field} value={city} maxLength={60} onChange={(e) => setCity(e.target.value)} />
+          </label>
+        </div>
+      </section>
+
+      <section className="card p-4 space-y-4">
+        <h2 className="font-bold">۲. چه می‌خواهید؟</h2>
+        <form onSubmit={search} className="flex gap-2">
+          <input className={field} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="جستجو در کالاها (مثلاً برنج، روغن، خرما)" />
+          <button className="btn-primary shrink-0" type="submit">جستجو</button>
+        </form>
+        {results.length > 0 && (
+          <ul className="border rounded-xl divide-y">
+            {results.map((p) => (
+              <li key={p.slug} className="flex justify-between items-center gap-2 p-2 text-sm">
+                <span>{p.name}</span>
+                <button type="button" className="text-blue-700 font-medium" onClick={() => addProduct(p)}>افزودن</button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="text-xs text-gray-500">اگر کالایی را پیدا نکردید، نامش را در یک ردیف خالی بنویسید؛ برایش استعلام قیمت می‌گیریم.</p>
+        <div className="space-y-3">
+          {rows.map((r, i) => (
+            <div key={r.key} className="grid gap-2 sm:grid-cols-12 items-end border rounded-xl p-3">
+              <label className="text-xs sm:col-span-4">ردیف {toPersianNum(i + 1)}
+                {r.slug ? <p className="p-2.5 text-sm font-medium">{r.title}</p>
+                  : <input className={field} value={r.title} maxLength={160} placeholder="نام کالا" onChange={(e) => set(r.key, { title: e.target.value })} />}
+              </label>
+              <label className="text-xs sm:col-span-2">تعداد
+                <input type="number" min={1} max={1000000} className={field} value={r.quantity}
+                  onChange={(e) => set(r.key, { quantity: Math.max(1, Math.floor(Number(e.target.value) || 1)) })} />
+              </label>
+              <label className="text-xs sm:col-span-2">واحد
+                <input className={field} value={r.unit} maxLength={30} placeholder="عدد، کیلو، کارتن" onChange={(e) => set(r.key, { unit: e.target.value })} />
+              </label>
+              <label className="text-xs sm:col-span-2">برند دلخواه
+                <input className={field} value={r.brand_preference} maxLength={80} onChange={(e) => set(r.key, { brand_preference: e.target.value })} />
+              </label>
+              <label className="text-xs sm:col-span-2">جایگزین
+                <select className={field} value={r.substitution} onChange={(e) => set(r.key, { substitution: e.target.value })}>
+                  {meta?.substitutions.map((s) => <option key={s.code} value={s.code}>{s.label_fa}</option>)}
+                </select>
+              </label>
+              {rows.length > 1 && (
+                <button type="button" className="text-xs text-red-700 sm:col-span-12 text-start"
+                  onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))}>برداشتن این ردیف</button>
+              )}
+            </div>
+          ))}
+        </div>
+        {rows.length < max && <button type="button" className="text-blue-700 font-medium text-sm" onClick={() => setRows((rs) => [...rs, blank()])}>+ ردیف تازه</button>}
+        <label className="text-sm block">توضیحات (بسته‌بندی، نحوه‌ی تحویل، هر نکته‌ی دیگر)
+          <textarea className={field} rows={3} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} />
+        </label>
+      </section>
+
+      {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-800 text-sm">{error}</p>}
+
+      <section className="card p-4 space-y-4">
+        <h2 className="font-bold">۳. بررسی قیمت و ثبت</h2>
+        {!priced ? (
+          <button type="button" className="btn-primary" disabled={busy || !occasion} onClick={check}>
+            {busy ? "در حال بررسی…" : "بررسی قیمت‌ها"}
+          </button>
+        ) : (
+          <>
+            <ul className="divide-y text-sm">
+              {priced.lines.map((l, i) => (
+                <li key={i} className="py-2 flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-medium">{l.title_fa} × {toPersianNum(l.quantity)}{l.unit ? " " + l.unit : ""}</span>
+                  <span className={"rounded-full px-2 py-0.5 text-xs " + (KIND_STYLE[l.price_kind] ?? "")}>{l.price_kind_fa}</span>
+                  <span>{l.line_total_minor !== null ? formatPrice(l.line_total_minor) : "قیمت پس از استعلام"}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="rounded-xl bg-gray-50 p-3 text-sm space-y-1 dark:bg-white/5">
+              {priced.summary.all_priced
+                ? <p className="font-bold">جمع اقلام: {formatPrice(priced.summary.total_minor ?? 0)}</p>
+                : <p><b>{toPersianNum(priced.summary.inquiry_count)} ردیف</b> نیاز به استعلام دارد؛ بعد از ثبت، قیمت کامل را تا پایان روز کاری بعد اعلام می‌کنیم.
+                    {priced.summary.priced_count > 0 && <> جمع ردیف‌های قیمت‌دار: {formatPrice(priced.summary.priced_subtotal_minor)}.</>}</p>}
+              {priced.summary.max_lead_time_days !== null && <p>زمان آماده‌سازی تأمین‌کننده: حدود {toPersianNum(priced.summary.max_lead_time_days)} روز</p>}
+              <p className="text-gray-600">{priced.summary.excludes}</p>
+            </div>
+            <button type="button" className="btn-primary" disabled={busy} onClick={submit}>{busy ? "در حال ثبت…" : "ثبت درخواست"}</button>
+          </>
+        )}
+      </section>
+    </div>
+  );
+}
