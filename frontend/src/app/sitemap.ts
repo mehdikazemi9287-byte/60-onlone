@@ -46,6 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: site + "/stores" },
     { url: site + "/business" },
     { url: site + "/careers" },
+    { url: site + "/bulk" },
     { url: site + "/packs/catalogs" },
     { url: site + "/shipping-calculator" },
     ...shops.flatMap((s) => (s.slug ? [{ url: site + "/shops/" + encodeURIComponent(s.slug) }] : [])),
