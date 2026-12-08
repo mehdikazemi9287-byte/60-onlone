@@ -41,13 +41,13 @@ function AddButton({ productId }: { productId: number }) {
       {/* mobile: round + (Stitch 75) */}
       <button type="button" onClick={add} disabled={state === "loading"} aria-label={label}
         className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white shadow-sm transition md:hidden",
-          error ? "bg-danger-600" : state === "added" ? "bg-success-600" : "bg-mm-blue active:scale-95")}>
+          error ? "bg-danger-600" : state === "added" ? "bg-success-600" : "bg-cta active:scale-95")}>
         {Icon ? <Icon className={cn("h-5 w-5", state === "loading" && "animate-spin")} /> : <Plus className="h-5 w-5" strokeWidth={2.5} />}
       </button>
       {/* desktop: full-width button (Stitch 74) */}
       <button type="button" onClick={add} disabled={state === "loading"}
         className={cn("hidden h-11 flex-1 items-center justify-center gap-2 rounded-lg text-sm font-bold text-white shadow-sm transition md:flex",
-          error ? "bg-danger-600" : state === "added" ? "bg-success-600" : "bg-mm-navy hover:bg-mm-blue", state === "loading" && "cursor-wait opacity-70")}>
+          error ? "bg-danger-600" : state === "added" ? "bg-success-600" : "bg-cta hover:bg-cta-hover", state === "loading" && "cursor-wait opacity-70")}>
         {Icon ? <Icon className={cn("h-4 w-4", state === "loading" && "animate-spin")} /> : <ShoppingCart className="h-4 w-4" />}{label}
       </button>
       {error && <span role="alert" className="absolute bottom-full left-0 z-10 mb-1 w-44 rounded-lg border border-danger-50 bg-white p-2 text-[11px] text-danger-600 shadow-lg">{error}</span>}
@@ -71,8 +71,8 @@ export function SearchProductCard({ product }: { product: Product }) {
 
   return (
     <Link href={`/products/${product.slug}`}
-      className="group flex h-full flex-col rounded-xl border border-line bg-white p-2.5 shadow-sm transition hover:shadow-md md:p-4">
-      <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg bg-mm-bg md:aspect-auto md:h-52">
+      className="group flex h-full flex-col rounded-2xl border border-warm-beige bg-white p-2.5 shadow-sm transition hover:shadow-md md:p-4">
+      <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-warm-cream md:aspect-auto md:h-52">
         {hasImage ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={product.image_url} alt={product.name} onError={() => setImageFailed(true)}
@@ -87,7 +87,7 @@ export function SearchProductCard({ product }: { product: Product }) {
         {soon ? (
           <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-mm-navy px-2.5 py-1 text-[11px] font-bold text-white"><Clock className="h-3 w-3" />به‌زودی</span>
         ) : discountPct > 0 ? (
-          <span className="absolute right-2 top-2 rounded-full bg-honey px-2.5 py-1 text-[11px] font-black text-mm-deep">٪{toPersianNum(discountPct)} تخفیف</span>
+          <span className="absolute right-2 top-2 rounded-full bg-cta px-2.5 py-1 text-[11px] font-black text-white">٪{toPersianNum(discountPct)} تخفیف</span>
         ) : null}
         <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); wishlist.toggle(product.slug); }}
           aria-label={liked ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"} aria-pressed={liked}
@@ -107,13 +107,13 @@ export function SearchProductCard({ product }: { product: Product }) {
         </div>
         <h3 className="line-clamp-2 min-h-12 text-sm font-bold leading-6 text-mm-text md:text-[15px]">{product.name}</h3>
         {multi && (
-          <span className="mt-1.5 w-fit rounded-md bg-mm-bg px-2 py-0.5 text-[11px] font-semibold text-mm-muted">
+          <span className="mt-1.5 w-fit rounded-md bg-warm-sand px-2 py-0.5 text-[11px] font-semibold text-mm-muted">
             {toPersianNum(product.variant_count!)} مدل/اندازه{product.variant_labels?.length ? `: ${product.variant_labels[0]} تا ${product.variant_labels[product.variant_labels.length - 1]}` : ""}
           </span>
         )}
         <div className="flex-1" />
 
-        <div className="mt-3 rounded-lg bg-mm-bg/70 px-2.5 py-2 md:bg-transparent md:p-0">
+        <div className="mt-3 rounded-lg bg-warm-cream/70 px-2.5 py-2 md:bg-transparent md:p-0">
           {soon ? (
             <p className="text-xs leading-5 text-mm-muted"><b className="text-mm-navy">به‌زودی</b> — فروش این دسته هنوز آغاز نشده است.</p>
           ) : priceHidden ? (
@@ -121,7 +121,7 @@ export function SearchProductCard({ product }: { product: Product }) {
           ) : product.price_minor != null ? (
             <div className="flex flex-col items-start md:items-end">
               {discountPct > 0 && <span className="text-[11px] text-mm-muted line-through tabular-nums">{formatPrice(product.original_price_minor!)}</span>}
-              <span className="text-base font-black tabular-nums text-mm-blue md:text-lg">{product.price_from ? "از " : ""}{formatPrice(product.price_minor)}</span>
+              <span className="text-base font-black tabular-nums text-petrol md:text-lg">{product.price_from ? "از " : ""}{formatPrice(product.price_minor)}</span>
             </div>
           ) : product.list_price_minor ? (
             <div className="flex flex-col items-start md:items-end">

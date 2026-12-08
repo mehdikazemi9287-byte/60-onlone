@@ -27,8 +27,8 @@ const section = "space-y-3 border-t border-line pt-4 first:border-0 first:pt-0";
 const heading = "block text-sm font-black text-mm-text";
 const row = "flex min-h-9 cursor-pointer items-center gap-2.5 text-[13px] text-mm-text hover:text-mm-blue";
 const box = "h-4 w-4 shrink-0 accent-[#034EA2]";
-const input = "h-10 w-full min-w-0 rounded-lg border border-line bg-mm-bg px-2 text-sm text-mm-text focus:border-mm-blue focus:bg-white focus:outline-none";
-const applyBtn = "h-10 shrink-0 rounded-lg bg-mm-navy px-3 text-xs font-bold text-white hover:bg-mm-blue";
+const input = "h-10 w-full min-w-0 rounded-lg border border-line bg-warm-cream px-2 text-sm text-mm-text focus:border-mm-blue focus:bg-white focus:outline-none";
+const applyBtn = "h-10 shrink-0 rounded-lg bg-petrol px-3 text-xs font-bold text-white hover:bg-ink";
 
 function NumberRange({ f, tokens, onApply }: { f: AttributeFacet; tokens: string[]; onApply: (tok: string) => void }) {
   const cur = tokens.find((t) => t.includes("..")) ?? "";
@@ -78,8 +78,8 @@ function FilterBody({ facets, attrFacets, state, extra, cats, change, loading }:
           <legend className={heading}>محدودهٔ قیمت (تومان)</legend>
           {facets?.price_range && (
             <div className="grid grid-cols-2 gap-2 text-center">
-              <div className="rounded-lg bg-mm-bg p-2"><span className="block text-[10px] text-mm-muted">کمترین قیمت</span><b className="text-xs tabular-nums text-mm-text">{plainToman(facets.price_range.min)}</b></div>
-              <div className="rounded-lg bg-mm-bg p-2"><span className="block text-[10px] text-mm-muted">بیشترین قیمت</span><b className="text-xs tabular-nums text-mm-blue">{plainToman(facets.price_range.max)}</b></div>
+              <div className="rounded-lg bg-warm-cream p-2"><span className="block text-[10px] text-mm-muted">کمترین قیمت</span><b className="text-xs tabular-nums text-mm-text">{plainToman(facets.price_range.min)}</b></div>
+              <div className="rounded-lg bg-warm-cream p-2"><span className="block text-[10px] text-mm-muted">بیشترین قیمت</span><b className="text-xs tabular-nums text-mm-blue">{plainToman(facets.price_range.max)}</b></div>
             </div>
           )}
           <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); change({ min_price: tomanToMinor(pFrom), max_price: tomanToMinor(pTo), page: "1" }); }}>
@@ -99,7 +99,7 @@ function FilterBody({ facets, attrFacets, state, extra, cats, change, loading }:
         <legend className={heading}>وضعیت و شرایط خرید</legend>
         <div className="space-y-2">
           {conditions.map(({ key, on, label, Icon, set }) => (
-            <label key={key} className={cn("flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 transition", on ? "bg-honey-tint" : "bg-mm-bg/70 hover:bg-mm-bg")}>
+            <label key={key} className={cn("flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 transition", on ? "bg-warm-peach" : "bg-warm-cream/70 hover:bg-warm-cream")}>
               <span className="flex items-center gap-2.5 text-[13px] font-medium text-mm-text"><input type="checkbox" className={box} checked={on} onChange={(e) => set(e.target.checked)} />{label}</span>
               <Icon className="h-4 w-4 text-mm-blue" aria-hidden />
             </label>
@@ -137,7 +137,7 @@ function FilterBody({ facets, attrFacets, state, extra, cats, change, loading }:
             {[{ value: "", count: 0 }, ...facets.sizes].map((s) => {
               const on = extra.size === s.value;
               return <button key={s.value || "all"} type="button" onClick={() => change({ size: s.value, page: "1" })} aria-pressed={on}
-                className={cn("rounded-full px-3 py-1.5 text-xs font-bold", on ? "bg-mm-navy text-white" : "bg-mm-bg text-mm-text hover:bg-honey-tint")}>
+                className={cn("rounded-full px-3 py-1.5 text-xs font-bold", on ? "bg-petrol text-white" : "bg-warm-cream text-mm-text hover:bg-warm-peach")}>
                 {s.value ? `${s.value} (${toPersianNum(s.count)})` : "همه اندازه‌ها"}</button>;
             })}
           </div>
@@ -202,7 +202,7 @@ export function SearchActiveChips({ attrFacets, state, extra, change }: { attrFa
     <div className="flex flex-wrap items-center gap-2" aria-label="فیلترهای فعال">
       {chips.map((c) => (
         <button key={c.key} type="button" onClick={c.remove} aria-label={`حذف فیلتر ${c.label}`}
-          className="inline-flex max-w-full items-center gap-1 rounded-full bg-mm-navy px-3 py-1.5 text-xs font-bold text-white hover:bg-mm-blue">
+          className="inline-flex max-w-full items-center gap-1 rounded-full bg-petrol px-3 py-1.5 text-xs font-bold text-white hover:bg-ink">
           <span className="truncate">{c.label}</span><X className="h-3 w-3" aria-hidden />
         </button>
       ))}
@@ -217,7 +217,7 @@ export function SearchFilterAside(props: BodyProps) {
   return (
     <aside className="hidden md:block" aria-label="فیلترها">
       <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto rounded-xl border border-line bg-white shadow-sm">
-        <div className="flex items-center justify-between rounded-t-xl bg-mm-bg px-5 py-4">
+        <div className="flex items-center justify-between rounded-t-xl bg-warm-cream px-5 py-4">
           <h2 className="flex items-center gap-2 text-base font-black text-mm-text"><SlidersHorizontal className="h-5 w-5 text-mm-blue" />فیلترهای پیشرفته</h2>
           {n > 0 && <button type="button" onClick={() => props.change(clearAllValues(props.state, props.extra))} className="text-xs font-bold text-mm-blue hover:underline">حذف همه</button>}
         </div>

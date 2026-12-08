@@ -11,6 +11,7 @@ import { ModeSwitch } from "@/components/layout/ModeSwitch";
 import { FileText, Minus, Plus, ReceiptText, ShoppingCart, Sparkles, Trash2, X } from "lucide-react";
 import { Chip, ItemThumb, SectionCard, StickyActions, TotalsRow, primaryBtn, secondaryBtn } from "@/components/stitch/cart-checkout/ui";
 
+// 2026-12-08 wave 1: warm Stitch 162/163 palette (warm canvas from cart/layout.tsx, orange CTA via cart-checkout/ui.tsx).
 // ── Cart item row (Stitch 11: image, title, unit price, remove ×, qty stepper, row total) ─────────────────
 
 function CartRow({
@@ -28,7 +29,7 @@ function CartRow({
   const overStock = item.quantity > available;
 
   return (
-    <article className={cn("relative flex gap-3 rounded-2xl border bg-white p-3 shadow-brand-card md:gap-4 md:p-4", overStock ? "border-danger-200" : "border-neutral-200/80")}>
+    <article className={cn("relative flex gap-3 rounded-2xl border bg-white p-3 shadow-[0_1px_8px_rgba(10,39,53,0.04)] md:gap-4 md:p-4", overStock ? "border-danger-200" : "border-warm-beige")}>
       {/* Image — real photo when the linked master product has one, the item's own emoji otherwise. */}
       <ItemThumb src={item.image_url} alt={item.title_fa} emoji={item.image_emoji} size="lg" />
 
@@ -62,7 +63,7 @@ function CartRow({
 
         <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-3">
           {/* Qty */}
-          <div className="flex items-center gap-1 rounded-xl border border-neutral-200 bg-neutral-50 p-1">
+          <div className="flex items-center gap-1 rounded-xl border border-warm-beige bg-warm-cream p-1">
             <button
               disabled={busy || item.quantity >= available}
               onClick={() => onQtyChange(item.product_id, item.quantity + 1)}
@@ -168,7 +169,7 @@ export default function CartPage() {
         <h2 className="text-lg font-bold text-neutral-900 mb-2">برای مشاهده سبد خرید وارد شوید</h2>
         <Link
           href="/login?next=/cart"
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-ink text-white font-semibold text-sm hover:bg-ink transition-colors mt-2"
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-cta text-white font-semibold text-sm hover:bg-cta-hover transition-colors mt-2"
         >
           ورود به حساب کاربری
         </Link>
@@ -192,7 +193,7 @@ export default function CartPage() {
       {/* Title row (Stitch 11): «سبد خرید شما» + count chip, clear-cart link; mode switch beside it. */}
       <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-xl font-black text-mm-text md:text-2xl">سبد خرید شما <span className="text-sm font-bold text-neutral-500 md:text-base">— {modeLabel}</span></h1>
+          <h1 className="text-xl font-black text-ink md:text-2xl">سبد خرید شما <span className="text-sm font-bold text-neutral-500 md:text-base">— {modeLabel}</span></h1>
           {cart && items.length > 0 && <Chip>{toPersianNum(cart.item_count)} کالا</Chip>}
         </div>
         <ModeSwitch tone="light" />
@@ -217,15 +218,15 @@ export default function CartPage() {
           <div className="h-64 rounded-2xl animate-pulse bg-neutral-100" />
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-2xl border border-neutral-200/80 bg-white px-4 py-20 text-center shadow-brand-card">
-          <div className="w-20 h-20 rounded-full bg-honey-tint flex items-center justify-center mx-auto mb-4 text-amber-800">
+        <div className="rounded-2xl border border-warm-beige bg-white px-4 py-20 text-center">
+          <div className="w-20 h-20 rounded-full bg-warm-peach flex items-center justify-center mx-auto mb-4 text-cta">
             <ShoppingCart className="w-9 h-9" strokeWidth={1.5} aria-hidden />
           </div>
           <h2 className="text-lg font-bold text-neutral-900 mb-2">سبد خرید شما خالی است</h2>
           <p className="text-sm text-neutral-500 mb-6">محصولات موردعلاقه‌تان را اضافه کنید</p>
           <Link
             href="/search"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-ink text-white font-semibold text-sm hover:bg-ink transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-cta text-white font-semibold text-sm hover:bg-cta-hover transition-colors"
           >
             مشاهده محصولات
           </Link>
@@ -255,7 +256,7 @@ export default function CartPage() {
               />
             ))}
             <p className="flex items-center gap-1.5 px-1 text-xs text-neutral-500">
-              <Sparkles className="h-3.5 w-3.5 text-amber-700" aria-hidden />
+              <Sparkles className="h-3.5 w-3.5 text-cta" aria-hidden />
               {mode === "staff" ? "استفاده از ۶۰کوین و اعتبار سازمانی (در صورت وجود) در مرحلهٔ پرداخت انجام می‌شود." : "استفاده از ۶۰کوین (در صورت وجود) در مرحلهٔ پرداخت انجام می‌شود."}
             </p>
           </div>
@@ -276,7 +277,7 @@ export default function CartPage() {
                 <p className="text-2xs text-neutral-400">مالیات در مرحله تسویه‌حساب محاسبه می‌شود</p>
               </div>
               {cart.total_minor !== undefined && (
-                <div className="mt-4 rounded-xl bg-neutral-50 p-3 max-md:hidden">
+                <div className="mt-4 rounded-xl bg-warm-cream p-3 max-md:hidden">
                   <TotalsRow label={<span className="font-bold text-mm-text">جمع سبد پیش از مالیات</span>} value={formatPrice(cart.total_minor)} strong />
                 </div>
               )}

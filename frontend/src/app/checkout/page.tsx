@@ -92,7 +92,7 @@ function AddressStep({
         icon={<MapPin />}
         title="نشانی تحویل‌گیرنده"
         action={saved && saved.length > 0 ? (
-          <Link href="/me/addresses" className="text-xs font-semibold text-mm-blue hover:underline">مدیریت دفترچهٔ نشانی</Link>
+          <Link href="/me/addresses" className="text-xs font-semibold text-petrol hover:underline">مدیریت دفترچهٔ نشانی</Link>
         ) : undefined}
       >
       {saved && saved.length > 0 && (
@@ -237,7 +237,7 @@ function CoinRedeem({
             <span className="block text-xs text-neutral-500">تعداد کوین</span>
             <input type="number" inputMode="numeric" min={0} max={max} step={1} value={value}
               onChange={(e) => setValue(e.target.value)}
-              className="mt-1 block w-full rounded-xl border border-neutral-200 bg-neutral-50 p-2.5" />
+              className="mt-1 block w-full rounded-xl border border-warm-beige bg-warm-cream p-2.5" />
           </label>
           <button type="button" disabled={busy || !valid} onClick={() => apply(n)}
             className="rounded-xl bg-ink px-5 py-2.5 font-bold text-white disabled:opacity-60">اعمال</button>
@@ -310,7 +310,7 @@ function PaymentStep({
           <OptionCard key={opt.id} selected={method === opt.id} className="items-center">
             <input type="radio" name="payment" checked={method === opt.id} onChange={() => onMethod(opt.id)} className="h-4 w-4 accent-[#0A2735]" />
             <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0",
-              method === opt.id ? "bg-ink text-white" : "bg-white text-neutral-500 border border-neutral-200")}>
+              method === opt.id ? "bg-petrol text-white" : "bg-white text-neutral-500 border border-warm-beige")}>
               {opt.icon}
             </div>
             <div className="min-w-0 flex-1">
@@ -322,7 +322,7 @@ function PaymentStep({
       </div>
 
       {/* Real, server-computed breakdown for the currently selected method */}
-      <div className={cn("mt-4 rounded-xl bg-neutral-50 p-4 space-y-2 text-sm", method === "card" && "hidden")}>
+      <div className={cn("mt-4 rounded-xl bg-warm-cream p-4 space-y-2 text-sm", method === "card" && "hidden")}>
         <p className="font-bold text-mm-text mb-1">تفکیک پرداخت</p>
         <TotalsRow label="اعتبار سازمانی" value={`−${formatPrice(quote.credit_to_use_minor)}`} tone="success" />
         <TotalsRow label="پرداخت آنلاین" value={formatPrice(quote.cash_due_minor)} />
@@ -453,7 +453,7 @@ function ConfirmStep({
 
   if (placedOrderNumber) {
     return (
-      <div className="rounded-2xl border border-neutral-200/80 bg-white px-4 py-10 text-center space-y-4 shadow-brand-card">
+      <div className="rounded-2xl border border-warm-beige bg-white px-4 py-10 text-center space-y-4">
         <div className="w-20 h-20 rounded-full bg-success-100 text-success-600 flex items-center justify-center mx-auto">
           <CheckCircle2 className="w-10 h-10" aria-hidden />
         </div>
@@ -467,7 +467,7 @@ function ConfirmStep({
         <div className="flex justify-center gap-3 pt-2">
           <button
             onClick={() => router.push(`/orders/${placedOrderNumber}`)}
-            className="px-5 py-2.5 rounded-full bg-ink text-white font-semibold text-sm hover:bg-ink transition-colors"
+            className="px-5 py-2.5 rounded-full bg-cta text-white font-semibold text-sm hover:bg-cta-hover transition-colors"
           >
             مشاهده سفارش
           </button>
@@ -525,7 +525,7 @@ function ConfirmStep({
       </SectionCard>
 
       <SectionCard icon={<MapPin />} title="آدرس تحویل">
-        <div className="rounded-xl bg-neutral-50 p-3">
+        <div className="rounded-xl bg-warm-cream p-3">
           <p className="text-sm font-bold text-neutral-900">{address.recipient_name} — <span dir="ltr">{address.recipient_phone}</span></p>
           <p className="text-xs leading-6 text-neutral-500 mt-0.5">{address.province}، {address.city}، {address.line1}</p>
         </div>
@@ -676,7 +676,7 @@ export default function CheckoutPage() {
     return (
       <div className="internal-page container-page py-24 text-center">
         <h2 className="text-lg font-bold text-neutral-900 mb-2">برای تسویه‌حساب وارد شوید</h2>
-        <Link href="/login?next=/checkout" className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-ink text-white font-semibold text-sm hover:bg-ink transition-colors mt-2">
+        <Link href="/login?next=/checkout" className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-cta text-white font-semibold text-sm hover:bg-cta-hover transition-colors mt-2">
           ورود به حساب کاربری
         </Link>
       </div>
@@ -699,7 +699,7 @@ export default function CheckoutPage() {
     return (
       <div className="internal-page container-page py-24 text-center">
         <h2 className="text-lg font-bold text-neutral-900 mb-2">سبد خرید شما خالی است</h2>
-        <Link href="/search" className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-ink text-white font-semibold text-sm hover:bg-ink transition-colors mt-2">
+        <Link href="/search" className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-cta text-white font-semibold text-sm hover:bg-cta-hover transition-colors mt-2">
           مشاهده محصولات
         </Link>
       </div>
@@ -711,9 +711,9 @@ export default function CheckoutPage() {
   return (
     <div className="internal-page container-page py-6 md:py-8 max-w-6xl">
       <nav className="flex items-center gap-2 text-xs text-neutral-400 mb-5" aria-label="مسیر صفحه">
-        <Link href="/" className="hover:text-mm-blue">خانه</Link>
+        <Link href="/" className="hover:text-petrol">خانه</Link>
         <span>/</span>
-        <Link href="/cart" className="hover:text-mm-blue">سبد خرید</Link>
+        <Link href="/cart" className="hover:text-petrol">سبد خرید</Link>
         <span>/</span>
         <span className="text-neutral-600">پرداخت</span>
       </nav>
@@ -738,7 +738,7 @@ export default function CheckoutPage() {
               extra={
                 <SectionCard icon={<Truck />} title="شیوه و هزینهٔ ارسال" action={<Chip>انتخاب زمان تحویل: به‌زودی</Chip>}>
                   <OptionCard as="div" selected className="cursor-default items-center">
-                    <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-ink text-white"><Truck className="h-5 w-5" aria-hidden /></span>
+                    <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-warm-peach text-cta"><Truck className="h-5 w-5" aria-hidden /></span>
                     <span className="min-w-0 flex-1">
                       <b className="block text-mm-text">ارسال سفارش به نشانی انتخاب‌شده</b>
                       <span className="block text-xs leading-6 text-neutral-500">هزینهٔ ارسال را سرور برای همین سبد محاسبه کرده است.</span>
@@ -791,13 +791,13 @@ export default function CheckoutPage() {
               <span className="text-lg tabular-nums">{formatPrice(quote.final_payable_minor)}</span>
             </div>
             <p className="mt-3 flex items-start gap-1.5 text-2xs leading-5 text-neutral-500">
-              <ShieldCheck className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-mm-blue" aria-hidden />
+              <ShieldCheck className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-petrol" aria-hidden />
               هنگام ثبت سفارش، همهٔ مبالغ دوباره در سرور محاسبه می‌شود؛ سهم اعتبار، کوین و کیف پول رفاهی در مرحلهٔ تأیید نمایش داده می‌شود.
             </p>
           </SectionCard>
 
-          <Link href="/cart" className="flex items-center gap-3 rounded-2xl border border-neutral-200/80 bg-neutral-50 p-4 text-sm transition-colors hover:border-honey">
-            <FileText className="h-5 w-5 flex-shrink-0 text-mm-blue" aria-hidden />
+          <Link href="/cart" className="flex items-center gap-3 rounded-2xl border border-sun/60 bg-sun-soft p-4 text-sm transition-colors hover:border-sun">
+            <FileText className="h-5 w-5 flex-shrink-0 text-petrol" aria-hidden />
             <span className="min-w-0 flex-1">
               <b className="block text-mm-text">پیش‌فاکتور لازم دارید؟</b>
               <span className="block text-xs text-neutral-500">از صفحهٔ سبد خرید، پیش‌فاکتور همین سبد را دریافت کنید.</span>

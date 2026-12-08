@@ -54,7 +54,7 @@ export default function BulkOrderCase({ code }: { code: string }) {
       .then((r) => setC(r.bulk_order)).catch((e) => setErr(e.message));
   }, [token, code]);
   if (loading) return <p>در حال بررسی ورود…</p>;
-  if (!user) return <Link className="btn-primary inline-block" href={"/login?next=" + encodeURIComponent("/bulk/" + code)}>ورود برای دیدن پرونده</Link>;
+  if (!user) return <Link className="btn-warm inline-block" href={"/login?next=" + encodeURIComponent("/bulk/" + code)}>ورود برای دیدن پرونده</Link>;
   if (err) return <p role="alert" className="text-red-800">{err}</p>;
   if (!c) return <p>در حال دریافت…</p>;
   return (

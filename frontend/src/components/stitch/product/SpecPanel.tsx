@@ -3,7 +3,7 @@
 import { FileText, ListChecks } from "lucide-react";
 import type { SpecGroup } from "@/lib/storefront";
 
-const card = "rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5";
+const card = "rounded-2xl border border-warm-beige bg-white p-4 sm:p-5";
 
 export function SpecPanel({ description, groups, specs }: {
   description: string; groups: SpecGroup[]; specs: { label: string; value: unknown }[];
@@ -19,7 +19,7 @@ export function SpecPanel({ description, groups, specs }: {
               {groups.length > 1 && <h3 className="mb-2 text-xs font-black text-mm-muted">{g.group_fa}</h3>}
               <dl className="grid gap-2 sm:grid-cols-2">
                 {g.items.map((i) => (
-                  <div key={i.code} className="min-w-0 rounded-xl bg-mm-bg px-3 py-2.5">
+                  <div key={i.code} className="min-w-0 rounded-xl bg-warm-cream/70 px-3 py-2.5">
                     <dt className="text-xs text-mm-muted">{i.label_fa}</dt>
                     <dd className="mt-0.5 break-words text-sm font-bold text-mm-text">{i.value_fa}</dd>
                   </div>))}
@@ -28,7 +28,7 @@ export function SpecPanel({ description, groups, specs }: {
           )) : (
             <dl className="grid gap-2 sm:grid-cols-2">
               {specs.map((s) => (
-                <div key={s.label} className="min-w-0 rounded-xl bg-mm-bg px-3 py-2.5">
+                <div key={s.label} className="min-w-0 rounded-xl bg-warm-cream/70 px-3 py-2.5">
                   <dt className="text-xs text-mm-muted">{s.label}</dt>
                   <dd className="mt-0.5 break-words text-sm font-bold text-mm-text">{typeof s.value === "object" ? JSON.stringify(s.value) : String(s.value)}</dd>
                 </div>))}

@@ -1085,3 +1085,12 @@ html[data-theme="dark"] thead:is(.bg-\[\#EEF3F9\]) { background-color: var(--das
 html[data-theme="dark"] thead:is(.bg-\[\#EEF3F9\]) :is(th, .text-brand-navy) { color: var(--dash-muted) !important; }
 /* white cards on navy panels (e.g. support CTA) keep a readable light chip */
 html[data-theme="dark"] :is(.bg-mm-navy, .from-mm-navy) .bg-white { background-color: #e8eef1 !important; color: #0b1418 !important; }
+
+/* ── Stitch 2026-12-07 wave 1: account shell (components/account/PersonalShell.tsx) ──
+   Account pages render inside the shell's content column; their own page containers must not
+   re-centre/re-pad inside it. Scoped to .acct-content only (homepage/header never use it). */
+.acct-content .container-page { max-width: none; margin-inline: 0; padding-inline: 0; }
+.acct-content .internal-page { min-height: 0; }
+.acct-content .internal-page::before { display: none; }
+.acct-content > .internal-page,
+.acct-content > div > .internal-page { padding-top: 0; }

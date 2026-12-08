@@ -106,7 +106,7 @@ export function SearchCatalog({ categorySlug, initial }: { categorySlug?: string
   const from = (page - 1) * 24 + 1, to = Math.min(total, page * 24);
 
   return (
-    <div className="bg-mm-bg pb-10" dir="rtl">
+    <div className="bg-warm-cream pb-10" dir="rtl">
       {/* Breadcrumb band (desktop) / title banner (mobile) */}
       <div className="border-b border-line bg-white">
         <div className="container-page flex flex-col gap-3 py-4 md:flex-row md:items-center md:justify-between">
@@ -128,7 +128,7 @@ export function SearchCatalog({ categorySlug, initial }: { categorySlug?: string
 
       <div className="container-page space-y-4 py-4 md:space-y-6 md:py-6">
         {/* Mobile banner (Stitch 75 hero) — real title + live count only */}
-        <section className="relative overflow-hidden rounded-xl bg-gradient-to-l from-mm-blue to-mm-navy p-5 text-white md:hidden">
+        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-l from-petrol to-ink p-5 text-white md:hidden">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold">
             {(() => { const I = current ? categoryIcon(current.slug, current.name) : Search; return <I className="h-3.5 w-3.5" />; })()}{current ? "دسته‌بندی" : q ? "نتایج جستجو" : "کاتالوگ کالا"}</span>
           <p aria-hidden className="mt-2 text-[22px] font-black leading-9">{title}</p>
@@ -137,7 +137,7 @@ export function SearchCatalog({ categorySlug, initial }: { categorySlug?: string
         </section>
 
         {/* Category chips card */}
-        <div className="md:rounded-xl md:border md:border-line md:bg-white md:p-4 md:shadow-sm">
+        <div className="md:rounded-xl md:border md:border-warm-beige md:bg-white md:p-4 md:shadow-sm">
           <h1 className="sr-only md:not-sr-only md:mb-3 md:block md:text-2xl md:font-black md:text-mm-text">{title}</h1>
           <div className="flex flex-wrap items-center justify-between gap-3">
             {subNodes.length > 0 && (
@@ -148,7 +148,7 @@ export function SearchCatalog({ categorySlug, initial }: { categorySlug?: string
                 {subNodes.map((n) => {
                   const I = categoryIcon(n.slug, n.name_fa);
                   return <Link key={n.slug} href={`/category/${n.slug}${qs}`}
-                    className="inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-white px-4 text-xs font-bold text-mm-text ring-1 ring-line hover:bg-honey-tint md:min-h-9 md:rounded-full md:bg-mm-bg md:ring-0">
+                    className="inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-white px-4 text-xs font-bold text-mm-text ring-1 ring-line hover:bg-warm-peach md:min-h-9 md:rounded-full md:bg-mm-bg md:ring-0">
                     <I className="h-4 w-4 text-mm-blue" />{n.name_fa}<span className="text-[10px] font-normal text-mm-muted">{toPersianNum(n.product_count)}</span></Link>;
                 })}
               </div>
@@ -163,7 +163,7 @@ export function SearchCatalog({ categorySlug, initial }: { categorySlug?: string
 
           <section className="min-w-0 space-y-4 md:space-y-5" aria-label="کالاها">
             {/* Sort bar */}
-            <div className="flex items-center gap-2 md:flex-wrap md:justify-between md:rounded-xl md:border md:border-line md:bg-white md:p-3.5 md:shadow-sm">
+            <div className="flex items-center gap-2 md:flex-wrap md:justify-between md:rounded-xl md:border md:border-warm-beige md:bg-white md:p-3.5 md:shadow-sm">
               <SearchFilterSheet {...panelProps} total={total} />
               <label className="relative inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-white px-3 text-sm font-bold text-mm-text shadow-sm ring-1 ring-line md:hidden">
                 <ArrowDownUp className="h-4 w-4 text-mm-blue" aria-hidden />
