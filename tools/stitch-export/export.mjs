@@ -38,10 +38,13 @@ for (const item of screens) {
   const screenId = name.split("/").pop();
   const base = `${String(n).padStart(3, "0")}-${slug(item.title)}`;
   try {
-    if (n === 1) manifest.sample_list_keys = Object.keys(item);
-    let s = item.htmlCode?.downloadUrl ? item : null;
-    const variants = [{ name }, { projectId, screenId }, { projectId, screenId, name },
-                      { name: `projects/${projectId}/screens/${screenId.replace(/^node_/, "")}` }];
+    if (n === 1) { manifest.sample_list_keys = Object.keys(item);
+      const shape = (v) => v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, typeof x === "string" ? (x.startsWith("http") ? "<url>" : x.slice(0, 40)) : typeof x])) : typeof v;
+      manifest.sample_html_shape = shape(item.htmlCode); manifest.sample_shot_shape = shape(item.screenshot); }
+    const urlOf = (f) => f?.downloadUrl || f?.uri || f?.url || null;
+    if (urlOf(item.htmlCode)) { item.htmlCode.downloadUrl = urlOf(item.htmlCode); if (item.screenshot) item.screenshot.downloadUrl = urlOf(item.screenshot); }
+    let s = urlOf(item.htmlCode) ? item : null;
+    const variants = [{ name }];
     let lastErr = null;
     for (const args of s ? [] : variants) {
       try { s = await client.callTool("get_screen", args); if (s) { if (n === 1) manifest.get_screen_args = Object.keys(args); break; } }
