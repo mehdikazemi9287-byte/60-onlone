@@ -9,11 +9,9 @@
     "title",
     "width"
   ],
-  "get_screen_args": [
-    "name"
-  ],
+  "get_screen_args": null,
   "project_id": "17135184486203120544",
-  "exported_at": "2026-12-08T06:55:16.549Z",
+  "exported_at": "2026-12-08T06:56:47.181Z",
   "screens": [
     {
       "n": 1,
@@ -157,6 +155,1942 @@
       "html": null,
       "png": null,
       "sha256": null
+    },
+    {
+      "n": 14,
+      "id": "node_109aab4a365441c18fcdc021ca7ebc5a",
+      "title": "پنل سازمانی — حالت تاریک (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1826",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 15,
+      "id": "node_13e1108cae5b4340bfc82d3da20942a1",
+      "title": "سوئیچ سه‌حالته و معماری حساب واحد — با اولویت خرید شخصی (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2408",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 16,
+      "id": "node_1474ad9aaa594460966b9e6d28aaded6",
+      "title": "داشبورد ادمین — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2110",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 17,
+      "id": "node_166ce9b4598842e5ab8cde96eb357d1d",
+      "title": "انتخاب سبد آماده و تسویه با کسر از حقوق پرسنل (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1693",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 18,
+      "id": "node_1814eb2d2b824f94a0d04a247296819c",
+      "title": "درخواست مرجوعی کالا و استرداد وجه — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2228",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 19,
+      "id": "node_1869b6b765b94dfab7dba2cce777b5b0",
+      "title": "سفارش عمده سازمانی (سبدهای آماده فرهنگی و مدارس) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "4933",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 20,
+      "id": "node_1dcd00cbff4541e798d337e99a8a45ff",
+      "title": "سبدت رو خودت بچین جامع سازمانی، مذهبی و عمده‌فروشی اقلام معیشتی و نذورات (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2869",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 21,
+      "id": "node_1e83c1dbdb6f4e58a6523aab21131ecf",
+      "title": "سفارش مشارکتی و تجمیعی همکاران سازمان — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1714",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 22,
+      "id": "node_1f64a6eb98ee4196aa2008fa6496b2f3",
+      "title": "صفحه اصلی جامع و نهایی (موبایل) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1726",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 23,
+      "id": "node_28a7321cc6cd411e9996976e124fb12b",
+      "title": "خانه — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "3060",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 24,
+      "id": "node_28d56073f9a7457e84996d5ffe40a9cc",
+      "title": "سوئیچ سه‌حالته و سبدهای خرید مستقل (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "928",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 25,
+      "id": "node_28f96a5758824d65902dd4b98077c312",
+      "title": "مگامنو دسته‌بندی — حالت تاریک (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1830",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 26,
+      "id": "node_29c8ce2fdc8645a18cb30bc544b525d1",
+      "title": "اپلیکیشن تأمین‌کننده و سرپرست انبار (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1705",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 27,
+      "id": "node_2ac0e2a68a964535bc83863273ea431e",
+      "title": "گزارش مغایرت تحویل بارنامه در برابر سفارش — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1532",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 28,
+      "id": "node_2b2af98420a24c56a323d1f26b8ce670",
+      "title": "کانسپت ۲: ماتریس سازمانی و پک‌محور (Pack-First Matrix) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2970",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 29,
+      "id": "node_2e4f4d43d2ae4a3d8f78d24823289275",
+      "title": "پیش‌نمایش جلد کاتالوگ سفارشی‌شده — چیدمان افقی (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2065",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 30,
+      "id": "node_2ee093d8ad214843bee98eb853065364",
+      "title": "لیست علاقه‌مندی‌ها و دفترچه نشانی‌ها (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1392",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 31,
+      "id": "node_2fdc44dd7bc24d84a9269e52910cfe5f",
+      "title": "کاتالوگ آنلاین و فرم ارسال خودکار — ۶۰ آنلاین (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1831",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 32,
+      "id": "node_31d27cc9d5cf4d07a8149ed617323241",
+      "title": "پیشخوان مانیتورینگ همراه با تنظیم هشدارهای تلگرام و پیامک (Alert Rules) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "3608",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 33,
+      "id": "node_337c4450546f4215bdb9ac9b19384b3d",
+      "title": "پیش‌نویس قرارداد تأمین دوره‌ای (چاپ A4)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1428",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 34,
+      "id": "node_34da6cf544ab4110be5c1555c7ac2e08",
+      "title": "ویجت تغییر تم و ترنزیشن دایره‌ای (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1325",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 35,
+      "id": "node_36ae87ec15bd432987dc1e93c5888ca5",
+      "title": "سبدت رو خودت بچین جامع سازمانی با پیشنهادات مراسم، سبدهای آماده فاخر و نذر خیریه (موبایل) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "7825",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 36,
+      "id": "node_3830f83cb0a64c36bacfcb490107ef01",
+      "title": "سبدت رو خودت بچین جامع سازمانی با دستیار هوشمند، مراسم‌های ویژه و بخش خیریه (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "5680",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 37,
+      "id": "node_39b7a4be13a8415d89fd32056193b459",
+      "title": "سبدت رو خودت بچین هوشمند سازمانی اقلام معیشتی و مناسبتی (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1552",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 38,
+      "id": "node_39e75938cfef468e900414b4c9addecb",
+      "title": "ورود و ثبت‌نام سریع با موبایل (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1234",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 39,
+      "id": "node_3a68a34424834306940f275977f7ca3f",
+      "title": "سوئیچ سه‌حالته و حساب واحد — با اولویت خرید شخصی (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "997",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 40,
+      "id": "node_3da59ef9274b43be9e1b0c4fe898c557",
+      "title": "قراردادهای تأمین دوره‌ای — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2019",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 41,
+      "id": "node_3f366b0e0d6445d89bdb4e9ab2b1ed9c",
+      "title": "گزارش‌های تحلیلی زنجیره تأمین و تحلیل نرخ خطای ناوگان باربری — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2060",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 42,
+      "id": "node_42d0795c63fc42c298ef22df629cfc08",
+      "title": "سفارش عمده سازمانی (سبدهای آماده فرهنگی و مدارس) — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2714",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 43,
+      "id": "node_447d64fa281a4d79a0b4968b9a461a96",
+      "title": "تسویه حساب — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1724",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 44,
+      "id": "node_44a773aefb8f4dca9386a7485914f67b",
+      "title": "پیشخوان اپلیکیشن تأمین‌کننده و غرفه‌دار (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1371",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 45,
+      "id": "node_45cd54850c9546a59ca0496ebb1051aa",
+      "title": "سبدت رو خودت بچین هوشمند سازمانی اقلام معیشتی و مناسبتی (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "3430",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 46,
+      "id": "node_47050eede95842f9a1958dc7038a7e93",
+      "title": "پیش‌نمایش جلد کاتالوگ سفارشی‌شده — ۶۰ آنلاین (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "2007",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 47,
+      "id": "node_48a4a0ad445d4a3e96bf72da0a1617ec",
+      "title": "برگه تحویل ناوگان راننده (حالت روشن) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1612",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 48,
+      "id": "node_4c5449eb129047229cec16d05671a681",
+      "title": "کانسپت ۳: هاب منطقه‌ای و تجارت زنده (موبایل) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "2524",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 49,
+      "id": "node_4fa48d27e0bb4123a6b3f4a253456b99",
+      "title": "صفحه اصلی جامع مگامارکت‌پلیس تجاری (موبایل استاندارد ۳۹۰) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "3557",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 50,
+      "id": "node_531e576f8eb64ddc8d8ae0fe2c9afa92",
+      "title": "دسته‌بندی و جستجو — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1364",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 51,
+      "id": "node_5426295a4cec44f49b61da234517ca9c",
+      "title": "کانسپت ۱: مگامارکت‌پلیس تجاری پرانرژی (موبایل) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "2290",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 52,
+      "id": "node_5468d84c52d640138d09c76ad904f973",
+      "title": "سبد خرید شخصی — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1587",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 53,
+      "id": "node_54c1ffce05e648b1943982b13c29ed2d",
+      "title": "باشگاه مشتریان و سکه ۶۰coin (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1626",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 54,
+      "id": "node_58f5b9097b8145a597fa0162ccd8fefa",
+      "title": "مدیریت و خروجی تجمیعی پیش‌فاکتورهای رسمی — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1147",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 55,
+      "id": "node_5d4be8cdc0d54c2092e7b376ebe5fbdf",
+      "title": "راهنمای نصب PWA و کارکرد آفلاین — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2606",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 56,
+      "id": "node_5edcf73882784ff9b49e9e881c26550d",
+      "title": "نقش‌های کاربری و سطوح دسترسی تیمی (RBAC) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1676",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 57,
+      "id": "node_618548d42fd8462ba335d01d29d261bb",
+      "title": "احراز هویت حقوقی و استعلام بها سازمانی (B2B) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2964",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 58,
+      "id": "node_64583737334b425da663477520cb782e",
+      "title": "پیشخوان مانیتورینگ، لاگ‌ها و تنظیمات هشدار (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "2818",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 59,
+      "id": "node_6713a2fc314b4e8986386cf0b759a9c3",
+      "title": "کانسپت ۳: هاب منطقه‌ای و تجارت زنده (Regional Live Hub) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2336",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 60,
+      "id": "node_675279c181ae4254ba240d3125a27d6b",
+      "title": "تخصیص سهمیه و تسویه کسر از حقوق (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "2037",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 61,
+      "id": "node_68327bdeede6423aa0b9cc8b3559e4ac",
+      "title": "پیش‌نمایش تمام‌صفحه جلد کاتالوگ سفارشی‌شده با لوگوی سازمان — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1595",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 62,
+      "id": "node_68c050eb589a40cca3a55e9e83371194",
+      "title": "سبدت رو خودت بچین هوشمند سازمانی — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2021",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 63,
+      "id": "node_6913342a2f2d42a59a0b6acbdab3a958",
+      "title": "کاوش کالا و فیلتر سوپرمارکت با اولویت خرید شخصی (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2028",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 64,
+      "id": "node_6b6db6288dbe44bdaf0a2da1765324d8",
+      "title": "صفحه اصلی جامع مگامارکت‌پلیس تجاری با زرد کاترپیلار و سوئیچ سه‌حالته (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "5261",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 65,
+      "id": "node_6c3d92062e40473d923ad4001f03f0e8",
+      "title": "پیش‌فاکتور رسمی — حالت تاریک (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1984",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 66,
+      "id": "node_6d4c96c2b5434331aead3194bb628fd9",
+      "title": "دسته‌بندی و جستجو — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2192",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 67,
+      "id": "node_6dc55cf2ecab4409b4966200b5799142",
+      "title": "تنظیمات کلان سیستم، درگاه‌های بانکی و اتصال پیامک — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2459",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 68,
+      "id": "node_6e6b3c22dcc746398158a2de405e1e68",
+      "title": "باشگاه وفاداری و جوایز ۶۰Club (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2284",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 69,
+      "id": "node_706ee229a4b64c69a85390f72584ee1e",
+      "title": "کانسپت ۱: مگامارکت‌پلیس تجاری با تم زرد کاترپیلار (موبایل) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "2290",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 70,
+      "id": "node_70c4f2d637474d5abd0d4aa2ea3b9c83",
+      "title": "صفحه اصلی جامع و نهایی (ترکیب کانسپت‌ها) — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "4470",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 71,
+      "id": "node_70d99ab4cf984edbbdb559759e5dccbd",
+      "title": "سبدت رو خودت بچین هوشمند سازمانی و سفارشی‌سازی سبد محصولات — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1576",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 72,
+      "id": "node_710633f7909948c882eda337e533f404",
+      "title": "کانسپت ۱: مگامارکت‌پلیس تجاری با تم زرد کاترپیلار (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2877",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 73,
+      "id": "node_74cc29f03d344b80a83558ba4d80122b",
+      "title": "جزئیات کالا و قیمت پلکانی عمده (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "3245",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 74,
+      "id": "node_771249982f2444cfb58366555e181a89",
+      "title": "سبدت رو خودت بچین هوشمند سازمانی — ۶۰ آنلاین (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "2841",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 75,
+      "id": "node_77d9dc23dfb04f78a17988ee8f4d0a7a",
+      "title": "پروفایل و ویترین غرفه رسمی تأمین‌کننده (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1650",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 76,
+      "id": "node_79e486a7a2bf48f291e37f5c21505a4a",
+      "title": "دسته‌بندی و کاوش کالا — ۶۰ آنلاین (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "936",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 77,
+      "id": "node_7ad3efad84544f578b66714acf98c256",
+      "title": "ماژول محاسبه‌گر آنلاین تخمین وزن و هزینه حمل پارت‌ها — حالت تاریک — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1872",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 78,
+      "id": "node_7bf4570d4cf449adb7d9645a7dcf06a8",
+      "title": "پیش‌نویس قرارداد A4 با مهر و امضای دیجیتال — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1881",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 79,
+      "id": "node_7f87e2942592473780042a6b606a13b9",
+      "title": "پاپ‌آپ سفارشی‌سازی اقلام سبد آماده معیشتی — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2021",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 80,
+      "id": "node_836735e9529f4734bc8ce3a04bcd321b",
+      "title": "حواله خروج انبار و رسید بارکددار تحویل سازمانی — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2131",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 81,
+      "id": "node_8826e5ee7533479dab6948a0989724cf",
+      "title": "جزئیات کالا و خرید عمده (موبایل) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1883",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 82,
+      "id": "node_89c4d2b0bab340ee8c25fd0717e12083",
+      "title": "جزئیات کالا — حالت تاریک (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2824",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 83,
+      "id": "node_8a76abf96f40415a85fbf77a46131fb9",
+      "title": "پرونده مغایرت بارنامه همراه با پاپ‌آپ بزرگ‌نمایی بارنامه کاغذی (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1728",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 84,
+      "id": "node_8ad6c97a4c3145acb74ea3f2510f99a7",
+      "title": "پیگیری درخواست کسر از حقوق در کارتابل رفاهی — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1946",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 85,
+      "id": "node_8c5b9de3a26342cc942189aa377d5434",
+      "title": "ثبت نظر و امتیازدهی تجربه خرید — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2598",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 86,
+      "id": "node_921886e82bb540b092b1cf6de780760f",
+      "title": "سبدت رو خودت بچین جامع سازمانی، مذهبی و عمده‌فروشی اقلام معیشتی و نذورات (موبایل) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "3697",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 87,
+      "id": "node_9406ea56f8bd4cddb08990389968612f",
+      "title": "پیش‌نمایش جلد کاتالوگ سفارشی‌شده — چیدمان افقی (موبایل) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "3039",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 88,
+      "id": "node_9755e7c0abe246c8b0248990643080bc",
+      "title": "پیش‌نمایش صورتحساب مودیان — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1946",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 89,
+      "id": "node_99df13a777af49a381f5e091a2b8d282",
+      "title": "حساب کاربری — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1689",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 90,
+      "id": "node_9d3d2e4f14cf46a9a1b479518fea8bdf",
+      "title": "پیشخوان سهمیه و کارت رفاهی پرسنل (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1399",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 91,
+      "id": "node_9e3bb5630d614f43a404e68aec79a6f1",
+      "title": "مرکز پشتیبانی، تیکتینگ و گفتگوی زنده — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2008",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 92,
+      "id": "node_a2daac67dd554bc88470933579ef2d5b",
+      "title": "سبدت رو خودت بچین جامع سازمانی با دستیار هوشمند شناور، مراسم‌های ویژه و بخش خیریه (موبایل) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "6705",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 93,
+      "id": "node_a51a5c2dbe0e497ea658fe9eef1b19ac",
+      "title": "فهرست دسته‌بندی و کاوش کالا (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2035",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 94,
+      "id": "node_a5adc9f9d2b246c5af2d2c49aec9213a",
+      "title": "صفحه اصلی جامع مگامارکت‌پلیس تجاری با زرد کاترپیلار و سوئیچ سه‌حالته (موبایل) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "2489",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 95,
+      "id": "node_a8cf3493e2c64bfcb906db60a5bf6505",
+      "title": "محاسبه‌گر هوشمند لجستیک و تخمین وزن بار (موبایل) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "3733",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 96,
+      "id": "node_aaa8684c75074231941327785441855a",
+      "title": "پرتال جامع تأمین‌کننده و غرفه‌دار (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2572",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 97,
+      "id": "node_adc8a8af10954e6da7ce4bdd8c7e18af",
+      "title": "سبد خرید — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1751",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 98,
+      "id": "node_add9916386c441329969a046f9a2435d",
+      "title": "رسید پرداخت و رهگیری سفارش شخصی (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1450",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 99,
+      "id": "node_ae7bc86b94f549bf97f85b7f20ab2f67",
+      "title": "Official Logo 60Online (شصت‌آنلاین)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "884",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 100,
+      "id": "node_af29e730531b4b3fa3866ad6ae9f577e",
+      "title": "سبدت رو خودت بچین هوشمند سازمانی اقلام معیشتی و مناسبتی (موبایل) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "3006",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 101,
+      "id": "node_af47fed576124e918912401f8d48e27c",
+      "title": "کانسپت ۲: ماتریس سازمانی و پک‌محور (موبایل) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "2576",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 102,
+      "id": "node_afdb44f5a3d341d4992cd7ac745e0f5b",
+      "title": "کاوش دسته‌بندی — حالت تاریک (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "983",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 103,
+      "id": "node_b04b7cb91c9443ab9d658caab322bc58",
+      "title": "رسید پرداخت و رهگیری سفارش شخصی (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1481",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 104,
+      "id": "node_b15f2d6c1b47409ba65eedcbfb5db149",
+      "title": "ویرایش و اعتبارسنجی ردیف‌های فایل اکسل آدرس‌ها — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1493",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 105,
+      "id": "node_b5dac9c6511c425fac7b70899c5bdb46",
+      "title": "پنل سازمانی — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1776",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 106,
+      "id": "node_b9032317c4784b66a6307ef0ba2197d6",
+      "title": "صفحه اصلی مگامارکت‌پلیس با اولویت خرید شخصی (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "4961",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 107,
+      "id": "node_bb9e15bd6ad84ef4a88540297d0700d7",
+      "title": "معماری سوئیچ سه‌حالته و حساب واحد (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2362",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 108,
+      "id": "node_c13fd7d322804bd5ad4e95596caf5fbb",
+      "title": "حواله خروج انبار و بارنامه چاپی A4 — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1833",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 109,
+      "id": "node_c2405bb158364d579d153336cbf68e00",
+      "title": "برگه تحویل ناوگان راننده (حالت تاریک) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1608",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 110,
+      "id": "node_c394c6e1c06946e5bace85bec5d148a7",
+      "title": "برگه رسمی استعلام بها سامانه ستاد و پیش‌فاکتور A4 — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2495",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 111,
+      "id": "node_c7dfae0182cf4332a991fa9f7103cf2f",
+      "title": "سبدت رو خودت بچین جامع سازمانی، مذهبی و عمده‌فروشی اقلام معیشتی و نذورات (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "3055",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 112,
+      "id": "node_c837595b32b942758b96ad73d063daa0",
+      "title": "سبدت رو خودت بچین جامع سازمانی، مذهبی و عمده‌فروشی با استعلام و لجستیک (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "3924",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 113,
+      "id": "node_cc425ec9248749f7a67765e965af991b",
+      "title": "پیشخوان مالی کل، دفتر کل و تطبیق خزانه‌داری — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2441",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 114,
+      "id": "node_cf7b904ffaf64486a0adb004000798a4",
+      "title": "داشبورد تحلیل خطای ناوگان همراه با مودال پرونده مغایرت بارنامه — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2388",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 115,
+      "id": "node_d1d8f8b2704243309182b3cf256622df",
+      "title": "فهرست سفارش‌ها و رهگیری زنده محموله (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1438",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 116,
+      "id": "node_d22c8119c168444494278f1b79b5d4f6",
+      "title": "قراردادهای تأمین دوره‌ای با فیلتر پیشرفته و خروجی اکسل — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1813",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 117,
+      "id": "node_d3cd395c35f341ddb102e177e1acb2fe",
+      "title": "سبدت رو خودت بچین هوشمند سازمانی — ۶۰ آنلاین (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "3680",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 118,
+      "id": "node_d473dbb14e804587a11ad9a8c9698f41",
+      "title": "کیف پول، اقساط ونداپی و اعتبارات رفاهی (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "2161",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 119,
+      "id": "node_d736a5f6e96c4ce187286a0928f08c0b",
+      "title": "پیشخوان مشتری و تاریخچه سفارش‌ها — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1826",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 120,
+      "id": "node_d7711bb159c445b4bff35a1b7f37c685",
+      "title": "آرشیو کاتالوگ‌های فصلی و فرم ارسال خودکار — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2420",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 121,
+      "id": "node_d861b09400d54c419e184d4a092310c5",
+      "title": "ماژول محاسبه‌گر آنلاین تخمین وزن و هزینه حمل پارت‌ها — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2696",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 122,
+      "id": "node_dd08ec3575a44bc3933453f272f0d9a9",
+      "title": "صفحه اصلی مگامارکت‌پلیس تجاری با پالت عسلی طلایی و سرمه‌ای سازمانی (موبایل) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "4000",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 123,
+      "id": "node_df73b426ac7c4ed2b89c8373cc670704",
+      "title": "مدیریت رسانه، بنرها و کمپین‌ها — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1392",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 124,
+      "id": "node_e4388b9f84c14bdab15fb4447729ddb7",
+      "title": "صفحه اصلی مگامارکت‌پلیس با اولویت خرید شخصی (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "3255",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 125,
+      "id": "node_e49e74d50b5f4daf9eeb731b5843e2e8",
+      "title": "جزئیات کالا — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "2058",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 126,
+      "id": "node_e5c53f8b74d64db1bb019911826e4fb5",
+      "title": "خانه — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1784",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 127,
+      "id": "node_e5e1d287d2604f38afa3d8d9864c05ce",
+      "title": "گردش تأیید سه‌مرحله‌ای سفارشات سازمانی (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2161",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 128,
+      "id": "node_e70d33d565f14c6da82bb3914a399700",
+      "title": "سبدت رو خودت بچین جامع سازمانی، مذهبی و عمده‌فروشی با استعلام و لجستیک ویژه (موبایل) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "5459",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 129,
+      "id": "node_e783eef0a50a4207bc3798be061e84a0",
+      "title": "قوانین، حریم خصوصی، راهنما و تماس با ما (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "3690",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 130,
+      "id": "node_ed55152463dc492f8dd52e39905dda75",
+      "title": "مودال آنلاین ورق‌زدن کاتالوگ سبدهای آماده فصلی — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1072",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 131,
+      "id": "node_ede1279f1e95467ea8a2b464b88b57f7",
+      "title": "فهرست دسته‌بندی و کاوش کالا (موبایل) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1740",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 132,
+      "id": "node_eff929fe98d34397925955f12be86fcf",
+      "title": "فهرست و جزئیات سفارش‌ها و رهگیری زنده مرسوله (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2566",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 133,
+      "id": "node_f0e112b6c9e64078b609e3d8cc885011",
+      "title": "تسویه حساب — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1856",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 134,
+      "id": "node_f123ab851c334b40b76acf010c81a662",
+      "title": "سبدت رو خودت بچین جامع سازمانی با پیشنهادات مراسم، سبدهای آماده فاخر و نذر خیریه (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "5433",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 135,
+      "id": "node_f1b6b47c9ebf42ab89dfc2235b2909d8",
+      "title": "سبدت رو خودت بچین هوشمند سازمانی — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2933",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 136,
+      "id": "node_f1ed1aa6c6d2454fb148c9f9c6034420",
+      "title": "پرتال جامع تأمین‌کننده و غرفه‌دار (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2030",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 137,
+      "id": "node_f44f523411634b5d85093eec974e9c73",
+      "title": "ورود و ثبت‌نام سریع با موبایل (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "950",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 138,
+      "id": "node_f6a45b853e334fd1aa480224722ae579",
+      "title": "مدیریت اعضا و تخصیص اعتبار سازمانی (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1853",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 139,
+      "id": "node_f7591d0a56534b06a563f209ae227767",
+      "title": "صفحه اصلی مگامارکت‌پلیس تجاری با پالت عسلی طلایی و سرمه‌ای سازمانی (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "6280",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 140,
+      "id": "node_f9b78de1417045b4919527450301a719",
+      "title": "پیشخوان مانیتورینگ، لاگ‌های سیستمی و ممیزی سرورها — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2690",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 141,
+      "id": "node_fa6d5129ab634de4aebeb9462bc8addb",
+      "title": "کانسپت ۱: مگامارکت‌پلیس تجاری پرانرژی (Hyper-Retail) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2877",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 142,
+      "id": "node_ff3cd358ed4a40508329d6877abef6d2",
+      "title": "سبد خرید شخصی (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1539",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 143,
+      "id": "node_ff4a53d20ad3426789ac43cfaef3b9a9",
+      "title": "پیشخوان مرکزی ادمین و مدیریت عملیات — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2158",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 144,
+      "id": "node_ff4b54b51f0b4d5f9a4c46de9b697abc",
+      "title": "تسویه حساب — حالت تاریک (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1854",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 145,
+      "id": "node_ff9324581bc047e6b1caf45cf31bd714",
+      "title": "مرکز اعلان‌ها و پیامک‌ها (دسکتاپ) — ۶۰ آنلاین",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1590",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 146,
+      "id": "node_1278174444766084802",
+      "title": "خانه آرام و منتخب — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1636",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 147,
+      "id": "node_16748680314456827147",
+      "title": "خانه آرام و منتخب — ۶۰ آنلاین (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1289",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 148,
+      "id": "node_8248948589839045769",
+      "title": "خانه ساده و خلوت — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1394",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 149,
+      "id": "node_13082297490104020330",
+      "title": "خانه ساده و خلوت — ۶۰ آنلاین (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1030",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 150,
+      "id": "node_11872220525032229271",
+      "title": "خانه کامل و مرتب — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "4120",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 151,
+      "id": "node_10590575451783592413",
+      "title": "خانه کامل و مرتب — ۶۰ آنلاین (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "3070",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 152,
+      "id": "node_16739592453884539408",
+      "title": "ورود سازمان‌ها — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1024",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 153,
+      "id": "node_9689180234737812513",
+      "title": "ورود سازمان‌ها — ۶۰ آنلاین (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "956",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 154,
+      "id": "node_14175517802017962955",
+      "title": "ثبت‌نام و احراز هویت سازمان جدید — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1138",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 155,
+      "id": "node_13224020664276102949",
+      "title": "ثبت‌نام و احراز هویت سازمان جدید — ۶۰ آنلاین (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1185",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 156,
+      "id": "node_4833679861650675202",
+      "title": "خرید سازمانی، عمده و مراسم — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1786",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 157,
+      "id": "node_11625749800819693726",
+      "title": "خرید سازمانی، عمده و مراسم — ۶۰ آنلاین (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1430",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 158,
+      "id": "node_1380375913146998341",
+      "title": "سبدهای آماده — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1777",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 159,
+      "id": "node_1049829537811364397",
+      "title": "سبدهای آماده — ۶۰ آنلاین (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1753",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 160,
+      "id": "node_3247498751829628370",
+      "title": "داشبورد پنل سازمانی — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1067",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 161,
+      "id": "node_17675905294269423126",
+      "title": "داشبورد پنل سازمانی — ۶۰ آنلاین (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1334",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 162,
+      "id": "node_16694826334929319528",
+      "title": "سبد خرید و تسویه حساب — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1460",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 163,
+      "id": "node_2037655702578456676",
+      "title": "سبد خرید و تسویه حساب — ۶۰ آنلاین (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1220",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 164,
+      "id": "node_12537074611903720198",
+      "title": "جزئیات محصول — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1589",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 165,
+      "id": "node_2443959566024320169",
+      "title": "جزئیات محصول — ۶۰ آنلاین (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1565",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 166,
+      "id": "node_13814872247007756830",
+      "title": "فهرست دسته‌بندی و فیلتر کالاها — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1168",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 167,
+      "id": "node_6757712203434360747",
+      "title": "فهرست دسته‌بندی و فیلتر کالاها — ۶۰ آنلاین (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1195",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 168,
+      "id": "node_15440796266903023962",
+      "title": "تایید نهایی سفارش و رسید پرداخت — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1314",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 169,
+      "id": "node_12201719079455762321",
+      "title": "تایید نهایی سفارش و رسید پرداخت — ۶۰ آنلاین (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1684",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 170,
+      "id": "node_17271972054391855741",
+      "title": "پروفایل و پیگیری سفارش‌های کاربر — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1024",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 171,
+      "id": "node_5551225650757197142",
+      "title": "پروفایل و پیگیری سفارش‌های کاربر — ۶۰ آنلاین (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1149",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 172,
+      "id": "node_6853514446642493748",
+      "title": "ورود و ثبت‌نام سریع با موبایل — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1024",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 173,
+      "id": "node_2510517032717543540",
+      "title": "ورود و ثبت‌نام سریع با موبایل — ۶۰ آنلاین (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "884",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 174,
+      "id": "node_10650266654184015433",
+      "title": "مدیریت نشانی‌ها، کیف پول و کارت‌های بانکی — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1156",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 175,
+      "id": "node_12132669662081325814",
+      "title": "مدیریت نشانی‌ها، کیف پول و کارت‌های بانکی — ۶۰ آنلاین (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1402",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 176,
+      "id": "node_17467583221712012261",
+      "title": "علاقه‌مندی‌ها و اطلاعات حساب کاربری — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1106",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 177,
+      "id": "node_13140994143341615346",
+      "title": "علاقه‌مندی‌ها و اطلاعات حساب کاربری — ۶۰ آنلاین (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1149",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 178,
+      "id": "node_4873721698968659490",
+      "title": "جزئیات و راهنمای خرید سازمانی — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "2100",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 179,
+      "id": "node_17952997025372007238",
+      "title": "جزئیات و راهنمای خرید سازمانی — ۶۰ آنلاین (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1747",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 180,
+      "id": "node_12048598967964822742",
+      "title": "ثبت و پیگیری درخواست‌های مرجوعی و گارانتی — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1212",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 181,
+      "id": "node_5415710803105061820",
+      "title": "ثبت و پیگیری درخواست‌های مرجوعی و گارانتی — ۶۰ آنلاین (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "944",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 182,
+      "id": "node_15309646376118388042",
+      "title": "پنل ثبت سفارش عمده با فایل اکسل — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1036",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 183,
+      "id": "node_11971176757412559908",
+      "title": "پنل ثبت سفارش عمده با فایل اکسل — ۶۰ آنلاین (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1063",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 184,
+      "id": "node_10855682049484803202",
+      "title": "پیام‌ها و اطلاع‌رسانی‌های حساب کاربری — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1288",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 185,
+      "id": "node_15059026815702227051",
+      "title": "پیام‌ها و اطلاع‌رسانی‌های حساب کاربری — ۶۰ آنلاین (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1238",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 186,
+      "id": "node_14146514001767837615",
+      "title": "مرکز پشتیبانی، تیکتینگ و گفتگوی زنده — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1264",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 187,
+      "id": "node_8966406985145534982",
+      "title": "مرکز پشتیبانی، تیکتینگ و گفتگوی زنده — ۶۰ آنلاین (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1308",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 188,
+      "id": "node_5111479703583509071",
+      "title": "باشگاه مشتریان و جوایز ۶۰کلاب — ۶۰ آنلاین (دسکتاپ)",
+      "device": "DESKTOP",
+      "width": "1280",
+      "height": "1218",
+      "html": null,
+      "png": null,
+      "sha256": null
+    },
+    {
+      "n": 189,
+      "id": "node_11373078749140092782",
+      "title": "باشگاه مشتریان و جوایز ۶۰کلاب — ۶۰ آنلاین (موبایل)",
+      "device": "MOBILE",
+      "width": "390",
+      "height": "1190",
+      "html": null,
+      "png": null,
+      "sha256": null
     }
   ],
   "failures": [
@@ -242,1062 +2176,1154 @@
       "n": 14,
       "id": "node_109aab4a365441c18fcdc021ca7ebc5a",
       "title": "پنل سازمانی — حالت تاریک (دسکتاپ)",
-      "reason": "Streamable HTTP error: Error POSTing to endpoint: {\"id\":15,\"jsonrpc\":\"2.0\",\"result\":{\"_meta\":{\"ui\":{\"resourceUri\":\"ui://stitch.googleapis.com/project-viewer\",\"visibility\":[\"model\",\"app\"]}},\"content\":["
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 15,
       "id": "node_13e1108cae5b4340bfc82d3da20942a1",
       "title": "سوئیچ سه‌حالته و معماری حساب واحد — با اولویت خرید شخصی (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 16,
       "id": "node_1474ad9aaa594460966b9e6d28aaded6",
       "title": "داشبورد ادمین — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 17,
       "id": "node_166ce9b4598842e5ab8cde96eb357d1d",
       "title": "انتخاب سبد آماده و تسویه با کسر از حقوق پرسنل (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 18,
       "id": "node_1814eb2d2b824f94a0d04a247296819c",
       "title": "درخواست مرجوعی کالا و استرداد وجه — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 19,
       "id": "node_1869b6b765b94dfab7dba2cce777b5b0",
       "title": "سفارش عمده سازمانی (سبدهای آماده فرهنگی و مدارس) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 20,
       "id": "node_1dcd00cbff4541e798d337e99a8a45ff",
       "title": "سبدت رو خودت بچین جامع سازمانی، مذهبی و عمده‌فروشی اقلام معیشتی و نذورات (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 21,
       "id": "node_1e83c1dbdb6f4e58a6523aab21131ecf",
       "title": "سفارش مشارکتی و تجمیعی همکاران سازمان — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 22,
       "id": "node_1f64a6eb98ee4196aa2008fa6496b2f3",
       "title": "صفحه اصلی جامع و نهایی (موبایل) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 23,
       "id": "node_28a7321cc6cd411e9996976e124fb12b",
       "title": "خانه — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 24,
       "id": "node_28d56073f9a7457e84996d5ffe40a9cc",
       "title": "سوئیچ سه‌حالته و سبدهای خرید مستقل (موبایل ۳۹۰) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 25,
       "id": "node_28f96a5758824d65902dd4b98077c312",
       "title": "مگامنو دسته‌بندی — حالت تاریک (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 26,
       "id": "node_29c8ce2fdc8645a18cb30bc544b525d1",
       "title": "اپلیکیشن تأمین‌کننده و سرپرست انبار (موبایل ۳۹۰) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 27,
       "id": "node_2ac0e2a68a964535bc83863273ea431e",
       "title": "گزارش مغایرت تحویل بارنامه در برابر سفارش — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 28,
       "id": "node_2b2af98420a24c56a323d1f26b8ce670",
       "title": "کانسپت ۲: ماتریس سازمانی و پک‌محور (Pack-First Matrix) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 29,
       "id": "node_2e4f4d43d2ae4a3d8f78d24823289275",
       "title": "پیش‌نمایش جلد کاتالوگ سفارشی‌شده — چیدمان افقی (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 30,
       "id": "node_2ee093d8ad214843bee98eb853065364",
       "title": "لیست علاقه‌مندی‌ها و دفترچه نشانی‌ها (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 31,
       "id": "node_2fdc44dd7bc24d84a9269e52910cfe5f",
       "title": "کاتالوگ آنلاین و فرم ارسال خودکار — ۶۰ آنلاین (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 32,
       "id": "node_31d27cc9d5cf4d07a8149ed617323241",
       "title": "پیشخوان مانیتورینگ همراه با تنظیم هشدارهای تلگرام و پیامک (Alert Rules) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 33,
       "id": "node_337c4450546f4215bdb9ac9b19384b3d",
       "title": "پیش‌نویس قرارداد تأمین دوره‌ای (چاپ A4)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 34,
       "id": "node_34da6cf544ab4110be5c1555c7ac2e08",
       "title": "ویجت تغییر تم و ترنزیشن دایره‌ای (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 35,
       "id": "node_36ae87ec15bd432987dc1e93c5888ca5",
       "title": "سبدت رو خودت بچین جامع سازمانی با پیشنهادات مراسم، سبدهای آماده فاخر و نذر خیریه (موبایل) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 36,
       "id": "node_3830f83cb0a64c36bacfcb490107ef01",
       "title": "سبدت رو خودت بچین جامع سازمانی با دستیار هوشمند، مراسم‌های ویژه و بخش خیریه (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 37,
       "id": "node_39b7a4be13a8415d89fd32056193b459",
       "title": "سبدت رو خودت بچین هوشمند سازمانی اقلام معیشتی و مناسبتی (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 38,
       "id": "node_39e75938cfef468e900414b4c9addecb",
       "title": "ورود و ثبت‌نام سریع با موبایل (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 39,
       "id": "node_3a68a34424834306940f275977f7ca3f",
       "title": "سوئیچ سه‌حالته و حساب واحد — با اولویت خرید شخصی (موبایل ۳۹۰) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 40,
       "id": "node_3da59ef9274b43be9e1b0c4fe898c557",
       "title": "قراردادهای تأمین دوره‌ای — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 41,
       "id": "node_3f366b0e0d6445d89bdb4e9ab2b1ed9c",
       "title": "گزارش‌های تحلیلی زنجیره تأمین و تحلیل نرخ خطای ناوگان باربری — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 42,
       "id": "node_42d0795c63fc42c298ef22df629cfc08",
       "title": "سفارش عمده سازمانی (سبدهای آماده فرهنگی و مدارس) — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 43,
       "id": "node_447d64fa281a4d79a0b4968b9a461a96",
       "title": "تسویه حساب — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 44,
       "id": "node_44a773aefb8f4dca9386a7485914f67b",
       "title": "پیشخوان اپلیکیشن تأمین‌کننده و غرفه‌دار (موبایل ۳۹۰) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 45,
       "id": "node_45cd54850c9546a59ca0496ebb1051aa",
       "title": "سبدت رو خودت بچین هوشمند سازمانی اقلام معیشتی و مناسبتی (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 46,
       "id": "node_47050eede95842f9a1958dc7038a7e93",
       "title": "پیش‌نمایش جلد کاتالوگ سفارشی‌شده — ۶۰ آنلاین (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 47,
       "id": "node_48a4a0ad445d4a3e96bf72da0a1617ec",
       "title": "برگه تحویل ناوگان راننده (حالت روشن) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 48,
       "id": "node_4c5449eb129047229cec16d05671a681",
       "title": "کانسپت ۳: هاب منطقه‌ای و تجارت زنده (موبایل) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 49,
       "id": "node_4fa48d27e0bb4123a6b3f4a253456b99",
       "title": "صفحه اصلی جامع مگامارکت‌پلیس تجاری (موبایل استاندارد ۳۹۰) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 50,
       "id": "node_531e576f8eb64ddc8d8ae0fe2c9afa92",
       "title": "دسته‌بندی و جستجو — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 51,
       "id": "node_5426295a4cec44f49b61da234517ca9c",
       "title": "کانسپت ۱: مگامارکت‌پلیس تجاری پرانرژی (موبایل) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 52,
       "id": "node_5468d84c52d640138d09c76ad904f973",
       "title": "سبد خرید شخصی — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 53,
       "id": "node_54c1ffce05e648b1943982b13c29ed2d",
       "title": "باشگاه مشتریان و سکه ۶۰coin (موبایل ۳۹۰) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 54,
       "id": "node_58f5b9097b8145a597fa0162ccd8fefa",
       "title": "مدیریت و خروجی تجمیعی پیش‌فاکتورهای رسمی — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 55,
       "id": "node_5d4be8cdc0d54c2092e7b376ebe5fbdf",
       "title": "راهنمای نصب PWA و کارکرد آفلاین — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 56,
       "id": "node_5edcf73882784ff9b49e9e881c26550d",
       "title": "نقش‌های کاربری و سطوح دسترسی تیمی (RBAC) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 57,
       "id": "node_618548d42fd8462ba335d01d29d261bb",
       "title": "احراز هویت حقوقی و استعلام بها سازمانی (B2B) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 58,
       "id": "node_64583737334b425da663477520cb782e",
       "title": "پیشخوان مانیتورینگ، لاگ‌ها و تنظیمات هشدار (موبایل ۳۹۰) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 59,
       "id": "node_6713a2fc314b4e8986386cf0b759a9c3",
       "title": "کانسپت ۳: هاب منطقه‌ای و تجارت زنده (Regional Live Hub) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 60,
       "id": "node_675279c181ae4254ba240d3125a27d6b",
       "title": "تخصیص سهمیه و تسویه کسر از حقوق (موبایل ۳۹۰) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 61,
       "id": "node_68327bdeede6423aa0b9cc8b3559e4ac",
       "title": "پیش‌نمایش تمام‌صفحه جلد کاتالوگ سفارشی‌شده با لوگوی سازمان — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 62,
       "id": "node_68c050eb589a40cca3a55e9e83371194",
       "title": "سبدت رو خودت بچین هوشمند سازمانی — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 63,
       "id": "node_6913342a2f2d42a59a0b6acbdab3a958",
       "title": "کاوش کالا و فیلتر سوپرمارکت با اولویت خرید شخصی (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 64,
       "id": "node_6b6db6288dbe44bdaf0a2da1765324d8",
       "title": "صفحه اصلی جامع مگامارکت‌پلیس تجاری با زرد کاترپیلار و سوئیچ سه‌حالته (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 65,
       "id": "node_6c3d92062e40473d923ad4001f03f0e8",
       "title": "پیش‌فاکتور رسمی — حالت تاریک (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 66,
       "id": "node_6d4c96c2b5434331aead3194bb628fd9",
       "title": "دسته‌بندی و جستجو — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 67,
       "id": "node_6dc55cf2ecab4409b4966200b5799142",
       "title": "تنظیمات کلان سیستم، درگاه‌های بانکی و اتصال پیامک — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 68,
       "id": "node_6e6b3c22dcc746398158a2de405e1e68",
       "title": "باشگاه وفاداری و جوایز ۶۰Club (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 69,
       "id": "node_706ee229a4b64c69a85390f72584ee1e",
       "title": "کانسپت ۱: مگامارکت‌پلیس تجاری با تم زرد کاترپیلار (موبایل) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 70,
       "id": "node_70c4f2d637474d5abd0d4aa2ea3b9c83",
       "title": "صفحه اصلی جامع و نهایی (ترکیب کانسپت‌ها) — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 71,
       "id": "node_70d99ab4cf984edbbdb559759e5dccbd",
       "title": "سبدت رو خودت بچین هوشمند سازمانی و سفارشی‌سازی سبد محصولات — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 72,
       "id": "node_710633f7909948c882eda337e533f404",
       "title": "کانسپت ۱: مگامارکت‌پلیس تجاری با تم زرد کاترپیلار (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 73,
       "id": "node_74cc29f03d344b80a83558ba4d80122b",
       "title": "جزئیات کالا و قیمت پلکانی عمده (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 74,
       "id": "node_771249982f2444cfb58366555e181a89",
       "title": "سبدت رو خودت بچین هوشمند سازمانی — ۶۰ آنلاین (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 75,
       "id": "node_77d9dc23dfb04f78a17988ee8f4d0a7a",
       "title": "پروفایل و ویترین غرفه رسمی تأمین‌کننده (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 76,
       "id": "node_79e486a7a2bf48f291e37f5c21505a4a",
       "title": "دسته‌بندی و کاوش کالا — ۶۰ آنلاین (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 77,
       "id": "node_7ad3efad84544f578b66714acf98c256",
       "title": "ماژول محاسبه‌گر آنلاین تخمین وزن و هزینه حمل پارت‌ها — حالت تاریک — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 78,
       "id": "node_7bf4570d4cf449adb7d9645a7dcf06a8",
       "title": "پیش‌نویس قرارداد A4 با مهر و امضای دیجیتال — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 79,
       "id": "node_7f87e2942592473780042a6b606a13b9",
       "title": "پاپ‌آپ سفارشی‌سازی اقلام سبد آماده معیشتی — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 80,
       "id": "node_836735e9529f4734bc8ce3a04bcd321b",
       "title": "حواله خروج انبار و رسید بارکددار تحویل سازمانی — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 81,
       "id": "node_8826e5ee7533479dab6948a0989724cf",
       "title": "جزئیات کالا و خرید عمده (موبایل) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 82,
       "id": "node_89c4d2b0bab340ee8c25fd0717e12083",
       "title": "جزئیات کالا — حالت تاریک (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 83,
       "id": "node_8a76abf96f40415a85fbf77a46131fb9",
       "title": "پرونده مغایرت بارنامه همراه با پاپ‌آپ بزرگ‌نمایی بارنامه کاغذی (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 84,
       "id": "node_8ad6c97a4c3145acb74ea3f2510f99a7",
       "title": "پیگیری درخواست کسر از حقوق در کارتابل رفاهی — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 85,
       "id": "node_8c5b9de3a26342cc942189aa377d5434",
       "title": "ثبت نظر و امتیازدهی تجربه خرید — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 86,
       "id": "node_921886e82bb540b092b1cf6de780760f",
       "title": "سبدت رو خودت بچین جامع سازمانی، مذهبی و عمده‌فروشی اقلام معیشتی و نذورات (موبایل) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 87,
       "id": "node_9406ea56f8bd4cddb08990389968612f",
       "title": "پیش‌نمایش جلد کاتالوگ سفارشی‌شده — چیدمان افقی (موبایل) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 88,
       "id": "node_9755e7c0abe246c8b0248990643080bc",
       "title": "پیش‌نمایش صورتحساب مودیان — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 89,
       "id": "node_99df13a777af49a381f5e091a2b8d282",
       "title": "حساب کاربری — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 90,
       "id": "node_9d3d2e4f14cf46a9a1b479518fea8bdf",
       "title": "پیشخوان سهمیه و کارت رفاهی پرسنل (موبایل ۳۹۰) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 91,
       "id": "node_9e3bb5630d614f43a404e68aec79a6f1",
       "title": "مرکز پشتیبانی، تیکتینگ و گفتگوی زنده — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 92,
       "id": "node_a2daac67dd554bc88470933579ef2d5b",
       "title": "سبدت رو خودت بچین جامع سازمانی با دستیار هوشمند شناور، مراسم‌های ویژه و بخش خیریه (موبایل) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 93,
       "id": "node_a51a5c2dbe0e497ea658fe9eef1b19ac",
       "title": "فهرست دسته‌بندی و کاوش کالا (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 94,
       "id": "node_a5adc9f9d2b246c5af2d2c49aec9213a",
       "title": "صفحه اصلی جامع مگامارکت‌پلیس تجاری با زرد کاترپیلار و سوئیچ سه‌حالته (موبایل) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 95,
       "id": "node_a8cf3493e2c64bfcb906db60a5bf6505",
       "title": "محاسبه‌گر هوشمند لجستیک و تخمین وزن بار (موبایل) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 96,
       "id": "node_aaa8684c75074231941327785441855a",
       "title": "پرتال جامع تأمین‌کننده و غرفه‌دار (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 97,
       "id": "node_adc8a8af10954e6da7ce4bdd8c7e18af",
       "title": "سبد خرید — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 98,
       "id": "node_add9916386c441329969a046f9a2435d",
       "title": "رسید پرداخت و رهگیری سفارش شخصی (موبایل ۳۹۰) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 99,
       "id": "node_ae7bc86b94f549bf97f85b7f20ab2f67",
       "title": "Official Logo 60Online (شصت‌آنلاین)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 100,
       "id": "node_af29e730531b4b3fa3866ad6ae9f577e",
       "title": "سبدت رو خودت بچین هوشمند سازمانی اقلام معیشتی و مناسبتی (موبایل) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 101,
       "id": "node_af47fed576124e918912401f8d48e27c",
       "title": "کانسپت ۲: ماتریس سازمانی و پک‌محور (موبایل) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 102,
       "id": "node_afdb44f5a3d341d4992cd7ac745e0f5b",
       "title": "کاوش دسته‌بندی — حالت تاریک (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 103,
       "id": "node_b04b7cb91c9443ab9d658caab322bc58",
       "title": "رسید پرداخت و رهگیری سفارش شخصی (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 104,
       "id": "node_b15f2d6c1b47409ba65eedcbfb5db149",
       "title": "ویرایش و اعتبارسنجی ردیف‌های فایل اکسل آدرس‌ها — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 105,
       "id": "node_b5dac9c6511c425fac7b70899c5bdb46",
       "title": "پنل سازمانی — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 106,
       "id": "node_b9032317c4784b66a6307ef0ba2197d6",
       "title": "صفحه اصلی مگامارکت‌پلیس با اولویت خرید شخصی (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 107,
       "id": "node_bb9e15bd6ad84ef4a88540297d0700d7",
       "title": "معماری سوئیچ سه‌حالته و حساب واحد (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 108,
       "id": "node_c13fd7d322804bd5ad4e95596caf5fbb",
       "title": "حواله خروج انبار و بارنامه چاپی A4 — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 109,
       "id": "node_c2405bb158364d579d153336cbf68e00",
       "title": "برگه تحویل ناوگان راننده (حالت تاریک) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 110,
       "id": "node_c394c6e1c06946e5bace85bec5d148a7",
       "title": "برگه رسمی استعلام بها سامانه ستاد و پیش‌فاکتور A4 — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 111,
       "id": "node_c7dfae0182cf4332a991fa9f7103cf2f",
       "title": "سبدت رو خودت بچین جامع سازمانی، مذهبی و عمده‌فروشی اقلام معیشتی و نذورات (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 112,
       "id": "node_c837595b32b942758b96ad73d063daa0",
       "title": "سبدت رو خودت بچین جامع سازمانی، مذهبی و عمده‌فروشی با استعلام و لجستیک (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 113,
       "id": "node_cc425ec9248749f7a67765e965af991b",
       "title": "پیشخوان مالی کل، دفتر کل و تطبیق خزانه‌داری — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 114,
       "id": "node_cf7b904ffaf64486a0adb004000798a4",
       "title": "داشبورد تحلیل خطای ناوگان همراه با مودال پرونده مغایرت بارنامه — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 115,
       "id": "node_d1d8f8b2704243309182b3cf256622df",
       "title": "فهرست سفارش‌ها و رهگیری زنده محموله (موبایل ۳۹۰) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 116,
       "id": "node_d22c8119c168444494278f1b79b5d4f6",
       "title": "قراردادهای تأمین دوره‌ای با فیلتر پیشرفته و خروجی اکسل — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 117,
       "id": "node_d3cd395c35f341ddb102e177e1acb2fe",
       "title": "سبدت رو خودت بچین هوشمند سازمانی — ۶۰ آنلاین (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 118,
       "id": "node_d473dbb14e804587a11ad9a8c9698f41",
       "title": "کیف پول، اقساط ونداپی و اعتبارات رفاهی (موبایل ۳۹۰) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 119,
       "id": "node_d736a5f6e96c4ce187286a0928f08c0b",
       "title": "پیشخوان مشتری و تاریخچه سفارش‌ها — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 120,
       "id": "node_d7711bb159c445b4bff35a1b7f37c685",
       "title": "آرشیو کاتالوگ‌های فصلی و فرم ارسال خودکار — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 121,
       "id": "node_d861b09400d54c419e184d4a092310c5",
       "title": "ماژول محاسبه‌گر آنلاین تخمین وزن و هزینه حمل پارت‌ها — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 122,
       "id": "node_dd08ec3575a44bc3933453f272f0d9a9",
       "title": "صفحه اصلی مگامارکت‌پلیس تجاری با پالت عسلی طلایی و سرمه‌ای سازمانی (موبایل) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 123,
       "id": "node_df73b426ac7c4ed2b89c8373cc670704",
       "title": "مدیریت رسانه، بنرها و کمپین‌ها — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 124,
       "id": "node_e4388b9f84c14bdab15fb4447729ddb7",
       "title": "صفحه اصلی مگامارکت‌پلیس با اولویت خرید شخصی (موبایل ۳۹۰) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 125,
       "id": "node_e49e74d50b5f4daf9eeb731b5843e2e8",
       "title": "جزئیات کالا — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 126,
       "id": "node_e5c53f8b74d64db1bb019911826e4fb5",
       "title": "خانه — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 127,
       "id": "node_e5e1d287d2604f38afa3d8d9864c05ce",
       "title": "گردش تأیید سه‌مرحله‌ای سفارشات سازمانی (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 128,
       "id": "node_e70d33d565f14c6da82bb3914a399700",
       "title": "سبدت رو خودت بچین جامع سازمانی، مذهبی و عمده‌فروشی با استعلام و لجستیک ویژه (موبایل) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 129,
       "id": "node_e783eef0a50a4207bc3798be061e84a0",
       "title": "قوانین، حریم خصوصی، راهنما و تماس با ما (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 130,
       "id": "node_ed55152463dc492f8dd52e39905dda75",
       "title": "مودال آنلاین ورق‌زدن کاتالوگ سبدهای آماده فصلی — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 131,
       "id": "node_ede1279f1e95467ea8a2b464b88b57f7",
       "title": "فهرست دسته‌بندی و کاوش کالا (موبایل) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 132,
       "id": "node_eff929fe98d34397925955f12be86fcf",
       "title": "فهرست و جزئیات سفارش‌ها و رهگیری زنده مرسوله (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 133,
       "id": "node_f0e112b6c9e64078b609e3d8cc885011",
       "title": "تسویه حساب — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 134,
       "id": "node_f123ab851c334b40b76acf010c81a662",
       "title": "سبدت رو خودت بچین جامع سازمانی با پیشنهادات مراسم، سبدهای آماده فاخر و نذر خیریه (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 135,
       "id": "node_f1b6b47c9ebf42ab89dfc2235b2909d8",
       "title": "سبدت رو خودت بچین هوشمند سازمانی — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 136,
       "id": "node_f1ed1aa6c6d2454fb148c9f9c6034420",
       "title": "پرتال جامع تأمین‌کننده و غرفه‌دار (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 137,
       "id": "node_f44f523411634b5d85093eec974e9c73",
       "title": "ورود و ثبت‌نام سریع با موبایل (موبایل ۳۹۰) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 138,
       "id": "node_f6a45b853e334fd1aa480224722ae579",
       "title": "مدیریت اعضا و تخصیص اعتبار سازمانی (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 139,
       "id": "node_f7591d0a56534b06a563f209ae227767",
       "title": "صفحه اصلی مگامارکت‌پلیس تجاری با پالت عسلی طلایی و سرمه‌ای سازمانی (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 140,
       "id": "node_f9b78de1417045b4919527450301a719",
       "title": "پیشخوان مانیتورینگ، لاگ‌های سیستمی و ممیزی سرورها — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 141,
       "id": "node_fa6d5129ab634de4aebeb9462bc8addb",
       "title": "کانسپت ۱: مگامارکت‌پلیس تجاری پرانرژی (Hyper-Retail) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 142,
       "id": "node_ff3cd358ed4a40508329d6877abef6d2",
       "title": "سبد خرید شخصی (موبایل ۳۹۰) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 143,
       "id": "node_ff4a53d20ad3426789ac43cfaef3b9a9",
       "title": "پیشخوان مرکزی ادمین و مدیریت عملیات — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 144,
       "id": "node_ff4b54b51f0b4d5f9a4c46de9b697abc",
       "title": "تسویه حساب — حالت تاریک (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 145,
       "id": "node_ff9324581bc047e6b1caf45cf31bd714",
       "title": "مرکز اعلان‌ها و پیامک‌ها (دسکتاپ) — ۶۰ آنلاین",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 146,
       "id": "node_1278174444766084802",
       "title": "خانه آرام و منتخب — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 147,
       "id": "node_16748680314456827147",
       "title": "خانه آرام و منتخب — ۶۰ آنلاین (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 148,
       "id": "node_8248948589839045769",
       "title": "خانه ساده و خلوت — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 149,
       "id": "node_13082297490104020330",
       "title": "خانه ساده و خلوت — ۶۰ آنلاین (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 150,
       "id": "node_11872220525032229271",
       "title": "خانه کامل و مرتب — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 151,
       "id": "node_10590575451783592413",
       "title": "خانه کامل و مرتب — ۶۰ آنلاین (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 152,
       "id": "node_16739592453884539408",
       "title": "ورود سازمان‌ها — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 153,
       "id": "node_9689180234737812513",
       "title": "ورود سازمان‌ها — ۶۰ آنلاین (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 154,
       "id": "node_14175517802017962955",
       "title": "ثبت‌نام و احراز هویت سازمان جدید — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 155,
       "id": "node_13224020664276102949",
       "title": "ثبت‌نام و احراز هویت سازمان جدید — ۶۰ آنلاین (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 156,
       "id": "node_4833679861650675202",
       "title": "خرید سازمانی، عمده و مراسم — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 157,
       "id": "node_11625749800819693726",
       "title": "خرید سازمانی، عمده و مراسم — ۶۰ آنلاین (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 158,
       "id": "node_1380375913146998341",
       "title": "سبدهای آماده — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 159,
       "id": "node_1049829537811364397",
       "title": "سبدهای آماده — ۶۰ آنلاین (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 160,
       "id": "node_3247498751829628370",
       "title": "داشبورد پنل سازمانی — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 161,
       "id": "node_17675905294269423126",
       "title": "داشبورد پنل سازمانی — ۶۰ آنلاین (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 162,
       "id": "node_16694826334929319528",
       "title": "سبد خرید و تسویه حساب — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 163,
       "id": "node_2037655702578456676",
       "title": "سبد خرید و تسویه حساب — ۶۰ آنلاین (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 164,
       "id": "node_12537074611903720198",
       "title": "جزئیات محصول — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 165,
       "id": "node_2443959566024320169",
       "title": "جزئیات محصول — ۶۰ آنلاین (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 166,
       "id": "node_13814872247007756830",
       "title": "فهرست دسته‌بندی و فیلتر کالاها — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 167,
       "id": "node_6757712203434360747",
       "title": "فهرست دسته‌بندی و فیلتر کالاها — ۶۰ آنلاین (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 168,
       "id": "node_15440796266903023962",
       "title": "تایید نهایی سفارش و رسید پرداخت — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 169,
       "id": "node_12201719079455762321",
       "title": "تایید نهایی سفارش و رسید پرداخت — ۶۰ آنلاین (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 170,
       "id": "node_17271972054391855741",
       "title": "پروفایل و پیگیری سفارش‌های کاربر — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 171,
       "id": "node_5551225650757197142",
       "title": "پروفایل و پیگیری سفارش‌های کاربر — ۶۰ آنلاین (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 172,
       "id": "node_6853514446642493748",
       "title": "ورود و ثبت‌نام سریع با موبایل — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 173,
       "id": "node_2510517032717543540",
       "title": "ورود و ثبت‌نام سریع با موبایل — ۶۰ آنلاین (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 174,
       "id": "node_10650266654184015433",
       "title": "مدیریت نشانی‌ها، کیف پول و کارت‌های بانکی — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 175,
       "id": "node_12132669662081325814",
       "title": "مدیریت نشانی‌ها، کیف پول و کارت‌های بانکی — ۶۰ آنلاین (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 176,
       "id": "node_17467583221712012261",
       "title": "علاقه‌مندی‌ها و اطلاعات حساب کاربری — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 177,
       "id": "node_13140994143341615346",
       "title": "علاقه‌مندی‌ها و اطلاعات حساب کاربری — ۶۰ آنلاین (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 178,
       "id": "node_4873721698968659490",
       "title": "جزئیات و راهنمای خرید سازمانی — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 179,
       "id": "node_17952997025372007238",
       "title": "جزئیات و راهنمای خرید سازمانی — ۶۰ آنلاین (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 180,
       "id": "node_12048598967964822742",
       "title": "ثبت و پیگیری درخواست‌های مرجوعی و گارانتی — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 181,
       "id": "node_5415710803105061820",
       "title": "ثبت و پیگیری درخواست‌های مرجوعی و گارانتی — ۶۰ آنلاین (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 182,
       "id": "node_15309646376118388042",
       "title": "پنل ثبت سفارش عمده با فایل اکسل — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 183,
       "id": "node_11971176757412559908",
       "title": "پنل ثبت سفارش عمده با فایل اکسل — ۶۰ آنلاین (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 184,
       "id": "node_10855682049484803202",
       "title": "پیام‌ها و اطلاع‌رسانی‌های حساب کاربری — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 185,
       "id": "node_15059026815702227051",
       "title": "پیام‌ها و اطلاع‌رسانی‌های حساب کاربری — ۶۰ آنلاین (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 186,
       "id": "node_14146514001767837615",
       "title": "مرکز پشتیبانی، تیکتینگ و گفتگوی زنده — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 187,
       "id": "node_8966406985145534982",
       "title": "مرکز پشتیبانی، تیکتینگ و گفتگوی زنده — ۶۰ آنلاین (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 188,
       "id": "node_5111479703583509071",
       "title": "باشگاه مشتریان و جوایز ۶۰کلاب — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     },
     {
       "n": 189,
       "id": "node_11373078749140092782",
       "title": "باشگاه مشتریان و جوایز ۶۰کلاب — ۶۰ آنلاین (موبایل)",
-      "reason": "Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection."
+      "reason": "no HTML in get_screen"
     }
   ],
   "sample_html_shape": {
     "mimeType": "text/html",
     "name": "projects/17135184486203120544/files/node"
   },
-  "sample_shot_shape": {}
+  "sample_shot_shape": {},
+  "get_screen_shapes": [
+    {
+      "top": {
+        "deviceType": "DESKTOP",
+        "height": "2110",
+        "htmlCode": "mimeType|name",
+        "name": "projects/17135184486203120544/screens/node_0015780a4c4b46f29",
+        "screenType": "DESIGN",
+        "screenshot": "",
+        "title": "داشبورد ادمین — حالت تاریک (دسکتاپ)",
+        "width": "1280"
+      },
+      "html": {
+        "mimeType": "text/html",
+        "name": "projects/17135184486203120544/files/node_0015780a4c4b46f29b8"
+      },
+      "shot": {}
+    },
+    {
+      "top": {
+        "deviceType": "MOBILE",
+        "height": "4194",
+        "htmlCode": "mimeType|name",
+        "name": "projects/17135184486203120544/screens/node_03eeb1616ada45a08",
+        "screenType": "DESIGN",
+        "screenshot": "",
+        "title": "صفحه اصلی جامع مگامارکت‌پلیس تجاری (موبایل بهینه‌شده) — ۶۰ آ",
+        "width": "390"
+      },
+      "html": {
+        "mimeType": "text/html",
+        "name": "projects/17135184486203120544/files/node_03eeb1616ada45a084f"
+      },
+      "shot": {}
+    }
+  ],
+  "file_probe": [
+    {
+      "n": 1,
+      "path": "P/files/node_0015780a4c4b46f29b888962ef43d2d9",
+      "status": 404,
+      "type": "text/html"
+    },
+    {
+      "n": 1,
+      "path": "P/files/node_0015780a4c4b46f29b888962ef43d2d9:download",
+      "status": 200,
+      "type": "application/json; charset=UTF-8"
+    },
+    {
+      "n": 1,
+      "path": "P/files/node_0015780a4c4b46f29b888962ef43d2d9?alt=media",
+      "status": 404,
+      "type": "text/html"
+    },
+    {
+      "n": 2,
+      "path": "P/files/node_03eeb1616ada45a084ff8c1c10071969",
+      "status": 404,
+      "type": "text/html"
+    },
+    {
+      "n": 2,
+      "path": "P/files/node_03eeb1616ada45a084ff8c1c10071969:download",
+      "status": 200,
+      "type": "application/json; charset=UTF-8"
+    },
+    {
+      "n": 2,
+      "path": "P/files/node_03eeb1616ada45a084ff8c1c10071969?alt=media",
+      "status": 404,
+      "type": "text/html"
+    },
+    {
+      "n": 3,
+      "path": "P/files/node_055a0a40b28a4d868c90c623f7b7a8f8",
+      "status": 404,
+      "type": "text/html"
+    },
+    {
+      "n": 3,
+      "path": "P/files/node_055a0a40b28a4d868c90c623f7b7a8f8:download",
+      "status": 200,
+      "type": "application/json; charset=UTF-8"
+    },
+    {
+      "n": 3,
+      "path": "P/files/node_055a0a40b28a4d868c90c623f7b7a8f8?alt=media",
+      "status": 404,
+      "type": "text/html"
+    }
+  ]
 }
