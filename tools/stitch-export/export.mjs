@@ -42,14 +42,21 @@ for (const item of screens) {
     const entry = { n, id: screenId, title: s.title || item.title || null, device: s.deviceType || item.deviceType || null,
                     width: s.width || null, height: s.height || null, html: null, png: null, sha256: null };
     if (s.htmlCode?.name) {
-      const r = await fetch(`https://stitch.googleapis.com/v1/${s.htmlCode.name}:download`, { headers: { "X-Goog-Api-Key": process.env.STITCH_API_KEY } });
+      let r;
+      for (let t = 0; t < 4; t++) {
+        r = await fetch(`https://stitch.googleapis.com/v1/${s.htmlCode.name}:download`, { headers: { "X-Goog-Api-Key": process.env.STITCH_API_KEY } });
+        if (r.ok || r.status < 500) break;
+        await new Promise((res) => setTimeout(res, 3000 * (t + 1)));
+      }
       if (!r.ok) throw new Error(`download HTTP ${r.status}`);
       const j = await r.json();
       if (n === 1) manifest.download_keys = Object.keys(j);
       let html = null;
       const url = j.downloadUri || j.downloadUrl || j.uri || j.url;
+      const raw = typeof j.dataString === "string" ? j.dataString : null;
       const b64 = j.content || j.data || j.fileContent || j.bytes || j.contentBase64;
-      if (url) html = await download(url);
+      if (raw !== null) html = Buffer.from(raw, /^[A-Za-z0-9+/=\s]+$/.test(raw.slice(0, 200)) && !raw.trimStart().startsWith("<") ? "base64" : "utf8");
+      else if (url) html = await download(url);
       else if (typeof b64 === "string") html = Buffer.from(b64, "base64");
       if (html) {
         await writeFile(`${out}/screens/${base}.html`, html);
@@ -69,7 +76,7 @@ for (const item of screens) {
               (manifest.file_probe ||= []).push({ n, path: path.replace(/^projects\/\d+/, "P"), status: r.status, type: r.headers.get("content-type") }); } catch (e) { }
       }
     }
-    if (!entry.html) manifest.failures.push({ n, id: screenId, title: entry.title, reason: "no HTML in get_screen" });
+    if (!entry.html) manifest.failures.push({ n, id: screenId, title: entry.title, reason: "no HTML in download" });
     manifest.screens.push(entry);
     console.log(`${base}: html=${!!entry.html} png=${!!entry.png}`);
   } catch (e) {
