@@ -240,7 +240,7 @@ function Body() {
             {priced ? (
               <dl className="space-y-2 rounded-xl bg-warm-cream p-3 text-sm">
                 <div className="flex justify-between gap-2"><dt className="text-mm-muted">تعداد کل اقلام</dt><dd className="font-bold">{toPersianNum(units.toLocaleString("en-US"))} ({toPersianNum(rows.length)} ردیف)</dd></div>
-                <div className="flex justify-between gap-2"><dt className="text-mm-muted">{priced.summary.all_priced ? "جمع کالاها" : "جمع ردیف‌های قیمت‌دار"}</dt><dd className="font-extrabold text-mm-text">{formatPrice(priced.summary.all_priced ? priced.summary.total_minor ?? 0 : priced.summary.priced_subtotal_minor)}</dd></div>
+                {(priced.summary.all_priced || priced.summary.priced_count > 0) && <div className="flex justify-between gap-2"><dt className="text-mm-muted">{priced.summary.all_priced ? "جمع کالاها" : "جمع ردیف‌های قیمت‌دار"}</dt><dd className="font-extrabold text-mm-text">{formatPrice(priced.summary.all_priced ? priced.summary.total_minor ?? 0 : priced.summary.priced_subtotal_minor)}</dd></div>}
                 {!priced.summary.all_priced && <p className="text-xs leading-6 text-[#8A6414]">{toPersianNum(priced.summary.inquiry_count)} ردیف استعلامی است؛ جمع کل پس از اعلام قیمت آن‌ها (تا پایان روز کاری بعد) در پرونده دیده می‌شود.</p>}
                 {priced.summary.max_lead_time_days !== null && <div className="flex justify-between gap-2"><dt className="text-mm-muted">آماده‌سازی تأمین‌کننده</dt><dd>حدود {toPersianNum(priced.summary.max_lead_time_days)} روز</dd></div>}
                 <p className="flex items-start gap-1.5 text-xs leading-6 text-mm-muted"><Info size={14} className="mt-1 shrink-0" aria-hidden />{priced.summary.excludes}</p>

@@ -21,7 +21,7 @@ const SECTORS: [string, string, typeof Building][] = [
   ["private", "شرکت خصوصی", Building2], ["government", "دستگاه دولتی / ارگان", Landmark], ["health", "بیمارستان و درمان", Hospital],
   ["hospitality", "هتل و پذیرایی", Hotel], ["charity", "خیریه و مسجد", HandHeart], ["retail", "فروشگاه (خرید عمده)", Store],
 ];
-const UNITS = ["عدد", "بسته", "کارتن", "کیلوگرم", "لیتر", "پک"];
+const UNITS = ["عدد", "بسته", "کارتن", "کیلوگرم", "لیتر", "سبد آماده"];
 const PAYMENTS: [string, string, string][] = [
   ["credit", "اعتباری مدت‌دار", "پس از بررسی و قرارداد، خرید با اعتبار سازمانی و صورت‌حساب دوره‌ای"],
   ["cheque", "تسویه با چک صیادی", "ثبت چک سازمانی؛ دریافت چک به معنی وصول وجه نیست"],
