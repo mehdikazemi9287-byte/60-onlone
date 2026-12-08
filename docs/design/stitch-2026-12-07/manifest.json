@@ -1,17 +1,9 @@
 {
-  "sample_list_keys": [
-    "deviceType",
-    "height",
-    "htmlCode",
-    "name",
-    "screenType",
-    "screenshot",
-    "title",
-    "width"
+  "download_keys": [
+    "dataString"
   ],
-  "get_screen_args": null,
   "project_id": "17135184486203120544",
-  "exported_at": "2026-12-08T06:56:47.181Z",
+  "exported_at": "2026-12-08T07:00:46.618Z",
   "screens": [
     {
       "n": 1,
@@ -740,17 +732,6 @@
       "sha256": null
     },
     {
-      "n": 67,
-      "id": "node_6dc55cf2ecab4409b4966200b5799142",
-      "title": "تنظیمات کلان سیستم، درگاه‌های بانکی و اتصال پیامک — ۶۰ آنلاین",
-      "device": "DESKTOP",
-      "width": "1280",
-      "height": "2459",
-      "html": null,
-      "png": null,
-      "sha256": null
-    },
-    {
       "n": 68,
       "id": "node_6e6b3c22dcc746398158a2de405e1e68",
       "title": "باشگاه وفاداری و جوایز ۶۰Club (دسکتاپ) — ۶۰ آنلاین",
@@ -1318,17 +1299,6 @@
       "device": "DESKTOP",
       "width": "1280",
       "height": "1826",
-      "html": null,
-      "png": null,
-      "sha256": null
-    },
-    {
-      "n": 120,
-      "id": "node_d7711bb159c445b4bff35a1b7f37c685",
-      "title": "آرشیو کاتالوگ‌های فصلی و فرم ارسال خودکار — ۶۰ آنلاین (دسکتاپ)",
-      "device": "DESKTOP",
-      "width": "1280",
-      "height": "2420",
       "html": null,
       "png": null,
       "sha256": null
@@ -2494,7 +2464,7 @@
       "n": 67,
       "id": "node_6dc55cf2ecab4409b4966200b5799142",
       "title": "تنظیمات کلان سیستم، درگاه‌های بانکی و اتصال پیامک — ۶۰ آنلاین",
-      "reason": "no HTML in get_screen"
+      "reason": "download HTTP 503"
     },
     {
       "n": 68,
@@ -2812,7 +2782,7 @@
       "n": 120,
       "id": "node_d7711bb159c445b4bff35a1b7f37c685",
       "title": "آرشیو کاتالوگ‌های فصلی و فرم ارسال خودکار — ۶۰ آنلاین (دسکتاپ)",
-      "reason": "no HTML in get_screen"
+      "reason": "download HTTP 503"
     },
     {
       "n": 121,
@@ -3227,47 +3197,6 @@
       "id": "node_11373078749140092782",
       "title": "باشگاه مشتریان و جوایز ۶۰کلاب — ۶۰ آنلاین (موبایل)",
       "reason": "no HTML in get_screen"
-    }
-  ],
-  "sample_html_shape": {
-    "mimeType": "text/html",
-    "name": "projects/17135184486203120544/files/node"
-  },
-  "sample_shot_shape": {},
-  "get_screen_shapes": [
-    {
-      "top": {
-        "deviceType": "DESKTOP",
-        "height": "2110",
-        "htmlCode": "mimeType|name",
-        "name": "projects/17135184486203120544/screens/node_0015780a4c4b46f29",
-        "screenType": "DESIGN",
-        "screenshot": "",
-        "title": "داشبورد ادمین — حالت تاریک (دسکتاپ)",
-        "width": "1280"
-      },
-      "html": {
-        "mimeType": "text/html",
-        "name": "projects/17135184486203120544/files/node_0015780a4c4b46f29b8"
-      },
-      "shot": {}
-    },
-    {
-      "top": {
-        "deviceType": "MOBILE",
-        "height": "4194",
-        "htmlCode": "mimeType|name",
-        "name": "projects/17135184486203120544/screens/node_03eeb1616ada45a08",
-        "screenType": "DESIGN",
-        "screenshot": "",
-        "title": "صفحه اصلی جامع مگامارکت‌پلیس تجاری (موبایل بهینه‌شده) — ۶۰ آ",
-        "width": "390"
-      },
-      "html": {
-        "mimeType": "text/html",
-        "name": "projects/17135184486203120544/files/node_03eeb1616ada45a084f"
-      },
-      "shot": {}
     }
   ],
   "file_probe": [
