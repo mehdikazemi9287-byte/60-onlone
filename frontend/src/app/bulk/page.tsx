@@ -17,7 +17,7 @@ const STEPS: [string, string][] = [
 
 export default function BulkPage() {
   return (
-    <main dir="rtl" className="container max-w-5xl py-8">
+    <main dir="rtl" className="container-page max-w-5xl py-8">
       <h1 className="text-2xl md:text-3xl font-black leading-relaxed">سفارش عمده برای مراسم و مجموعه‌ها</h1>
       <p className="mt-3 text-gray-600 leading-8">
         برای ولیمه، عروسی، نذری، افطاری، ختم، هیئت و مسجد، یا بسته‌ی پرسنل، فهرست خریدتان را یک‌جا ثبت کنید.
