@@ -16,7 +16,7 @@ export const adminNavigation = [
  {label:"کیفیت و انتشار کاتالوگ",href:"/admin/catalog-review",icon:ShieldCheck}, {label:"تأمین‌کنندگان و Offerها",href:"/admin/suppliers",icon:Truck},
  {label:"بررسی Offer و تاریخچه قیمت",href:"/admin/offers",icon:Truck},
  {label:"صف سفارش عمده و استعلام‌ها",href:"/admin/bulk",icon:ClipboardList}, {label:"استعلام مشتریان",href:"/admin/inquiries",icon:Users}, {label:"حساب‌های سازمانی و فروشگاهی",href:"/admin/b2b",icon:Building2}, {label:"تسویه همکاران فروش",href:"/admin/affiliates",icon:Users}, {label:"سازمان‌ها و قراردادها",href:"/admin/organizations",icon:Building2}, {label:"شبکهٔ فروشگاه‌ها",href:"/admin/network",icon:Building2},
- {label:"خرید سازمانی و پرونده‌ها",href:"/admin/cases",icon:ClipboardList}, {label:"مدیریت پک‌ها",href:"/admin/packs",icon:Boxes},
+ {label:"خرید سازمانی و پرونده‌ها",href:"/admin/cases",icon:ClipboardList}, {label:"مدیریت سبدهای آماده",href:"/admin/packs",icon:Boxes},
  {label:"مالی و تسویه",href:"/admin/settlements",icon:Wallet}, {label:"صورتحساب مودیان",href:"/admin/moadian",icon:Receipt}, {label:"لجستیک و ارسال",href:"/admin/logistics",icon:Truck}, {label:"مرجوعی‌ها",href:"/admin/returns",icon:Package}, {label:"نظرات مشتریان",href:"/admin/reviews",icon:MessageSquareText}, {label:"تیکت‌های پشتیبانی",href:"/admin/support",icon:LifeBuoy}, {label:"همکاری و استخدام",href:"/admin/careers",icon:Handshake},
  {label:"محتوا و ویرایش بصری",href:"/admin/content",icon:FileText}, {label:"کتابخانه رسانه",href:"/admin/media",icon:Image},
  {label:"اعلان‌ها و پیام‌ها",href:"/admin/notifications",icon:Bell}, {label:"دسترسی‌ها و سیاست‌ها",href:"/admin/access",icon:ShieldCheck},

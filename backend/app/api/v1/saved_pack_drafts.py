@@ -20,23 +20,23 @@ def organization(c,oid,write=False):
 
 def row(c,did):
  r=c.execute('SELECT * FROM saved_pack_drafts WHERE id=?',(did,)).fetchone()
- if not r:raise NotFoundError('پک ذخیره‌شده یافت نشد')
+ if not r:raise NotFoundError('سبد آماده‌ی ذخیره‌شده یافت نشد')
  m=organization(c,r['organization_id'])
- if r['created_by']!=current_user()['id'] and (not m or not pr._can_procure(m)):raise PermissionError_('مجوز مدیریت این پک را ندارید')
+ if r['created_by']!=current_user()['id'] and (not m or not pr._can_procure(m)):raise PermissionError_('مجوز مدیریت این سبد آماده را ندارید')
  return dict(r)
 
 def data(c,d):
- if set(d)-{'title','items','count','organization_id','expected_version','request_key','status'}:raise ValidationError('پک فقط اقلام و تعداد نگه می‌دارد؛ قیمت کلاینت معتبر نیست')
+ if set(d)-{'title','items','count','organization_id','expected_version','request_key','status'}:raise ValidationError('سبد آماده فقط اقلام و تعداد نگه می‌دارد؛ قیمت کلاینت معتبر نیست')
  title=text(d.get('title'),200)
- if not title:raise ValidationError('نام پک لازم است')
+ if not title:raise ValidationError('نام سبد آماده لازم است')
  organization(c,d.get('organization_id'),write=True)
- count=integer(d.get('count'),'تعداد پک');items=d.get('items')
+ count=integer(d.get('count'),'تعداد سبد آماده');items=d.get('items')
  if not isinstance(items,list) or not 1<=len(items)<=50:raise ValidationError('۱ تا ۵۰ قلم واقعی انتخاب کنید')
  out=[];seen=set()
  for x in items:
-  if not isinstance(x,dict) or set(x)!={'slug','quantity'}:raise ValidationError('قلم پک نامعتبر است')
+  if not isinstance(x,dict) or set(x)!={'slug','quantity'}:raise ValidationError('قلم سبد آماده نامعتبر است')
   slug=text(x['slug'],200);qty=integer(x['quantity'],'تعداد قلم')
-  if slug in seen:raise ValidationError('کالای تکراری در پک مجاز نیست')
+  if slug in seen:raise ValidationError('کالای تکراری در سبد آماده مجاز نیست')
   p=c.execute("SELECT p.id,p.slug,p.title_fa,p.master_product_id FROM products p LEFT JOIN master_products m ON m.id=p.master_product_id WHERE p.slug=? AND p.provenance='real' AND p.is_active=1 AND (m.id IS NULL OR m.status='active')",(slug,)).fetchone()
   if not p:raise ValidationError('کالا واقعی و فعال در کاتالوگ یافت نشد')
   from app.services import storefront_service
@@ -93,13 +93,13 @@ def update(did):
  d=body()
  with get_db().write_transaction() as c:
   old=row(c,did)
-  if type(d.get('expected_version')) is not int or old['row_version']!=d['expected_version']:raise ConflictError('پک تغییر کرده؛ آخرین نسخه را دریافت کنید')
+  if type(d.get('expected_version')) is not int or old['row_version']!=d['expected_version']:raise ConflictError('سبد آماده تغییر کرده؛ آخرین نسخه را دریافت کنید')
   if set(d)=={'status','expected_version'} and d['status'] in ('draft','archived'):
    c.execute('UPDATE saved_pack_drafts SET status=?,row_version=row_version+1,updated_at=? WHERE id=?',(d['status'],now(),did))
    after=row(c,did);event(c,did,'pack_draft.status_changed',view(old),view(after));return jsonify({'pack':view(after)})
   cleaned=data(c,d)
-  if cleaned['organization_id']!=old['organization_id']:raise ValidationError('پک شخصی و سازمانی باید در همان دامنه اولیه بماند')
+  if cleaned['organization_id']!=old['organization_id']:raise ValidationError('سبد آماده‌ی شخصی و سازمانی باید در همان دامنه اولیه بماند')
   status=d.get('status','draft')
-  if status not in ('draft','archived'):raise ValidationError('وضعیت پک نامعتبر است')
+  if status not in ('draft','archived'):raise ValidationError('وضعیت سبد آماده نامعتبر است')
   c.execute('UPDATE saved_pack_drafts SET title=?,draft_json=?,status=?,row_version=row_version+1,updated_at=? WHERE id=?',(cleaned['title'],json.dumps(cleaned['draft'],ensure_ascii=False),status,now(),did))
   after=row(c,did);event(c,did,'pack_draft.updated',view(old),view(after));return jsonify({'pack':view(after)})

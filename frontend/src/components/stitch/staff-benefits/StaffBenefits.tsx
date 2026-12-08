@@ -37,7 +37,7 @@ type Credit = {
   allocations: Allocation[]; total_available_minor: number; total_reserved_minor: number;
 };
 
-const MODE: Record<Program["mode"], string> = { fixed_pack: "پک ثابت", pack_choice: "انتخاب بین پک‌ها", credit: "اعتبار کارمند" };
+const MODE: Record<Program["mode"], string> = { fixed_pack: "سبد آماده‌ی ثابت", pack_choice: "انتخاب بین سبدهای آماده", credit: "اعتبار کارمند" };
 const STATUS: Record<Program["status"], [string, string]> = {
   draft: ["پیش‌نویس", "bg-neutral-100 text-mm-muted"],
   open: ["باز برای انتخاب", "bg-[#EDF3EE] text-[#2F6B4F]"],
@@ -84,7 +84,7 @@ export function StaffBenefits() {
 
   if (loading) return <Skeleton />;
   if (!user) return (
-    <Gate icon={<Lock className="h-6 w-6" />} title="برای دیدن سهمیه و پک‌های مجاز وارد شوید"
+    <Gate icon={<Lock className="h-6 w-6" />} title="برای دیدن سهمیه و سبدهای آماده‌ی مجاز وارد شوید"
       text="این صفحه مخصوص کارکنان سازمان‌های عضو شصت‌آنلاین است. پس از ورود، برنامه‌های رفاهی سازمان شما اینجا نمایش داده می‌شود.">
       <Link className={btnPrimary} href="/login?next=/benefits">ورود به حساب</Link>
     </Gate>
@@ -96,7 +96,7 @@ export function StaffBenefits() {
     <div className="space-y-4">
       {token && <OrgInvitations token={token} />}
       <Gate icon={<Building2 className="h-6 w-6" />} title="شما هنوز عضو سازمانی نیستید"
-        text="سهمیهٔ رفاهی، پک‌های مجاز و اعتبار کارمندی را سازمان شما تعریف می‌کند. اگر سازمانتان شما را دعوت کرده باشد، دعوت بالای همین صفحه نمایش داده می‌شود؛ وگرنه از واحد منابع انسانی یا رفاه سازمان بخواهید شما را با همین شمارهٔ موبایل اضافه کند.">
+        text="سهمیهٔ رفاهی، سبدهای آماده‌ی مجاز و اعتبار کارمندی را سازمان شما تعریف می‌کند. اگر سازمانتان شما را دعوت کرده باشد، دعوت بالای همین صفحه نمایش داده می‌شود؛ وگرنه از واحد منابع انسانی یا رفاه سازمان بخواهید شما را با همین شمارهٔ موبایل اضافه کند.">
         <Link className={btnPrimary} href="/business/register">ثبت سازمان در شصت‌آنلاین</Link>
         <Link className={btnSoft} href="/search">ادامهٔ خرید شخصی</Link>
       </Gate>
@@ -128,7 +128,7 @@ export function StaffBenefits() {
           <section className={`${card} flex flex-col items-center gap-2 px-6 py-10 text-center`}>
             <Gift className="h-8 w-8 text-mm-muted" />
             <h2 className="text-base font-black text-mm-text">برنامهٔ مزایای فعالی برای شما نیست</h2>
-            <p className="max-w-md text-sm leading-6 text-mm-muted">برنامه‌ها را سازمان شما تعریف و باز می‌کند؛ با باز شدن برنامهٔ تازه، پک‌های مجاز همین‌جا نمایش داده می‌شود.</p>
+            <p className="max-w-md text-sm leading-6 text-mm-muted">برنامه‌ها را سازمان شما تعریف و باز می‌کند؛ با باز شدن برنامهٔ تازه، سبدهای آماده‌ی مجاز همین‌جا نمایش داده می‌شود.</p>
           </section>
         ) : [...items].sort((a, b) => Number(a.mode === "credit") - Number(b.mode === "credit")).map((p) => (
           <ProgramSection key={p.id} p={p} credit={credit} busy={busy}
@@ -190,7 +190,7 @@ function QuickActions() {
   const tile = "flex flex-col items-center justify-center gap-2 rounded-xl p-3 text-center text-sm font-bold";
   return (
     <nav aria-label="میان‌برهای پرسنل" className="grid grid-cols-3 gap-2 md:hidden">
-      <a href="#packs" className={`${tile} bg-mm-navy text-white`}><Package className="h-6 w-6" />انتخاب پک سهمیه</a>
+      <a href="#packs" className={`${tile} bg-mm-navy text-white`}><Package className="h-6 w-6" />انتخاب سبد آماده‌ی سهمیه</a>
       <span className={`${tile} cursor-not-allowed bg-white text-mm-muted ring-1 ring-line`} aria-disabled><Receipt className="h-6 w-6" />فیش و اقساط{soon}</span>
       <Link href="/orders" className={`${tile} bg-white text-mm-text ring-1 ring-line`}><Truck className="h-6 w-6" />رهگیری تحویل</Link>
     </nav>
@@ -226,7 +226,7 @@ function SummaryCards({ credit, programs }: { credit: Credit | null; programs: P
             {allocated > 0 && <div className="text-[11px] text-white/75">مصرف‌شده: {toPersianNum(usedPct)}٪</div>}
           </div>
           <div className="rounded-lg bg-white/10 p-3">
-            <div className="text-xs text-white/75">پک‌های فصلی</div>
+            <div className="text-xs text-white/75">سبدهای آماده‌ی فصلی</div>
             <div className="mt-1 text-lg font-black">{toPersianNum(openPack.length)} برنامهٔ باز</div>
             <div className="text-[11px] text-white/75">{toPersianNum(chosen)} انتخاب ثبت‌شده</div>
           </div>
@@ -256,13 +256,13 @@ function SummaryCards({ credit, programs }: { credit: Credit | null; programs: P
         </div>
         <div className={`${card} flex flex-col gap-3 p-4`}>
           <div className="flex items-start justify-between">
-            <div><div className={label}>پک‌های فصلی سازمان</div>
+            <div><div className={label}>سبدهای آماده‌ی فصلی سازمان</div>
               <div className="mt-1 text-2xl font-black text-mm-text">{toPersianNum(openPack.length)} <span className="text-sm font-bold">برنامهٔ باز</span></div></div>
             <span className={icon}><Package className="h-5 w-5" /></span>
           </div>
-          <p className="text-xs text-mm-muted">{toPersianNum(chosen)} انتخاب از {toPersianNum(packPrograms.length)} برنامهٔ پک ثبت شده است.</p>
+          <p className="text-xs text-mm-muted">{toPersianNum(chosen)} انتخاب از {toPersianNum(packPrograms.length)} برنامهٔ سبد آماده ثبت شده است.</p>
           <div className="mt-auto border-t border-line pt-3 text-xs">
-            {openPack.some((p) => !p.my_selection) ? <a href="#packs" className="font-bold text-[#8A6414]">اقدام لازم: انتخاب پک</a>
+            {openPack.some((p) => !p.my_selection) ? <a href="#packs" className="font-bold text-[#8A6414]">اقدام لازم: انتخاب سبد آماده</a>
               : <span className="text-mm-muted">اقدامی در انتظار شما نیست.</span>}
           </div>
         </div>
@@ -337,7 +337,7 @@ function ProgramSection({ p, credit, busy, focusSlug, onFocus, onChoose }: {
             </div>
           </div>
           {p.mode !== "credit" && kinds.length > 1 && (
-            <div role="tablist" aria-label="دسته‌بندی پک‌ها" className="flex flex-wrap gap-1 rounded-lg bg-neutral-50 p-1">
+            <div role="tablist" aria-label="دسته‌بندی سبدهای آماده" className="flex flex-wrap gap-1 rounded-lg bg-neutral-50 p-1">
               {["", ...kinds].map((k) => (
                 <button key={k || "all"} role="tab" aria-selected={kind === k} onClick={() => setKind(k)}
                   className={`rounded-md px-3 py-1.5 text-xs font-bold ${kind === k ? "bg-white text-mm-blue shadow-sm" : "text-mm-muted"}`}>
@@ -352,20 +352,20 @@ function ProgramSection({ p, credit, busy, focusSlug, onFocus, onChoose }: {
           <p>{p.note || (p.mode === "credit"
             ? "در این برنامه با اعتبار تخصیص‌یافتهٔ سازمان از کالاهای مجاز خرید می‌کنید."
             : p.mode === "fixed_pack"
-              ? "سازمان شما یک پک ثابت برای کارکنان تعیین کرده است؛ دریافت آن را تأیید کنید."
-              : "یکی از پک‌های مجاز زیر را انتخاب کنید. پس از بسته شدن مهلت، سازمان همهٔ انتخاب‌ها را در یک درخواست خرید تجمیع می‌کند.")}</p>
+              ? "سازمان شما یک سبد آماده‌ی ثابت برای کارکنان تعیین کرده است؛ دریافت آن را تأیید کنید."
+              : "یکی از سبدهای آماده‌ی مجاز زیر را انتخاب کنید. پس از بسته شدن مهلت، سازمان همهٔ انتخاب‌ها را در یک درخواست خرید تجمیع می‌کند.")}</p>
         </div>
       </div>
 
       {p.mode === "credit" ? <CreditProgram p={p} credit={credit} /> : (<>
         <div className="flex items-end justify-between">
           <div>
-            <h3 className="flex items-center gap-2 text-base font-black text-mm-text md:text-lg"><Package className="h-5 w-5 text-mm-blue" />پک‌های مجاز برای انتخاب شما</h3>
-            <p className="mt-0.5 text-xs text-mm-muted">{toPersianNum(p.packs.length)} پک منتشرشده در این برنامه</p>
+            <h3 className="flex items-center gap-2 text-base font-black text-mm-text md:text-lg"><Package className="h-5 w-5 text-mm-blue" />سبدهای آماده‌ی مجاز برای انتخاب شما</h3>
+            <p className="mt-0.5 text-xs text-mm-muted">{toPersianNum(p.packs.length)} سبد آماده‌ی منتشرشده در این برنامه</p>
           </div>
         </div>
         {!packs.length ? (
-          <p className={`${card} p-6 text-center text-sm text-mm-muted`}>پک منتشرشده‌ای در این برنامه نیست.</p>
+          <p className={`${card} p-6 text-center text-sm text-mm-muted`}>سبد آماده‌ی منتشرشده‌ای در این برنامه نیست.</p>
         ) : (
           <div className="grid gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
             {packs.map((pk) => <PackCard key={pk.slug} p={p} pk={pk} busy={busy} reviewing={focusSlug === pk.slug}
@@ -398,13 +398,13 @@ function PackCard({ p, pk, busy, reviewing, onReview, onChoose }: {
         <h4 className="line-clamp-1 text-sm font-black text-mm-text md:text-base"><Link href={`/packs/${pk.slug}`} className="hover:text-mm-blue">{pk.title_fa}</Link></h4>
         {pk.purpose_fa && <p className="line-clamp-2 text-xs leading-5 text-mm-muted">{pk.purpose_fa}</p>}
         <div className="flex items-center justify-between rounded-lg bg-neutral-50 px-3 py-2 text-xs">
-          <span className="text-mm-muted">ارزش کالاهای پک</span>
+          <span className="text-mm-muted">ارزش کالاهای سبد آماده</span>
           <b className="tabular-nums text-mm-text">{pk.price_minor != null ? formatPrice(pk.price_minor) : "قیمت با استعلام"}</b>
         </div>
         <div className="mt-auto flex gap-2">
           {p.status === "open"
             ? <button className={`${mine ? btnSoft : btnPrimary} flex-1`} disabled={mine || busy} onClick={onChoose}>
-                {mine ? <><CheckCircle2 className="h-4 w-4" />انتخاب شما</> : <><ShoppingBag className="h-4 w-4" />{p.mode === "fixed_pack" ? "تأیید دریافت این پک" : "انتخاب این پک"}</>}
+                {mine ? <><CheckCircle2 className="h-4 w-4" />انتخاب شما</> : <><ShoppingBag className="h-4 w-4" />{p.mode === "fixed_pack" ? "تأیید دریافت این سبد آماده" : "انتخاب این سبد آماده"}</>}
               </button>
             : <span className="flex min-h-11 flex-1 items-center justify-center rounded-lg bg-neutral-50 text-xs font-bold text-mm-muted">{mine ? "انتخاب شما" : "مهلت انتخاب بسته شده"}</span>}
           <button className={`${btnSoft} w-11 px-0`} onClick={onReview} aria-expanded={reviewing} aria-label={`مشاهدهٔ اقلام ${pk.title_fa}`} title="مشاهدهٔ اقلام">
@@ -432,7 +432,7 @@ function PackReview({ p, pk, busy, onClose, onChoose }: { p: Program; pk: PackSu
           <button onClick={onClose} className="rounded-lg p-2 text-mm-muted hover:bg-neutral-50" aria-label="بستن"><X className="h-4 w-4" /></button>
         </div>
         {detail === null ? <div className="h-40 animate-pulse rounded-lg bg-black/5" />
-          : detail === "error" ? <p className="text-sm text-mm-muted">اقلام این پک بارگذاری نشد. <Link className="font-bold text-mm-blue" href={`/packs/${pk.slug}`}>صفحهٔ پک</Link></p>
+          : detail === "error" ? <p className="text-sm text-mm-muted">اقلام این سبد آماده بارگذاری نشد. <Link className="font-bold text-mm-blue" href={`/packs/${pk.slug}`}>صفحهٔ سبد آماده</Link></p>
           : (
             <ul className="divide-y divide-line">
               {detail.items.map((it) => (
@@ -457,14 +457,14 @@ function PackReview({ p, pk, busy, onClose, onChoose }: { p: Program; pk: PackSu
               ))}
             </ul>
           )}
-        {pk.customizable && <p className="mt-3 rounded-lg bg-neutral-50 p-3 text-xs text-mm-muted">این پک قابل شخصی‌سازی است؛ جایگزینی اقلام طبق سیاست جایگزینی پک انجام می‌شود.</p>}
+        {pk.customizable && <p className="mt-3 rounded-lg bg-neutral-50 p-3 text-xs text-mm-muted">این سبد آماده قابل شخصی‌سازی است؛ جایگزینی اقلام طبق سیاست جایگزینی سبد آماده انجام می‌شود.</p>}
       </section>
 
       <aside className="space-y-4 lg:col-span-4">
         <section className={`${card} p-4 md:p-6`}>
           <h3 className="mb-3 flex items-center gap-2 text-base font-black text-mm-text"><Receipt className="h-5 w-5 text-mm-blue" />خلاصهٔ انتخاب</h3>
           <dl className="space-y-2 text-sm">
-            <div className="flex justify-between"><dt className="text-mm-muted">پک</dt><dd className="font-bold text-mm-text">{pk.title_fa}</dd></div>
+            <div className="flex justify-between"><dt className="text-mm-muted">سبد آماده</dt><dd className="font-bold text-mm-text">{pk.title_fa}</dd></div>
             <div className="flex justify-between"><dt className="text-mm-muted">تعداد اقلام</dt><dd className="font-bold">{toPersianNum(pk.item_count)} قلم · {toPersianNum(pk.unit_count)} عدد</dd></div>
             <div className="flex justify-between"><dt className="text-mm-muted">ارزش کالاها</dt><dd className="font-bold tabular-nums">{pk.price_minor != null ? formatPrice(pk.price_minor) : "قیمت با استعلام"}</dd></div>
             <div className="flex justify-between"><dt className="text-mm-muted">وضعیت</dt><dd className="font-bold">{mine ? "انتخاب شما ثبت شده" : "انتخاب نشده"}</dd></div>
@@ -521,7 +521,7 @@ function SupportBanner() {
       <div className="flex items-center gap-3">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white/15"><Headphones className="h-5 w-5" /></span>
         <div>
-          <h2 className="text-base font-black">پرسشی دربارهٔ سهمیه یا پک‌ها دارید؟</h2>
+          <h2 className="text-base font-black">پرسشی دربارهٔ سهمیه یا سبدهای آماده دارید؟</h2>
           <p className="text-sm text-white/75">برای قوانین برنامه با واحد رفاه سازمانتان، و برای سفارش و ارسال با پشتیبانی شصت‌آنلاین در تماس باشید.</p>
         </div>
       </div>

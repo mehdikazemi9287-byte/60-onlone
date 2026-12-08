@@ -31,15 +31,15 @@ const isPackQuestion = (q: string, d: PackDraft) =>
 const KIND_FA: Record<AccountItem["kind"], string> = { order: "سفارش", personal_request: "استعلام شخصی", org_case: "پرونده سازمانی" };
 
 const EXAMPLES = [
-  "پک معیشتی برای ۳۰ نفر، بودجه کل ۴۵ میلیون تومان",
-  "پک متعادل برای ۵۰ نفر، نفری ۲ میلیون تومان",
-  "پک هدیه برای ۲۰ نفر، برای هر نفر حداکثر ۱.۵ میلیون",
-  "پک اقتصادی آجیل و خشکبار برای ۱۰ نفر",
+  "سبد آماده‌ی معیشتی برای ۳۰ نفر، بودجه کل ۴۵ میلیون تومان",
+  "سبد آماده‌ی متعادل برای ۵۰ نفر، نفری ۲ میلیون تومان",
+  "سبد آماده‌ی هدیه برای ۲۰ نفر، برای هر نفر حداکثر ۱.۵ میلیون",
+  "سبد آماده‌ی اقتصادی آجیل و خشکبار برای ۱۰ نفر",
   "برنج طبیعت",
   "وضعیت سفارش‌های من",
   "وضعیت پرونده سازمانی من",
 ];
-const REVISE_HINTS = ["بودجه کل را به ۶۰ میلیون تغییر بده", "تعداد نفرات را به ۴۰ نفر برسان", "لبنیات را حذف کن", "آجیل هم اضافه کن", "پک باکیفیت‌تر بده"];
+const REVISE_HINTS = ["بودجه کل را به ۶۰ میلیون تغییر بده", "تعداد نفرات را به ۴۰ نفر برسان", "لبنیات را حذف کن", "آجیل هم اضافه کن", "سبد آماده‌ی باکیفیت‌تر بده"];
 
 const fmt = (m: number) => Math.round(m / 10).toLocaleString("fa-IR") + " تومان";
 
@@ -127,7 +127,7 @@ export function AssistantClient() {
           <Sparkles className="mt-2.5 h-5 w-5 shrink-0 text-amber-500" />
           <textarea value={input} onChange={(e) => setInput(e.target.value)} rows={2}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(input); } }}
-            placeholder="نیازتان را بنویسید: نوع پک، تعداد نفرات، بودجه (کل یا نفری)، سطح کیفیت…"
+            placeholder="نیازتان را بنویسید: نوع سبد آماده، تعداد نفرات، بودجه (کل یا نفری)، سطح کیفیت…"
             className="min-h-11 w-full resize-none bg-transparent py-2 text-sm outline-none" />
         </div>
         <button type="submit" disabled={loading}
@@ -146,7 +146,7 @@ export function AssistantClient() {
       {err && <div role="alert" className="card border-red-200 bg-red-50 p-3 text-sm text-red-700">{err}</div>}
       {confirmReplace && (
         <div role="alertdialog" aria-label="جایگزینی پیش‌نویس" className="card border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-          <p>در پک‌ساز یک پیش‌نویس ذخیره‌شده دارید. با انتقال این پک، آن پیش‌نویس جایگزین می‌شود.</p>
+          <p>در بخش «سبدت رو خودت بچین» یک پیش‌نویس ذخیره‌شده دارید. با انتقال این سبد آماده، آن پیش‌نویس جایگزین می‌شود.</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" onClick={() => transferToPackBuilder(confirmReplace, true)} className="rounded-full bg-ink px-4 py-2 text-xs font-bold text-white">جایگزین کن و ادامه بده</button>
             <Link href="/pack-builder" className="rounded-xl border border-brand-navy px-4 py-2 text-xs font-bold text-brand-navy">ادامه پیش‌نویس قبلی</Link>
@@ -202,7 +202,7 @@ export function AssistantClient() {
             {/* draft items */}
             {t.draft.items.length > 0 && (
               <div className="card p-3">
-                <p className="mb-2 text-sm font-bold text-neutral-800">پیش‌نویس پک ({t.draft.items.length.toLocaleString("fa-IR")} قلم{t.draft.constraints.recipientCount ? ` × ${t.draft.constraints.recipientCount.toLocaleString("fa-IR")} نفر` : ""})</p>
+                <p className="mb-2 text-sm font-bold text-neutral-800">پیش‌نویس سبد آماده ({t.draft.items.length.toLocaleString("fa-IR")} قلم{t.draft.constraints.recipientCount ? ` × ${t.draft.constraints.recipientCount.toLocaleString("fa-IR")} نفر` : ""})</p>
                 <ul className="divide-y divide-neutral-100">
                   {t.draft.items.map((it) => (
                     <li key={it.slug} className="flex items-center justify-between gap-2 py-2 text-sm">
@@ -212,17 +212,17 @@ export function AssistantClient() {
                   ))}
                 </ul>
                 <div className="mt-2 flex items-center justify-between border-t border-neutral-100 pt-2 text-sm">
-                  <span className="text-neutral-500">جمع کل پک</span>
+                  <span className="text-neutral-500">جمع کل سبد آماده</span>
                   <span className="font-black">
                     {t.draft.totalMinor != null ? fmt(t.draft.totalMinor) : <span className="text-amber-600">نیازمند تأیید قیمت</span>}
                   </span>
                 </div>
                 {t.draft.unpricedCount > 0 && (
-                  <p className="mt-1 text-2xs text-amber-700">{t.draft.unpricedCount.toLocaleString("fa-IR")} قلم بدون قیمت رسمی؛ جمع دقیق پس از «درخواست پیش‌فاکتور» در پک‌ساز مشخص می‌شود.</p>
+                  <p className="mt-1 text-2xs text-amber-700">{t.draft.unpricedCount.toLocaleString("fa-IR")} قلم بدون قیمت رسمی؛ جمع دقیق پس از «درخواست پیش‌فاکتور» در بخش «سبدت رو خودت بچین» مشخص می‌شود.</p>
                 )}
                 <button onClick={() => transferToPackBuilder(t.draft!)}
                   className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-4 py-2.5 text-sm font-bold text-white">
-                  <ShoppingBag className="h-4 w-4" /> انتقال این پک به پک‌ساز برای ویرایش و ثبت
+                  <ShoppingBag className="h-4 w-4" /> انتقال این سبد آماده به بخش «سبدت رو خودت بچین» برای ویرایش و ثبت
                 </button>
               </div>
             )}
@@ -260,8 +260,8 @@ export function AssistantClient() {
 
       <p className="text-2xs leading-5 text-neutral-400">
         این دستیار قاعده‌محور است و فقط از کاتالوگ واقعی فروشگاه و سوابق خود شما استفاده می‌کند. هیچ کالا، قیمت، موجودی، تأمین‌کننده یا وضعیت ساختگی تولید نمی‌شود و دستیار هیچ اقدامی (ثبت، تأیید، پرداخت یا لغو) را به‌جای شما انجام نمی‌دهد.
-        پک‌های خودکارِ بودجه‌محور فقط از کالاهای دارای قیمت رسمی ساخته می‌شوند؛ کالای بدون قیمت با برچسب «استعلام قیمت» می‌ماند.
-        ویرایش نهایی، تعداد، سبد و پیش‌فاکتور در <Link href="/pack-builder" className="text-primary-700 underline">پک‌ساز <ArrowLeft className="inline h-3 w-3" /></Link> انجام می‌شود.
+        سبدهای آماده‌ی خودکارِ بودجه‌محور فقط از کالاهای دارای قیمت رسمی ساخته می‌شوند؛ کالای بدون قیمت با برچسب «استعلام قیمت» می‌ماند.
+        ویرایش نهایی، تعداد، سبد و پیش‌فاکتور در بخش <Link href="/pack-builder" className="text-primary-700 underline">سبدت رو خودت بچین <ArrowLeft className="inline h-3 w-3" /></Link> انجام می‌شود.
       </p>
     </div>
   );

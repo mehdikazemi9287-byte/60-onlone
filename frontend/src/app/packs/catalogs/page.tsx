@@ -20,10 +20,10 @@ const SEASONS: { code: string; label: string }[] = [
 const canonical = `${site}/packs/catalogs`;
 
 export const metadata: Metadata = {
-  title: "آرشیو کاتالوگ‌های فصلی پک‌های مناسبتی",
-  description: "کاتالوگ‌های فصلی پک‌های یلدا، نوروز و سایر مناسبت‌ها از پک‌های منتشرشدهٔ شصت‌آنلاین؛ ورق‌زدن آنلاین و درخواست کاتالوگ برای سازمان‌ها.",
+  title: "آرشیو کاتالوگ‌های فصلی سبدهای آماده‌ی مناسبتی",
+  description: "کاتالوگ‌های فصلی سبدهای آماده‌ی یلدا، نوروز و سایر مناسبت‌ها از سبدهای آماده‌ی منتشرشدهٔ شصت‌آنلاین؛ ورق‌زدن آنلاین و درخواست کاتالوگ برای سازمان‌ها.",
   alternates: { canonical },
-  openGraph: { title: "آرشیو کاتالوگ‌های فصلی پک‌ها", url: canonical, images: ["/brand/60online-app-icon.png"] },
+  openGraph: { title: "آرشیو کاتالوگ‌های فصلی سبدهای آماده", url: canonical, images: ["/brand/60online-app-icon.png"] },
 };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ season?: string; q?: string; year?: string }> }) {
@@ -43,7 +43,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   };
   const seasons = data?.seasons?.length ? data.seasons : SEASONS;
   const jsonLd = items.length ? {
-    "@context": "https://schema.org", "@type": "ItemList", name: "کاتالوگ‌های فصلی پک‌های شصت‌آنلاین", url: canonical,
+    "@context": "https://schema.org", "@type": "ItemList", name: "کاتالوگ‌های فصلی سبدهای آماده‌ی شصت‌آنلاین", url: canonical,
     itemListElement: items.map((c, i) => ({
       "@type": "ListItem", position: i + 1, name: c.title_fa,
       item: { "@type": "Collection", name: c.title_fa, ...(c.description_fa ? { description: c.description_fa } : {}),
@@ -60,10 +60,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
             <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-mm-blue/10 px-3 py-1 text-xs font-bold text-mm-blue">
               <FileStack className="h-3.5 w-3.5" aria-hidden />مرکز کاتالوگ‌های فصلی ۶۰ آنلاین
             </p>
-            <h1 className="text-2xl font-black leading-[1.6] text-neutral-900 md:text-[32px]">آرشیو کاتالوگ‌های فصلی پک‌های مناسبتی</h1>
+            <h1 className="text-2xl font-black leading-[1.6] text-neutral-900 md:text-[32px]">آرشیو کاتالوگ‌های فصلی سبدهای آماده‌ی مناسبتی</h1>
             <p className="mt-2 text-sm leading-7 text-neutral-600 md:text-base md:leading-8">
-              کاتالوگ‌های مناسبتی (یلدا، نوروز، رمضان و …) که از پک‌های منتشرشدهٔ شصت‌آنلاین ساخته شده‌اند. هر کاتالوگ را آنلاین ورق بزنید،
-              اقلام واقعی هر پک را ببینید و برای خرید سازمانی، درخواست کاتالوگ و استعلام ثبت کنید.
+              کاتالوگ‌های مناسبتی (یلدا، نوروز، رمضان و …) که از سبدهای آماده‌ی منتشرشدهٔ شصت‌آنلاین ساخته شده‌اند. هر کاتالوگ را آنلاین ورق بزنید،
+              اقلام واقعی هر سبد آماده را ببینید و برای خرید سازمانی، درخواست کاتالوگ و استعلام ثبت کنید.
             </p>
           </div>
           <a href="#catalog-request" className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-[0_1px_6px_rgba(17,24,39,0.06)] ring-1 ring-line transition hover:ring-mm-navy">
@@ -83,7 +83,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
             {year && <input type="hidden" name="year" value={year} />}
             <label className="relative flex-1"><span className="sr-only">جستجو در کاتالوگ‌ها</span>
               <Search className="pointer-events-none absolute right-3 top-3 h-4 w-4 text-neutral-400" aria-hidden />
-              <input name="q" defaultValue={q} maxLength={80} placeholder="جستجو در عنوان کاتالوگ‌ها، مناسبت یا نام پک…" className="min-h-11 w-full rounded-xl bg-[#F3F7FC] pr-9 pl-3 text-sm outline-none focus:ring-2 focus:ring-mm-blue" /></label>
+              <input name="q" defaultValue={q} maxLength={80} placeholder="جستجو در عنوان کاتالوگ‌ها، مناسبت یا نام سبد آماده…" className="min-h-11 w-full rounded-xl bg-[#F3F7FC] pr-9 pl-3 text-sm outline-none focus:ring-2 focus:ring-mm-blue" /></label>
             <button className="min-h-11 rounded-xl bg-mm-navy px-4 text-sm font-bold text-white">جستجو</button>
           </form>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -109,7 +109,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
               <span className="h-6 w-1.5 rounded-full bg-mm-navy" aria-hidden />کاتالوگ‌های مناسبتی
               {items.length > 0 && <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-xs font-bold text-neutral-600">{toPersianNum(items.length)} کاتالوگ</span>}
             </h2>
-            <p className="flex items-center gap-1.5 text-xs text-neutral-500"><ShieldCheck className="h-4 w-4" aria-hidden />فقط پک‌های منتشرشده با اقلام واقعی کاتالوگ</p>
+            <p className="flex items-center gap-1.5 text-xs text-neutral-500"><ShieldCheck className="h-4 w-4" aria-hidden />فقط سبدهای آماده‌ی منتشرشده با اقلام واقعی کاتالوگ</p>
           </div>
           {data === null ? (
             <p role="alert" className="rounded-2xl bg-amber-50 p-6 text-center text-sm text-amber-900">فهرست کاتالوگ‌ها اکنون در دسترس نیست؛ کمی بعد دوباره سر بزنید.</p>
@@ -117,7 +117,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
             <div className="rounded-2xl border border-dashed border-line-strong bg-neutral-50 p-8 text-center">
               <BookOpen className="mx-auto h-8 w-8 text-neutral-400" aria-hidden />
               <p className="mt-2 text-sm font-bold text-neutral-700">{q || year ? "کاتالوگی با این جستجو یا سال پیدا نشد." : season ? "برای این مناسبت هنوز کاتالوگی منتشر نشده است." : "هنوز کاتالوگ فصلی منتشر نشده است."}</p>
-              <p className="mt-1 text-xs text-neutral-500">پک‌های منتشرشده را در <Link href="/pack-builder" className="font-bold text-mm-blue">پک‌ساز</Link> ببینید یا درخواست کاتالوگ ثبت کنید.</p>
+              <p className="mt-1 text-xs text-neutral-500">سبدهای آماده‌ی منتشرشده را در بخش <Link href="/pack-builder" className="font-bold text-mm-blue">سبدت رو خودت بچین</Link> ببینید یا درخواست کاتالوگ ثبت کنید.</p>
             </div>
           ) : (
             <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -140,10 +140,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
                     {c.description_fa && <p className="line-clamp-3 text-sm leading-7 text-neutral-600">{c.description_fa}</p>}
                     <ul className="text-xs leading-6 text-neutral-600">
                       {c.packs.slice(0, 3).map((p) => <li key={p.slug} className="flex items-center gap-1.5"><Package className="h-3.5 w-3.5 text-mm-blue" aria-hidden /><Link href={`/packs/${p.slug}`} className="hover:text-mm-blue">{p.title_fa}</Link></li>)}
-                      {c.packs.length > 3 && <li className="text-neutral-400">و {toPersianNum(c.packs.length - 3)} پک دیگر</li>}
+                      {c.packs.length > 3 && <li className="text-neutral-400">و {toPersianNum(c.packs.length - 3)} سبد آماده‌ی دیگر</li>}
                     </ul>
                     <div className="mt-auto flex items-center justify-between rounded-xl bg-[#F3F7FC] px-3 py-2 text-xs">
-                      <span className="flex items-center gap-1.5 font-bold text-brand-navy"><BookOpen className="h-4 w-4" aria-hidden />{toPersianNum(c.pack_count)} پک</span>
+                      <span className="flex items-center gap-1.5 font-bold text-brand-navy"><BookOpen className="h-4 w-4" aria-hidden />{toPersianNum(c.pack_count)} سبد آماده</span>
                       {c.published_at && <span className="flex items-center gap-1 text-neutral-500"><CalendarDays className="h-3.5 w-3.5" aria-hidden />{new Date(c.published_at).toLocaleDateString("fa-IR")}</span>}
                     </div>
                     <CatalogFlipbookButton slug={c.slug} title={c.title_fa} />

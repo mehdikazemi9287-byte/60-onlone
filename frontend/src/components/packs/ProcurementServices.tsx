@@ -39,15 +39,15 @@ export function ProcurementServices({ pack, count, onCharity }: { pack: PackDeta
         <Item icon={Truck} title="ارسال و لجستیک" sub="ارسال یکجا یا چند نقطه‌ای، زمان‌بندی تحویل">
           <p>برآورد خودکار حجم بار، ناوگان و هزینه ارسال هنوز در سامانه محاسبه نمی‌شود؛ زمان و شرایط ارسال در پاسخ استعلام اعلام می‌شود.</p>
           {pack?.food_weight_g && n
-            ? <p className="mt-2 rounded-lg bg-[#F9FAFB] p-2.5">وزن مواد غذایی ثبت‌شده برای «{pack.title_fa}»: {kg(pack.food_weight_g)} در هر پک · حدود {kg(pack.food_weight_g * n)} برای {toPersianNum(n)} پک (بدون بسته‌بندی).</p>
+            ? <p className="mt-2 rounded-lg bg-[#F9FAFB] p-2.5">وزن مواد غذایی ثبت‌شده برای «{pack.title_fa}»: {kg(pack.food_weight_g)} در هر سبد آماده · حدود {kg(pack.food_weight_g * n)} برای {toPersianNum(n)} سبد آماده (بدون بسته‌بندی).</p>
             : null}
         </Item>
-        <Item icon={HeartHandshake} title="خیریه و مسئولیت اجتماعی" sub="پک خیریه با بودجه مشخص؛ تحویل به نهاد" soon={false}>
-          <p>پک خیریه را می‌توانید از کالاهای ماندگار کاتالوگ و بر اساس بودجه بسازید. تحویل مستقیم به نهاد خیریه و گزارش تحویل هنوز فعال نشده است.</p>
-          <button type="button" onClick={onCharity} className={`${btnSecondary} mt-3 h-10 min-h-10 text-xs`}>ساخت پک خیریه بر اساس بودجه</button>
+        <Item icon={HeartHandshake} title="خیریه و مسئولیت اجتماعی" sub="سبد آماده‌ی خیریه با بودجه مشخص؛ تحویل به نهاد" soon={false}>
+          <p>سبد آماده‌ی خیریه را می‌توانید از کالاهای ماندگار کاتالوگ و بر اساس بودجه بسازید. تحویل مستقیم به نهاد خیریه و گزارش تحویل هنوز فعال نشده است.</p>
+          <button type="button" onClick={onCharity} className={`${btnSecondary} mt-3 h-10 min-h-10 text-xs`}>ساخت سبد آماده‌ی خیریه بر اساس بودجه</button>
         </Item>
-        <Item icon={BookOpen} title="کاتالوگ پک‌ها (PDF) و آرشیو" sub="دانلود و ارسال خودکار کاتالوگ فصلی">
-          <p>کاتالوگ قابل‌دانلود و آرشیو کاتالوگ‌های فصلی هنوز منتشر نشده است. پک‌های منتشرشده را در همین صفحه ببینید.</p>
+        <Item icon={BookOpen} title="کاتالوگ سبدهای آماده (PDF) و آرشیو" sub="دانلود و ارسال خودکار کاتالوگ فصلی">
+          <p>کاتالوگ قابل‌دانلود و آرشیو کاتالوگ‌های فصلی هنوز منتشر نشده است. سبدهای آماده‌ی منتشرشده را در همین صفحه ببینید.</p>
         </Item>
       </div>
     </section>

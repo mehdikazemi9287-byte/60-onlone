@@ -261,11 +261,11 @@ function Packs({ packs }: { packs: PackDetail[] | null }) {
     <section id="packs" className={cn(CARD, "scroll-mt-40 p-3 md:p-8")} aria-labelledby="home-packs">
       <div className="mb-4 flex flex-col gap-3 md:mb-6 md:flex-row md:items-end md:justify-between"><div className="flex items-start gap-2.5">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mm-navy text-honey md:h-11 md:w-11"><Package className="h-5 w-5" aria-hidden /></span>
-        <div><h2 id="home-packs" className="flex flex-wrap items-center gap-2 text-base font-black text-mm-text md:text-2xl">پک‌های آماده‌ی خانوار
+        <div><h2 id="home-packs" className="flex flex-wrap items-center gap-2 text-base font-black text-mm-text md:text-2xl">سبدهای آماده‌ی خانوار
           <span className="rounded-full bg-[#843C00] px-2 py-0.5 text-[11px] font-bold text-white md:text-xs">بسته‌های آماده</span></h2>
-          <p className="mt-1 text-xs text-mm-muted md:text-sm">پک‌های آماده برای خانه و خانواده؛ اقلام و قیمت از کاتالوگ واقعی</p></div></div>
-        <Link href="/pack-builder" className={cn(PRIMARY, "shrink-0 self-stretch px-5 md:self-auto")}><Boxes className="h-4 w-4" aria-hidden />پک خودت را بساز</Link></div>
-      {shown && !shown.length ? <p className="rounded-xl bg-[#F3F6FA] p-5 text-sm leading-7 text-mm-muted">فعلاً پک آماده‌ای منتشر نشده است؛ می‌توانید پک خودتان را از کالاهای کاتالوگ بسازید.</p> :
+          <p className="mt-1 text-xs text-mm-muted md:text-sm">سبدهای آماده برای خانه و خانواده؛ اقلام و قیمت از کاتالوگ واقعی</p></div></div>
+        <Link href="/pack-builder" className={cn(PRIMARY, "shrink-0 self-stretch px-5 md:self-auto")}><Boxes className="h-4 w-4" aria-hidden />سبدت رو خودت بچین</Link></div>
+      {shown && !shown.length ? <p className="rounded-xl bg-[#F3F6FA] p-5 text-sm leading-7 text-mm-muted">فعلاً سبد آماده‌ای منتشر نشده است؛ می‌توانید سبدتان را از کالاهای کاتالوگ خودتان بچینید.</p> :
       <div className="grid gap-3 md:grid-cols-3 md:gap-5">
         {(shown ?? [null, null, null]).map((p, i) => {
           if (!p) return <span key={i} className="h-96 animate-pulse rounded-xl bg-black/5" />;
@@ -285,12 +285,12 @@ function Packs({ packs }: { packs: PackDetail[] | null }) {
               <h3 className="mt-3 text-base font-black leading-7 text-mm-text md:text-lg"><Link href={href} className="hover:text-mm-blue">{p.title_fa}</Link></h3>
               <p className="mt-1 line-clamp-2 min-h-[48px] text-sm leading-6 text-mm-muted">{p.purpose_fa}</p>
               <dl className="mt-3 grid grid-cols-2 gap-2 rounded-lg bg-[#F3F6FA] p-3 text-xs">
-                <div><dt className="text-mm-muted">نوع پک</dt><dd className="mt-0.5 font-bold text-mm-text">{[p.kind_fa, p.tier_fa].filter(Boolean).join(" · ") || "—"}</dd></div>
-                <div><dt className="text-mm-muted">حداقل سفارش</dt><dd className="mt-0.5 font-bold text-[#1F7A4D]">{p.min_order_qty > 1 ? `${toPersianNum(p.min_order_qty)} پک` : "خرید تکی"}</dd></div>
+                <div><dt className="text-mm-muted">نوع سبد آماده</dt><dd className="mt-0.5 font-bold text-mm-text">{[p.kind_fa, p.tier_fa].filter(Boolean).join(" · ") || "—"}</dd></div>
+                <div><dt className="text-mm-muted">حداقل سفارش</dt><dd className="mt-0.5 font-bold text-[#1F7A4D]">{p.min_order_qty > 1 ? `${toPersianNum(p.min_order_qty)} سبد آماده` : "خرید تکی"}</dd></div>
               </dl>
               <div className="mt-auto flex items-baseline justify-between gap-2 pt-4"><span className="text-xs text-mm-muted md:text-sm">قیمت خرید تکی:</span>
                 <b className="text-lg font-black tabular-nums text-mm-blue md:text-xl">{price}</b></div>
-              <Link href={href} className={cn(BTN, "mt-3 bg-mm-blue text-white hover:bg-mm-navy")}>مشاهده و خرید پک</Link>
+              <Link href={href} className={cn(BTN, "mt-3 bg-mm-blue text-white hover:bg-mm-navy")}>مشاهده و خرید سبد آماده</Link>
             </article>);
         })}
       </div>}

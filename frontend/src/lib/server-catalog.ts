@@ -92,13 +92,13 @@ export const serverShop = cache(async (slug: string): Promise<{ shop: import("./
 export const serverPack = cache(async (slug: string): Promise<import("./storefront").PackDetail | null> => {
   const res = await fetch(origin + "/api/v1/storefront/packs/" + encodeURIComponent(slug), { cache: "no-store", signal: AbortSignal.timeout(10000) });
   if (res.status === 404) return null;
-  if (!res.ok) throw new Error("دریافت اطلاعات پک ناموفق بود");
+  if (!res.ok) throw new Error("دریافت اطلاعات سبد آماده ناموفق بود");
   return ((await res.json()) as { pack: import("./storefront").PackDetail }).pack;
 });
 /** Published packs (public list). */
 export async function serverPacks(): Promise<{ slug: string }[]> {
   const res = await fetch(origin + "/api/v1/storefront/packs", { cache: "no-store", signal: AbortSignal.timeout(10000) });
-  if (!res.ok) throw new Error("دریافت پک‌ها ناموفق بود");
+  if (!res.ok) throw new Error("دریافت سبدهای آماده ناموفق بود");
   return ((await res.json()) as { items: { slug: string }[] }).items;
 }
 /** Active, approved public shops (the API returns at most 200). */

@@ -7,7 +7,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const pack = await serverPack(slug).catch(() => null);
   const canonical = `${site}/packs/${encodeURIComponent(slug)}`;
-  if (!pack) return { title: "پک یافت نشد", robots: { index: false, follow: true } };
+  if (!pack) return { title: "سبد آماده یافت نشد", robots: { index: false, follow: true } };
   const description = (pack.description_fa || pack.purpose_fa || "").slice(0, 160) || undefined;
   return {
     title: pack.title_fa,
@@ -29,7 +29,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     "@graph": [
       { "@type": "BreadcrumbList", itemListElement: [
         { "@type": "ListItem", position: 1, name: "خانه", item: site },
-        { "@type": "ListItem", position: 2, name: "پک‌ساز", item: site + "/pack-builder" },
+        { "@type": "ListItem", position: 2, name: "سبدت رو خودت بچین", item: site + "/pack-builder" },
         { "@type": "ListItem", position: 3, name: pack.title_fa, item: url },
       ] },
       { "@type": "ItemList", name: pack.title_fa, url, numberOfItems: pack.items.length,
