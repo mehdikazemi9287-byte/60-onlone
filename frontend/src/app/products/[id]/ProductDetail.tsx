@@ -1,6 +1,9 @@
 "use client";
 
-// Marketplace product page — layout from Stitch 08 (desktop) / 12 (mobile), megamarket tokens.
+// Marketplace product page — layout from Stitch 08 (desktop) / 12 (mobile); 2026-12-08 wave 1 restyle to the
+// Stitch 12-07 harmonized screens 164/165 (warm cream canvas, warm-sand buy box, orange add-to-cart, soft-yellow
+// bulk hint) plus the tiered quantity price block of Stitch 73/81 — built only from the eligible offer's real
+// retail tiers (organization tiers stay inside the org path, visible only to entitled org members).
 // Everything comes from /storefront/products/:slug — REAL products and sellers only. A price appears only
 // from a seller offer whose price and stock were confirmed in the last 24h; otherwise the page offers a
 // quote / purchase request instead of any estimated price. Customer reviews come from page.tsx (approved only,
@@ -24,7 +27,7 @@ import { QtyStepper } from "@/components/stitch/product/QtyStepper";
 import { SpecPanel } from "@/components/stitch/product/SpecPanel";
 
 const STOCK_FA: Record<Offer["stock_state"], string> = { in_stock: "موجود", out_of_stock: "ناموجود", unknown: "موجودی تأییدنشده" };
-const card = "rounded-2xl border border-neutral-200 bg-white";
+const card = "rounded-2xl border border-warm-beige bg-white";
 
 function OrgRequestBox({ product }: { product: { name: string; master_product_id?: number | null; image_url?: string | null; sku?: string } }) {
   const [qty, setQty] = useState(1);
@@ -89,7 +92,7 @@ function ModeCard({ selected, onSelect, title, subtitle, price, priceNote, child
 }) {
   return (
     <button type="button" role="radio" aria-checked={selected} onClick={onSelect}
-      className={cn("w-full rounded-xl border p-3.5 text-right transition-colors", selected ? "border-honey bg-honey-tint" : "border-neutral-200 bg-mm-bg hover:border-neutral-300")}>
+      className={cn("w-full rounded-xl border p-3.5 text-right transition-colors", selected ? "border-petrol bg-white ring-1 ring-petrol" : "border-warm-beige bg-white/70 hover:border-neutral-300")}>
       <span className="flex items-start gap-3">
         <span className={cn("mt-1 flex h-5 w-5 flex-none items-center justify-center rounded-full border-2", selected ? "border-ink" : "border-neutral-300 bg-white")}>
           {selected && <span className="h-2.5 w-2.5 rounded-full bg-ink" />}
@@ -105,6 +108,41 @@ function ModeCard({ selected, onSelect, title, subtitle, price, priceNote, child
       </span>
       {children}
     </button>
+  );
+}
+
+type RetailTier = { min_qty: number; max_qty: number | null; unit_price_minor: number };
+function tierFor(tiers: RetailTier[], qty: number) {
+  return tiers.find((t) => qty >= t.min_qty && (t.max_qty == null || qty <= t.max_qty)) ?? null;
+}
+// Same rounding idea as the backend gross price shown on the page (net × (1 + VAT)); display only.
+function gross(net: number, vatBps: number) { return Math.round(net * (10000 + vatBps) / 10000); }
+
+/** Stitch 73/81 «قیمت پلکانی»: one row per real retail tier of the eligible offer; the row for the chosen quantity is highlighted. */
+function TierBlock({ tiers, qty, base, vatBps }: { tiers: RetailTier[]; qty: number; base: number | null; vatBps: number }) {
+  const rows = [...tiers].sort((a, b) => a.min_qty - b.min_qty);
+  return (
+    <section aria-label="قیمت پلکانی" className="rounded-xl border border-warm-beige bg-white p-3">
+      <h3 className="mb-2 flex items-center gap-1.5 text-sm font-black text-ink"><Layers className="h-4 w-4 text-cta" aria-hidden="true" />قیمت پلکانی بر اساس تعداد</h3>
+      <ul className="space-y-1.5">
+        {rows.map((t) => {
+          const on = qty >= t.min_qty && (t.max_qty == null || qty <= t.max_qty);
+          const g = gross(t.unit_price_minor, vatBps);
+          const pct = base && g < base ? Math.round((1 - g / base) * 100) : 0;
+          return (
+            <li key={`${t.min_qty}-${t.max_qty}`} aria-current={on ? "true" : undefined}
+              className={cn("flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs", on ? "bg-warm-peach ring-1 ring-cta/40" : "bg-warm-cream")}>
+              <span className="font-bold text-mm-text">{toPersianNum(t.min_qty)}{t.max_qty ? ` تا ${toPersianNum(t.max_qty)}` : "+"} عدد</span>
+              <span className="flex items-center gap-2">
+                {pct > 0 && <span className="rounded-full bg-cta px-1.5 text-[10px] font-black leading-5 text-white">{toPersianNum(pct)}٪ کمتر</span>}
+                <span className="font-black tabular-nums text-ink">{formatPrice(g)}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-2 text-[11px] leading-5 text-mm-muted">قیمت هر عدد با مالیات بر ارزش افزوده؛ مبلغ نهایی در سبد خرید محاسبه می‌شود.</p>
+    </section>
   );
 }
 
@@ -150,6 +188,10 @@ export default function ProductDetail({ initial, reviews }: { initial: ProductPa
 
   const unitGross = d.price_minor != null ? (d.price_incl_vat_minor ?? d.price_minor) : null;
   const hasQtyTiers = (eligible?.tiers.retail.length ?? 0) > 0;
+  // Unit price (incl. VAT) that applies to the chosen quantity: the matching retail tier, else the base price.
+  // Display only — the cart re-prices server-side (cart_service → sale_eligibility.unit_price).
+  const activeTier = hasQtyTiers ? tierFor(eligible!.tiers.retail, qty) : null;
+  const appliedUnit = activeTier ? gross(activeTier.unit_price_minor, d.vat_bps ?? 0) : unitGross;
   // Organization tier prices exist only for signed-in organization members (real API data).
   const orgTiers = d.offers.flatMap((o) => o.tiers.organization);
   const orgFrom = orgTiers.length ? orgTiers.reduce((a, b) => (b.unit_price_minor < a.unit_price_minor ? b : a)) : null;
@@ -164,7 +206,7 @@ export default function ProductDetail({ initial, reviews }: { initial: ProductPa
   const personalPriceNote = unitGross != null ? (d.vat_bps ? "با مالیات بر ارزش افزوده" : undefined) : d.list_price_minor ? "قیمت فهرست تأمین‌کننده" : undefined;
 
   return (
-    <div className={cn("bg-mm-bg", cartBar && "pb-28 lg:pb-0")} dir="rtl">
+    <div className={cn("bg-warm-cream", cartBar && "pb-28 lg:pb-0")} dir="rtl">
       <div className="container-page py-4 lg:py-6">
         <nav aria-label="مسیر" className="mb-4 flex flex-wrap items-center gap-1 text-xs text-mm-muted">
           <Link href="/" className="hover:text-ink">خانه</Link>
@@ -180,7 +222,7 @@ export default function ProductDetail({ initial, reviews }: { initial: ProductPa
             <div className="flex flex-wrap items-center gap-2">
               {p.brand_fa && <span className="text-sm font-bold text-mm-blue lg:rounded-full lg:bg-white lg:px-3 lg:py-1 lg:ring-1 lg:ring-neutral-200">{p.brand_fa}</span>}
               {lastCategory && <Link href={`/category/${lastCategory.slug}`} className="hidden rounded-full bg-honey-tint px-3 py-1 text-xs font-bold text-ink lg:inline-block">{lastCategory.name_fa}</Link>}
-              <span className="ms-auto rounded-lg bg-mm-bg px-2.5 py-1 text-xs text-mm-muted ring-1 ring-neutral-200 lg:ms-0">کد کالا: <span dir="ltr" className="font-bold">{p.sku}</span></span>
+              <span className="ms-auto rounded-lg bg-white px-2.5 py-1 text-xs text-mm-muted ring-1 ring-neutral-200 lg:ms-0">کد کالا: <span dir="ltr" className="font-bold">{p.sku}</span></span>
             </div>
             <h1 className="mt-3 text-[22px] font-black leading-[1.6] text-mm-text md:text-[26px]">{p.title_fa}</h1>
             {p.variant_label && <p className="mt-1 text-sm text-mm-muted">{p.variant_label}</p>}
@@ -188,10 +230,10 @@ export default function ProductDetail({ initial, reviews }: { initial: ProductPa
 
           <aside className="min-w-0 space-y-4 lg:col-start-2 lg:row-span-3 lg:row-start-1">
             <div className="space-y-4 lg:sticky lg:top-4">
-              <section aria-label="خرید" className={cn(card, "p-4 sm:p-5")}>
+              <section aria-label="خرید" className="rounded-2xl border border-warm-beige bg-warm-sand/75 p-4 sm:p-5">
                 {seller && (
-                  <div className="mb-4 flex items-center gap-3 border-b border-neutral-100 pb-4">
-                    <span className="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-mm-bg text-ink"><Store className="h-5 w-5" aria-hidden="true" /></span>
+                  <div className="mb-4 flex items-center gap-3 border-b border-warm-beige pb-4">
+                    <span className="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-petrol text-white"><Store className="h-5 w-5" aria-hidden="true" /></span>
                     <span className="min-w-0">
                       <span className="block truncate text-[15px] font-black text-mm-text">{seller.seller}
                         {seller.provenance === "test" && <span className="mr-2 rounded bg-violet-100 px-1.5 text-[10px] font-bold text-violet-800">TEST</span>}</span>
@@ -261,21 +303,23 @@ export default function ProductDetail({ initial, reviews }: { initial: ProductPa
                             </div>
                           )}
 
+                          {d.cta === "add_to_cart" && hasQtyTiers && eligible && <div className="lg:hidden"><TierBlock tiers={eligible.tiers.retail} qty={qty} base={unitGross} vatBps={d.vat_bps ?? 0} /></div>}
                           {d.cta === "add_to_cart" ? (
                             <div className="hidden space-y-3 lg:block">
-                              <div className="flex items-center justify-between gap-3 rounded-xl bg-mm-bg p-3">
+                              {hasQtyTiers && eligible && <TierBlock tiers={eligible.tiers.retail} qty={qty} base={unitGross} vatBps={d.vat_bps ?? 0} />}
+                              <div className="flex items-center justify-between gap-3 rounded-xl bg-white p-3">
                                 <span className="text-sm font-bold text-mm-text">تعداد<span className="block text-xs font-normal text-mm-muted">حداقل {toPersianNum(moq)} عدد</span></span>
                                 <QtyStepper value={qty} min={moq} max={eligible?.max_order_quantity ?? 999} onChange={setQty} label="تعداد" />
                               </div>
-                              {unitGross != null && !hasQtyTiers && (
-                                <p className="flex items-center justify-between text-sm"><span className="font-bold text-mm-text">جمع برآورد</span><span className="font-black tabular-nums text-ink">{formatPrice(unitGross * qty)}</span></p>
+                              {appliedUnit != null && (
+                                <p className="flex items-center justify-between text-sm"><span className="font-bold text-mm-text">جمع برآورد{hasQtyTiers ? " با قیمت پلکانی" : ""}</span><span className="font-black tabular-nums text-ink">{formatPrice(appliedUnit * qty)}</span></p>
                               )}
-                              <button type="button" onClick={add} disabled={busy} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-bold text-white hover:bg-brand-blueDark disabled:opacity-60">
+                              <button type="button" onClick={add} disabled={busy} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-cta px-5 text-sm font-bold text-white shadow-sm hover:bg-cta-hover disabled:opacity-60">
                                 <ShoppingCart className="h-4 w-4" aria-hidden="true" />{busy ? "در حال افزودن…" : "افزودن به سبد خرید"}</button>
                             </div>
                           ) : (
                             <>
-                              <div className="flex items-center justify-between gap-3 rounded-xl bg-mm-bg p-3">
+                              <div className="flex items-center justify-between gap-3 rounded-xl bg-white p-3">
                                 <span className="text-sm font-bold text-mm-text">تعداد</span>
                                 <QtyStepper value={qty} min={1} max={100000} onChange={setQty} label="تعداد" />
                               </div>
@@ -286,6 +330,9 @@ export default function ProductDetail({ initial, reviews }: { initial: ProductPa
                             </>
                           )}
                           <div className={cn(d.cta === "add_to_cart" && "hidden lg:block")}>{msgBox}</div>
+                          {/* Stitch 164: soft-yellow bulk hint → the public «سفارش عمده و مراسم» section (D-2026-12-07-1). */}
+                          <Link href="/bulk" className="block rounded-xl border border-sun/60 bg-sun-soft/90 p-2.5 text-center text-xs font-bold text-petrol hover:bg-sun-soft">
+                            تعداد بالا یا خرید مراسم؟ ثبت در «سفارش عمده و مراسم»</Link>
                         </>
                       )}
                       {mode === "org" && showOrg && (
@@ -297,7 +344,7 @@ export default function ProductDetail({ initial, reviews }: { initial: ProductPa
                   </>
                 )}
 
-                <ul className="mt-5 space-y-2 border-t border-neutral-100 pt-4 text-xs leading-6 text-mm-muted">
+                <ul className="mt-5 space-y-2 border-t border-warm-beige pt-4 text-xs leading-6 text-mm-muted">
                   <li className="flex gap-2"><ShieldCheck className="mt-0.5 h-4 w-4 flex-none text-ink" aria-hidden="true" />مشخصات کالا از منبع رسمی برند ثبت شده است. قیمتی که می‌بینید همیشه قیمت تأییدشده فروشنده است، نه قیمت تخمینی.</li>
                   {showOrg && <li className="flex gap-2"><Building2 className="mt-0.5 h-4 w-4 flex-none text-ink" aria-hidden="true" />خرید سازمانی از مسیر میز سفارش سازمان ثبت و پیگیری می‌شود.</li>}
                 </ul>
@@ -310,7 +357,7 @@ export default function ProductDetail({ initial, reviews }: { initial: ProductPa
                 ) : (
                   <ul className="space-y-2">
                     {d.offers.map((o) => (
-                      <li key={o.offer_id} className="rounded-xl bg-mm-bg p-3">
+                      <li key={o.offer_id} className="rounded-xl bg-warm-cream p-3">
                         <div className="flex items-start justify-between gap-3">
                           <p className="min-w-0 font-bold text-mm-text">{o.seller}{o.seller_city ? <span className="text-xs font-normal text-mm-muted"> · {o.seller_city}</span> : null}
                             {o.provenance === "test" && <span className="mr-2 rounded bg-violet-100 px-1.5 text-[10px] font-bold text-violet-800">TEST</span>}</p>
@@ -361,9 +408,9 @@ export default function ProductDetail({ initial, reviews }: { initial: ProductPa
           {msgBox && <div className="mb-2">{msgBox}</div>}
           <div className="flex items-center gap-2">
             <QtyStepper value={qty} min={moq} max={eligible?.max_order_quantity ?? 999} onChange={setQty} label="تعداد" className="h-12 flex-none" compact />
-            <button type="button" onClick={add} disabled={busy} className="flex h-12 min-w-0 flex-1 items-center justify-between gap-2 rounded-xl bg-ink px-3 text-white disabled:opacity-60">
+            <button type="button" onClick={add} disabled={busy} className="flex h-12 min-w-0 flex-1 items-center justify-between gap-2 rounded-xl bg-cta px-3 text-white hover:bg-cta-hover disabled:opacity-60">
               <span className="flex items-center gap-1.5 whitespace-nowrap text-sm font-bold"><ShoppingCart className="h-4 w-4" aria-hidden="true" />{busy ? "در حال افزودن…" : "افزودن به سبد"}</span>
-              {unitGross != null && <span className="truncate text-[13px] font-black tabular-nums">{formatPrice(hasQtyTiers ? unitGross : unitGross * qty)}</span>}
+              {unitGross != null && <span className="truncate text-[13px] font-black tabular-nums">{formatPrice((appliedUnit ?? unitGross) * qty)}</span>}
             </button>
           </div>
         </div>
