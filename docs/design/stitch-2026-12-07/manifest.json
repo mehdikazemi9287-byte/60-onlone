@@ -1,0 +1,1141 @@
+{
+  "project_id": "17135184486203120544",
+  "exported_at": "2026-12-08T06:48:22.262Z",
+  "screens": [],
+  "failures": [
+    {
+      "n": 1,
+      "id": "node_0015780a4c4b46f29b888962ef43d2d9",
+      "title": "داشبورد ادمین — حالت تاریک (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 2,
+      "id": "node_03eeb1616ada45a084ff8c1c10071969",
+      "title": "صفحه اصلی جامع مگامارکت‌پلیس تجاری (موبایل بهینه‌شده) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 3,
+      "id": "node_055a0a40b28a4d868c90c623f7b7a8f8",
+      "title": "جزئیات کالا — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 4,
+      "id": "node_088d82424b6e425186c93ace703d56a7",
+      "title": "خانه با مگامنو دسته‌بندی — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 5,
+      "id": "node_0a747a9bc4e84861945f55f09d19bf79",
+      "title": "اسکنر تحویل و نصب PWA (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 6,
+      "id": "node_0a8578a580ed414d80230954f4c1292b",
+      "title": "پیشخوان لجستیک و مدیریت توزیع ناوگان (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 7,
+      "id": "node_0ba509041ecc4488bf81982f2b5a429a",
+      "title": "پیشخوان مالی و تسویه هفتگی غرفه‌دار و تأمین‌کننده — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 8,
+      "id": "node_0c03892f739d4890b9752546bcbdbc9e",
+      "title": "کاوش کالا و فهرست محصولات با اولویت خرید شخصی (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 9,
+      "id": "node_0c04fe47183f4b54a73166d05e2c7d30",
+      "title": "مدیریت اعتبارات، بودجه و فاکتورهای رسمی سازمان — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 10,
+      "id": "node_0e3db043e261435eba2da8e4923a92e9",
+      "title": "پیشخوان سهمیه و اعتبارات پرسنل سازمان (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 11,
+      "id": "node_0ee811c65f6d422483b61ffde705cc33",
+      "title": "پیش‌نمایش تعاملی کاتالوگ با گردش کار تاییدات و امضای دیجیتال — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 12,
+      "id": "node_106f00d83a074fdfa962e7ed5fbccdb5",
+      "title": "مدیریت کاتالوگ و محصولات پشت صحنه — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 13,
+      "id": "node_107ce43224044bd8b9a57d2ff055b317",
+      "title": "پرونده مغایرت بارنامه — اپلیکیشن سرپرست انبار (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 14,
+      "id": "node_109aab4a365441c18fcdc021ca7ebc5a",
+      "title": "پنل سازمانی — حالت تاریک (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 15,
+      "id": "node_13e1108cae5b4340bfc82d3da20942a1",
+      "title": "سوئیچ سه‌حالته و معماری حساب واحد — با اولویت خرید شخصی (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 16,
+      "id": "node_1474ad9aaa594460966b9e6d28aaded6",
+      "title": "داشبورد ادمین — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 17,
+      "id": "node_166ce9b4598842e5ab8cde96eb357d1d",
+      "title": "انتخاب سبد آماده و تسویه با کسر از حقوق پرسنل (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 18,
+      "id": "node_1814eb2d2b824f94a0d04a247296819c",
+      "title": "درخواست مرجوعی کالا و استرداد وجه — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 19,
+      "id": "node_1869b6b765b94dfab7dba2cce777b5b0",
+      "title": "سفارش عمده سازمانی (سبدهای آماده فرهنگی و مدارس) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 20,
+      "id": "node_1dcd00cbff4541e798d337e99a8a45ff",
+      "title": "سبدت رو خودت بچین جامع سازمانی، مذهبی و عمده‌فروشی اقلام معیشتی و نذورات (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 21,
+      "id": "node_1e83c1dbdb6f4e58a6523aab21131ecf",
+      "title": "سفارش مشارکتی و تجمیعی همکاران سازمان — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 22,
+      "id": "node_1f64a6eb98ee4196aa2008fa6496b2f3",
+      "title": "صفحه اصلی جامع و نهایی (موبایل) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 23,
+      "id": "node_28a7321cc6cd411e9996976e124fb12b",
+      "title": "خانه — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 24,
+      "id": "node_28d56073f9a7457e84996d5ffe40a9cc",
+      "title": "سوئیچ سه‌حالته و سبدهای خرید مستقل (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 25,
+      "id": "node_28f96a5758824d65902dd4b98077c312",
+      "title": "مگامنو دسته‌بندی — حالت تاریک (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 26,
+      "id": "node_29c8ce2fdc8645a18cb30bc544b525d1",
+      "title": "اپلیکیشن تأمین‌کننده و سرپرست انبار (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 27,
+      "id": "node_2ac0e2a68a964535bc83863273ea431e",
+      "title": "گزارش مغایرت تحویل بارنامه در برابر سفارش — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 28,
+      "id": "node_2b2af98420a24c56a323d1f26b8ce670",
+      "title": "کانسپت ۲: ماتریس سازمانی و پک‌محور (Pack-First Matrix) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 29,
+      "id": "node_2e4f4d43d2ae4a3d8f78d24823289275",
+      "title": "پیش‌نمایش جلد کاتالوگ سفارشی‌شده — چیدمان افقی (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 30,
+      "id": "node_2ee093d8ad214843bee98eb853065364",
+      "title": "لیست علاقه‌مندی‌ها و دفترچه نشانی‌ها (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 31,
+      "id": "node_2fdc44dd7bc24d84a9269e52910cfe5f",
+      "title": "کاتالوگ آنلاین و فرم ارسال خودکار — ۶۰ آنلاین (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 32,
+      "id": "node_31d27cc9d5cf4d07a8149ed617323241",
+      "title": "پیشخوان مانیتورینگ همراه با تنظیم هشدارهای تلگرام و پیامک (Alert Rules) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 33,
+      "id": "node_337c4450546f4215bdb9ac9b19384b3d",
+      "title": "پیش‌نویس قرارداد تأمین دوره‌ای (چاپ A4)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 34,
+      "id": "node_34da6cf544ab4110be5c1555c7ac2e08",
+      "title": "ویجت تغییر تم و ترنزیشن دایره‌ای (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 35,
+      "id": "node_36ae87ec15bd432987dc1e93c5888ca5",
+      "title": "سبدت رو خودت بچین جامع سازمانی با پیشنهادات مراسم، سبدهای آماده فاخر و نذر خیریه (موبایل) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 36,
+      "id": "node_3830f83cb0a64c36bacfcb490107ef01",
+      "title": "سبدت رو خودت بچین جامع سازمانی با دستیار هوشمند، مراسم‌های ویژه و بخش خیریه (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 37,
+      "id": "node_39b7a4be13a8415d89fd32056193b459",
+      "title": "سبدت رو خودت بچین هوشمند سازمانی اقلام معیشتی و مناسبتی (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 38,
+      "id": "node_39e75938cfef468e900414b4c9addecb",
+      "title": "ورود و ثبت‌نام سریع با موبایل (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 39,
+      "id": "node_3a68a34424834306940f275977f7ca3f",
+      "title": "سوئیچ سه‌حالته و حساب واحد — با اولویت خرید شخصی (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 40,
+      "id": "node_3da59ef9274b43be9e1b0c4fe898c557",
+      "title": "قراردادهای تأمین دوره‌ای — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 41,
+      "id": "node_3f366b0e0d6445d89bdb4e9ab2b1ed9c",
+      "title": "گزارش‌های تحلیلی زنجیره تأمین و تحلیل نرخ خطای ناوگان باربری — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 42,
+      "id": "node_42d0795c63fc42c298ef22df629cfc08",
+      "title": "سفارش عمده سازمانی (سبدهای آماده فرهنگی و مدارس) — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 43,
+      "id": "node_447d64fa281a4d79a0b4968b9a461a96",
+      "title": "تسویه حساب — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 44,
+      "id": "node_44a773aefb8f4dca9386a7485914f67b",
+      "title": "پیشخوان اپلیکیشن تأمین‌کننده و غرفه‌دار (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 45,
+      "id": "node_45cd54850c9546a59ca0496ebb1051aa",
+      "title": "سبدت رو خودت بچین هوشمند سازمانی اقلام معیشتی و مناسبتی (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 46,
+      "id": "node_47050eede95842f9a1958dc7038a7e93",
+      "title": "پیش‌نمایش جلد کاتالوگ سفارشی‌شده — ۶۰ آنلاین (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 47,
+      "id": "node_48a4a0ad445d4a3e96bf72da0a1617ec",
+      "title": "برگه تحویل ناوگان راننده (حالت روشن) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 48,
+      "id": "node_4c5449eb129047229cec16d05671a681",
+      "title": "کانسپت ۳: هاب منطقه‌ای و تجارت زنده (موبایل) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 49,
+      "id": "node_4fa48d27e0bb4123a6b3f4a253456b99",
+      "title": "صفحه اصلی جامع مگامارکت‌پلیس تجاری (موبایل استاندارد ۳۹۰) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 50,
+      "id": "node_531e576f8eb64ddc8d8ae0fe2c9afa92",
+      "title": "دسته‌بندی و جستجو — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 51,
+      "id": "node_5426295a4cec44f49b61da234517ca9c",
+      "title": "کانسپت ۱: مگامارکت‌پلیس تجاری پرانرژی (موبایل) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 52,
+      "id": "node_5468d84c52d640138d09c76ad904f973",
+      "title": "سبد خرید شخصی — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 53,
+      "id": "node_54c1ffce05e648b1943982b13c29ed2d",
+      "title": "باشگاه مشتریان و سکه ۶۰coin (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 54,
+      "id": "node_58f5b9097b8145a597fa0162ccd8fefa",
+      "title": "مدیریت و خروجی تجمیعی پیش‌فاکتورهای رسمی — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 55,
+      "id": "node_5d4be8cdc0d54c2092e7b376ebe5fbdf",
+      "title": "راهنمای نصب PWA و کارکرد آفلاین — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 56,
+      "id": "node_5edcf73882784ff9b49e9e881c26550d",
+      "title": "نقش‌های کاربری و سطوح دسترسی تیمی (RBAC) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 57,
+      "id": "node_618548d42fd8462ba335d01d29d261bb",
+      "title": "احراز هویت حقوقی و استعلام بها سازمانی (B2B) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 58,
+      "id": "node_64583737334b425da663477520cb782e",
+      "title": "پیشخوان مانیتورینگ، لاگ‌ها و تنظیمات هشدار (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 59,
+      "id": "node_6713a2fc314b4e8986386cf0b759a9c3",
+      "title": "کانسپت ۳: هاب منطقه‌ای و تجارت زنده (Regional Live Hub) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 60,
+      "id": "node_675279c181ae4254ba240d3125a27d6b",
+      "title": "تخصیص سهمیه و تسویه کسر از حقوق (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 61,
+      "id": "node_68327bdeede6423aa0b9cc8b3559e4ac",
+      "title": "پیش‌نمایش تمام‌صفحه جلد کاتالوگ سفارشی‌شده با لوگوی سازمان — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 62,
+      "id": "node_68c050eb589a40cca3a55e9e83371194",
+      "title": "سبدت رو خودت بچین هوشمند سازمانی — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 63,
+      "id": "node_6913342a2f2d42a59a0b6acbdab3a958",
+      "title": "کاوش کالا و فیلتر سوپرمارکت با اولویت خرید شخصی (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 64,
+      "id": "node_6b6db6288dbe44bdaf0a2da1765324d8",
+      "title": "صفحه اصلی جامع مگامارکت‌پلیس تجاری با زرد کاترپیلار و سوئیچ سه‌حالته (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 65,
+      "id": "node_6c3d92062e40473d923ad4001f03f0e8",
+      "title": "پیش‌فاکتور رسمی — حالت تاریک (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 66,
+      "id": "node_6d4c96c2b5434331aead3194bb628fd9",
+      "title": "دسته‌بندی و جستجو — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 67,
+      "id": "node_6dc55cf2ecab4409b4966200b5799142",
+      "title": "تنظیمات کلان سیستم، درگاه‌های بانکی و اتصال پیامک — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 68,
+      "id": "node_6e6b3c22dcc746398158a2de405e1e68",
+      "title": "باشگاه وفاداری و جوایز ۶۰Club (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 69,
+      "id": "node_706ee229a4b64c69a85390f72584ee1e",
+      "title": "کانسپت ۱: مگامارکت‌پلیس تجاری با تم زرد کاترپیلار (موبایل) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 70,
+      "id": "node_70c4f2d637474d5abd0d4aa2ea3b9c83",
+      "title": "صفحه اصلی جامع و نهایی (ترکیب کانسپت‌ها) — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 71,
+      "id": "node_70d99ab4cf984edbbdb559759e5dccbd",
+      "title": "سبدت رو خودت بچین هوشمند سازمانی و سفارشی‌سازی سبد محصولات — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 72,
+      "id": "node_710633f7909948c882eda337e533f404",
+      "title": "کانسپت ۱: مگامارکت‌پلیس تجاری با تم زرد کاترپیلار (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 73,
+      "id": "node_74cc29f03d344b80a83558ba4d80122b",
+      "title": "جزئیات کالا و قیمت پلکانی عمده (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 74,
+      "id": "node_771249982f2444cfb58366555e181a89",
+      "title": "سبدت رو خودت بچین هوشمند سازمانی — ۶۰ آنلاین (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 75,
+      "id": "node_77d9dc23dfb04f78a17988ee8f4d0a7a",
+      "title": "پروفایل و ویترین غرفه رسمی تأمین‌کننده (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 76,
+      "id": "node_79e486a7a2bf48f291e37f5c21505a4a",
+      "title": "دسته‌بندی و کاوش کالا — ۶۰ آنلاین (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 77,
+      "id": "node_7ad3efad84544f578b66714acf98c256",
+      "title": "ماژول محاسبه‌گر آنلاین تخمین وزن و هزینه حمل پارت‌ها — حالت تاریک — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 78,
+      "id": "node_7bf4570d4cf449adb7d9645a7dcf06a8",
+      "title": "پیش‌نویس قرارداد A4 با مهر و امضای دیجیتال — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 79,
+      "id": "node_7f87e2942592473780042a6b606a13b9",
+      "title": "پاپ‌آپ سفارشی‌سازی اقلام سبد آماده معیشتی — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 80,
+      "id": "node_836735e9529f4734bc8ce3a04bcd321b",
+      "title": "حواله خروج انبار و رسید بارکددار تحویل سازمانی — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 81,
+      "id": "node_8826e5ee7533479dab6948a0989724cf",
+      "title": "جزئیات کالا و خرید عمده (موبایل) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 82,
+      "id": "node_89c4d2b0bab340ee8c25fd0717e12083",
+      "title": "جزئیات کالا — حالت تاریک (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 83,
+      "id": "node_8a76abf96f40415a85fbf77a46131fb9",
+      "title": "پرونده مغایرت بارنامه همراه با پاپ‌آپ بزرگ‌نمایی بارنامه کاغذی (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 84,
+      "id": "node_8ad6c97a4c3145acb74ea3f2510f99a7",
+      "title": "پیگیری درخواست کسر از حقوق در کارتابل رفاهی — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 85,
+      "id": "node_8c5b9de3a26342cc942189aa377d5434",
+      "title": "ثبت نظر و امتیازدهی تجربه خرید — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 86,
+      "id": "node_921886e82bb540b092b1cf6de780760f",
+      "title": "سبدت رو خودت بچین جامع سازمانی، مذهبی و عمده‌فروشی اقلام معیشتی و نذورات (موبایل) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 87,
+      "id": "node_9406ea56f8bd4cddb08990389968612f",
+      "title": "پیش‌نمایش جلد کاتالوگ سفارشی‌شده — چیدمان افقی (موبایل) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 88,
+      "id": "node_9755e7c0abe246c8b0248990643080bc",
+      "title": "پیش‌نمایش صورتحساب مودیان — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 89,
+      "id": "node_99df13a777af49a381f5e091a2b8d282",
+      "title": "حساب کاربری — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 90,
+      "id": "node_9d3d2e4f14cf46a9a1b479518fea8bdf",
+      "title": "پیشخوان سهمیه و کارت رفاهی پرسنل (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 91,
+      "id": "node_9e3bb5630d614f43a404e68aec79a6f1",
+      "title": "مرکز پشتیبانی، تیکتینگ و گفتگوی زنده — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 92,
+      "id": "node_a2daac67dd554bc88470933579ef2d5b",
+      "title": "سبدت رو خودت بچین جامع سازمانی با دستیار هوشمند شناور، مراسم‌های ویژه و بخش خیریه (موبایل) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 93,
+      "id": "node_a51a5c2dbe0e497ea658fe9eef1b19ac",
+      "title": "فهرست دسته‌بندی و کاوش کالا (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 94,
+      "id": "node_a5adc9f9d2b246c5af2d2c49aec9213a",
+      "title": "صفحه اصلی جامع مگامارکت‌پلیس تجاری با زرد کاترپیلار و سوئیچ سه‌حالته (موبایل) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 95,
+      "id": "node_a8cf3493e2c64bfcb906db60a5bf6505",
+      "title": "محاسبه‌گر هوشمند لجستیک و تخمین وزن بار (موبایل) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 96,
+      "id": "node_aaa8684c75074231941327785441855a",
+      "title": "پرتال جامع تأمین‌کننده و غرفه‌دار (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 97,
+      "id": "node_adc8a8af10954e6da7ce4bdd8c7e18af",
+      "title": "سبد خرید — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 98,
+      "id": "node_add9916386c441329969a046f9a2435d",
+      "title": "رسید پرداخت و رهگیری سفارش شخصی (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 99,
+      "id": "node_ae7bc86b94f549bf97f85b7f20ab2f67",
+      "title": "Official Logo 60Online (شصت‌آنلاین)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 100,
+      "id": "node_af29e730531b4b3fa3866ad6ae9f577e",
+      "title": "سبدت رو خودت بچین هوشمند سازمانی اقلام معیشتی و مناسبتی (موبایل) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 101,
+      "id": "node_af47fed576124e918912401f8d48e27c",
+      "title": "کانسپت ۲: ماتریس سازمانی و پک‌محور (موبایل) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 102,
+      "id": "node_afdb44f5a3d341d4992cd7ac745e0f5b",
+      "title": "کاوش دسته‌بندی — حالت تاریک (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 103,
+      "id": "node_b04b7cb91c9443ab9d658caab322bc58",
+      "title": "رسید پرداخت و رهگیری سفارش شخصی (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 104,
+      "id": "node_b15f2d6c1b47409ba65eedcbfb5db149",
+      "title": "ویرایش و اعتبارسنجی ردیف‌های فایل اکسل آدرس‌ها — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 105,
+      "id": "node_b5dac9c6511c425fac7b70899c5bdb46",
+      "title": "پنل سازمانی — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 106,
+      "id": "node_b9032317c4784b66a6307ef0ba2197d6",
+      "title": "صفحه اصلی مگامارکت‌پلیس با اولویت خرید شخصی (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 107,
+      "id": "node_bb9e15bd6ad84ef4a88540297d0700d7",
+      "title": "معماری سوئیچ سه‌حالته و حساب واحد (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 108,
+      "id": "node_c13fd7d322804bd5ad4e95596caf5fbb",
+      "title": "حواله خروج انبار و بارنامه چاپی A4 — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 109,
+      "id": "node_c2405bb158364d579d153336cbf68e00",
+      "title": "برگه تحویل ناوگان راننده (حالت تاریک) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 110,
+      "id": "node_c394c6e1c06946e5bace85bec5d148a7",
+      "title": "برگه رسمی استعلام بها سامانه ستاد و پیش‌فاکتور A4 — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 111,
+      "id": "node_c7dfae0182cf4332a991fa9f7103cf2f",
+      "title": "سبدت رو خودت بچین جامع سازمانی، مذهبی و عمده‌فروشی اقلام معیشتی و نذورات (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 112,
+      "id": "node_c837595b32b942758b96ad73d063daa0",
+      "title": "سبدت رو خودت بچین جامع سازمانی، مذهبی و عمده‌فروشی با استعلام و لجستیک (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 113,
+      "id": "node_cc425ec9248749f7a67765e965af991b",
+      "title": "پیشخوان مالی کل، دفتر کل و تطبیق خزانه‌داری — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 114,
+      "id": "node_cf7b904ffaf64486a0adb004000798a4",
+      "title": "داشبورد تحلیل خطای ناوگان همراه با مودال پرونده مغایرت بارنامه — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 115,
+      "id": "node_d1d8f8b2704243309182b3cf256622df",
+      "title": "فهرست سفارش‌ها و رهگیری زنده محموله (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 116,
+      "id": "node_d22c8119c168444494278f1b79b5d4f6",
+      "title": "قراردادهای تأمین دوره‌ای با فیلتر پیشرفته و خروجی اکسل — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 117,
+      "id": "node_d3cd395c35f341ddb102e177e1acb2fe",
+      "title": "سبدت رو خودت بچین هوشمند سازمانی — ۶۰ آنلاین (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 118,
+      "id": "node_d473dbb14e804587a11ad9a8c9698f41",
+      "title": "کیف پول، اقساط ونداپی و اعتبارات رفاهی (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 119,
+      "id": "node_d736a5f6e96c4ce187286a0928f08c0b",
+      "title": "پیشخوان مشتری و تاریخچه سفارش‌ها — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 120,
+      "id": "node_d7711bb159c445b4bff35a1b7f37c685",
+      "title": "آرشیو کاتالوگ‌های فصلی و فرم ارسال خودکار — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 121,
+      "id": "node_d861b09400d54c419e184d4a092310c5",
+      "title": "ماژول محاسبه‌گر آنلاین تخمین وزن و هزینه حمل پارت‌ها — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 122,
+      "id": "node_dd08ec3575a44bc3933453f272f0d9a9",
+      "title": "صفحه اصلی مگامارکت‌پلیس تجاری با پالت عسلی طلایی و سرمه‌ای سازمانی (موبایل) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 123,
+      "id": "node_df73b426ac7c4ed2b89c8373cc670704",
+      "title": "مدیریت رسانه، بنرها و کمپین‌ها — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 124,
+      "id": "node_e4388b9f84c14bdab15fb4447729ddb7",
+      "title": "صفحه اصلی مگامارکت‌پلیس با اولویت خرید شخصی (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 125,
+      "id": "node_e49e74d50b5f4daf9eeb731b5843e2e8",
+      "title": "جزئیات کالا — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 126,
+      "id": "node_e5c53f8b74d64db1bb019911826e4fb5",
+      "title": "خانه — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 127,
+      "id": "node_e5e1d287d2604f38afa3d8d9864c05ce",
+      "title": "گردش تأیید سه‌مرحله‌ای سفارشات سازمانی (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 128,
+      "id": "node_e70d33d565f14c6da82bb3914a399700",
+      "title": "سبدت رو خودت بچین جامع سازمانی، مذهبی و عمده‌فروشی با استعلام و لجستیک ویژه (موبایل) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 129,
+      "id": "node_e783eef0a50a4207bc3798be061e84a0",
+      "title": "قوانین، حریم خصوصی، راهنما و تماس با ما (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 130,
+      "id": "node_ed55152463dc492f8dd52e39905dda75",
+      "title": "مودال آنلاین ورق‌زدن کاتالوگ سبدهای آماده فصلی — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 131,
+      "id": "node_ede1279f1e95467ea8a2b464b88b57f7",
+      "title": "فهرست دسته‌بندی و کاوش کالا (موبایل) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 132,
+      "id": "node_eff929fe98d34397925955f12be86fcf",
+      "title": "فهرست و جزئیات سفارش‌ها و رهگیری زنده مرسوله (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 133,
+      "id": "node_f0e112b6c9e64078b609e3d8cc885011",
+      "title": "تسویه حساب — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 134,
+      "id": "node_f123ab851c334b40b76acf010c81a662",
+      "title": "سبدت رو خودت بچین جامع سازمانی با پیشنهادات مراسم، سبدهای آماده فاخر و نذر خیریه (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 135,
+      "id": "node_f1b6b47c9ebf42ab89dfc2235b2909d8",
+      "title": "سبدت رو خودت بچین هوشمند سازمانی — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 136,
+      "id": "node_f1ed1aa6c6d2454fb148c9f9c6034420",
+      "title": "پرتال جامع تأمین‌کننده و غرفه‌دار (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 137,
+      "id": "node_f44f523411634b5d85093eec974e9c73",
+      "title": "ورود و ثبت‌نام سریع با موبایل (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 138,
+      "id": "node_f6a45b853e334fd1aa480224722ae579",
+      "title": "مدیریت اعضا و تخصیص اعتبار سازمانی (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 139,
+      "id": "node_f7591d0a56534b06a563f209ae227767",
+      "title": "صفحه اصلی مگامارکت‌پلیس تجاری با پالت عسلی طلایی و سرمه‌ای سازمانی (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 140,
+      "id": "node_f9b78de1417045b4919527450301a719",
+      "title": "پیشخوان مانیتورینگ، لاگ‌های سیستمی و ممیزی سرورها — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 141,
+      "id": "node_fa6d5129ab634de4aebeb9462bc8addb",
+      "title": "کانسپت ۱: مگامارکت‌پلیس تجاری پرانرژی (Hyper-Retail) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 142,
+      "id": "node_ff3cd358ed4a40508329d6877abef6d2",
+      "title": "سبد خرید شخصی (موبایل ۳۹۰) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 143,
+      "id": "node_ff4a53d20ad3426789ac43cfaef3b9a9",
+      "title": "پیشخوان مرکزی ادمین و مدیریت عملیات — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 144,
+      "id": "node_ff4b54b51f0b4d5f9a4c46de9b697abc",
+      "title": "تسویه حساب — حالت تاریک (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 145,
+      "id": "node_ff9324581bc047e6b1caf45cf31bd714",
+      "title": "مرکز اعلان‌ها و پیامک‌ها (دسکتاپ) — ۶۰ آنلاین",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 146,
+      "id": "node_1278174444766084802",
+      "title": "خانه آرام و منتخب — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 147,
+      "id": "node_16748680314456827147",
+      "title": "خانه آرام و منتخب — ۶۰ آنلاین (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 148,
+      "id": "node_8248948589839045769",
+      "title": "خانه ساده و خلوت — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 149,
+      "id": "node_13082297490104020330",
+      "title": "خانه ساده و خلوت — ۶۰ آنلاین (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 150,
+      "id": "node_11872220525032229271",
+      "title": "خانه کامل و مرتب — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 151,
+      "id": "node_10590575451783592413",
+      "title": "خانه کامل و مرتب — ۶۰ آنلاین (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 152,
+      "id": "node_16739592453884539408",
+      "title": "ورود سازمان‌ها — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 153,
+      "id": "node_9689180234737812513",
+      "title": "ورود سازمان‌ها — ۶۰ آنلاین (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 154,
+      "id": "node_14175517802017962955",
+      "title": "ثبت‌نام و احراز هویت سازمان جدید — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 155,
+      "id": "node_13224020664276102949",
+      "title": "ثبت‌نام و احراز هویت سازمان جدید — ۶۰ آنلاین (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 156,
+      "id": "node_4833679861650675202",
+      "title": "خرید سازمانی، عمده و مراسم — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 157,
+      "id": "node_11625749800819693726",
+      "title": "خرید سازمانی، عمده و مراسم — ۶۰ آنلاین (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 158,
+      "id": "node_1380375913146998341",
+      "title": "سبدهای آماده — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 159,
+      "id": "node_1049829537811364397",
+      "title": "سبدهای آماده — ۶۰ آنلاین (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 160,
+      "id": "node_3247498751829628370",
+      "title": "داشبورد پنل سازمانی — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 161,
+      "id": "node_17675905294269423126",
+      "title": "داشبورد پنل سازمانی — ۶۰ آنلاین (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 162,
+      "id": "node_16694826334929319528",
+      "title": "سبد خرید و تسویه حساب — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 163,
+      "id": "node_2037655702578456676",
+      "title": "سبد خرید و تسویه حساب — ۶۰ آنلاین (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 164,
+      "id": "node_12537074611903720198",
+      "title": "جزئیات محصول — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 165,
+      "id": "node_2443959566024320169",
+      "title": "جزئیات محصول — ۶۰ آنلاین (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 166,
+      "id": "node_13814872247007756830",
+      "title": "فهرست دسته‌بندی و فیلتر کالاها — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 167,
+      "id": "node_6757712203434360747",
+      "title": "فهرست دسته‌بندی و فیلتر کالاها — ۶۰ آنلاین (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 168,
+      "id": "node_15440796266903023962",
+      "title": "تایید نهایی سفارش و رسید پرداخت — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 169,
+      "id": "node_12201719079455762321",
+      "title": "تایید نهایی سفارش و رسید پرداخت — ۶۰ آنلاین (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 170,
+      "id": "node_17271972054391855741",
+      "title": "پروفایل و پیگیری سفارش‌های کاربر — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 171,
+      "id": "node_5551225650757197142",
+      "title": "پروفایل و پیگیری سفارش‌های کاربر — ۶۰ آنلاین (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 172,
+      "id": "node_6853514446642493748",
+      "title": "ورود و ثبت‌نام سریع با موبایل — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 173,
+      "id": "node_2510517032717543540",
+      "title": "ورود و ثبت‌نام سریع با موبایل — ۶۰ آنلاین (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 174,
+      "id": "node_10650266654184015433",
+      "title": "مدیریت نشانی‌ها، کیف پول و کارت‌های بانکی — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 175,
+      "id": "node_12132669662081325814",
+      "title": "مدیریت نشانی‌ها، کیف پول و کارت‌های بانکی — ۶۰ آنلاین (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 176,
+      "id": "node_17467583221712012261",
+      "title": "علاقه‌مندی‌ها و اطلاعات حساب کاربری — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 177,
+      "id": "node_13140994143341615346",
+      "title": "علاقه‌مندی‌ها و اطلاعات حساب کاربری — ۶۰ آنلاین (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 178,
+      "id": "node_4873721698968659490",
+      "title": "جزئیات و راهنمای خرید سازمانی — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 179,
+      "id": "node_17952997025372007238",
+      "title": "جزئیات و راهنمای خرید سازمانی — ۶۰ آنلاین (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 180,
+      "id": "node_12048598967964822742",
+      "title": "ثبت و پیگیری درخواست‌های مرجوعی و گارانتی — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 181,
+      "id": "node_5415710803105061820",
+      "title": "ثبت و پیگیری درخواست‌های مرجوعی و گارانتی — ۶۰ آنلاین (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 182,
+      "id": "node_15309646376118388042",
+      "title": "پنل ثبت سفارش عمده با فایل اکسل — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 183,
+      "id": "node_11971176757412559908",
+      "title": "پنل ثبت سفارش عمده با فایل اکسل — ۶۰ آنلاین (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 184,
+      "id": "node_10855682049484803202",
+      "title": "پیام‌ها و اطلاع‌رسانی‌های حساب کاربری — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 185,
+      "id": "node_15059026815702227051",
+      "title": "پیام‌ها و اطلاع‌رسانی‌های حساب کاربری — ۶۰ آنلاین (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 186,
+      "id": "node_14146514001767837615",
+      "title": "مرکز پشتیبانی، تیکتینگ و گفتگوی زنده — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 187,
+      "id": "node_8966406985145534982",
+      "title": "مرکز پشتیبانی، تیکتینگ و گفتگوی زنده — ۶۰ آنلاین (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 188,
+      "id": "node_5111479703583509071",
+      "title": "باشگاه مشتریان و جوایز ۶۰کلاب — ۶۰ آنلاین (دسکتاپ)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    },
+    {
+      "n": 189,
+      "id": "node_11373078749140092782",
+      "title": "باشگاه مشتریان و جوایز ۶۰کلاب — ۶۰ آنلاین (موبایل)",
+      "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
+    }
+  ]
+}
