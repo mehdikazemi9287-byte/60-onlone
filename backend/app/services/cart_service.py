@@ -257,7 +257,7 @@ def add_pack(db: Database, *, user_id: int, slug: str, count: int, idempotency_k
     at checkout per offer, so pack and single sales compete for the same units."""
     from app.services import pack_service
     if not isinstance(count, int) or isinstance(count, bool) or not 1 <= count <= 1000:
-        raise ValidationError("تعداد پک نامعتبر است")
+        raise ValidationError("تعداد سبد آماده نامعتبر است")
     # Personal keeps the pre-0084 hash so replays of keys stored before the upgrade still match.
     request_hash = f"{slug}:{count}" if mode == shopping_mode.PERSONAL else f"{slug}:{count}:{mode}"
     with db.write_transaction() as conn:  # BEGIN IMMEDIATE: key check, all lines and key store are one unit
@@ -284,12 +284,12 @@ def add_pack_lines(conn: sqlite3.Connection, *, user_id: int, slug: str, count: 
     ``add_pack``; used by add_pack and by the staff group order «move my share to my cart». Returns cart id."""
     from app.services import pack_service
     if not isinstance(count, int) or isinstance(count, bool) or not 1 <= count <= 1000:
-        raise ValidationError("تعداد پک نامعتبر است")
+        raise ValidationError("تعداد سبد آماده نامعتبر است")
     pack = pack_service.detail(conn, slug)
     if count < pack["min_order_qty"]:
-        raise ValidationError(f"حداقل سفارش این پک {pack['min_order_qty']} عدد است")
+        raise ValidationError(f"حداقل سفارش این سبد آماده {pack['min_order_qty']} عدد است")
     if pack["availability"] != "purchasable":
-        raise ConflictError("این پک هنوز قیمت و موجودی تأییدشده برای همه اقلام ندارد؛ از مسیر استعلام استفاده کنید",
+        raise ConflictError("این سبد آماده هنوز قیمت و موجودی تأییدشده برای همه اقلام ندارد؛ از مسیر استعلام استفاده کنید",
                             code="pack_not_sellable")
     shopping_mode.require(conn, user_id, mode)
     cart_id = get_or_create_active_cart_id(conn, user_id, mode)

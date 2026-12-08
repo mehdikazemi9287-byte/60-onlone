@@ -352,7 +352,7 @@ def queue(conn, *, status: str | None = None) -> list[dict]:
                     "created_at": r["created_at"], "href": "/admin/inquiries"})
     for r in conn.execute("SELECT id, organization_name, occasion, status, created_at FROM pack_catalog_requests "
                           "WHERE status='new' ORDER BY id DESC LIMIT 100"):
-        out.append({"source": "pack_catalog", "source_fa": "درخواست کاتالوگ پک", "ref": str(r["id"]),
+        out.append({"source": "pack_catalog", "source_fa": "درخواست کاتالوگ سبد آماده", "ref": str(r["id"]),
                     "title": f"{r['organization_name']} — {r['occasion']}", "status": r["status"],
                     "status_fa": "جدید", "created_at": r["created_at"], "href": "/admin/packs/catalogs"})
     for r in conn.execute("SELECT id, legal_name, status, created_at FROM b2b_applications WHERE status='new' "

@@ -178,12 +178,12 @@ def admin_list(conn) -> dict:
 def _pack_ids(conn, data: dict) -> list[int]:
     slugs = data.get("pack_slugs")
     if not isinstance(slugs, list) or len(slugs) > MAX_PACKS or not all(isinstance(s, str) for s in slugs):
-        raise ValidationError(f"فهرست پک‌ها نامعتبر است (حداکثر {MAX_PACKS})")
+        raise ValidationError(f"فهرست سبدهای آماده نامعتبر است (حداکثر {MAX_PACKS})")
     ids = []
     for s in slugs:
         row = conn.execute("SELECT id FROM packs WHERE slug = ? AND status = 'published'", (s,)).fetchone()
         if not row:
-            raise ValidationError(f"پک «{s}» منتشرشده نیست؛ فقط پک‌های منتشرشده در کاتالوگ می‌آیند")
+            raise ValidationError(f"سبد آماده‌ی «{s}» منتشرشده نیست؛ فقط سبدهای آماده‌ی منتشرشده در کاتالوگ می‌آیند")
         if row["id"] not in ids:
             ids.append(row["id"])
     return ids
@@ -225,7 +225,7 @@ def admin_save(conn, *, actor: int, data: dict, catalog_id: int | None = None) -
         else:
             p = conn.execute("SELECT id FROM packs WHERE slug = ?", (str(cs),)).fetchone()
             if not p or p["id"] not in ids:
-                raise ValidationError("جلد کاتالوگ باید یکی از پک‌های همین کاتالوگ باشد")
+                raise ValidationError("جلد کاتالوگ باید یکی از سبدهای آماده‌ی همین کاتالوگ باشد")
             fields["cover_pack_id"] = p["id"]
     elif row is not None and row["cover_pack_id"] and row["cover_pack_id"] not in ids:
         fields["cover_pack_id"] = None
@@ -261,7 +261,7 @@ def admin_status(conn, *, actor: int, catalog_id: int, action: str) -> dict:
         raise ConflictError("کاتالوگ از قبل در این وضعیت است")
     published = _published_map(conn)
     if target == "published" and not any(int(x) in published for x in json.loads(row["pack_ids_json"] or "[]")):
-        raise ConflictError("کاتالوگ دست‌کم یک پک منتشرشده و قابل نمایش لازم دارد", code="catalog_empty")
+        raise ConflictError("کاتالوگ دست‌کم یک سبد آماده‌ی منتشرشده و قابل نمایش لازم دارد", code="catalog_empty")
     now = _now()
     conn.execute("UPDATE pack_catalogs SET status = ?, published_at = CASE WHEN ? = 'published' THEN ? ELSE published_at END, "
                  "updated_at = ? WHERE id = ?", (target, target, now, now, catalog_id))
