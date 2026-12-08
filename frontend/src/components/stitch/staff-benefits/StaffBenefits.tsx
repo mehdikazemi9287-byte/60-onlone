@@ -97,7 +97,7 @@ export function StaffBenefits() {
       {token && <OrgInvitations token={token} />}
       <Gate icon={<Building2 className="h-6 w-6" />} title="شما هنوز عضو سازمانی نیستید"
         text="سهمیهٔ رفاهی، پک‌های مجاز و اعتبار کارمندی را سازمان شما تعریف می‌کند. اگر سازمانتان شما را دعوت کرده باشد، دعوت بالای همین صفحه نمایش داده می‌شود؛ وگرنه از واحد منابع انسانی یا رفاه سازمان بخواهید شما را با همین شمارهٔ موبایل اضافه کند.">
-        <Link className={btnPrimary} href="/business">ثبت سازمان در شصت‌آنلاین</Link>
+        <Link className={btnPrimary} href="/business/register">ثبت سازمان در شصت‌آنلاین</Link>
         <Link className={btnSoft} href="/search">ادامهٔ خرید شخصی</Link>
       </Gate>
     </div>

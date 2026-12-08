@@ -89,7 +89,7 @@ function OrgNote({ className }: { className?: string }) {
         <p className="text-sm font-black text-mm-navy">سازمانی هستید یا خرید شرکتی دارید؟</p>
         <p>
           حساب‌های سازمانی پس از بررسی و عقد قرارداد باز می‌شوند.{" "}
-          <Link href="/business" className="font-bold text-petrol underline-offset-2 hover:underline">درخواست حساب سازمانی</Link>
+          <Link href="/business/register" className="font-bold text-petrol underline-offset-2 hover:underline">درخواست حساب سازمانی</Link>
         </p>
       </div>
     </div>
