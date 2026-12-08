@@ -1,4 +1,5 @@
 "use client";
+// 2026-12-08 wave 1: colours aligned to the Stitch 12-07 harmonized account/receipt screens (170/171, 168/169).
 // /account — personal customer dashboard (Stitch 79). Used ONLY by /account; the shared AccountPanel
 // shell (wallet/60coin/60club) is untouched. Every number comes from the real API:
 //   GET /me/loyalty, GET /me/credit (customers), GET /orders, GET /me/addresses, GET /me/notifications,
@@ -92,8 +93,8 @@ function DashboardBody() {
                   <p className="mt-1 truncate text-sm text-mm-muted" dir="ltr">{user.email}</p>
                 </div>
               </div>
-              <Link href="/60club" className="flex items-center gap-3 rounded-2xl border border-line bg-canvas px-4 py-3 hover:border-honey">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-honey-tint text-mm-deep"><Award className="h-5 w-5" aria-hidden="true" /></span>
+              <Link href="/60club" className="flex items-center gap-3 rounded-2xl border border-warm-beige bg-warm-cream px-4 py-3 hover:border-sun">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sun-soft text-mm-deep"><Award className="h-5 w-5" aria-hidden="true" /></span>
                 <span>
                   <span className="block text-sm font-black text-mm-text">باشگاه مشتریان ۶۰کلاب</span>
                   <span className="block text-xs text-mm-muted">
@@ -122,7 +123,7 @@ function DashboardBody() {
                 <h2 id="dash-orders" className="whitespace-nowrap text-lg font-black text-mm-navy">
                   پیشخوان سفارش‌ها{orders ? <span className="mr-1 text-sm font-bold text-mm-muted">({toPersianNum(orders.total)})</span> : null}
                 </h2>
-                <Link href="/orders" className="inline-flex min-h-10 items-center gap-1 rounded-xl px-3 text-sm font-bold text-mm-blue hover:bg-mm-blue/5">
+                <Link href="/orders" className="inline-flex min-h-10 items-center gap-1 rounded-xl px-3 text-sm font-bold text-petrol hover:bg-warm-peach">
                   <span className="hidden sm:inline">همهٔ سفارش‌ها و رهگیری</span><span className="sm:hidden">همه</span><ChevronLeft className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>
@@ -134,7 +135,7 @@ function DashboardBody() {
                 <PanelCard className="py-12 text-center">
                   <Package className="mx-auto h-8 w-8 text-ink-faint" aria-hidden="true" />
                   <p className="mt-3 text-sm text-mm-muted">هنوز سفارشی ثبت نکرده‌اید.</p>
-                  <Link href="/search" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-honey px-6 text-sm font-black text-mm-deep hover:bg-honey-hover">مشاهده محصولات</Link>
+                  <Link href="/search" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-cta px-6 text-sm font-black text-white hover:bg-cta-hover">مشاهده محصولات</Link>
                 </PanelCard>
               ) : (
                 <>
@@ -164,8 +165,8 @@ function DashboardBody() {
                 { href: "/benefits", label: "مزایای کارکنان", icon: Gift },
                 { href: "/pack-builder", label: "پک‌ساز", icon: Boxes },
               ].filter((l) => l.href !== "/benefits" || access.staff).map((l) => (
-                <Link key={l.href} href={l.href} className="flex min-h-12 items-center gap-2 rounded-xl bg-canvas px-3 text-sm font-bold text-mm-text hover:bg-mm-blue/5 hover:text-mm-blue">
-                  <l.icon className="h-4 w-4 shrink-0 text-mm-blue" aria-hidden="true" />{l.label}
+                <Link key={l.href} href={l.href} className="flex min-h-12 items-center gap-2 rounded-xl bg-warm-cream px-3 text-sm font-bold text-mm-text hover:bg-warm-peach hover:text-petrol">
+                  <l.icon className="h-4 w-4 shrink-0 text-petrol" aria-hidden="true" />{l.label}
                 </Link>
               ))}
             </nav>
@@ -175,7 +176,7 @@ function DashboardBody() {
         {/* ── Side column ─────────────────────────────────────────── */}
         <aside className="space-y-5" aria-label="خلاصهٔ حساب">
           {/* Assets (Stitch 79 navy card) */}
-          <section aria-labelledby="dash-assets" className="rounded-2xl bg-mm-deep p-5 text-white">
+          <section aria-labelledby="dash-assets" className="rounded-2xl bg-ink p-5 text-white">
             <h2 id="dash-assets" className="flex items-center gap-2 text-base font-black"><Wallet className="h-5 w-5 text-honey" aria-hidden="true" />دارایی‌های شما</h2>
             <div className="mt-4 grid grid-cols-2 gap-3">
               {user.role === "customer" && (
@@ -201,8 +202,8 @@ function DashboardBody() {
           {/* Addresses */}
           <PanelCard aria-labelledby="dash-addr">
             <div className="mb-3 flex items-center justify-between">
-              <h2 id="dash-addr" className="flex items-center gap-2 text-base font-black text-mm-navy"><MapPin className="h-4 w-4 text-mm-blue" aria-hidden="true" />نشانی‌های تحویل</h2>
-              <Link href="/me/addresses" className="inline-flex items-center gap-1 text-xs font-bold text-mm-blue"><Plus className="h-3.5 w-3.5" aria-hidden="true" />مدیریت</Link>
+              <h2 id="dash-addr" className="flex items-center gap-2 text-base font-black text-mm-navy"><MapPin className="h-4 w-4 text-petrol" aria-hidden="true" />نشانی‌های تحویل</h2>
+              <Link href="/me/addresses" className="inline-flex items-center gap-1 text-xs font-bold text-petrol"><Plus className="h-3.5 w-3.5" aria-hidden="true" />مدیریت</Link>
             </div>
             {errors.addresses ? <p className="text-sm text-danger-700">{errors.addresses}</p>
               : !addresses ? <div className="h-16 animate-pulse rounded-xl bg-neutral-100" />
@@ -210,9 +211,9 @@ function DashboardBody() {
               : (
                 <ul className="space-y-2">
                   {addresses.slice(0, 2).map((a) => (
-                    <li key={a.id} className={cn("rounded-xl bg-canvas p-3", a.is_default && "border-r-4 border-mm-navy")}>
+                    <li key={a.id} className={cn("rounded-xl bg-warm-cream p-3", a.is_default && "border-r-4 border-mm-navy")}>
                       <p className="flex items-center gap-2 text-sm font-black text-mm-text">
-                        {a.title}{a.is_default && <span className="rounded-full bg-mm-blue/10 px-2 py-0.5 text-[10px] font-bold text-mm-blue">پیش‌فرض</span>}
+                        {a.title}{a.is_default && <span className="rounded-full bg-mm-blue/10 px-2 py-0.5 text-[10px] font-bold text-petrol">پیش‌فرض</span>}
                       </p>
                       <p className="mt-1 text-xs leading-6 text-mm-muted">{a.province}، {a.city}، {a.line1}</p>
                       <p className="text-xs text-mm-muted">گیرنده: {a.recipient}</p>
@@ -226,10 +227,10 @@ function DashboardBody() {
           <PanelCard aria-labelledby="dash-notes">
             <div className="mb-3 flex items-center justify-between">
               <h2 id="dash-notes" className="flex items-center gap-2 text-base font-black text-mm-navy">
-                <Bell className="h-4 w-4 text-mm-blue" aria-hidden="true" />اعلان‌های تازه
-                {notes && notes.unread > 0 && <span className="rounded-full bg-honey px-2 py-0.5 text-[11px] font-black text-mm-deep">{toPersianNum(notes.unread)}</span>}
+                <Bell className="h-4 w-4 text-petrol" aria-hidden="true" />اعلان‌های تازه
+                {notes && notes.unread > 0 && <span className="rounded-full bg-cta px-2 py-0.5 text-[11px] font-black text-white">{toPersianNum(notes.unread)}</span>}
               </h2>
-              <Link href="/notifications" className="text-xs font-bold text-mm-blue">همه</Link>
+              <Link href="/notifications" className="text-xs font-bold text-petrol">همه</Link>
             </div>
             {errors.notes ? <p className="text-sm text-danger-700">{errors.notes}</p>
               : !notes ? <div className="h-16 animate-pulse rounded-xl bg-neutral-100" />
@@ -237,7 +238,7 @@ function DashboardBody() {
               : (
                 <ul className="space-y-2">
                   {notes.items.slice(0, 3).map((n) => (
-                    <li key={n.id} className="rounded-xl bg-canvas p-3">
+                    <li key={n.id} className="rounded-xl bg-warm-cream p-3">
                       <p className={cn("text-sm text-mm-text", !n.read_at && "font-black")}>{n.title}</p>
                       {n.body && <p className="mt-1 line-clamp-2 text-xs leading-6 text-mm-muted">{n.body}</p>}
                       <p className="mt-1 text-[11px] text-ink-faint">{faDateTime(n.created_at)}</p>
@@ -248,9 +249,9 @@ function DashboardBody() {
           </PanelCard>
 
           {/* Organizational panel: ONE compact entry (owner decision: personal and org panels are separate) */}
-          {access.org && <Link href="/org" className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white p-4 hover:border-mm-blue/40">
+          {access.org && <Link href="/org" className="flex items-center justify-between gap-3 rounded-2xl border border-warm-beige bg-white p-4 hover:border-mm-blue/40">
             <span className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-canvas text-mm-navy"><Building2 className="h-5 w-5" aria-hidden="true" /></span>
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-warm-cream text-mm-navy"><Building2 className="h-5 w-5" aria-hidden="true" /></span>
               <span>
                 <span className="block text-sm font-black text-mm-text">پنل سازمانی</span>
                 <span className="block text-xs text-mm-muted">خرید و درخواست‌های سازمان در پنل جداگانه</span>
@@ -262,18 +263,18 @@ function DashboardBody() {
           {(user.role === "supplier" || user.role === "admin") && (
             <PanelCard aria-label="پنل‌های کاری" className="space-y-2">
               {user.role === "supplier" && (
-                <Link href="/supplier" className="flex min-h-11 items-center gap-2 rounded-xl bg-canvas px-3 text-sm font-bold text-mm-text"><Store className="h-4 w-4 text-mm-blue" aria-hidden="true" />پنل تأمین‌کننده</Link>
+                <Link href="/supplier" className="flex min-h-11 items-center gap-2 rounded-xl bg-warm-cream px-3 text-sm font-bold text-mm-text"><Store className="h-4 w-4 text-petrol" aria-hidden="true" />پنل تأمین‌کننده</Link>
               )}
               {user.role === "admin" && (
                 <>
-                  <Link href="/admin" className="flex min-h-11 items-center gap-2 rounded-xl bg-canvas px-3 text-sm font-bold text-mm-text"><Settings2 className="h-4 w-4 text-mm-blue" aria-hidden="true" />مدیریت کالا</Link>
-                  <Link href="/crm" className="flex min-h-11 items-center gap-2 rounded-xl bg-canvas px-3 text-sm font-bold text-mm-text"><Users className="h-4 w-4 text-mm-blue" aria-hidden="true" />پیگیری مشتریان</Link>
+                  <Link href="/admin" className="flex min-h-11 items-center gap-2 rounded-xl bg-warm-cream px-3 text-sm font-bold text-mm-text"><Settings2 className="h-4 w-4 text-petrol" aria-hidden="true" />مدیریت کالا</Link>
+                  <Link href="/crm" className="flex min-h-11 items-center gap-2 rounded-xl bg-warm-cream px-3 text-sm font-bold text-mm-text"><Users className="h-4 w-4 text-petrol" aria-hidden="true" />پیگیری مشتریان</Link>
                 </>
               )}
             </PanelCard>
           )}
 
-          <button type="button" onClick={logout} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-line bg-white text-sm font-bold text-danger-700 hover:bg-danger-50">
+          <button type="button" onClick={logout} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-warm-beige bg-white text-sm font-bold text-danger-700 hover:bg-danger-50">
             <LogOut className="h-4 w-4" aria-hidden="true" />خروج از حساب
           </button>
         </aside>

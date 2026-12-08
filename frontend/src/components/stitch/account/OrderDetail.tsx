@@ -1,4 +1,5 @@
 "use client";
+// 2026-12-08 wave 1: colours aligned to the Stitch 12-07 harmonized account/receipt screens (170/171, 168/169).
 // /orders/[order_number] — Stitch 90 live-tracking card + 91 mobile, with the 77 return/refund block.
 // Data: GET /orders/:n (order, fulfillment_orders, cancellation), GET /me/orders/:id/tracking,
 // POST /orders/:n/cancel (OrderCancel), returns + withdrawal components (unchanged, re-placed).
@@ -90,18 +91,18 @@ export default function OrderDetail() {
   return (
     <div className="internal-page container-page py-6 md:py-8" dir="rtl">
       <nav aria-label="مسیر صفحه" className="mb-3 flex items-center gap-1.5 text-xs text-mm-muted">
-        <Link href="/" className="hover:text-mm-blue">خانه</Link>
+        <Link href="/" className="hover:text-petrol">خانه</Link>
         <ChevronLeft className="h-3 w-3" aria-hidden="true" />
-        <Link href={base} className="hover:text-mm-blue">سفارش‌های من</Link>
+        <Link href={base} className="hover:text-petrol">سفارش‌های من</Link>
         <ChevronLeft className="h-3 w-3" aria-hidden="true" />
         <span className="font-bold text-mm-navy" dir="ltr">#{order.order_number}</span>
       </nav>
 
-      <div className="overflow-hidden rounded-2xl border border-line bg-white">
+      <div className="overflow-hidden rounded-2xl border border-warm-beige bg-white">
         {/* Header band (Stitch 90) */}
-        <header className="flex flex-col gap-3 bg-mm-blue/[0.06] p-4 md:flex-row md:items-center md:justify-between md:p-6">
+        <header className="flex flex-col gap-3 bg-warm-sand p-4 md:flex-row md:items-center md:justify-between md:p-6">
           <div className="flex items-start gap-3">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-mm-navy text-white"><Truck className="h-5 w-5" aria-hidden="true" /></span>
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-petrol text-white"><Truck className="h-5 w-5" aria-hidden="true" /></span>
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-lg font-black text-mm-navy md:text-xl">سفارش <span dir="ltr" className="tabular-nums">#{order.order_number}</span></h1>
@@ -130,11 +131,11 @@ export default function OrderDetail() {
               <h2 id="items-title" className="mb-3 text-base font-black text-mm-text">اقلام سفارش ({toPersianNum(order.items.length)} ردیف کالا)</h2>
               <ul className="space-y-2">
                 {order.items.map((item) => (
-                  <li key={item.product_id} className="flex items-center gap-3 rounded-xl bg-canvas p-3">
+                  <li key={item.product_id} className="flex items-center gap-3 rounded-xl bg-warm-cream p-3">
                     <ItemThumb />
                     <div className="min-w-0 flex-1">
                       {item.slug ? (
-                        <Link href={`/products/${item.slug}`} className="line-clamp-2 text-sm font-bold leading-6 text-mm-text hover:text-mm-blue">{item.title_fa}</Link>
+                        <Link href={`/products/${item.slug}`} className="line-clamp-2 text-sm font-bold leading-6 text-mm-text hover:text-petrol">{item.title_fa}</Link>
                       ) : <p className="line-clamp-2 text-sm font-bold leading-6 text-mm-text">{item.title_fa}</p>}
                       <p className="mt-0.5 text-xs text-mm-muted">
                         تعداد: {toPersianNum(item.quantity)} · فی واحد: {formatPrice(item.unit_price_minor)}
@@ -150,7 +151,7 @@ export default function OrderDetail() {
             <div className="space-y-4">
               {order.shipping_address && (
                 <PanelCard aria-label="نشانی تحویل" className="bg-white">
-                  <h2 className="mb-2 flex items-center gap-2 text-sm font-black text-mm-text"><MapPin className="h-4 w-4 text-mm-blue" aria-hidden="true" />نشانی تحویل</h2>
+                  <h2 className="mb-2 flex items-center gap-2 text-sm font-black text-mm-text"><MapPin className="h-4 w-4 text-petrol" aria-hidden="true" />نشانی تحویل</h2>
                   <p className="text-sm font-bold text-mm-text">{order.shipping_address.recipient_name} — <span dir="ltr">{order.shipping_address.recipient_phone}</span></p>
                   <p className="mt-1 text-xs leading-6 text-mm-muted">{order.shipping_address.province}، {order.shipping_address.city}، {order.shipping_address.line1}</p>
                 </PanelCard>
@@ -164,13 +165,13 @@ export default function OrderDetail() {
                       <div key={fo.id}>
                         <div className="flex items-center justify-between gap-3 text-sm">
                           <span className="text-mm-muted">مرحله پردازش داخلی</span>
-                          <span className={cn("rounded-full px-2 py-0.5 text-xs font-bold", fo.status === "delivered" ? "bg-mm-mint text-success-700" : "bg-mm-blue/10 text-mm-blue")}>{FO_STATUS_FA[fo.status] ?? "در حال بررسی"}</span>
+                          <span className={cn("rounded-full px-2 py-0.5 text-xs font-bold", fo.status === "delivered" ? "bg-mm-mint text-success-700" : "bg-mm-blue/10 text-petrol")}>{FO_STATUS_FA[fo.status] ?? "در حال بررسی"}</span>
                         </div>
                         {token && <PickupChooser token={token} foId={fo.id} />}
                       </div>
                     ))}
                   </div>
-                  <p className="mt-3 border-t border-line pt-3 text-xs leading-6 text-mm-muted">اطلاعات تأمین‌کننده و رهگیری شرکت حمل هنوز برای نمایش عمومی تأیید نشده است. این بخش فقط مرحله پردازش داخلی سفارش را نشان می‌دهد.</p>
+                  <p className="mt-3 border-t border-warm-beige pt-3 text-xs leading-6 text-mm-muted">اطلاعات تأمین‌کننده و رهگیری شرکت حمل هنوز برای نمایش عمومی تأیید نشده است. این بخش فقط مرحله پردازش داخلی سفارش را نشان می‌دهد.</p>
                 </PanelCard>
               )}
             </div>
@@ -180,7 +181,7 @@ export default function OrderDetail() {
           {token && <OrderReviewEntry token={token} orderNumber={order.order_number} />}
 
           {/* Totals */}
-          <section aria-label="خلاصهٔ مبلغ" className="rounded-xl border border-line bg-canvas p-4 text-sm">
+          <section aria-label="خلاصهٔ مبلغ" className="rounded-xl border border-warm-beige bg-warm-cream p-4 text-sm">
             <dl className="space-y-2">
               <div className="flex justify-between"><dt className="text-mm-muted">جمع کالاها</dt><dd className="tabular-nums">{formatPrice(order.subtotal_minor)}</dd></div>
               <div className="flex justify-between"><dt className="text-mm-muted">هزینه ارسال</dt>
@@ -189,7 +190,7 @@ export default function OrderDetail() {
               {order.credit_minor > 0 && (
                 <div className="flex justify-between text-success-600"><dt>اعتبار سازمانی</dt><dd className="tabular-nums">−{formatPrice(order.credit_minor)}</dd></div>
               )}
-              <div className="flex justify-between border-t border-line pt-2 font-black text-mm-navy">
+              <div className="flex justify-between border-t border-warm-beige pt-2 font-black text-mm-navy">
                 <dt>مجموع پرداخت‌شده</dt><dd className="text-base tabular-nums">{formatPrice(order.total_minor)}</dd>
               </div>
             </dl>
@@ -244,7 +245,7 @@ function ReorderButton({ token, items }: { token: string; items: Order["items"] 
           <RotateCw className={cn("h-4 w-4", busy && "animate-spin")} aria-hidden="true" />{busy ? "در حال افزودن…" : "خرید مجدد"}
         </button>
         {msg?.ok && (
-          <Link href="/cart" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-bold text-mm-navy">
+          <Link href="/cart" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-warm-beige bg-white px-4 text-sm font-bold text-mm-navy">
             <ShoppingCart className="h-4 w-4" aria-hidden="true" />سبد خرید
           </Link>
         )}
