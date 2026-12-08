@@ -30,7 +30,7 @@ async function download(url) {
   throw new Error(`download failed after 3 tries`);
 }
 
-const manifest = { sample_list_keys: null, get_screen_args: null, project_id: projectId, exported_at: new Date().toISOString(), screens: [], failures: [] };
+const manifest = { download_keys: null, project_id: projectId, exported_at: new Date().toISOString(), screens: [], failures: [] };
 let n = 0;
 for (const item of screens) {
   n += 1;
@@ -38,31 +38,24 @@ for (const item of screens) {
   const screenId = name.split("/").pop();
   const base = `${String(n).padStart(3, "0")}-${slug(item.title)}`;
   try {
-    if (n === 1) { manifest.sample_list_keys = Object.keys(item);
-      const shape = (v) => v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, typeof x === "string" ? (x.startsWith("http") ? "<url>" : x.slice(0, 40)) : typeof x])) : typeof v;
-      manifest.sample_html_shape = shape(item.htmlCode); manifest.sample_shot_shape = shape(item.screenshot); }
-    const urlOf = (f) => f?.downloadUrl || f?.uri || f?.url || null;
-    if (urlOf(item.htmlCode)) { item.htmlCode.downloadUrl = urlOf(item.htmlCode); if (item.screenshot) item.screenshot.downloadUrl = urlOf(item.screenshot); }
-    let s = urlOf(item.htmlCode) ? item : null;
-    const variants = [{ name }];
-    let lastErr = null;
-    for (const args of s ? [] : variants) {
-      const c = new StitchToolClient({ apiKey: process.env.STITCH_API_KEY, timeout: 300_000 });
-      try { s = await c.callTool("get_screen", args);
-            if (s && n <= 2) { const shape = (v) => v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, typeof x === "string" ? (x.startsWith("http") ? "<url>" : x.slice(0, 60)) : (x && typeof x === "object" ? Object.keys(x).join("|") : typeof x)])) : typeof v;
-              (manifest.get_screen_shapes ||= []).push({ top: shape(s), html: shape(s.htmlCode), shot: shape(s.screenshot) }); }
-            if (s) break; }
-      catch (e) { lastErr = e; }
-      finally { try { await c.close(); } catch {} }
-    }
-    if (!s) throw lastErr || new Error("get_screen returned nothing");
+    const s = item;
     const entry = { n, id: screenId, title: s.title || item.title || null, device: s.deviceType || item.deviceType || null,
                     width: s.width || null, height: s.height || null, html: null, png: null, sha256: null };
-    if (s.htmlCode?.downloadUrl) {
-      const html = await download(s.htmlCode.downloadUrl);
-      await writeFile(`${out}/screens/${base}.html`, html);
-      entry.html = `screens/${base}.html`;
-      entry.sha256 = createHash("sha256").update(html).digest("hex");
+    if (s.htmlCode?.name) {
+      const r = await fetch(`https://stitch.googleapis.com/v1/${s.htmlCode.name}:download`, { headers: { "X-Goog-Api-Key": process.env.STITCH_API_KEY } });
+      if (!r.ok) throw new Error(`download HTTP ${r.status}`);
+      const j = await r.json();
+      if (n === 1) manifest.download_keys = Object.keys(j);
+      let html = null;
+      const url = j.downloadUri || j.downloadUrl || j.uri || j.url;
+      const b64 = j.content || j.data || j.fileContent || j.bytes || j.contentBase64;
+      if (url) html = await download(url);
+      else if (typeof b64 === "string") html = Buffer.from(b64, "base64");
+      if (html) {
+        await writeFile(`${out}/screens/${base}.html`, html);
+        entry.html = `screens/${base}.html`;
+        entry.sha256 = createHash("sha256").update(html).digest("hex");
+      }
     }
     if (s.screenshot?.downloadUrl) {
       try {
