@@ -30,7 +30,7 @@ async function download(url) {
   throw new Error(`download failed after 3 tries`);
 }
 
-const manifest = { project_id: projectId, exported_at: new Date().toISOString(), screens: [], failures: [] };
+const manifest = { sample_list_keys: null, get_screen_args: null, project_id: projectId, exported_at: new Date().toISOString(), screens: [], failures: [] };
 let n = 0;
 for (const item of screens) {
   n += 1;
@@ -38,7 +38,16 @@ for (const item of screens) {
   const screenId = name.split("/").pop();
   const base = `${String(n).padStart(3, "0")}-${slug(item.title)}`;
   try {
-    const s = await client.callTool("get_screen", { projectId, screenId, name });
+    if (n === 1) manifest.sample_list_keys = Object.keys(item);
+    let s = item.htmlCode?.downloadUrl ? item : null;
+    const variants = [{ name }, { projectId, screenId }, { projectId, screenId, name },
+                      { name: `projects/${projectId}/screens/${screenId.replace(/^node_/, "")}` }];
+    let lastErr = null;
+    for (const args of s ? [] : variants) {
+      try { s = await client.callTool("get_screen", args); if (s) { if (n === 1) manifest.get_screen_args = Object.keys(args); break; } }
+      catch (e) { lastErr = e; }
+    }
+    if (!s) throw lastErr || new Error("get_screen returned nothing");
     const entry = { n, id: screenId, title: s.title || item.title || null, device: s.deviceType || item.deviceType || null,
                     width: s.width || null, height: s.height || null, html: null, png: null, sha256: null };
     if (s.htmlCode?.downloadUrl) {
