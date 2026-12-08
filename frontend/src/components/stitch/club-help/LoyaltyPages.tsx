@@ -1,4 +1,5 @@
 "use client";
+// 2026-12-08 wave 1: palette aligned to the Stitch 12-07 harmonized customer screens (warm-* / petrol / cta tokens).
 // /60club (Stitch 95, desktop) and /60coin (Stitch 96, mobile) — replaces the 60club/60coin branches of
 // AccountPanel (which still serves /account and /wallet). Same auth gate, endpoints, errors and paging.
 import Link from "next/link";
@@ -25,7 +26,7 @@ function AccountNav({ section, role }: { section: Section; role?: string }) {
     <nav aria-label="بخش‌های حساب کاربری" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
       {Object.entries(TITLES).map(([path, title]) => (
         <Link key={path} href={"/" + path} aria-current={path === section ? "page" : undefined}
-          className={cn(link, path === section ? "bg-mm-navy text-white" : "bg-white text-mm-navy ring-1 ring-[#E3E8EE] hover:ring-mm-navy")}>{title}</Link>
+          className={cn(link, path === section ? "bg-petrol text-white" : "bg-white text-mm-navy ring-1 ring-[#E3E8EE] hover:ring-petrol")}>{title}</Link>
       ))}
       {[["/requests", "درخواست‌ها"], ["/orders", "سفارش‌ها"], ["/me/addresses", "دفترچهٔ نشانی"], ["/notifications", "اعلان‌ها"], ["/benefits", "مزایای کارکنان"], ["/pack-builder", "پک‌ساز"], ["/org", "سازمان"]].map(([href, label]) => (
         <Link key={href} href={href} className={cn(link, "bg-white text-mm-muted ring-1 ring-[#E3E8EE] hover:text-mm-navy")}>{label}</Link>
@@ -57,7 +58,7 @@ function LoyaltyBody({ section }: { section: Section }) {
 
   if (section === "60club") {
     return (
-      <div className="bg-mm-bg" dir="rtl">
+      <div className="bg-warm-cream" dir="rtl">
         <main className={WRAP}>
           {header}
           {/* Hero band — Stitch 95: member card + balance card */}
@@ -65,13 +66,13 @@ function LoyaltyBody({ section }: { section: Section }) {
             <section aria-labelledby="club-title" className={cn(CARD, "flex flex-col gap-5 p-5 md:p-6")}>
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
-                  <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-mm-navy text-2xl font-black text-honey" aria-hidden>{initials}</span>
+                  <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-petrol text-2xl font-black text-honey" aria-hidden>{initials}</span>
                   <div>
                     <h1 id="club-title" className="text-xl font-black text-mm-text md:text-2xl">{user.full_name}</h1>
                     <p className="mt-1 text-sm text-mm-muted">به باشگاه وفاداری ۶۰کلاب خوش آمدید</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-3 rounded-xl bg-[#F3F6FA] px-4 py-3">
+                <div className="flex items-center gap-3 rounded-xl bg-warm-cream px-4 py-3">
                   <span className="text-xs text-mm-muted">سطح کنونی</span>
                   <b className="text-base font-black text-mm-navy">{loyalty ? (loyalty.tier?.name_fa ?? "سطحی تخصیص داده نشده است") : "…"}</b>
                 </div>
@@ -107,7 +108,7 @@ function LoyaltyBody({ section }: { section: Section }) {
 
   // 60coin — Stitch 96 (mobile); desktop derives a two-column layout in the same language.
   return (
-    <div className="bg-mm-bg" dir="rtl">
+    <div className="bg-warm-cream" dir="rtl">
       <main className={WRAP}>
         {header}
         <h1 className="sr-only">60Coin</h1>
@@ -129,7 +130,7 @@ function LoyaltyBody({ section }: { section: Section }) {
             <SectionTitle icon={Receipt} id="coin-history" title="گردش امتیازات" sub={total ? `${fa(total)} تراکنش ثبت‌شده` : undefined} />
             <div className={cn(CARD, "overflow-hidden")}>
               {entries === null ? <p role="status" className="p-6 text-center text-sm text-mm-muted">در حال دریافت گردش کوین…</p> : <EntryLedger entries={entries} />}
-              <nav aria-label="صفحه‌بندی گردش کوین" className="flex items-center justify-between gap-3 border-t border-[#E3E8EE] px-4 py-3">
+              <nav aria-label="صفحه‌بندی گردش کوین" className="flex items-center justify-between gap-3 border-t border-warm-beige px-4 py-3">
                 <button type="button" className={cn(SECONDARY, "disabled:cursor-not-allowed disabled:opacity-40")} disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>قبلی</button>
                 <span className="text-sm tabular-nums text-mm-muted">صفحهٔ {fa(page)}</span>
                 <button type="button" className={cn(SECONDARY, "disabled:cursor-not-allowed disabled:opacity-40")} disabled={page * PAGE_SIZE >= total} onClick={() => setPage((p) => p + 1)}>بعدی</button>

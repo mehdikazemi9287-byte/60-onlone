@@ -1,12 +1,14 @@
 "use client";
-// Shared header + tab switcher for Stitch screen 89 («علاقه‌مندی‌ها و دفترچهٔ نشانی‌ها»).
-// The two tabs are real routes (/wishlist, /me/addresses) so each keeps its own URL and behaviour.
-// Stat tiles show only real counts: wishlist = slugs saved in this browser; addresses = /me/addresses (when signed in).
-import Link from "next/link";
+// Page frame for two account pages of the Stitch 2026-12-07 set:
+//   /me/addresses → 174/175 «مدیریت نشانی‌ها، کیف پول و کارت‌های بانکی»
+//   /wishlist     → 176/177 «علاقه‌مندی‌ها و اطلاعات حساب کاربری»
+// (Earlier these two shared the Stitch 89 tab switcher; the account sidebar in components/account/PersonalShell.tsx
+// now links both, so the tab bar is no longer rendered.) Stat tiles show only real counts:
+// wishlist = slugs saved in this browser; addresses = /me/addresses (when signed in).
 import type { ReactNode } from "react";
-import { Heart, MapPin, Truck } from "lucide-react";
-import { cn, toPersianNum } from "@/lib/utils";
-import { Crumbs, PageHeader, PersonalPage, StatTile, pCard } from "./PersonalShell";
+import { Heart, MapPin } from "lucide-react";
+import { toPersianNum } from "@/lib/utils";
+import { Crumbs, PageHeader, PersonalPage, StatTile } from "./PersonalShell";
 
 export function WishlistAddressFrame({ active, wishlistCount, addressCount, toolbar, children }: {
   active: "wishlist" | "addresses";
@@ -15,40 +17,24 @@ export function WishlistAddressFrame({ active, wishlistCount, addressCount, tool
   toolbar?: ReactNode;
   children: ReactNode;
 }) {
-  const tabs = [
-    { id: "wishlist", href: "/wishlist", label: "کالاهای مورد علاقه", short: "علاقه‌مندی‌ها", icon: Heart, count: wishlistCount },
-    { id: "addresses", href: "/me/addresses", label: "دفترچهٔ نشانی‌های تحویل", short: "نشانی‌ها", icon: Truck, count: addressCount },
-  ] as const;
+  const isWish = active === "wishlist";
   return (
     <PersonalPage>
-      <Crumbs items={[{ href: "/", label: "خانه" }, { href: "/account", label: "حساب کاربری" }, { label: active === "wishlist" ? "علاقه‌مندی‌ها" : "دفترچهٔ نشانی" }]} />
+      <Crumbs items={[{ href: "/", label: "خانه" }, { href: "/account", label: "حساب کاربری" }, { label: isWish ? "علاقه‌مندی‌ها و اطلاعات حساب" : "نشانی‌ها و کیف پول" }]} />
       <PageHeader
-        icon={active === "wishlist" ? <Heart className="h-6 w-6" /> : <MapPin className="h-6 w-6" />}
-        title="علاقه‌مندی‌ها و دفترچهٔ نشانی‌ها"
-        subtitle="کالاهایی که نشان کرده‌اید و نشانی‌هایی که برای تحویل سفارش ذخیره کرده‌اید."
+        icon={isWish ? <Heart className="h-6 w-6" /> : <MapPin className="h-6 w-6" />}
+        title={isWish ? "علاقه‌مندی‌ها و اطلاعات حساب" : "نشانی‌ها، کیف پول و کارت‌های بانکی"}
+        subtitle={isWish
+          ? "کالاهایی که نشان کرده‌اید و مشخصات حسابی که برای فاکتور و پیگیری سفارش به کار می‌رود."
+          : "نشانی‌های تحویل سفارش، موجودی کیف پول و کارت‌های بازگشت وجه در یک جا."}
         aside={
           <>
-            {wishlistCount != null && <StatTile icon={<Heart className="h-4 w-4" />} value={`${toPersianNum(wishlistCount)} کالا`} label="نشان‌شده در این مرورگر" />}
+            {isWish && wishlistCount != null && <StatTile icon={<Heart className="h-4 w-4" />} value={`${toPersianNum(wishlistCount)} کالا`} label="نشان‌شده در این مرورگر" />}
             {addressCount != null && <StatTile icon={<MapPin className="h-4 w-4" />} value={`${toPersianNum(addressCount)} نشانی`} label="ثبت‌شده در حساب" />}
           </>
         }
+        actions={toolbar}
       />
-      <div className="mb-4 flex flex-col gap-3 md:mb-5 md:flex-row md:items-center md:justify-between">
-        <nav aria-label="بخش‌های این صفحه" className={cn(pCard, "flex gap-1 p-1.5 md:inline-flex")}>
-          {tabs.map((t) => {
-            const on = t.id === active;
-            return (
-              <Link key={t.id} href={t.href} aria-current={on ? "page" : undefined}
-                className={cn("inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-3 text-sm font-bold transition md:flex-none md:px-5",
-                  on ? "bg-mm-navy text-white" : "text-mm-muted hover:bg-[#EEF2F6] hover:text-mm-navy")}>
-                <t.icon className="h-4 w-4" aria-hidden /><span className="md:hidden">{t.short}</span><span className="hidden md:inline">{t.label}</span>
-                {t.count != null && <span className={cn("rounded-full px-2 text-[11px] tabular-nums", on ? "bg-white/20" : "bg-[#EEF2F6] text-mm-navy")}>{toPersianNum(t.count)}</span>}
-              </Link>
-            );
-          })}
-        </nav>
-        {toolbar && <div className="flex flex-wrap items-center gap-2">{toolbar}</div>}
-      </div>
       {children}
     </PersonalPage>
   );

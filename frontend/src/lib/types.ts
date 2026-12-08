@@ -6,6 +6,9 @@ export interface User {
   full_name: string;
   role: "customer" | "supplier" | "admin";
   is_active: boolean;
+  /** Returned by GET /auth/me (auth_service.get_user); optional for older payloads. */
+  phone?: string | null;
+  created_at?: string;
 }
 
 export interface Organization {

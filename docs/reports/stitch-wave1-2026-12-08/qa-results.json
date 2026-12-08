@@ -1,0 +1,578 @@
+[
+ {
+  "route": "/products/office-paper-a4-carton",
+  "name": "product",
+  "vp": "1440",
+  "auth": false,
+  "overflow": false,
+  "sw": 1440,
+  "iw": 1440,
+  "h1": 1,
+  "h1t": [
+   "کاغذ A4 دبل‌ای (کارتن ۵ بسته)"
+  ],
+  "dir": "rtl",
+  "robots": null,
+  "canon": "https://60online.ir/products/office-paper-a4-carton",
+  "title": "کاغذ A4 دبل‌ای (کارتن ۵ بسته) | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/search?q=%D9%84%D9%BE",
+  "name": "search",
+  "vp": "1440",
+  "auth": false,
+  "overflow": false,
+  "sw": 1440,
+  "iw": 1440,
+  "h1": 1,
+  "h1t": [
+   "نتایج «لپ»"
+  ],
+  "dir": "rtl",
+  "robots": "noindex, follow",
+  "canon": null,
+  "title": "جستجوی کالا | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/category",
+  "name": "category-index",
+  "vp": "1440",
+  "auth": false,
+  "overflow": false,
+  "sw": 1440,
+  "iw": 1440,
+  "h1": 1,
+  "h1t": [
+   "دسته‌بندی کالاها"
+  ],
+  "dir": "rtl",
+  "robots": null,
+  "canon": "https://60online.ir/category",
+  "title": "دسته‌بندی کالاها | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/cart",
+  "name": "cart",
+  "vp": "1440",
+  "auth": true,
+  "overflow": false,
+  "sw": 1440,
+  "iw": 1440,
+  "h1": 1,
+  "h1t": [
+   "سبد خرید شما — شخصی"
+  ],
+  "dir": "rtl",
+  "robots": "noindex, nofollow",
+  "canon": null,
+  "title": "سبد خرید | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/checkout",
+  "name": "checkout",
+  "vp": "1440",
+  "auth": true,
+  "overflow": false,
+  "sw": 1440,
+  "iw": 1440,
+  "h1": 1,
+  "h1t": [
+   "تکمیل خرید"
+  ],
+  "dir": "rtl",
+  "robots": "noindex, nofollow",
+  "canon": null,
+  "title": "تسویه‌حساب | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/orders",
+  "name": "orders",
+  "vp": "1440",
+  "auth": true,
+  "overflow": false,
+  "sw": 1440,
+  "iw": 1440,
+  "h1": 1,
+  "h1t": [
+   "سفارش‌های من و رهگیری"
+  ],
+  "dir": "rtl",
+  "robots": "noindex, nofollow",
+  "canon": null,
+  "title": "حساب کاربری | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/orders/ORD-20261208-810484",
+  "name": "order-detail",
+  "vp": "1440",
+  "auth": true,
+  "overflow": false,
+  "sw": 1440,
+  "iw": 1440,
+  "h1": 1,
+  "h1t": [
+   "سفارش #ORD-20261208-810484"
+  ],
+  "dir": "rtl",
+  "robots": "noindex, nofollow",
+  "canon": null,
+  "title": "حساب کاربری | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/orders/ORD-20261208-810484/review",
+  "name": "review",
+  "vp": "1440",
+  "auth": true,
+  "overflow": false,
+  "sw": 1440,
+  "iw": 1440,
+  "h1": 1,
+  "h1t": [
+   "ثبت نظر و تجربهٔ خرید"
+  ],
+  "dir": "rtl",
+  "robots": "noindex, nofollow",
+  "canon": null,
+  "title": "ثبت نظر و تجربه خرید | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/account",
+  "name": "account",
+  "vp": "1440",
+  "auth": true,
+  "overflow": false,
+  "sw": 1440,
+  "iw": 1440,
+  "h1": 1,
+  "h1t": [
+   "حساب من"
+  ],
+  "dir": "rtl",
+  "robots": "noindex, nofollow",
+  "canon": null,
+  "title": "حساب کاربری | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/me/addresses",
+  "name": "addresses",
+  "vp": "1440",
+  "auth": true,
+  "overflow": false,
+  "sw": 1440,
+  "iw": 1440,
+  "h1": 1,
+  "h1t": [
+   "نشانی‌ها، کیف پول و کارت‌های بانکی"
+  ],
+  "dir": "rtl",
+  "robots": "noindex, nofollow",
+  "canon": null,
+  "title": "حساب کاربری | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/wishlist",
+  "name": "wishlist",
+  "vp": "1440",
+  "auth": true,
+  "overflow": false,
+  "sw": 1440,
+  "iw": 1440,
+  "h1": 1,
+  "h1t": [
+   "علاقه‌مندی‌ها و اطلاعات حساب"
+  ],
+  "dir": "rtl",
+  "robots": "noindex, nofollow",
+  "canon": null,
+  "title": "حساب کاربری | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/notifications",
+  "name": "notifications",
+  "vp": "1440",
+  "auth": true,
+  "overflow": false,
+  "sw": 1440,
+  "iw": 1440,
+  "h1": 1,
+  "h1t": [
+   "صندوق پیام‌ها و رویدادها"
+  ],
+  "dir": "rtl",
+  "robots": "noindex, nofollow",
+  "canon": null,
+  "title": "حساب کاربری | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/support",
+  "name": "support",
+  "vp": "1440",
+  "auth": true,
+  "overflow": false,
+  "sw": 1440,
+  "iw": 1440,
+  "h1": 1,
+  "h1t": [
+   "میز امداد و پشتیبانی ۶۰ آنلاین"
+  ],
+  "dir": "rtl",
+  "robots": "noindex, nofollow",
+  "canon": null,
+  "title": "پشتیبانی و تیکت‌ها | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/60club",
+  "name": "club",
+  "vp": "1440",
+  "auth": true,
+  "overflow": false,
+  "sw": 1440,
+  "iw": 1440,
+  "h1": 1,
+  "h1t": [
+   "کاربر نمونه"
+  ],
+  "dir": "rtl",
+  "robots": "noindex, nofollow",
+  "canon": null,
+  "title": "حساب کاربری | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/login",
+  "name": "login",
+  "vp": "1440",
+  "auth": false,
+  "overflow": false,
+  "sw": 1440,
+  "iw": 1440,
+  "h1": 1,
+  "h1t": [
+   "ورود یا ثبت‌نام در شصت‌آنلاین"
+  ],
+  "dir": "rtl",
+  "robots": "noindex, nofollow",
+  "canon": null,
+  "title": "ورود به حساب | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/me/addresses",
+  "name": "account-guest",
+  "vp": "1440",
+  "auth": false,
+  "overflow": false,
+  "sw": 1440,
+  "iw": 1440,
+  "h1": 1,
+  "h1t": [
+   "حساب کاربری"
+  ],
+  "dir": "rtl",
+  "robots": "noindex, nofollow",
+  "canon": null,
+  "title": "حساب کاربری | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/products/office-paper-a4-carton",
+  "name": "product",
+  "vp": "390",
+  "auth": false,
+  "overflow": false,
+  "sw": 390,
+  "iw": 390,
+  "h1": 1,
+  "h1t": [
+   "کاغذ A4 دبل‌ای (کارتن ۵ بسته)"
+  ],
+  "dir": "rtl",
+  "robots": null,
+  "canon": "https://60online.ir/products/office-paper-a4-carton",
+  "title": "کاغذ A4 دبل‌ای (کارتن ۵ بسته) | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/search?q=%D9%84%D9%BE",
+  "name": "search",
+  "vp": "390",
+  "auth": false,
+  "overflow": false,
+  "sw": 390,
+  "iw": 390,
+  "h1": 1,
+  "h1t": [
+   "نتایج «لپ»"
+  ],
+  "dir": "rtl",
+  "robots": "noindex, follow",
+  "canon": null,
+  "title": "جستجوی کالا | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/category",
+  "name": "category-index",
+  "vp": "390",
+  "auth": false,
+  "overflow": false,
+  "sw": 390,
+  "iw": 390,
+  "h1": 1,
+  "h1t": [
+   "دسته‌بندی کالاها"
+  ],
+  "dir": "rtl",
+  "robots": null,
+  "canon": "https://60online.ir/category",
+  "title": "دسته‌بندی کالاها | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/cart",
+  "name": "cart",
+  "vp": "390",
+  "auth": true,
+  "overflow": false,
+  "sw": 390,
+  "iw": 390,
+  "h1": 1,
+  "h1t": [
+   "سبد خرید شما — شخصی"
+  ],
+  "dir": "rtl",
+  "robots": "noindex, nofollow",
+  "canon": null,
+  "title": "سبد خرید | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/checkout",
+  "name": "checkout",
+  "vp": "390",
+  "auth": true,
+  "overflow": false,
+  "sw": 390,
+  "iw": 390,
+  "h1": 1,
+  "h1t": [
+   "تکمیل خرید"
+  ],
+  "dir": "rtl",
+  "robots": "noindex, nofollow",
+  "canon": null,
+  "title": "تسویه‌حساب | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/orders",
+  "name": "orders",
+  "vp": "390",
+  "auth": true,
+  "overflow": false,
+  "sw": 390,
+  "iw": 390,
+  "h1": 1,
+  "h1t": [
+   "سفارش‌های من و رهگیری"
+  ],
+  "dir": "rtl",
+  "robots": "noindex, nofollow",
+  "canon": null,
+  "title": "حساب کاربری | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/orders/ORD-20261208-810484",
+  "name": "order-detail",
+  "vp": "390",
+  "auth": true,
+  "overflow": false,
+  "sw": 390,
+  "iw": 390,
+  "h1": 1,
+  "h1t": [
+   "سفارش #ORD-20261208-810484"
+  ],
+  "dir": "rtl",
+  "robots": "noindex, nofollow",
+  "canon": null,
+  "title": "حساب کاربری | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/orders/ORD-20261208-810484/review",
+  "name": "review",
+  "vp": "390",
+  "auth": true,
+  "overflow": false,
+  "sw": 390,
+  "iw": 390,
+  "h1": 1,
+  "h1t": [
+   "ثبت نظر و تجربهٔ خرید"
+  ],
+  "dir": "rtl",
+  "robots": "noindex, nofollow",
+  "canon": null,
+  "title": "ثبت نظر و تجربه خرید | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/account",
+  "name": "account",
+  "vp": "390",
+  "auth": true,
+  "overflow": false,
+  "sw": 390,
+  "iw": 390,
+  "h1": 1,
+  "h1t": [
+   "حساب من"
+  ],
+  "dir": "rtl",
+  "robots": "noindex, nofollow",
+  "canon": null,
+  "title": "حساب کاربری | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/me/addresses",
+  "name": "addresses",
+  "vp": "390",
+  "auth": true,
+  "overflow": false,
+  "sw": 390,
+  "iw": 390,
+  "h1": 1,
+  "h1t": [
+   "نشانی‌ها، کیف پول و کارت‌های بانکی"
+  ],
+  "dir": "rtl",
+  "robots": "noindex, nofollow",
+  "canon": null,
+  "title": "حساب کاربری | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/wishlist",
+  "name": "wishlist",
+  "vp": "390",
+  "auth": true,
+  "overflow": false,
+  "sw": 390,
+  "iw": 390,
+  "h1": 1,
+  "h1t": [
+   "علاقه‌مندی‌ها و اطلاعات حساب"
+  ],
+  "dir": "rtl",
+  "robots": "noindex, nofollow",
+  "canon": null,
+  "title": "حساب کاربری | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/notifications",
+  "name": "notifications",
+  "vp": "390",
+  "auth": true,
+  "overflow": false,
+  "sw": 390,
+  "iw": 390,
+  "h1": 1,
+  "h1t": [
+   "صندوق پیام‌ها و رویدادها"
+  ],
+  "dir": "rtl",
+  "robots": "noindex, nofollow",
+  "canon": null,
+  "title": "حساب کاربری | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/support",
+  "name": "support",
+  "vp": "390",
+  "auth": true,
+  "overflow": false,
+  "sw": 390,
+  "iw": 390,
+  "h1": 1,
+  "h1t": [
+   "میز امداد و پشتیبانی ۶۰ آنلاین"
+  ],
+  "dir": "rtl",
+  "robots": "noindex, nofollow",
+  "canon": null,
+  "title": "پشتیبانی و تیکت‌ها | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/60club",
+  "name": "club",
+  "vp": "390",
+  "auth": true,
+  "overflow": false,
+  "sw": 390,
+  "iw": 390,
+  "h1": 1,
+  "h1t": [
+   "کاربر نمونه"
+  ],
+  "dir": "rtl",
+  "robots": "noindex, nofollow",
+  "canon": null,
+  "title": "حساب کاربری | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/login",
+  "name": "login",
+  "vp": "390",
+  "auth": false,
+  "overflow": false,
+  "sw": 390,
+  "iw": 390,
+  "h1": 1,
+  "h1t": [
+   "ورود یا ثبت‌نام در شصت‌آنلاین"
+  ],
+  "dir": "rtl",
+  "robots": "noindex, nofollow",
+  "canon": null,
+  "title": "ورود به حساب | شصت‌آنلاین",
+  "errors": []
+ },
+ {
+  "route": "/me/addresses",
+  "name": "account-guest",
+  "vp": "390",
+  "auth": false,
+  "overflow": false,
+  "sw": 390,
+  "iw": 390,
+  "h1": 1,
+  "h1t": [
+   "حساب کاربری"
+  ],
+  "dir": "rtl",
+  "robots": "noindex, nofollow",
+  "canon": null,
+  "title": "حساب کاربری | شصت‌آنلاین",
+  "errors": []
+ }
+]
