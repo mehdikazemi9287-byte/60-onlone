@@ -63,6 +63,14 @@ function Body({ children }: { children: React.ReactNode }) {
     apiRequest<{ unread: number }>("/me/notifications", { token }).then((r) => setUnread(r.unread)).catch(() => {});
   }, [token]);
 
+  // Mobile: bring the active item of the horizontally scrolling menu into view (no vertical page jump).
+  useEffect(() => {
+    if (typeof window === "undefined" || window.innerWidth >= 1024) return;
+    const nav = document.querySelector<HTMLElement>("[data-acct-nav]");
+    const el = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (nav && el && window.scrollY < 200) el.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [path, user]);
+
   if (loading) return <p role="status" className="container-page py-10 text-center text-sm text-mm-muted">در حال بررسی حساب…</p>;
   // /60club and /60coin have their own public guest landing (Stitch 95/96); every other personal page needs a session.
   if (!user && (path === "/60club" || path === "/60coin")) return <>{children}</>;
@@ -114,7 +122,7 @@ function Body({ children }: { children: React.ReactNode }) {
               )}
             </div>
 
-            <nav aria-label="بخش‌های حساب" className="-mx-3 mt-3 overflow-x-auto px-3 lg:mx-0 lg:mt-3 lg:overflow-visible lg:px-0">
+            <nav data-acct-nav aria-label="بخش‌های حساب" className="-mx-3 mt-3 overflow-x-auto px-3 lg:mx-0 lg:mt-3 lg:overflow-visible lg:px-0">
               <ul className="flex gap-2 lg:flex-col lg:gap-0.5">
                 {NAV.map((it) => {
                   const active = isActive(path, it);

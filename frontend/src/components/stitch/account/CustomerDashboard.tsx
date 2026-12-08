@@ -78,7 +78,8 @@ function DashboardBody() {
       <h1 className="sr-only">حساب من</h1>
       {token && <OrgInvitations token={token} />}
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+      {/* Inside the account shell (sidebar + content) the side column stacks under the main one until 1600px. */}
+      <div className="grid gap-5 min-[1600px]:grid-cols-[minmax(0,1fr)_340px]">
         {/* ── Main column ─────────────────────────────────────────── */}
         <div className="min-w-0 space-y-5">
           {/* Profile + club (Stitch 79 hero card) */}
@@ -149,7 +150,8 @@ function DashboardBody() {
           )}
 
           {/* Quick links — personal features only */}
-          <PanelCard aria-labelledby="dash-links">
+          {/* The account sidebar holds the same links on desktop; quick links stay for mobile/tablet only. */}
+          <PanelCard aria-labelledby="dash-links" className="lg:hidden">
             <h2 id="dash-links" className="mb-3 text-base font-black text-mm-navy">دسترسی سریع</h2>
             <nav aria-label="بخش‌های حساب کاربری" className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
               {[
@@ -163,7 +165,7 @@ function DashboardBody() {
                 { href: "/requests", label: "درخواست‌ها", icon: ClipboardList },
                 { href: "/support", label: "پشتیبانی و تیکت", icon: LifeBuoy },
                 { href: "/benefits", label: "مزایای کارکنان", icon: Gift },
-                { href: "/pack-builder", label: "پک‌ساز", icon: Boxes },
+                { href: "/pack-builder", label: "سبدت رو خودت بچین", icon: Boxes },
               ].filter((l) => l.href !== "/benefits" || access.staff).map((l) => (
                 <Link key={l.href} href={l.href} className="flex min-h-12 items-center gap-2 rounded-xl bg-warm-cream px-3 text-sm font-bold text-mm-text hover:bg-warm-peach hover:text-petrol">
                   <l.icon className="h-4 w-4 shrink-0 text-petrol" aria-hidden="true" />{l.label}
@@ -174,7 +176,7 @@ function DashboardBody() {
         </div>
 
         {/* ── Side column ─────────────────────────────────────────── */}
-        <aside className="space-y-5" aria-label="خلاصهٔ حساب">
+        <aside className="space-y-5 md:grid md:grid-cols-2 md:gap-5 md:space-y-0 min-[1600px]:block min-[1600px]:space-y-5" aria-label="خلاصهٔ حساب">
           {/* Assets (Stitch 79 navy card) */}
           <section aria-labelledby="dash-assets" className="rounded-2xl bg-ink p-5 text-white">
             <h2 id="dash-assets" className="flex items-center gap-2 text-base font-black"><Wallet className="h-5 w-5 text-honey" aria-hidden="true" />دارایی‌های شما</h2>
