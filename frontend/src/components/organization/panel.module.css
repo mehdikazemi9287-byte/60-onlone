@@ -9,3 +9,15 @@
 .kpis4{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:1100px){.kpis4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.orgCard{display:none}.kpis4{grid-template-columns:1fr}.welcome{padding:14px}}
+
+/* Stitch 160/161 (wave 2, 2026-12-08) — warm palette of the Stitch 12-07 set, organization panel only (.orgPanel),
+   light theme only: the dark theme keeps its --dash-* colours. OpsShell is not affected. */
+.orgPanel .logoMark{width:42px;height:42px;border-radius:12px;background:#F8F1E5;display:grid;place-items:center;flex-shrink:0}
+.orgPanel .logoMark img{width:30px;height:30px}
+:global(html:not([data-theme="dark"])) .orgPanel{background:#FAF6F0;--border:#F3ECE1}
+:global(html:not([data-theme="dark"])) .orgPanel .nav a:hover{background:#F8F1E5}
+:global(html:not([data-theme="dark"])) .orgPanel .nav a[aria-current=page]{background:#FDF1EC;color:#A83D12;font-weight:800}
+:global(html:not([data-theme="dark"])) .orgPanel .primary{background:#C8501E;color:#fff}
+:global(html:not([data-theme="dark"])) .orgPanel .primary:hover{background:#A83D12}
+:global(html:not([data-theme="dark"])) .orgPanel .orgCard{background:#F8F1E5}
+:global(html:not([data-theme="dark"])) .orgPanel .module:hover{border-color:#C8501E66}

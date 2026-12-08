@@ -92,3 +92,12 @@ class BulkSheetTests(AppTestCase):
         other = self.create_organization()
         other_admin, _ = self.make_org_admin(other["id"])
         self.assertEqual(self.client.post(URL + "/preview", json=body, headers=other_admin).status_code, 404)
+
+    def test_list_mine_names_the_organization(self):
+        org, admin_headers, _, _ = self.org_fixture(credit_minor=0)
+        body = {"buyer_kind": "organization", "organization_id": org["id"], "occasion": "staff",
+                "lines": [{"title": "قلم آزمایشی (TEST)", "quantity": 5}]}
+        r = self.client.post(URL, json=body, headers={**admin_headers, "Idempotency-Key": "sheet-org-0001"})
+        self.assertEqual(r.status_code, 201, r.get_json())
+        mine = self.client.get(URL, headers=admin_headers).get_json()["items"]
+        self.assertEqual((mine[0]["buyer_kind"], mine[0]["organization_id"]), ("organization", org["id"]))

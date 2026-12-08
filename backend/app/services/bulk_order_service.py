@@ -276,7 +276,9 @@ def detail(conn, *, tracking_code: str, user_id: int | None = None, staff: bool 
 
 def list_mine(conn, *, user_id: int) -> list[dict]:
     rows = conn.execute("SELECT * FROM bulk_orders WHERE user_id=? ORDER BY id DESC LIMIT 100", (user_id,))
-    return [{k: r[k] for k in ("tracking_code", "occasion", "status", "need_date", "created_at")}
+    # buyer_kind / organization_id (additive, 2026-12-08): the org panel lists the caller's own cases per organization.
+    return [{k: r[k] for k in ("tracking_code", "occasion", "status", "need_date", "created_at", "buyer_kind",
+                                "organization_id")}
             | {"occasion_fa": OCCASIONS.get(r["occasion"]), "status_fa": STATUSES[r["status"]]} for r in rows]
 
 
