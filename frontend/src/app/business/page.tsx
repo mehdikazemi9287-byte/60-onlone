@@ -12,12 +12,12 @@ import { BusinessMemberHint } from "./BusinessMemberHint";
 // Online document upload / automatic KYC does not exist yet and is stated as such.
 export const metadata: Metadata = {
   title: { absolute: "خرید سازمانی و ورود سازمان‌ها | شصت‌آنلاین" },
-  description: "خرید سازمانی در شصت‌آنلاین: سفارش پک و کالا به تعداد، استعلام قیمت، پیش‌فاکتور رسمی و مدیریت مزایای پرسنل. سازمان خود را ثبت کنید.",
+  description: "خرید سازمانی در شصت‌آنلاین: سفارش سبد آماده و کالا به تعداد، استعلام قیمت، پیش‌فاکتور رسمی و مدیریت مزایای پرسنل. سازمان خود را ثبت کنید.",
   alternates: { canonical: "/business" },
 };
 
 const CAN: [typeof Boxes, string, string][] = [
-  [Boxes, "پک به تعداد", "پک‌های معیشتی، مناسبتی و هدیه‌ی پرسنل را به تعداد سفارش دهید و اقلام را متناسب با بودجه تغییر دهید."],
+  [Boxes, "سبد آماده به تعداد", "سبدهای آماده‌ی معیشتی، مناسبتی و هدیه‌ی پرسنل را به تعداد سفارش دهید و اقلام را متناسب با بودجه تغییر دهید."],
   [ClipboardList, "استعلام قیمت (RFQ)", "درخواست خرید با اقلام، تعداد، موعد و مقصدهای تحویل ثبت کنید و پیشنهاد قیمت بگیرید."],
   [FileText, "پیش‌فاکتور رسمی", "پیش از پرداخت، پیش‌فاکتور رسمی سفارش سازمانی را دریافت و پیگیری کنید."],
   [CreditCard, "اعتبار و تسویه‌ی سازمانی", "پس از قرارداد: خرید با اعتبار سازمان، صورت‌حساب دوره‌ای و سیاست پرداخت."],
@@ -47,7 +47,7 @@ export default function BusinessPage() {
             <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[13px] font-bold text-mm-navy ring-1 ring-mm-blue/15"><ShieldCheck className="h-4 w-4 text-mm-blue" />پرتال اختصاصی خرید انبوه و قراردادهای تجاری B2B</span>
             <h1 className="mt-4 text-[26px] font-black leading-[1.6] text-mm-navy md:text-[38px]">احراز هویت حقوقی و استعلام بهای رسمی سازمانی</h1>
             <p className="mt-3 max-w-2xl text-[15px] leading-8 text-mm-muted md:text-base">
-              تأمین ملزومات، هدایای پرسنلی و اقلام مصرفی سازمان‌ها، شرکت‌ها و فروشگاه‌ها با پیش‌فاکتور رسمی. پس از ثبت و قرارداد، در پنل سازمان پک و کالا را به تعداد سفارش می‌دهید، استعلام قیمت می‌گیرید و مزایای پرسنل را مدیریت می‌کنید. خرید شخصی به هیچ‌کدام از این‌ها نیاز ندارد.
+              تأمین ملزومات، هدایای پرسنلی و اقلام مصرفی سازمان‌ها، شرکت‌ها و فروشگاه‌ها با پیش‌فاکتور رسمی. پس از ثبت و قرارداد، در پنل سازمان سبد آماده و کالا را به تعداد سفارش می‌دهید، استعلام قیمت می‌گیرید و مزایای پرسنل را مدیریت می‌کنید. خرید شخصی به هیچ‌کدام از این‌ها نیاز ندارد.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <a href="#register" className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-honey px-6 text-[15px] font-bold text-mm-deep transition hover:bg-honey-hover"><BadgeCheck className="h-5 w-5" />ثبت سازمان و استعلام</a>

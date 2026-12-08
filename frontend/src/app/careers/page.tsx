@@ -51,7 +51,7 @@ export default function CareersPage() {
           <div className="mt-3 flex items-start gap-3 rounded-xl bg-amber-50 p-4">
             <Megaphone className="mt-1 h-5 w-5 shrink-0 text-amber-700" aria-hidden />
             <p className="text-sm leading-7 text-neutral-700">
-              <b className="text-neutral-900">بازاریاب پورسانتی:</b> معرفی و فروش کالاها و پک‌های شصت‌آنلاین به مشتریان، فروشگاه‌ها و سازمان‌ها با درآمد پورسانتی بر پایهٔ فروش. شرایط و درصد پورسانت پس از گفت‌وگو و در قرارداد مشخص می‌شود.
+              <b className="text-neutral-900">بازاریاب پورسانتی:</b> معرفی و فروش کالاها و سبدهای آماده‌ی شصت‌آنلاین به مشتریان، فروشگاه‌ها و سازمان‌ها با درآمد پورسانتی بر پایهٔ فروش. شرایط و درصد پورسانت پس از گفت‌وگو و در قرارداد مشخص می‌شود.
             </p>
           </div>
           <p className="mt-3 text-sm leading-7 text-neutral-600">زمینه‌های دیگر: {JOB_CATEGORIES.filter(([c]) => c !== "marketer" && c !== "other").map(([, l]) => l).join("، ")}.</p>
