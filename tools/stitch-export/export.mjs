@@ -47,8 +47,13 @@ for (const item of screens) {
     const variants = [{ name }];
     let lastErr = null;
     for (const args of s ? [] : variants) {
-      try { s = await client.callTool("get_screen", args); if (s) { if (n === 1) manifest.get_screen_args = Object.keys(args); break; } }
+      const c = new StitchToolClient({ apiKey: process.env.STITCH_API_KEY, timeout: 300_000 });
+      try { s = await c.callTool("get_screen", args);
+            if (s && n <= 2) { const shape = (v) => v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, typeof x === "string" ? (x.startsWith("http") ? "<url>" : x.slice(0, 60)) : (x && typeof x === "object" ? Object.keys(x).join("|") : typeof x)])) : typeof v;
+              (manifest.get_screen_shapes ||= []).push({ top: shape(s), html: shape(s.htmlCode), shot: shape(s.screenshot) }); }
+            if (s) break; }
       catch (e) { lastErr = e; }
+      finally { try { await c.close(); } catch {} }
     }
     if (!s) throw lastErr || new Error("get_screen returned nothing");
     const entry = { n, id: screenId, title: s.title || item.title || null, device: s.deviceType || item.deviceType || null,
@@ -64,6 +69,12 @@ for (const item of screens) {
         await writeFile(`${out}/screens/${base}.png`, await download(s.screenshot.downloadUrl));
         entry.png = `screens/${base}.png`;
       } catch { /* screenshot is optional */ }
+    }
+    if (s.htmlCode && !entry.html && s.htmlCode.name && n <= 3) {
+      for (const path of [`${s.htmlCode.name}`, `${s.htmlCode.name}:download`, `${s.htmlCode.name}?alt=media`]) {
+        try { const r = await fetch(`https://stitch.googleapis.com/v1/${path}`, { headers: { "X-Goog-Api-Key": process.env.STITCH_API_KEY } });
+              (manifest.file_probe ||= []).push({ n, path: path.replace(/^projects\/\d+/, "P"), status: r.status, type: r.headers.get("content-type") }); } catch (e) { }
+      }
     }
     if (!entry.html) manifest.failures.push({ n, id: screenId, title: entry.title, reason: "no HTML in get_screen" });
     manifest.screens.push(entry);
