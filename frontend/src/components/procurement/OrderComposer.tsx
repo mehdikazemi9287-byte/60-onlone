@@ -146,7 +146,7 @@ function OrderComposerBody() {
           <h1 className={s.title}>ساخت سفارش سازمانی</h1>
           <div className={s.meta}>
             <span><Building2 size={14} /> {org ? <b>{org.display_name}</b> : user ? "در حال دریافت سازمان…" : "پس از ورود، سازمان شما انتخاب می‌شود"}</span>
-            <span><Sparkles size={14} /> منبع: {draft.source === "assistant" ? "دستیار 60AI" : draft.source === "pack_builder" ? "پک‌ساز" : "ساخت دستی"}</span>
+            <span><Sparkles size={14} /> منبع: {draft.source === "assistant" ? "دستیار 60AI" : draft.source === "pack_builder" ? "سبدت رو خودت بچین" : "ساخت دستی"}</span>
             <span><FileText size={14} /> ثبت درخواست ≠ خرید؛ قیمت پس از استعلام مشخص می‌شود</span>
           </div>
         </div>
@@ -275,7 +275,7 @@ function RequestHeader({ draft, dispatch }: { draft: Draft; dispatch: (op: Draft
   const set = (patch: Partial<Draft>) => dispatch({ type: "set", patch: patch as never });
   return (
     <section className={s.card}>
-      <input className={cx(s.input, s.titleInput)} value={draft.title} placeholder="عنوان درخواست — مثلاً «پک شب یلدا ۱۴۰۵»"
+      <input className={cx(s.input, s.titleInput)} value={draft.title} placeholder="عنوان درخواست — مثلاً «سبد آماده‌ی شب یلدا ۱۴۰۵»"
         onChange={(e) => set({ title: e.target.value })} aria-label="عنوان درخواست" maxLength={200} />
       <div className={s.row} style={{ marginTop: 14, gap: 16 }}>
         <div className={s.seg} role="radiogroup" aria-label="نوع درخواست">
@@ -306,7 +306,7 @@ function RequestHeader({ draft, dispatch }: { draft: Draft; dispatch: (op: Draft
         <label className={s.field}>بودجه سرانه (تومان)
           <input className={s.input} type="number" min={0} inputMode="numeric" value={draft.budgetPerCapitaToman ?? ""} placeholder="اختیاری"
             onChange={(e) => set({ budgetPerCapitaToman: e.target.value ? Number(e.target.value) : null })} />
-          <span className={s.hint}>{draft.budgetPerCapitaToman ? money(draft.budgetPerCapitaToman * 10) : "برای پک‌های نفری"}</span>
+          <span className={s.hint}>{draft.budgetPerCapitaToman ? money(draft.budgetPerCapitaToman * 10) : "برای سبدهای آماده‌ی نفری"}</span>
         </label>
       </div>
       <div className={s.grid2} style={{ marginTop: 12 }}>
@@ -619,7 +619,7 @@ function Copilot({ draft, dispatch, undo, canUndo, onApplied, resolveCatalog, on
         <div className={s.examples} aria-label="پیشنهادها">
           {suggestions.map((x) => <button type="button" key={x} onClick={() => submit(undefined, x)}>{x}</button>)}
         </div>
-        <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="مثلاً: برای ۳۰۰ نفر پک یلدا، سرانه ۲ میلیون، تحویل تهران ۱۵۰ و کرج ۱۵۰ تا ۲۵ آذر"
+        <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="مثلاً: برای ۳۰۰ نفر سبد آماده‌ی یلدا، سرانه ۲ میلیون، تحویل تهران ۱۵۰ و کرج ۱۵۰ تا ۲۵ آذر"
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }} aria-label="پیام به دستیار" />
         <div className={s.spread}>
           <span style={{ fontSize: 11, color: "#8ba6ba" }}>Enter ارسال · Shift+Enter خط جدید · «برگرد» برای بازگردانی</span>

@@ -218,8 +218,8 @@ export function SearchCatalog({ categorySlug, initial }: { categorySlug?: string
             )}
 
             {!loading && packs.length > 0 && (
-              <section aria-label="پک‌های مرتبط">
-                <h2 className="mb-3 text-lg font-black text-mm-text">پک‌هایی که این کالا را دارند</h2>
+              <section aria-label="سبدهای آماده‌ی مرتبط">
+                <h2 className="mb-3 text-lg font-black text-mm-text">سبدهای آماده‌ای که این کالا را دارند</h2>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{packs.map((p) => (
                   <Link key={p.slug} href={`/packs/${p.slug}`} className="rounded-xl border border-line bg-white p-4 shadow-sm hover:border-mm-blue">
                     <span className="text-[11px] font-bold text-mm-muted">{p.kind_fa}{p.tier_fa ? ` · ${p.tier_fa}` : ""}</span>

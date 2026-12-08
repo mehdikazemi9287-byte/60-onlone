@@ -28,7 +28,7 @@ function AccountNav({ section, role }: { section: Section; role?: string }) {
         <Link key={path} href={"/" + path} aria-current={path === section ? "page" : undefined}
           className={cn(link, path === section ? "bg-petrol text-white" : "bg-white text-mm-navy ring-1 ring-[#E3E8EE] hover:ring-petrol")}>{title}</Link>
       ))}
-      {[["/requests", "درخواست‌ها"], ["/orders", "سفارش‌ها"], ["/me/addresses", "دفترچهٔ نشانی"], ["/notifications", "اعلان‌ها"], ["/benefits", "مزایای کارکنان"], ["/pack-builder", "پک‌ساز"], ["/org", "سازمان"]].map(([href, label]) => (
+      {[["/requests", "درخواست‌ها"], ["/orders", "سفارش‌ها"], ["/me/addresses", "دفترچهٔ نشانی"], ["/notifications", "اعلان‌ها"], ["/benefits", "مزایای کارکنان"], ["/pack-builder", "سبدت رو خودت بچین"], ["/org", "سازمان"]].map(([href, label]) => (
         <Link key={href} href={href} className={cn(link, "bg-white text-mm-muted ring-1 ring-[#E3E8EE] hover:text-mm-navy")}>{label}</Link>
       ))}
       {role === "supplier" && <Link href="/supplier" className={cn(link, "bg-white text-mm-muted ring-1 ring-[#E3E8EE]")}>پنل تأمین‌کننده</Link>}

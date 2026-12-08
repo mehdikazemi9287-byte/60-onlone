@@ -145,7 +145,7 @@ export default function AdminCatalog() {
         <Link href="/admin/access">دسترسی‌ها و سیاست پرداخت</Link>
         <Link href="/admin/catalog/new">ایجاد مستقیم کالا</Link>
         <Link href="/admin/catalog-review">بازبینی و انتشار کاتالوگ</Link>
-        <Link href="/admin/packs">مدیریت پک‌ها</Link>
+        <Link href="/admin/packs">مدیریت سبدهای آماده</Link>
         <Link href="/admin/returns">مرجوعی‌ها</Link>
         <Link href="/admin/settlements">تسویه تأمین‌کنندگان</Link>
         <Link href="/admin/inquiries">استعلام‌های مشتریان</Link>
