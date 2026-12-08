@@ -1,0 +1,608 @@
+<!DOCTYPE html><html dir="rtl" lang="fa"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_standard" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@100..900&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{
+            "accent-orange": "#C8501E",
+            "accent-orange-hover": "#A83D12",
+            "accent-yellow": "#F5D77F",
+            "accent-yellow-soft": "#FEF9E7",
+            "warm-cream": "#FAF6F0",
+            "warm-beige": "#F3ECE1",
+            "warm-peach": "#FDF1EC",
+            "warm-sand": "#F8F1E5",
+            "warm-sage": "#EFF6F0",
+            "warm-rose": "#FDF0F0","surface":"#f8f9ff","secondary-fixed":"#d0e4ff","surface-bright":"#f8f9ff","surface-container-low":"#eef4ff","tertiary-fixed":"#ffdbc8","on-tertiary-fixed":"#321200","error":"#ba1a1a","on-background":"#111c28","primary-fixed":"#d7e2ff","on-secondary-fixed":"#001d34","on-error-container":"#93000a","secondary-fixed-dim":"#afc9e9","on-tertiary-container":"#ffb284","tertiary-container":"#843c00","surface-container-lowest":"#ffffff","surface-dim":"#d0dbeb","background":"#f8f9ff","surface-tint":"#215db1","primary-fixed-dim":"#acc7ff","surface-container-high":"#dee9fa","on-error":"#ffffff","primary-container": "#034ea2","inverse-surface":"#27313e","surface-container-highest":"#d8e3f4","on-primary":"#ffffff","outline-variant":"#c2c6d3","secondary-container":"#c2dcfd","on-secondary":"#ffffff","secondary":"#47607c","error-container":"#ffdad6","surface-variant":"#d8e3f4","on-tertiary":"#ffffff","on-surface-variant":"#424752","primary": "#003878","on-surface":"#111c28","inverse-on-surface":"#e9f1ff","tertiary-fixed-dim":"#ffb68b","tertiary":"#612a00","inverse-primary":"#acc7ff","on-primary-fixed":"#001a40","on-primary-fixed-variant":"#004591","on-primary-container":"#a6c3ff","on-tertiary-fixed-variant":"#753400","surface-container":"#e4efff","on-secondary-container":"#48617d","outline":"#737783","on-secondary-fixed-variant":"#2f4963"},borderRadius:{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},spacing:{"space-lg":"1.5rem","space-sm":"0.5rem","gutter":"1rem","margin":"1rem","margin-desktop":"2.5rem","space-xs":"0.25rem","space-xl":"2.5rem","gutter-desktop":"1.5rem","margin-tablet":"1.5rem","space-md":"1rem"},fontFamily:{"headline-md":["Plus Jakarta Sans"],"headline-xl-mobile":["Plus Jakarta Sans"],"label-md":["Plus Jakarta Sans"],"label-lg":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"],"price-display":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"headline-lg-mobile":["Plus Jakarta Sans"],"headline-xl":["Plus Jakarta Sans"],"body-sm":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"]},fontSize:{"headline-md":["20px",{lineHeight:"28px",fontWeight:"700"}],"headline-xl-mobile":["28px",{lineHeight:"36px",letterSpacing:"-0.01em",fontWeight:"800"}],"label-md":["12px",{lineHeight:"16px",fontWeight:"600"}],"label-lg":["14px",{lineHeight:"20px",fontWeight:"600"}],"label-sm":["10px",{lineHeight:"14px",letterSpacing:"0.02em",fontWeight:"700"}],"price-display":["18px",{lineHeight:"24px",fontWeight:"800"}],"body-lg":["16px",{lineHeight:"26px",fontWeight:"400"}],"headline-lg-mobile":["22px",{lineHeight:"30px",fontWeight:"700"}],"headline-xl":["36px",{lineHeight:"44px",letterSpacing:"-0.02em",fontWeight:"800"}],"body-sm":["12px",{lineHeight:"18px",fontWeight:"400"}],"body-md":["14px",{lineHeight:"22px",fontWeight:"400"}],"headline-lg":["28px",{lineHeight:"36px",fontWeight:"700"}],"headline-sm":["16px",{lineHeight:"24px",fontWeight:"700"}]}}}};</script></head><body class="bg-warm-cream font-body-md text-body-md text-on-surface min-h-screen flex flex-col"><header class="bg-surface-container-lowest border-b border-outline-variant/25 shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+    <div class="bg-warm-beige/80 border-b border-outline-variant/20">
+      <div class="max-w-[1280px] mx-auto px-6 h-8 flex items-center justify-between text-xs">
+        <div class="flex items-center gap-4">
+          <span class="text-primary font-bold flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[15px]">support_agent</span>
+            <span>پشتیبانی خرید و سفارش: ۰۲۱-۶۰۶۰۶۰</span>
+          </span>
+          <span class="text-on-surface-variant">|</span>
+          <a href="#" class="text-primary hover:text-accent-orange-hover font-bold transition-colors">ورود سازمان‌ها</a>
+        </div>
+        <a href="#" class="text-primary hover:text-accent-orange-hover font-bold flex items-center gap-1 transition-colors">
+          <span class="material-symbols-outlined text-[15px]">storefront</span>
+          <span>بازگشت به فروشگاه</span>
+        </a>
+      </div>
+    </div>
+    <div class="max-w-[1280px] mx-auto px-6 h-20 flex items-center justify-between gap-6">
+      <a href="#" class="shrink-0 flex items-center" aria-label="۶۰ آنلاین" dir="ltr">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 72" width="195" height="45" fill="none">
+          <g transform="translate(4, 4)">
+            <path d="M 32 4 C 18 4 6 16 6 34 C 6 48 16 58 32 58 C 46 58 56 48 56 34 C 56 22 46 14 34 14 C 24 14 18 20 16 28 C 18 22 24 18 32 18 C 42 18 48 24 48 34 C 48 44 40 50 32 50 C 22 50 16 42 16 34 C 16 20 24 10 32 10 C 38 10 43 13 46 17 L 52 11 C 47 6 40 4 32 4 Z" fill="#1F4FA8"></path>
+            <g transform="translate(58, 6)">
+              <path d="M 22 14 C 22 6 28 0 36 0 C 44 0 50 6 50 14" stroke="#1F4FA8" stroke-width="4.5" stroke-linecap="round" fill="none"></path>
+              <rect x="14" y="12" width="44" height="42" rx="10" fill="#1F4FA8"></rect>
+              <path d="M 24 22 C 28 26 44 26 48 22" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+              <g transform="translate(30, 24)">
+                <line x1="-8" y1="4" x2="-2" y2="4" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                <line x1="-12" y1="10" x2="-3" y2="10" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                <line x1="-7" y1="16" x2="-1" y2="16" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                <path d="M 2 2 L 6 2 L 11 16 L 24 16 L 27 6 L 8 6" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+                <circle cx="13" cy="20" r="2.2" fill="#FFFFFF"></circle>
+                <circle cx="22" cy="20" r="2.2" fill="#FFFFFF"></circle>
+              </g>
+            </g>
+            <text x="35" y="66" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="900" fill="#1F4FA8" letter-spacing="3">ONLINE</text>
+          </g>
+          <line x1="132" y1="14" x2="132" y2="58" stroke="#E2E8F0" stroke-width="1.5" stroke-linecap="round"></line>
+          <g transform="translate(144, 14)">
+            <text x="0" y="30" font-family="'Vazirmatn', Tahoma, sans-serif" font-size="23" font-weight="900" fill="#003878">شصت‌آنلاین</text>
+            <text x="0" y="47" font-family="'Vazirmatn', Tahoma, sans-serif" font-size="10" font-weight="600" fill="#47607c">فروشگاه جامع کالا و اقلام روزمره</text>
+          </g>
+        </svg>
+      </a>
+      <div class="flex-1 max-w-xl">
+        <div class="flex items-center h-11 bg-warm-cream rounded-xl px-3.5 border border-outline-variant/30 focus-within:border-primary transition-colors">
+          <span class="material-symbols-outlined text-on-surface-variant ml-2 text-[20px]">search</span>
+          <input class="w-full min-w-0 bg-transparent border-0 outline-none text-sm text-on-surface placeholder:text-on-surface-variant" placeholder="جستجوی کالا، برند، کد کالا یا دسته‌بندی..." type="text" />
+        </div>
+      </div>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <a href="#" class="px-3.5 py-2 rounded-xl bg-warm-sand hover:bg-warm-beige border border-outline-variant/25 text-primary font-bold text-xs flex items-center gap-1.5 transition-colors">
+          <span class="material-symbols-outlined text-[18px]">person</span>
+          <span>حساب کاربری</span>
+        </a>
+        <a href="#" class="relative px-3.5 py-2 rounded-xl bg-accent-orange hover:bg-accent-orange-hover text-white font-bold text-xs flex items-center gap-1.5 transition-colors shadow-sm">
+          <span class="material-symbols-outlined text-[18px]">shopping_bag</span>
+          <span>سبد خرید</span>
+          <span class="px-1.5 py-0.5 rounded-full bg-white text-accent-orange-hover text-[10px] font-extrabold leading-none">۲</span>
+        </a>
+      </div>
+    </div>
+    <nav class="max-w-[1280px] mx-auto px-6 h-11 border-t border-outline-variant/20 flex items-center gap-6 text-xs font-bold">
+      <a href="#" class="text-primary hover:text-accent-orange-hover transition-colors">دسته‌بندی کالاها</a>
+      <a href="#" class="text-on-surface-variant hover:text-accent-orange-hover transition-colors">سبدهای آماده</a>
+      <a href="#" class="text-on-surface-variant hover:text-accent-orange-hover transition-colors">سبدت رو خودت بچین</a>
+      <a href="#" class="text-on-surface-variant hover:text-accent-orange-hover transition-colors">خرید سازمانی و عمده</a>
+      <a href="#" class="text-on-surface-variant hover:text-accent-orange-hover transition-colors">فاکتور رسمی و قراردادها</a>
+      <a href="#" class="text-on-surface-variant hover:text-accent-orange-hover transition-colors">باشگاه ۶۰کلاب</a>
+    </nav>
+  </header><main class="w-full  bg-surface"><div class="flex flex-col w-full">
+<!-- Interactive PWA Prompt Bar (Floating Dynamic Hook) -->
+<div class="w-full bg-primary text-on-primary py-space-sm px-margin md:px-margin-tablet xl:px-margin-desktop transition-all duration-300" id="pwa-install-banner">
+<div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="p-1.5 rounded-lg bg-primary-container text-on-primary-container material-symbols-outlined text-xl">install_mobile</span>
+<p class="font-label-lg text-label-lg">وب‌اپلیکیشن شصت‌آنلاین برای دستگاه شما آماده نصب سریع بدون نیاز به اپ‌استور است.</p>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="px-space-md py-1.5 rounded-lg bg-surface-container-lowest text-primary font-label-md text-label-md shadow-sm hover:bg-surface-container-high transition-colors flex items-center gap-1" id="direct-install-btn">
+<span class="material-symbols-outlined text-sm">download</span>
+          نصب مستقیم روی دستگاه
+        </button>
+<button class="p-1 rounded-full text-on-primary/70 hover:text-on-primary" onclick="document.getElementById(&#39;pwa-install-banner&#39;).classList.add(&#39;hidden&#39;)">
+<span class="material-symbols-outlined text-lg">close</span>
+</button>
+</div>
+</div>
+</div>
+<div class="max-w-7xl mx-auto px-margin md:px-margin-tablet xl:px-margin-desktop w-full py-space-lg">
+<!-- Hero Showcase Section -->
+<section class="relative rounded-xl overflow-hidden bg-surface-container-lowest shadow-sm mb-space-xl">
+<div class="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+<div class="lg:col-span-7 p-space-lg md:p-space-xl flex flex-col justify-between z-10">
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="px-space-xs py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm">فناوری نسل جدید PWA ۳.۰</span>
+<span class="text-outline font-label-sm text-label-sm">•</span>
+<span class="text-on-surface-variant font-label-sm text-label-sm">بدون محدودیت تحریم iOS و اندروید</span>
+</div>
+<h1 class="font-headline-xl text-headline-xl text-primary leading-tight tracking-tight">
+              تجربه خرید سازمانی پرسرعت، همواره در دسترس و حتی کاملاً آفلاین
+            </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+              سامانه ۶۰ آنلاین مجهز به معماری ذخیره‌سازی پیشرفته Service Worker است. کاتالوگ ۲۰۰ محصول پرتقاضا، پیش‌فاکتورها و سوابق اعتباری شما همیشه در حافظه امن مرورگر ذخیره مانده و قطعی یا کندی اینترنت خللی در فرآیند ثبت سفارش شما ایجاد نمی‌کند.
+            </p>
+</div>
+<!-- Quick Value Props Bento -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-space-sm pt-space-lg">
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-1">
+<span class="material-symbols-outlined text-primary text-xl">speed</span>
+<span class="font-label-lg text-label-lg text-on-surface">سرعت بارگذاری آنی</span>
+<span class="font-body-sm text-body-sm text-outline">اجرا در کمتر از ۴۰۰ میلی‌ثانیه</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-1">
+<span class="material-symbols-outlined text-tertiary-container text-xl">wifi_off</span>
+<span class="font-label-lg text-label-lg text-on-surface">کارکرد ۱۰۰٪ آفلاین</span>
+<span class="font-body-sm text-body-sm text-outline">ثبت فاکتور بدون اتصال</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-1">
+<span class="material-symbols-outlined text-primary text-xl">data_saver_on</span>
+<span class="font-label-lg text-label-lg text-on-surface">۵۰٪ صرفه‌جویی نت</span>
+<span class="font-body-sm text-body-sm text-outline">کاهش مصرف حجم تصاویر</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-1">
+<span class="material-symbols-outlined text-secondary text-xl">sync_saved_locally</span>
+<span class="font-label-lg text-label-lg text-on-surface">Background Sync</span>
+<span class="font-body-sm text-body-sm text-outline">ارسال خودکار پس از اتصال</span>
+</div>
+</div>
+</div>
+<div class="lg:col-span-5 relative bg-surface-container flex items-center justify-center p-space-md overflow-hidden min-h-[340px]">
+<div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-primary-fixed blur-3xl opacity-60"></div>
+<div class="absolute -left-12 -bottom-12 w-64 h-64 rounded-full bg-secondary-fixed blur-3xl opacity-60"></div>
+<img class="relative z-10 w-full max-w-sm rounded-xl object-cover shadow-xl" data-alt="A sleek corporate warehouse manager using a smartphone tablet showing the Persian B2B procurement 60Online PWA interface in high key bright lighting, clean desk setup with enterprise supply boxes and pallets in the background, sharp details, warm professional atmosphere with deep navy and soft mint blue brand accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZZVlPg2GPqTL-C87eF8_X2GH1z4GY-8fSAtKSv6UXTdjJ9zNkOE1q2ye-jisQ3ykXMkiJw5AfKJ9uDto3s69Aud2NurYRFPp2j6ITL-lhW0gI7s7y87hXfXvvsG8t6lL55KgMPaeOGxLR9EJ2gSpo1YHsN8V8iyCA7j-KiK6bkjqtcHhzAcMJwL8xWAUnyDNunGXntVYl7bNVMicphlZJOBmHQ0qykARA6WI9KKk">
+</div>
+</div>
+</section>
+<!-- Section 2: Live Network & Cache Status Center (Interactive Diagnostics) -->
+<section class="mb-space-xl">
+<div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-space-sm mb-space-md">
+<div>
+<span class="font-label-sm text-label-sm text-primary tracking-widest">DIAGNOSTICS &amp; TELEMETRY</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">وضعیت ارتباط شبکه و پایگاه داده محلی</h2>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="px-space-md py-2 rounded-lg bg-surface-container text-primary font-label-md text-label-md hover:bg-surface-container-high transition-colors flex items-center gap-1.5 shadow-sm" id="toggle-sim-offline-btn">
+<span class="material-symbols-outlined text-sm">cell_tower</span>
+<span>شبیه‌سازی تست آفلاین</span>
+</button>
+<button class="px-space-md py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container transition-colors flex items-center gap-1.5 shadow-sm" id="refresh-cache-btn">
+<span class="material-symbols-outlined text-sm">cached</span>
+<span>به‌روزرسانی کاتالوگ کش</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<!-- Live Ping / Online Card -->
+<div class="p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-label-lg text-label-lg text-on-surface-variant">وضعیت اتصال به درگاه ۶۰ آنلاین</span>
+<span class="flex items-center gap-1.5 px-space-xs py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm" id="network-pill">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+              آنلاین و پایدار
+            </span>
+</div>
+<div class="flex items-baseline gap-space-xs my-space-xs">
+<span class="font-price-display text-price-display text-primary" id="ping-value">۲۴</span>
+<span class="font-body-sm text-body-sm text-outline">میلی‌ثانیه (Latency)</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">اتصال مستقیم به سرورهای ابری تهران، تبادل دیتای سبد خرید فعال است.</p>
+<div class="w-full bg-surface-container-low h-1.5 rounded-full mt-space-sm overflow-hidden">
+<div class="bg-primary h-full rounded-full w-11/12 transition-all duration-500" id="ping-bar"></div>
+</div>
+</div>
+<!-- Offline Cache Storage Card -->
+<div class="p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-label-lg text-label-lg text-on-surface-variant">حافظه محلی کش (Cache Storage)</span>
+<span class="material-symbols-outlined text-primary text-xl">cloud_done</span>
+</div>
+<div class="flex items-baseline gap-space-xs my-space-xs">
+<span class="font-price-display text-price-display text-on-surface">۲۰۰ از ۲۰۰</span>
+<span class="font-body-sm text-body-sm text-outline">کالای پرمصرف ذخیره‌شده</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">تصاویر، جدول قیمت عمده، مشخصات فنی و فاکتورها کاملاً آفلاین در دسترس‌اند.</p>
+<div class="w-full bg-surface-container-low h-1.5 rounded-full mt-space-sm overflow-hidden">
+<div class="bg-secondary h-full rounded-full w-full"></div>
+</div>
+</div>
+<!-- Sync Queue Card -->
+<div class="p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-label-lg text-label-lg text-on-surface-variant">صف سفارشات معلق (IndexedDB)</span>
+<span class="px-space-xs py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">۰ مورد در صف</span>
+</div>
+<div class="flex items-baseline gap-space-xs my-space-xs">
+<span class="font-price-display text-price-display text-secondary">آماده به کار</span>
+<span class="font-body-sm text-body-sm text-outline">Background Sync API</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">در صورت قطع شبکه، سفارش در انبار ذخیره و با وصل شدن اینترنت آنی ارسال می‌شود.</p>
+<div class="w-full bg-surface-container-low h-1.5 rounded-full mt-space-sm overflow-hidden">
+<div class="bg-tertiary h-full rounded-full w-0"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 3: Interactive Platform-Specific Install Guide -->
+<section class="mb-space-xl">
+<div class="p-space-lg md:p-space-xl rounded-xl bg-surface-container-lowest shadow-sm">
+<div class="text-center max-w-2xl mx-auto mb-space-lg">
+<span class="font-label-sm text-label-sm text-primary tracking-widest">STEP-BY-STEP SETUP</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface mt-1">راهنمای تصویری نصب بر اساس سیستم‌عامل شما</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-2">
+            بدون نیاز به ثبت کارت اعتباری یا جستجو در مارکت‌ها؛ تنها با چند کلیک شصت‌آنلاین مانند یک اپلیکیشن بومی روی صفحه اصلی شما قرار می‌گیرد.
+          </p>
+</div>
+<!-- OS Selector Tabs -->
+<div class="flex justify-center mb-space-lg">
+<div class="inline-flex p-1 rounded-xl bg-surface-container-low gap-1" role="tablist">
+<button class="px-space-md py-2 rounded-lg font-label-lg text-label-lg bg-surface-container-lowest text-primary shadow-sm flex items-center gap-1.5 transition-all" id="tab-btn-ios" onclick="switchPlatform(&#39;ios&#39;)">
+<span class="material-symbols-outlined text-lg">phone_iphone</span>
+              آیفون و آیپد (iOS Safari)
+            </button>
+<button class="px-space-md py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface flex items-center gap-1.5 transition-all" id="tab-btn-android" onclick="switchPlatform(&#39;android&#39;)">
+<span class="material-symbols-outlined text-lg">android</span>
+              اندروید (Chrome / Samsung)
+            </button>
+<button class="px-space-md py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface flex items-center gap-1.5 transition-all" id="tab-btn-desktop" onclick="switchPlatform(&#39;desktop&#39;)">
+<span class="material-symbols-outlined text-lg">laptop_chromebook</span>
+              ویندوز و مک (Desktop)
+            </button>
+</div>
+</div>
+<!-- Tab 1: iOS Safari Content -->
+<div class="block" id="tab-content-ios">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col items-center text-center">
+<div class="w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-headline-sm text-headline-sm mb-space-sm">۱</div>
+<span class="font-headline-sm text-headline-sm text-on-surface mb-1">دکمه اشتراک‌گذاری (Share)</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">در نوار پایین یا بالای مرورگر Safari روی دکمه مربع با فلش رو به بالا بزنید.</p>
+<div class="w-full h-36 rounded-lg bg-surface-container-lowest flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-primary text-4xl">ios_share</span>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col items-center text-center">
+<div class="w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-headline-sm text-headline-sm mb-space-sm">۲</div>
+<span class="font-headline-sm text-headline-sm text-on-surface mb-1">انتخاب Add to Home Screen</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">منوی بازشده را کمی به پایین اسکرول کنید و روی گزینه «افزودن به صفحه اصلی» کلیک کنید.</p>
+<div class="w-full h-36 rounded-lg bg-surface-container-lowest flex items-center justify-center shadow-sm px-space-sm">
+<div class="flex items-center gap-2 px-space-sm py-2 rounded bg-surface-container">
+<span class="material-symbols-outlined text-secondary">add_box</span>
+<span class="font-label-md text-label-md text-on-surface">Add to Home Screen</span>
+</div>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col items-center text-center">
+<div class="w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-headline-sm text-headline-sm mb-space-sm">۳</div>
+<span class="font-headline-sm text-headline-sm text-on-surface mb-1">تایید نهایی با دکمه Add</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">در گوشه بالای راست گزینه Add را لمس کنید. آیکون ۶۰ آنلاین بلافاصله در دسترس است.</p>
+<div class="w-full h-36 rounded-lg bg-surface-container-lowest flex items-center justify-center shadow-sm">
+<div class="flex items-center gap-2">
+<div class="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-on-primary font-bold">60</div>
+<span class="material-symbols-outlined text-primary">check_circle</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Tab 2: Android Chrome Content -->
+<div class="hidden" id="tab-content-android">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col items-center text-center">
+<div class="w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-headline-sm text-headline-sm mb-space-sm">۱</div>
+<span class="font-headline-sm text-headline-sm text-on-surface mb-1">مشاهده بنر نصب مستقیم</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">به محض ورود با مرورگر کروم، کادر شناور «افزودن شصت‌آنلاین به صفحه اصلی» ظاهر می‌شود.</p>
+<div class="w-full h-36 rounded-lg bg-surface-container-lowest flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-primary text-4xl">mobile_screen_share</span>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col items-center text-center">
+<div class="w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-headline-sm text-headline-sm mb-space-sm">۲</div>
+<span class="font-headline-sm text-headline-sm text-on-surface mb-1">استفاده از منوی سه‌نقطه</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">در صورت عدم نمایش خودکار، روی ۳ نقطه بالای کروم زده و Install app را لمس کنید.</p>
+<div class="w-full h-36 rounded-lg bg-surface-container-lowest flex items-center justify-center shadow-sm px-space-sm">
+<div class="flex items-center gap-2 px-space-sm py-2 rounded bg-surface-container">
+<span class="material-symbols-outlined text-secondary">more_vert</span>
+<span class="font-label-md text-label-md text-on-surface">Install App (نصب برنامه)</span>
+</div>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col items-center text-center">
+<div class="w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-headline-sm text-headline-sm mb-space-sm">۳</div>
+<span class="font-headline-sm text-headline-sm text-on-surface mb-1">دریافت اعلان‌ها و نوتیفیکیشن</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">وضعیت ارسال بسته‌های سازمانی و خروج از انبار از طریق وب‌پوش اعلان می‌شود.</p>
+<div class="w-full h-36 rounded-lg bg-surface-container-lowest flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-primary text-4xl">notifications_active</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Tab 3: Desktop Content -->
+<div class="hidden" id="tab-content-desktop">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col items-center text-center">
+<div class="w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-headline-sm text-headline-sm mb-space-sm">۱</div>
+<span class="font-headline-sm text-headline-sm text-on-surface mb-1">آیکون نوار آدرس مرورگر</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">در انتهای سمت چپ نوار آدرس مرورگر Chrome یا Edge روی آیکون مانیتور با فلش کلیک فرمایید.</p>
+<div class="w-full h-36 rounded-lg bg-surface-container-lowest flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-primary text-4xl">desktop_windows</span>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col items-center text-center">
+<div class="w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-headline-sm text-headline-sm mb-space-sm">۲</div>
+<span class="font-headline-sm text-headline-sm text-on-surface mb-1">تایید پنجره Install</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">گزینه Install 60Online را انتخاب کنید تا یک پنجره مستقل بدون کادرهای مرورگر باز شود.</p>
+<div class="w-full h-36 rounded-lg bg-surface-container-lowest flex items-center justify-center shadow-sm">
+<button class="px-space-sm py-1 rounded bg-primary text-on-primary font-label-sm text-label-sm">نصب روی ویندوز</button>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col items-center text-center">
+<div class="w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-headline-sm text-headline-sm mb-space-sm">۳</div>
+<span class="font-headline-sm text-headline-sm text-on-surface mb-1">سنجاق کردن به Taskbar</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">اپلیکیشن را به تسک‌بار ویندوز یا داک مک اضافه کنید تا با یک کلیک حساب تامین شما باز شود.</p>
+<div class="w-full h-36 rounded-lg bg-surface-container-lowest flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-secondary text-4xl">pin_invoke</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 4: Offline Architecture & Warehouse Scanner -->
+<section class="mb-space-xl">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-center">
+<!-- Visual Architecture Schematic -->
+<div class="lg:col-span-6 p-space-lg md:p-space-xl rounded-xl bg-surface-container-lowest shadow-sm">
+<span class="font-label-sm text-label-sm text-primary tracking-widest">OFFLINE FIRST ARCHITECTURE</span>
+<h3 class="font-headline-lg text-headline-lg text-on-surface mt-1 mb-space-md">مهندسی همگام‌سازی پس‌زمینه (Background Sync)</h3>
+<div class="flex flex-col gap-space-md">
+<div class="flex items-start gap-space-sm">
+<div class="w-9 h-9 rounded-lg bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed shrink-0">
+<span class="material-symbols-outlined text-xl">database</span>
+</div>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface">مخزن محلی کلاینت (IndexedDB &amp; Cache API)</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                  هنگامی که راننده یا مسئول انبار در محیط بدون آنتن فاکتور کالا را تسویه می‌کند، سفارش به همراه تایم‌استمپ محلی با موفقیت ثبت می‌گردد.
+                </p>
+</div>
+</div>
+<div class="flex items-start gap-space-sm">
+<div class="w-9 h-9 rounded-lg bg-primary-fixed flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-xl">sync_alt</span>
+</div>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface">دیده‌بان شبکه شصت‌آنلاین (Service Worker Listener)</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                  پروتکل Background Sync حتی در صورت بسته بودن مرورگر کاربر، به محض اولین پالس اتصال اینترنت، بسته‌ها را به سرورهای ERP ارسال می‌نماید.
+                </p>
+</div>
+</div>
+<div class="flex items-start gap-space-sm">
+<div class="w-9 h-9 rounded-lg bg-secondary-container flex items-center justify-center text-on-secondary-container shrink-0">
+<span class="material-symbols-outlined text-xl">qr_code_scanner</span>
+</div>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface">اسکنر بارکد اختصاصی بدون نیاز به اینترنت</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                  مجهز به WebAssembly هوشمند جهت شناسایی و تطبیق سریال بارنامه روی بسته با مشخصات پالت در محل تخلیه بارگاه.
+                </p>
+</div>
+</div>
+</div>
+</div>
+<!-- Interactive Offline Mock Sandbox -->
+<div class="lg:col-span-6 p-space-lg md:p-space-xl rounded-xl bg-surface-container flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-label-lg text-label-lg text-on-surface">ماژول ثبت خروج بارنامه (دموی آفلاین)</span>
+<span class="px-space-xs py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm" id="demo-network-tag">وضعیت عادی</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">یک شناسه سفارش سازمانی وارد کنید و بدون اینترنت دکمه ثبت بزنید تا نحوه ذخیره در صف لوکال را مشاهده فرمایید.</p>
+<div class="flex flex-col gap-space-sm">
+<div>
+<label class="font-label-md text-label-md text-on-surface block mb-1">کد ره‌گیری مرسوله یا بارنامه</label>
+<div class="flex gap-space-xs">
+<input class="w-full bg-surface-container-lowest px-space-sm py-2 rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none shadow-sm" id="demo-order-code" type="text" value="PKG-60-88412">
+<button class="px-space-md py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container transition-colors whitespace-nowrap shadow-sm" onclick="demoScanOrder()">
+                    ثبت در کش محلی
+                  </button>
+</div>
+</div>
+<!-- Console Simulation Box -->
+<div class="mt-space-sm p-space-sm rounded-lg bg-inverse-surface text-inverse-on-surface font-body-sm text-body-sm flex flex-col gap-1 min-h-[120px] overflow-y-auto" id="sync-console">
+<span class="text-outline font-label-sm text-label-sm">[SYSTEM] وب‌ورکر آماده ثبت رویدادها است...</span>
+</div>
+</div>
+</div>
+<div class="pt-space-md flex items-center justify-between text-outline font-label-sm text-label-sm">
+<span>سازگار با Chrome, Safari, Edge, Firefox</span>
+<span>API: ServiceWorker, CacheStorage, SyncManager</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 5: Direct Action & Colleague Link SMS -->
+<section class="rounded-xl bg-surface-container-lowest p-space-lg md:p-space-xl shadow-sm">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-center">
+<div class="lg:col-span-7 flex flex-col gap-space-sm">
+<div class="w-12 h-12 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-2xl">send_to_mobile</span>
+</div>
+<h3 class="font-headline-lg text-headline-lg text-primary">ارسال مستقیم لینک نصب برای همکاران بازرگانی و انبارداری</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            شماره موبایل پرسنل خرید، کارپردازان یا رانندگان طرف قرارداد را وارد کنید تا پیامک حاوی لینک نصب خودکار و بدون واسطه وب‌اپلیکیشن برای آنان ارسال گردد.
+          </p>
+<form class="flex flex-col sm:flex-row gap-space-xs mt-space-xs" onsubmit="handleSendSms(event)">
+<input class="bg-surface-container-low px-space-md py-2.5 rounded-lg text-body-md font-body-md text-on-surface focus:outline-none w-full sm:w-72 shadow-sm" dir="ltr" id="colleague-phone" placeholder="0912*******" required type="tel">
+<button class="px-space-lg py-2.5 rounded-lg bg-primary text-on-primary font-label-lg text-label-lg hover:bg-primary-container transition-colors shadow-sm flex items-center justify-center gap-2" type="submit">
+<span class="material-symbols-outlined text-lg">sms</span>
+              ارسال پیامک راهنمای نصب
+            </button>
+</form>
+<p class="hidden text-primary font-label-md text-label-md flex items-center gap-1" id="sms-success-msg">
+<span class="material-symbols-outlined text-base">check</span>
+            پیامک حاوی لینک نسخه سازمانی با موفقیت به صف ارسال مخابرات سپرده شد.
+          </p>
+</div>
+<div class="lg:col-span-5 flex flex-col sm:flex-row items-center justify-center gap-space-lg p-space-md rounded-xl bg-surface-container">
+<div class="p-space-sm bg-surface-container-lowest rounded-xl shadow-sm">
+<img class="w-36 h-36 rounded-lg object-contain" data-alt="High contrast QR code on pure white background for immediate scanning to install the 60Online PWA enterprise commerce web application, crisp sharp edges, perfectly centered with micro logo badge in center, light studio lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC3yJBbzVg7qWs1Cv_6TKs4IlB3RsPyO9V3dnfu8UMIHutWLj2DUjj60zQgSjAoQCgE1o1N2X1DQPnwVB009GszsMCGMXCS-2ArjayDGIbK6bCmckRi9Y7xkbS71hDWLdKd84ywy8czzaM51UqQphAX91WCsw3GnzB7xEMMa5UhMCCiLQCIKdZmJ3zCRVsyRC7i6l3soLMBhtx0S21ymiJDIgW_AkpwlilfIK23NmE">
+</div>
+<div class="flex flex-col gap-1 text-center sm:text-right">
+<span class="font-headline-sm text-headline-sm text-on-surface">اسکن با دوربین گوشی</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">دوربین را مقابل بارکد بگیرید تا مستقیماً به صفحه نصب خودکار هدایت شوید.</span>
+<span class="font-label-sm text-label-sm text-primary font-bold mt-1">نسخه ۴.۲ Enterprise</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+</div>
+<script>
+  // Platform Tabs Switcher
+  function switchPlatform(os) {
+    const tabs = ['ios', 'android', 'desktop'];
+    tabs.forEach(t => {
+      const content = document.getElementById('tab-content-' + t);
+      const btn = document.getElementById('tab-btn-' + t);
+      if (t === os) {
+        content.classList.remove('hidden');
+        content.classList.add('block');
+        btn.classList.remove('text-on-surface-variant');
+        btn.classList.add('bg-surface-container-lowest', 'text-primary', 'shadow-sm');
+      } else {
+        content.classList.add('hidden');
+        content.classList.remove('block');
+        btn.classList.add('text-on-surface-variant');
+        btn.classList.remove('bg-surface-container-lowest', 'text-primary', 'shadow-sm');
+      }
+    });
+  }
+
+  // Network Simulation State
+  let isOfflineSimulated = false;
+  const toggleBtn = document.getElementById('toggle-sim-offline-btn');
+  const networkPill = document.getElementById('network-pill');
+  const pingVal = document.getElementById('ping-value');
+  const pingBar = document.getElementById('ping-bar');
+  const demoTag = document.getElementById('demo-network-tag');
+  const consoleBox = document.getElementById('sync-console');
+
+  toggleBtn.addEventListener('click', () => {
+    isOfflineSimulated = !isOfflineSimulated;
+    if (isOfflineSimulated) {
+      toggleBtn.innerHTML = '<span class="material-symbols-outlined text-sm">wifi</span><span>برقراری مجدد اتصال</span>';
+      networkPill.innerHTML = '<span class="w-2 h-2 rounded-full bg-error"></span> قطع شبکه (آفلاین)';
+      networkPill.className = 'flex items-center gap-1.5 px-space-xs py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm';
+      pingVal.textContent = '---';
+      pingBar.style.width = '0%';
+      demoTag.textContent = 'حالت قطع ارتباط اینترنت';
+      demoTag.className = 'px-space-xs py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm';
+      logToConsole('[ALERT] شبکه قطع شد. تمامی درخواست‌ها از طریق IndexedDB به صف معلق منتقل می‌شوند.');
+    } else {
+      toggleBtn.innerHTML = '<span class="material-symbols-outlined text-sm">cell_tower</span><span>شبیه‌سازی تست آفلاین</span>';
+      networkPill.innerHTML = '<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span> آنلاین و پایدار';
+      networkPill.className = 'flex items-center gap-1.5 px-space-xs py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm';
+      pingVal.textContent = '۲۸';
+      pingBar.style.width = '90%';
+      demoTag.textContent = 'وضعیت عادی';
+      demoTag.className = 'px-space-xs py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm';
+      logToConsole('[SYNC] اتصال برقرار شد! درخواست‌های ثبت‌شده در صف با سرور همگام‌سازی گردیدند.');
+    }
+  });
+
+  // Offline Sandbox Order Scan
+  function demoScanOrder() {
+    const input = document.getElementById('demo-order-code');
+    const val = input.value.trim() || 'PKG-TEST-001';
+    if (isOfflineSimulated) {
+      logToConsole(`[OFFLINE CACHED] بارنامه ${val} در مخزن محلی ذخیره شد. در انتظار اتصال اینترنت.`);
+    } else {
+      logToConsole(`[DIRECT DISPATCH] بارنامه ${val} بلافاصله به پایگاه مرکزی ۶۰ آنلاین منتقل شد.`);
+    }
+  }
+
+  function logToConsole(text) {
+    const p = document.createElement('span');
+    const time = new Date().toLocaleTimeString('fa-IR');
+    p.textContent = `[${time}] ${text}`;
+    consoleBox.appendChild(p);
+    consoleBox.scrollTop = consoleBox.scrollHeight;
+  }
+
+  // Cache Refresh Simulation
+  const refreshCacheBtn = document.getElementById('refresh-cache-btn');
+  refreshCacheBtn.addEventListener('click', () => {
+    refreshCacheBtn.disabled = true;
+    refreshCacheBtn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin">refresh</span><span>درحال بررسی کش...</span>';
+    setTimeout(() => {
+      refreshCacheBtn.disabled = false;
+      refreshCacheBtn.innerHTML = '<span class="material-symbols-outlined text-sm">check</span><span>کش ۲۰۰ کالا به‌روز است</span>';
+      logToConsole('[SERVICE_WORKER] کش کاتالوگ با نسخه v4.2.1 تطبیق داده شد (بدون تغییر).');
+    }, 1200);
+  });
+
+  // Direct Install Banner Prompt Trigger
+  const directInstallBtn = document.getElementById('direct-install-btn');
+  directInstallBtn.addEventListener('click', () => {
+    alert('درخواست نصب PWA به مرورگر سیستم شما ارسال شد. لطفاً در پنجره تایید، گزینه Install را لمس یا کلیک نمایید.');
+  });
+
+  // SMS Handler
+  function handleSendSms(e) {
+    e.preventDefault();
+    const success = document.getElementById('sms-success-msg');
+    success.classList.remove('hidden');
+    document.getElementById('colleague-phone').value = '';
+    setTimeout(() => {
+      success.classList.add('hidden');
+    }, 5000);
+  }
+</script></main><footer class="bg-surface-container-lowest border-t border-outline-variant/25 mt-auto">
+    <div class="max-w-[1280px] mx-auto px-6 py-8 grid grid-cols-1 md:grid-cols-3 gap-8 border-b border-outline-variant/20">
+      <div class="space-y-3">
+        <a href="#" class="shrink-0 flex items-center" aria-label="۶۰ آنلاین" dir="ltr">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 72" width="195" height="45" fill="none">
+          <g transform="translate(4, 4)">
+            <path d="M 32 4 C 18 4 6 16 6 34 C 6 48 16 58 32 58 C 46 58 56 48 56 34 C 56 22 46 14 34 14 C 24 14 18 20 16 28 C 18 22 24 18 32 18 C 42 18 48 24 48 34 C 48 44 40 50 32 50 C 22 50 16 42 16 34 C 16 20 24 10 32 10 C 38 10 43 13 46 17 L 52 11 C 47 6 40 4 32 4 Z" fill="#1F4FA8"></path>
+            <g transform="translate(58, 6)">
+              <path d="M 22 14 C 22 6 28 0 36 0 C 44 0 50 6 50 14" stroke="#1F4FA8" stroke-width="4.5" stroke-linecap="round" fill="none"></path>
+              <rect x="14" y="12" width="44" height="42" rx="10" fill="#1F4FA8"></rect>
+              <path d="M 24 22 C 28 26 44 26 48 22" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+              <g transform="translate(30, 24)">
+                <line x1="-8" y1="4" x2="-2" y2="4" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                <line x1="-12" y1="10" x2="-3" y2="10" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                <line x1="-7" y1="16" x2="-1" y2="16" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                <path d="M 2 2 L 6 2 L 11 16 L 24 16 L 27 6 L 8 6" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+                <circle cx="13" cy="20" r="2.2" fill="#FFFFFF"></circle>
+                <circle cx="22" cy="20" r="2.2" fill="#FFFFFF"></circle>
+              </g>
+            </g>
+            <text x="35" y="66" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="900" fill="#1F4FA8" letter-spacing="3">ONLINE</text>
+          </g>
+          <line x1="132" y1="14" x2="132" y2="58" stroke="#E2E8F0" stroke-width="1.5" stroke-linecap="round"></line>
+          <g transform="translate(144, 14)">
+            <text x="0" y="30" font-family="'Vazirmatn', Tahoma, sans-serif" font-size="23" font-weight="900" fill="#003878">شصت‌آنلاین</text>
+            <text x="0" y="47" font-family="'Vazirmatn', Tahoma, sans-serif" font-size="10" font-weight="600" fill="#47607c">فروشگاه جامع کالا و اقلام روزمره</text>
+          </g>
+        </svg>
+      </a>
+        <p class="text-xs text-on-surface-variant leading-relaxed text-balance">پلتفرم تخصصی تامین کالاهای مصرفی خانوار و تدارکات رسمی سازمان‌ها با ضمانت اصالت و صدور پیش‌فاکتور رسمی.</p>
+      </div>
+      <div class="space-y-2.5 text-xs">
+        <p class="font-extrabold text-primary text-sm">خدمات و خرید</p>
+        <div class="flex flex-col gap-2 text-on-surface-variant">
+          <a href="#" class="hover:text-accent-orange-hover transition-colors">سبدهای آماده معیشتی و مناسبتی</a>
+          <a href="#" class="hover:text-accent-orange-hover transition-colors">سبدت رو خودت بچین (چیدمان دلخواه)</a>
+          <a href="#" class="hover:text-accent-orange-hover transition-colors">راهنمای خرید سازمانی و سامانه مودیان</a>
+        </div>
+      </div>
+      <div class="space-y-2.5 text-xs">
+        <p class="font-extrabold text-primary text-sm">پشتیبانی و ارتباط</p>
+        <div class="flex flex-col gap-2 text-on-surface-variant">
+          <span>تلفن پشتیبانی: ۰۲۱-۶۰۶۰۶۰</span>
+          <span>ضمانت ۷ روزه بازگشت کالا</span>
+          <a href="#" class="hover:text-accent-orange-hover transition-colors">مرکز پشتیبانی و تیکتینگ</a>
+        </div>
+      </div>
+    </div>
+    <div class="max-w-[1280px] mx-auto px-6 py-4 flex items-center justify-between text-xs text-on-surface-variant">
+      <span>© ۱۴۰۵ فروشگاه اینترنتی ۶۰ آنلاین — تمامی حقوق محفوظ است.</span>
+      <span>پشتیبانی: ۰۲۱-۶۰۶۰۶۰</span>
+    </div>
+  </footer></body></html>

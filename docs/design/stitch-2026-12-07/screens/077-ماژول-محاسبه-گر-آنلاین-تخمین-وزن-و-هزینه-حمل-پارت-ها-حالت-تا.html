@@ -1,0 +1,580 @@
+<!DOCTYPE html><html class="dark" dir="rtl" lang="fa"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_standard" name="shell-type"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": {
+            "accent-orange": "#C8501E",
+            "accent-orange-hover": "#A83D12",
+            "accent-yellow": "#F5D77F",
+            "accent-yellow-soft": "#FEF9E7",
+            "warm-cream": "#FAF6F0",
+            "warm-beige": "#F3ECE1",
+            "warm-peach": "#FDF1EC",
+            "warm-sand": "#F8F1E5",
+            "warm-sage": "#EFF6F0",
+            "warm-rose": "#FDF0F0", "on-tertiary-fixed": "#3b0a00", "background": "#0b1418", "on-secondary-fixed": "#001946", "hairline-border": "#1f2d35", "on-background": "#dae4ea", "on-primary-container": "#87bfe8", "primary": "#003878", "on-primary-fixed": "#001e2f", "primary-fixed-dim": "#95cdf7", "outline": "#8b9198", "surface-container": "#182125", "error": "#ffb4ab", "surface-container-high": "#222b30", "focus-ring": "rgba(31, 79, 168, 0.35)", "on-primary-fixed-variant": "#004b6f", "secondary-fixed-dim": "#b1c6ff", "surface-dim": "#0c1519", "overlay-scrim": "rgba(11, 20, 24, 0.75)", "surface-variant": "#2d363b", "surface-container-highest": "#2d363b", "surface": "#111d23", "surface-container-lowest": "#070f13", "outline-variant": "#41484e", "secondary-fixed": "#d9e2ff", "on-tertiary": "#5f1500", "on-secondary": "#002c70", "tertiary-fixed-dim": "#ffb59f", "inverse-primary": "#266489", "secondary-container": "#06429b", "inverse-surface": "#dae4ea", "secondary": "#b1c6ff", "error-container": "#93000a", "surface-container-low": "#141d21", "tertiary-fixed": "#ffdbd1", "on-surface": "#dae4ea", "on-error": "#690005", "accent-electric": "#1f4fa8", "accent-primary": "#004e72", "tertiary-container": "#8a2300", "on-secondary-fixed-variant": "#06429b", "tertiary": "#ffb59f", "text-secondary": "#8fa2ad", "accent-coral": "#ff6d41", "surface-tint": "#95cdf7", "on-error-container": "#ffdad6", "surface-bright": "#313b3f", "on-surface-variant": "#c1c7cf", "primary-fixed": "#c9e6ff", "on-secondary-container": "#96b4ff", "on-primary": "#00344e", "on-tertiary-fixed-variant": "#862200", "inverse-on-surface": "#293236", "on-tertiary-container": "#ff9f84", "text-primary": "#e8eef1", "primary-container": "#034ea2" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-lg": "1.5rem", "gutter-lg": "2rem", "gutter": "1rem", "gutter-md": "1.5rem", "margin-md": "2rem", "space-sm": "0.5rem", "margin": "1rem", "space-xs": "0.25rem", "space-md": "1rem", "space-xl": "2.5rem", "margin-lg": "4rem" }, "fontFamily": { "title-lg": ["Vazirmatn"], "title-md": ["Vazirmatn"], "headline-lg": ["Vazirmatn"], "body-lg": ["Vazirmatn"], "headline-xl-mobile": ["Vazirmatn"], "label-md": ["Vazirmatn"], "body-sm": ["Vazirmatn"], "label-lg": ["Vazirmatn"], "headline-xl": ["Vazirmatn"], "body-md": ["Vazirmatn"], "headline-lg-mobile": ["Vazirmatn"], "headline-md": ["Vazirmatn"], "label-sm": ["Vazirmatn"] }, "fontSize": { "title-lg": ["18px", { "lineHeight": "28px", "fontWeight": "600" }], "title-md": ["16px", { "lineHeight": "26px", "fontWeight": "600" }], "headline-lg": ["28px", { "lineHeight": "44px", "fontWeight": "700" }], "body-lg": ["16px", { "lineHeight": "28px", "fontWeight": "400" }], "headline-xl-mobile": ["26px", { "lineHeight": "40px", "fontWeight": "800" }], "label-md": ["12px", { "lineHeight": "18px", "fontWeight": "500" }], "body-sm": ["12px", { "lineHeight": "20px", "fontWeight": "400" }], "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }], "headline-xl": ["36px", { "lineHeight": "54px", "fontWeight": "800" }], "body-md": ["14px", { "lineHeight": "24px", "fontWeight": "400" }], "headline-lg-mobile": ["22px", { "lineHeight": "36px", "fontWeight": "700" }], "headline-md": ["20px", { "lineHeight": "32px", "fontWeight": "700" }], "label-sm": ["11px", { "lineHeight": "16px", "fontWeight": "500" }] } } } }</script></head><body class="bg-background text-on-background font-body-md text-body-md antialiased min-h-screen flex flex-col"><header class="fixed top-0 left-0 right-0 w-full z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.45)]"><div class="h-16 w-full max-w-[1440px] mx-auto px-gutter-lg flex items-center justify-between gap-gutter"><div class="flex items-center gap-space-xl"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center text-primary font-headline-md text-headline-md tracking-wider shadow-[0_0_12px_rgba(31,79,168,0.35)]">۶۰</div><div class="flex flex-col"><span class="font-title-md text-title-md text-text-primary tracking-tight">۶۰ آنلاین</span><span class="font-label-sm text-label-sm text-text-secondary">پلتفرم تامین B2B سازمانی</span></div></div><nav class="hidden xl:flex items-center gap-space-sm" data-active-classes="bg-primary-container text-on-primary-container font-title-md text-title-md rounded-lg"><a class="px-space-md py-space-xs rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors font-title-md text-title-md" data-path="corporate-bulk-orders" href="#">سفارش عمده سازمانی</a><a class="px-space-md py-space-xs rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors font-title-md text-title-md" data-path="setad-iran-inquiry" href="#">استعلام ستاد ایران</a><a aria-current="page" class="px-space-md py-space-xs transition-colors bg-primary-container text-on-primary-container font-title-md text-title-md rounded-lg" data-path="logistics-calculator" href="#">محاسبه‌گر لجستیک</a><a class="px-space-md py-space-xs rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors font-title-md text-title-md" data-path="proforma-invoices" href="#">پیش‌فاکتورها</a><a class="px-space-md py-space-xs rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors font-title-md text-title-md" data-path="pack-builder" href="#">سبدت رو خودت بچین</a></nav></div><div class="flex items-center gap-space-md"><div class="hidden md:flex items-center gap-space-sm bg-surface-container-low px-space-md py-space-xs rounded-full shadow-[0_1px_4px_rgba(0,0,0,0.2)]"><span class="w-2 h-2 rounded-full bg-accent-coral animate-pulse"></span><span class="font-label-md text-label-md text-text-primary">حساب سازمانی تایید‌شده</span><span class="font-label-sm text-label-sm text-text-secondary pr-space-xs">شناسه: ۱۰۳۸۰۲</span></div><div class="flex items-center gap-space-sm"><button aria-label="پشتیبانی اختصاصی سازمانی" class="w-10 h-10 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">support_agent</span></button><button aria-label="اعلان‌ها" class="relative w-10 h-10 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2 left-2 w-2 h-2 bg-accent-coral rounded-full"></span></button><div class="flex items-center gap-space-xs pl-space-xs"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida/ALJJyrAAioAxkbhOlVRTti0xHLDZ-5kstiLTZnJAAp3fXbTBkOHXraRiAcI9p2s4MD54I-xe08_NZdLYG8Z5pr_ZZJ0jIZSPAxB7F4yeIKM6TYCcCNcW6SIp1yXVeZxvf7ql-SHD9lM7ao0rvdXtzW4UWUElSFKqNjzKVTijg5sfliERT-urxTywxI-PXQuIV687uAT2PMhGi2i4RpoWsIZV756nQehMe0YhQ_i4qK3T2FEd"><span class="material-symbols-outlined text-text-secondary text-[18px]">expand_more</span></div></div></div></div></header><main class="w-full flex-1 pt-16 bg-background"><div class="w-full max-w-[1440px] mx-auto px-gutter-lg py-space-lg"><div class="flex flex-col w-full">
+<!-- Module Top Ribbon & Header Bar -->
+<div class="w-full flex flex-col gap-space-md mb-space-lg">
+<!-- Meta Bar / Operational Badge -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm bg-surface-container-lowest px-space-md py-space-xs rounded-xl shadow-sm">
+<div class="flex items-center gap-space-sm">
+<span class="inline-flex items-center gap-space-xs px-space-sm py-0.5 rounded-full bg-surface-container text-primary font-label-sm text-label-sm shadow-[0_0_12px_rgba(0,163,255,0.18)]">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-ping"></span>
+          ماژول الگوریتمیک ترابری و بارسنجی B2B — نسخه ۲.۸ سازمانی
+        </span>
+<div class="hidden lg:flex items-center gap-space-xs text-text-secondary font-label-sm text-label-sm pr-space-sm">
+<span class="material-symbols-outlined text-[15px] text-primary">verified</span>
+<span>پایانه حمل کالای استان تهران — تنظیم مقررات ۱۴۰۳ (نرخ‌نامه مصوب راهداری)</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="flex items-center gap-space-xs px-space-sm py-1 rounded bg-surface-container hover:bg-surface-container-high text-text-secondary hover:text-text-primary transition-colors font-label-md text-label-md" type="button">
+<span class="material-symbols-outlined text-[16px]">tune</span>
+<span>تنظیمات پیش‌فرض پالت‌بندی</span>
+</button>
+<span class="w-1 h-3 rounded-full bg-surface-container-high"></span>
+<div class="flex items-center gap-1 font-label-sm text-label-sm text-text-secondary">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span>سامانه برخط راهداری فعال</span>
+</div>
+</div>
+</div>
+<!-- Title & Executive Summary -->
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md bg-surface-container-low p-space-lg rounded-xl shadow-md relative overflow-hidden">
+<div class="absolute -left-16 -top-16 w-56 h-56 bg-primary-container/15 rounded-full blur-3xl pointer-events-none"></div>
+<div class="absolute right-1/3 -bottom-12 w-64 h-24 bg-accent-electric/10 rounded-full blur-2xl pointer-events-none"></div>
+<div class="relative z-10 space-y-space-xs max-w-3xl">
+<div class="flex items-center gap-space-xs text-primary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">local_shipping</span>
+<span>محاسبه‌گر زنجیره تامین و ناوگان بین‌شهری</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-text-primary tracking-tight">
+          محاسبه‌گر هوشمند لجستیک، وزن بار و کرایه پارت‌های تحویل ۶۰ آنلاین
+        </h1>
+<p class="font-body-md text-body-md text-text-secondary leading-relaxed">
+          سامانه برآورد مهندسی حجم و وزن بارگیری، تعیین الگوریتمی ناوگان متناسب با استاندارد راهداری ایران، شبیه‌سازی پالت‌های اروپایی و محاسبه بهینه کرایه چندمقصدی تجاری ویژه مناقصات و خرید‌های عمده سازمانی.
+        </p>
+</div>
+<div class="relative z-10 flex items-center gap-space-md bg-surface-container px-space-md py-space-sm rounded-lg shrink-0">
+<div class="flex flex-col text-right">
+<span class="font-label-sm text-label-sm text-text-secondary">استاندارد توزین باسکول</span>
+<span class="font-title-md text-title-md text-text-primary">تلرانس قانونی کمتر از ٪۱٫۲</span>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">balance</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Primary Workspace: 12-Column Responsive Layout -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
+<!-- RIGHT COLUMN (Inputs & Specifications) - 5 Columns -->
+<div class="xl:col-span-5 flex flex-col gap-space-lg">
+<!-- SECTION 1: Cargo Type & Package Units -->
+<div class="bg-surface-container-low rounded-xl p-space-md shadow-md space-y-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-6 h-6 rounded-md bg-primary-container text-primary flex items-center justify-center font-label-sm text-label-sm">۱</span>
+<h2 class="font-title-lg text-title-lg text-text-primary">نوع محموله و بسته‌های سفارش</h2>
+</div>
+<span class="font-label-sm text-label-sm text-primary bg-surface-container px-space-xs py-0.5 rounded">مرحله اول</span>
+</div>
+<!-- Cargo Type Toggle Switch -->
+<div class="grid grid-cols-2 p-1 bg-surface-container-lowest rounded-lg gap-1">
+<button class="py-space-xs rounded font-label-lg text-label-lg bg-primary-container text-text-primary shadow-sm flex items-center justify-center gap-space-xs" type="button">
+<span class="material-symbols-outlined text-[16px]">inventory_2</span>
+<span>سبدهای آماده سازمانی آماده</span>
+</button>
+<button class="py-space-xs rounded font-label-lg text-label-lg text-text-secondary hover:text-text-primary transition-colors flex items-center justify-center gap-space-xs" type="button">
+<span class="material-symbols-outlined text-[16px]">conveyor_belt</span>
+<span>کالای فله و تناژ خام</span>
+</button>
+</div>
+<!-- 3 Selectable Package Cards -->
+<div class="space-y-space-xs">
+<!-- Card 1: Selected VIP Package -->
+<div class="p-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high cursor-pointer transition-all relative overflow-hidden shadow-sm">
+<div class="absolute inset-y-0 right-0 w-1 bg-primary"></div>
+<div class="flex items-start justify-between gap-space-sm pr-space-xs">
+<div class="space-y-0.5">
+<div class="flex items-center gap-space-xs">
+<span class="font-title-md text-title-md text-text-primary">بسته معیشتی VIP پرسنلی و کارگری</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-variant font-label-sm text-label-sm text-primary">پیش‌فرض منتخب</span>
+</div>
+<p class="font-body-sm text-body-sm text-text-secondary">کارتن مقاوم پنج‌لایه کرافت، شرینک حرارتی و مهار تسمه‌ای ضخیم</p>
+<div class="flex items-center gap-space-md pt-space-xs text-text-secondary font-label-md text-label-md">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-primary">scale</span>
+<span>وزن واحد: <strong class="text-text-primary font-label-lg text-label-lg">۸٫۵ کیلوگرم</strong></span>
+</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-primary">straighten</span>
+<span>ابعاد: ۴۰ × ۳۰ × ۲۵ سانتی‌متر</span>
+</span>
+</div>
+</div>
+<div class="w-5 h-5 rounded-full bg-primary-container text-primary flex items-center justify-center shrink-0 mt-1">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</div>
+</div>
+</div>
+<!-- Card 2: Cultural Pack -->
+<div class="p-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container cursor-pointer transition-all opacity-80 hover:opacity-100">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="space-y-0.5">
+<div class="flex items-center gap-space-xs">
+<span class="font-title-md text-title-md text-text-primary">سبد آماده فرهنگی و لوازم‌التحریر مهر دانش‌آموزی</span>
+</div>
+<p class="font-body-sm text-body-sm text-text-secondary">جعبه مقوایی هاردباکس محافظت‌شده مخصوص هدایای شرکتی</p>
+<div class="flex items-center gap-space-md pt-space-xs text-text-secondary font-label-md text-label-md">
+<span>وزن واحد: <strong class="text-text-primary font-label-lg text-label-lg">۳٫۲ کیلوگرم</strong></span>
+<span>حجم: ۰٫۰۱۵ متر مکعب</span>
+</div>
+</div>
+<div class="w-5 h-5 rounded-full bg-surface-container-high shrink-0 mt-1"></div>
+</div>
+</div>
+<!-- Card 3: Industrial Hygiene Pack -->
+<div class="p-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container cursor-pointer transition-all opacity-80 hover:opacity-100">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="space-y-0.5">
+<div class="flex items-center gap-space-xs">
+<span class="font-title-md text-title-md text-text-primary">سبد آماده بهداشتی و شوینده مایع صنعتی</span>
+</div>
+<p class="font-body-sm text-body-sm text-text-secondary">گالن پلی‌اتیلن نشت‌بند همراه پالت چوبی پلمپ حراستی</p>
+<div class="flex items-center gap-space-md pt-space-xs text-text-secondary font-label-md text-label-md">
+<span>وزن واحد: <strong class="text-text-primary font-label-lg text-label-lg">۱۲٫۰ کیلوگرم</strong></span>
+<span>استاندارد مهار مواد مایع</span>
+</div>
+</div>
+<div class="w-5 h-5 rounded-full bg-surface-container-high shrink-0 mt-1"></div>
+</div>
+</div>
+</div>
+<!-- Total Count Controller & Stepper -->
+<div class="bg-surface-container p-space-sm rounded-lg space-y-space-xs">
+<div class="flex items-center justify-between font-label-lg text-label-lg">
+<span class="text-text-primary">تعداد کل بسته‌های آماده برای اعزام:</span>
+<span class="font-label-sm text-label-sm text-text-secondary">تیراژ عمده شرکتی</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="w-11 h-11 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-text-primary flex items-center justify-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+<div class="flex-1 h-11 bg-surface-container-lowest rounded-lg flex items-center justify-center px-space-md font-headline-md text-headline-md text-text-primary tracking-wide">
+<span>۱,۰۰۰</span>
+<span class="font-label-sm text-label-sm text-text-secondary mr-space-xs">بسته سازمانی</span>
+</div>
+<button class="w-11 h-11 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-text-primary flex items-center justify-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">remove</span>
+</button>
+</div>
+<!-- Quick Selector Pills -->
+<div class="grid grid-cols-4 gap-space-xs pt-space-xs">
+<button class="py-1 rounded bg-surface-container-low hover:bg-surface-container-high text-text-secondary hover:text-text-primary font-label-sm text-label-sm transition-colors text-center" type="button">۵۰۰ بسته</button>
+<button class="py-1 rounded bg-primary-container text-text-primary font-label-sm text-label-sm transition-colors text-center font-title-md" type="button">۱,۰۰۰ بسته</button>
+<button class="py-1 rounded bg-surface-container-low hover:bg-surface-container-high text-text-secondary hover:text-text-primary font-label-sm text-label-sm transition-colors text-center" type="button">۲,۵۰۰ بسته</button>
+<button class="py-1 rounded bg-surface-container-low hover:bg-surface-container-high text-text-secondary hover:text-text-primary font-label-sm text-label-sm transition-colors text-center" type="button">۵,۰۰۰ بسته</button>
+</div>
+</div>
+</div>
+<!-- SECTION 2: Origin & Multi-Destination Allocations -->
+<div class="bg-surface-container-low rounded-xl p-space-md shadow-md space-y-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-6 h-6 rounded-md bg-primary-container text-primary flex items-center justify-center font-label-sm text-label-sm">۲</span>
+<h2 class="font-title-lg text-title-lg text-text-primary">مبدا و برنامه‌ریزی مقاصد باربری</h2>
+</div>
+<span class="font-label-sm text-label-sm text-text-secondary">۳ مقصد پارت‌بندی شده</span>
+</div>
+<!-- Fixed Origin Hub -->
+<div class="bg-surface-container p-space-sm rounded-lg flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-lg bg-surface-container-high text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">warehouse</span>
+</div>
+<div>
+<div class="flex items-center gap-space-xs">
+<span class="font-title-md text-title-md text-text-primary">انبار مرکزی لجستیک شورآباد</span>
+<span class="material-symbols-outlined text-[14px] text-text-secondary" title="مبدا اختصاصی قفل‌شده">lock</span>
+</div>
+<p class="font-body-sm text-body-sm text-text-secondary">کیلومتر ۲۲ جاده قدیم قم — هاب تفکیک و بارگیری پالت‌های سنگین</p>
+</div>
+</div>
+<span class="px-space-xs py-0.5 rounded bg-surface-container-high text-primary font-label-sm text-label-sm">مبدا ثابت</span>
+</div>
+<!-- 3 Delivery Portions (Destinations) -->
+<div class="space-y-space-xs">
+<!-- Tehran Portion (50%) -->
+<div class="bg-surface-container p-space-sm rounded-lg flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<div>
+<span class="font-title-md text-title-md text-text-primary">پارت ۱: استان تهران (انبار مرکزی شادآباد)</span>
+<div class="font-body-sm text-body-sm text-text-secondary flex items-center gap-space-sm">
+<span>۵۰۰ بسته (۴,۲۵۰ کیلوگرم)</span>
+<span>فاصله جاده‌ای: ۳۸ کیلومتر</span>
+</div>
+</div>
+</div>
+<div class="text-left font-label-lg text-label-lg text-primary bg-surface-container-low px-space-xs py-1 rounded">
+              ٪۵۰ محموله
+            </div>
+</div>
+<!-- Isfahan Portion (30%) -->
+<div class="bg-surface-container p-space-sm rounded-lg flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<div>
+<span class="font-title-md text-title-md text-text-primary">پارت ۲: اصفهان (شهرک صنعتی محمودآباد)</span>
+<div class="font-body-sm text-body-sm text-text-secondary flex items-center gap-space-sm">
+<span>۳۰۰ بسته (۲,۵۵۰ کیلوگرم)</span>
+<span>فاصله جاده‌ای: ۴۴۰ کیلومتر</span>
+</div>
+</div>
+</div>
+<div class="text-left font-label-lg text-label-lg text-secondary bg-surface-container-low px-space-xs py-1 rounded">
+              ٪۳۰ محموله
+            </div>
+</div>
+<!-- Mashhad Portion (20%) -->
+<div class="bg-surface-container p-space-sm rounded-lg flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary"></span>
+<div>
+<span class="font-title-md text-title-md text-text-primary">پارت ۳: خراسان رضوی (انبار توزیع مشهد)</span>
+<div class="font-body-sm text-body-sm text-text-secondary flex items-center gap-space-sm">
+<span>۲۰۰ بسته (۱,۷۰۰ کیلوگرم)</span>
+<span>فاصله جاده‌ای: ۸۹۰ کیلومتر</span>
+</div>
+</div>
+</div>
+<div class="text-left font-label-lg text-label-lg text-tertiary bg-surface-container-low px-space-xs py-1 rounded">
+              ٪۲۰ محموله
+            </div>
+</div>
+</div>
+<!-- Excel Multi-Destination Upload -->
+<div class="p-space-sm rounded-lg bg-surface-container-lowest flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-text-secondary text-[20px]">upload_file</span>
+<span class="font-label-md text-label-md text-text-secondary">بارگذاری فهرست نمایندگی‌ها از طریق فایل اکسل</span>
+</div>
+<button class="text-primary hover:underline font-label-sm text-label-sm" type="button">ویرایش و اعتبارسنجی دسته‌ای اکسل</button>
+</div>
+</div>
+<!-- SECTION 3: Unloading Conditions & Route Protocols -->
+<div class="bg-surface-container-low rounded-xl p-space-md shadow-md space-y-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-6 h-6 rounded-md bg-primary-container text-primary flex items-center justify-center font-label-sm text-label-sm">۳</span>
+<h2 class="font-title-lg text-title-lg text-text-primary">شرایط تحویل و امکانات تخلیه در مقاصد</h2>
+</div>
+<span class="font-label-sm text-label-sm text-text-secondary">پروتکل‌های ایمنی</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-xs">
+<!-- Option 1: Hydraulic Lift -->
+<div class="p-space-sm rounded-lg bg-surface-container flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-4 h-4 rounded bg-primary-container text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[13px]">check</span>
+</span>
+<span class="font-label-md text-label-md text-text-primary">نیاز به رمپ هیدرولیک تخلیه بار</span>
+</div>
+</div>
+<!-- Option 2: Ground Floor Unload -->
+<div class="p-space-sm rounded-lg bg-surface-container flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-4 h-4 rounded bg-primary-container text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[13px]">check</span>
+</span>
+<span class="font-label-md text-label-md text-text-primary">تخلیه روی پالت در همکف انبار</span>
+</div>
+</div>
+<!-- Option 3: Offloading Labor Crew -->
+<div class="p-space-sm rounded-lg bg-surface-container flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-4 h-4 rounded bg-primary-container text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[13px]">check</span>
+</span>
+<span class="font-label-md text-label-md text-text-primary">تیم کارگری اختصاصی تخلیه و چیدمان</span>
+</div>
+</div>
+<!-- Option 4: Door-to-Door Distribution -->
+<div class="p-space-sm rounded-lg bg-surface-container flex items-center justify-between opacity-60">
+<div class="flex items-center gap-space-xs">
+<span class="w-4 h-4 rounded bg-surface-container-high"></span>
+<span class="font-label-md text-label-md text-text-secondary">توزیع اتاق‌به‌اتاق در ساختمان</span>
+</div>
+</div>
+<!-- Option 5: Comprehensive Transit Insurance -->
+<div class="p-space-sm rounded-lg bg-surface-container flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-4 h-4 rounded bg-primary-container text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[13px]">check</span>
+</span>
+<span class="font-label-md text-label-md text-text-primary">بیمه‌نامه جامع تمام‌خطر حمل کالا</span>
+</div>
+</div>
+<!-- Option 6: Live GPS Telemetry -->
+<div class="p-space-sm rounded-lg bg-surface-container flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-4 h-4 rounded bg-primary-container text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[13px]">check</span>
+</span>
+<span class="font-label-md text-label-md text-text-primary">پایش زنده موقعیت ناوگان (GPS سازمانی)</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- LEFT COLUMN (Smart Outputs, Fleet & Telemetry) - 7 Columns -->
+<div class="xl:col-span-7 flex flex-col gap-space-lg">
+<!-- Dark Glassmorphism High-Impact Metric Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<!-- Metric Card 1: Gross Weight Breakdown -->
+<div class="bg-surface-container/90 backdrop-blur-md rounded-xl p-space-lg shadow-xl relative overflow-hidden">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-md text-label-md text-text-secondary">وزن ناخالص کل محموله (باسکول)</span>
+<span class="px-space-xs py-0.5 rounded bg-primary-container text-primary font-label-sm text-label-sm">مجاز محور جاده‌ای</span>
+</div>
+<div class="flex items-baseline gap-space-xs mb-space-md">
+<span class="font-headline-xl text-headline-xl text-text-primary tracking-tight">۸٫۹</span>
+<span class="font-title-lg text-title-lg text-text-secondary">تُن استاندارد</span>
+<span class="font-label-md text-label-md text-primary mr-space-xs">(= ۸,۹۰۰ کیلوگرم)</span>
+</div>
+<!-- Weight Mini Meter Bar -->
+<div class="space-y-space-xs">
+<div class="w-full h-2 rounded-full bg-surface-container-lowest overflow-hidden flex">
+<div class="h-full bg-primary" style="width: 95.5%;"></div>
+<div class="h-full bg-secondary" style="width: 4.5%;"></div>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-text-secondary">
+<span class="flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span>خالص کالا: ۸,۵۰۰ ک‌گ</span>
+</span>
+<span class="flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span>وزن پالت و شرینک: ۴۰۰ ک‌گ</span>
+</span>
+</div>
+</div>
+</div>
+<!-- Metric Card 2: Volumetric Capacity & Palletization -->
+<div class="bg-surface-container/90 backdrop-blur-md rounded-xl p-space-lg shadow-xl relative overflow-hidden">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-md text-label-md text-text-secondary">حجم مکعبی اشغال‌شده محموله</span>
+<span class="px-space-xs py-0.5 rounded bg-surface-container-high text-text-primary font-label-sm text-label-sm">۱۷ پالت یورو (EPAL)</span>
+</div>
+<div class="flex items-baseline gap-space-xs mb-space-md">
+<span class="font-headline-xl text-headline-xl text-text-primary tracking-tight">۳۰</span>
+<span class="font-title-lg text-title-lg text-text-secondary">متر مکعب (CBM)</span>
+<span class="font-label-md text-label-md text-secondary mr-space-xs">بهره‌وری مکانی ٪۸۸</span>
+</div>
+<!-- Pallet Stacking Indicator -->
+<div class="space-y-space-xs">
+<div class="w-full h-2 rounded-full bg-surface-container-lowest overflow-hidden">
+<div class="h-full bg-secondary" style="width: 88%;"></div>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-text-secondary">
+<span>چینش ۲ ردیف عمودی ایمن</span>
+<span>ابعاد پالت: ۱۲۰ × ۸۰ × ۱۶۵ سانت</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Fleet Recommendation Engine (Intelligent Vehicle Allocation) -->
+<div class="bg-surface-container-low rounded-xl p-space-md shadow-md space-y-space-md">
+<div class="flex flex-wrap items-center justify-between gap-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[22px]">directions_boat</span>
+<h3 class="font-title-lg text-title-lg text-text-primary">پیشنهاد هوشمند ناوگان و خودروهای حمل</h3>
+</div>
+<span class="font-label-sm text-label-sm text-text-secondary">بهینه‌سازی بر اساس مسیر و تناژ قانونی</span>
+</div>
+<!-- 2 Vehicle Allocation Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<!-- Vehicle 1: Khavar for Tehran City Delivery -->
+<div class="p-space-md rounded-lg bg-surface-container relative overflow-hidden flex flex-col justify-between">
+<div class="space-y-space-xs">
+<div class="flex items-start justify-between">
+<div>
+<span class="px-space-xs py-0.5 rounded bg-primary-container font-label-sm text-label-sm text-primary">مسیر درون‌شهری تهران</span>
+<h4 class="font-title-md text-title-md text-text-primary mt-1">کامیونت خاور مسقف چادری ۶ تن</h4>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-container-high text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">local_shipping</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-text-secondary">
+                ۱ دستگاه برای حمل ۵۰۰ بسته تهران. مجهز به باربند مسقف ضدآب و تردد مجاز در محدوده طرح ترافیک پایتخت.
+              </p>
+<!-- Capacity Ring Visualization -->
+<div class="bg-surface-container-lowest p-space-xs rounded flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-text-secondary">اشغال ظرفیت بار:</span>
+<span class="text-primary font-label-md text-label-md">۴٫۲۵ تن از ۶ تن (٪۷۲)</span>
+</div>
+</div>
+<div class="pt-space-sm mt-space-sm flex items-center justify-between font-label-sm text-label-sm text-text-secondary">
+<span>مدت زمان تحویل: ۲۴ ساعت</span>
+<span class="text-primary font-label-md text-label-md">تایید تخصیص سکو</span>
+</div>
+</div>
+<!-- Vehicle 2: 10-Ton Single Axle Truck for Inter-city -->
+<div class="p-space-md rounded-lg bg-surface-container relative overflow-hidden flex flex-col justify-between">
+<div class="space-y-space-xs">
+<div class="flex items-start justify-between">
+<div>
+<span class="px-space-xs py-0.5 rounded bg-surface-variant font-label-sm text-label-sm text-secondary">مسیر برون‌شهری (اصفهان و مشهد)</span>
+<h4 class="font-title-md text-title-md text-text-primary mt-1">کامیون تک ۱۰ تن روباز / چادری ترانزیت</h4>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-container-high text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">rv_hookup</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-text-secondary">
+                ۱ دستگاه مشترک با برنامه بارانداز تخلیه دوپارت (ابتدا اصفهان، سپس مشهد). تحویل سلامت با پلمپ گمرکی پایانه.
+              </p>
+<!-- Capacity Ring Visualization -->
+<div class="bg-surface-container-lowest p-space-xs rounded flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-text-secondary">اشغال ظرفیت بار:</span>
+<span class="text-secondary font-label-md text-label-md">۴٫۶۵ تن از ۱۰ تن (٪۴۷)</span>
+</div>
+</div>
+<div class="pt-space-sm mt-space-sm flex items-center justify-between font-label-sm text-label-sm text-text-secondary">
+<span>مدت زمان تحویل: ۴۸ الی ۷۲ ساعت</span>
+<span class="text-secondary font-label-md text-label-md">در انتظار صدور حواله</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Financial Quotation & Tariff Breakdown Table -->
+<div class="bg-surface-container-low rounded-xl p-space-md shadow-md space-y-space-md">
+<div class="flex flex-wrap items-center justify-between gap-space-xs">
+<div>
+<h3 class="font-title-lg text-title-lg text-text-primary">برآورد رسمی کرایه حمل و هزینه‌های جانبی ترابری</h3>
+<p class="font-body-sm text-body-sm text-text-secondary">مبنای مصوب پایانه باربری عمومی کشور با اعمال تخفیف تیراژ سازمانی</p>
+</div>
+<span class="px-space-sm py-1 rounded bg-surface-container font-label-sm text-label-sm text-primary">تخمین رسمی — تعیین قطعی پس از صدور بارنامه ستاد</span>
+</div>
+<!-- Cost Breakdown List -->
+<div class="space-y-space-xs">
+<div class="p-space-sm rounded-lg bg-surface-container flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-text-secondary text-[18px]">local_shipping</span>
+<span class="font-body-md text-body-md text-text-primary">کرایه پایه حمل درون‌شهری پارت ۱ (تهران — ۱ خاور ۶ تن)</span>
+</div>
+<div class="font-title-md text-title-md text-text-primary">
+<span>۳,۸۵۰,۰۰۰</span>
+<span class="font-label-sm text-label-sm text-text-secondary mr-space-xs">تومان</span>
+</div>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-text-secondary text-[18px]">alt_route</span>
+<span class="font-body-md text-body-md text-text-primary">کرایه باربری بین‌شهری پایانه (اصفهان و مشهد — ۱ کامیون تک ۱۰ تن)</span>
+</div>
+<div class="font-title-md text-title-md text-text-primary">
+<span>۱۴,۲۰۰,۰۰۰</span>
+<span class="font-label-sm text-label-sm text-text-secondary mr-space-xs">تومان</span>
+</div>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-text-secondary text-[18px]">receipt_long</span>
+<span class="font-body-md text-body-md text-text-primary">حق تمبر، صدور بارنامه رسمی دولتی و عوارض راهداری (۲ دستگاه)</span>
+</div>
+<div class="font-title-md text-title-md text-text-primary">
+<span>۱,۴۸۰,۰۰۰</span>
+<span class="font-label-sm text-label-sm text-text-secondary mr-space-xs">تومان</span>
+</div>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-text-secondary text-[18px]">security</span>
+<span class="font-body-md text-body-md text-text-primary">بیمه‌نامه جامع تمام‌خطر محموله بر اساس ارزش اظهاری سازمانی</span>
+</div>
+<div class="font-title-md text-title-md text-text-primary">
+<span>۲,۱۰۰,۰۰۰</span>
+<span class="font-label-sm text-label-sm text-text-secondary mr-space-xs">تومان</span>
+</div>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[18px]">pallet</span>
+<span class="font-body-md text-body-md text-text-primary">هزینه بسته‌بندی، شرینک، پالت‌بندی چوبی استاندارد و پلمپ</span>
+</div>
+<div class="font-title-md text-title-md text-secondary">
+<span>رایگان (طرح ویژه سازمانی)</span>
+</div>
+</div>
+</div>
+<!-- Grand Total Banner -->
+<div class="p-space-md rounded-lg bg-surface-container-lowest flex flex-wrap items-center justify-between gap-space-md">
+<div class="space-y-0.5">
+<span class="font-label-md text-label-md text-text-secondary">جمع کل کرایه و خدمات لجستیکی (پیش‌فاکتور رسمی):</span>
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm text-secondary">
+<span class="material-symbols-outlined text-[15px]">info</span>
+<span>قابل ادغام در صورت‌حساب الکترونیکی سامانه مودیان و سامانه ستاد ایران</span>
+</div>
+</div>
+<div class="flex items-baseline gap-space-xs">
+<span class="font-headline-lg text-headline-lg text-accent-coral font-bold tracking-tight">۲۱,۶۳۰,۰۰۰</span>
+<span class="font-title-md text-title-md text-text-primary">تومان</span>
+</div>
+</div>
+</div>
+<!-- Schedule & Platform Calendar Preview -->
+<div class="bg-surface-container-low rounded-xl p-space-md shadow-md space-y-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">calendar_month</span>
+<h3 class="font-title-lg text-title-lg text-text-primary">تقویم پارت‌بندی و زمان‌بندی ترخیص از انبار شورآباد</h3>
+</div>
+<span class="font-label-sm text-label-sm text-text-secondary">هفته جاری آبان ۱۴۰۳</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-xs">
+<div class="p-space-sm rounded-lg bg-surface-container flex flex-col justify-between space-y-space-xs">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-text-secondary">سه‌شنبه ۲۲ آبان</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-high text-primary font-label-sm text-label-sm">پارت ۱ تهران</span>
+</div>
+<div class="font-title-md text-title-md text-text-primary">ساعت ۰۸:۰۰ صبح</div>
+<div class="font-label-sm text-label-sm text-text-secondary">سکوی شماره ۴ انبار شورآباد (رزرو شد)</div>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container flex flex-col justify-between space-y-space-xs">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-text-secondary">چهارشنبه ۲۳ آبان</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-high text-secondary font-label-sm text-label-sm">پارت ۲ اصفهان</span>
+</div>
+<div class="font-title-md text-title-md text-text-primary">ساعت ۱۴:۳۰ بعدازظهر</div>
+<div class="font-label-sm text-label-sm text-text-secondary">سکوی شماره ۲ ترانزیت (تایید باربری)</div>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container flex flex-col justify-between space-y-space-xs">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-text-secondary">پنج‌شنبه ۲۴ آبان</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-high text-tertiary font-label-sm text-label-sm">پارت ۳ مشهد</span>
+</div>
+<div class="font-title-md text-title-md text-text-primary">ساعت ۱۸:۰۰ عصر</div>
+<div class="font-label-sm text-label-sm text-text-secondary">سکوی شماره ۶ هاب شرقی (آماده تخصیص)</div>
+</div>
+</div>
+</div>
+<!-- Action Bar & Final Booking Submission -->
+<div class="p-space-md rounded-xl bg-surface-container flex flex-col sm:flex-row items-center justify-between gap-space-md shadow-lg">
+<div class="flex items-center gap-space-xs text-text-secondary font-label-md text-label-md">
+<button class="flex items-center gap-space-xs px-space-md py-space-xs rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-text-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>خروجی PDF برنامه حمل</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-space-xs rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-text-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">support_agent</span>
+<span>مشاوره با سرپرست لجستیک</span>
+</button>
+</div>
+<button class="w-full sm:w-auto px-space-xl py-3 rounded-lg bg-accent-primary hover:bg-accent-electric text-text-primary font-title-lg text-title-lg flex items-center justify-center gap-space-xs transition-all shadow-[0_0_20px_rgba(31,79,168,0.4)]" type="button">
+<span>ثبت در پیش‌فاکتور و رزرو ناوگان</span>
+<span class="material-symbols-outlined text-[20px] transform scale-x-[-1]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</div></div></main><footer class="w-full bg-surface-container-low mt-auto"><div class="w-full max-w-[1440px] mx-auto px-gutter-lg py-space-xl"><div class="grid grid-cols-1 md:grid-cols-4 gap-gutter-lg mb-space-xl"><div class="space-y-space-md"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-primary font-title-lg text-title-lg">۶۰</div><span class="font-title-lg text-title-lg text-text-primary">۶۰ آنلاین B2B</span></div><p class="font-body-sm text-body-sm text-text-secondary leading-relaxed">شبکه تامین هوشمند کالا و زیرساخت معاملات عمده سازمانی متصل به سامانه ستاد ایران و زنجیره تامین صنعتی کشور.</p></div><div class="space-y-space-sm"><h4 class="font-title-md text-title-md text-text-primary">دسترسی سریع</h4><ul class="space-y-space-xs font-body-sm text-body-sm text-text-secondary"><li><a class="hover:text-primary transition-colors" href="#">سفارش انبوه شرکتی</a></li><li><a class="hover:text-primary transition-colors" href="#">ثبت استعلام رسمی مناقصات</a></li><li><a class="hover:text-primary transition-colors" href="#">قوانین اعتباری و ضمانت‌نامه</a></li><li><a class="hover:text-primary transition-colors" href="#">راهنمای سبدت رو خودت بچین هدایای تبلیغاتی</a></li></ul></div><div class="space-y-space-sm"><h4 class="font-title-md text-title-md text-text-primary">خدمات تجاری</h4><ul class="space-y-space-xs font-body-sm text-body-sm text-text-secondary"><li><a class="hover:text-primary transition-colors" href="#">تسهیلات خرید اقساطی ارگان‌ها</a></li><li><a class="hover:text-primary transition-colors" href="#">حمل تخصصی پالتی و درب کارخانه</a></li><li><a class="hover:text-primary transition-colors" href="#">صدور فاکتور رسمی معتبر دارایی</a></li><li><a class="hover:text-primary transition-colors" href="#">داشبورد مدیریت اسناد مالی</a></li></ul></div><div class="space-y-space-sm"><h4 class="font-title-md text-title-md text-text-primary">مرکز تماس شرکتی</h4><div class="space-y-space-xs font-body-sm text-body-sm text-text-secondary"><p>میز خدمت سازمانی: ۰۲۱-۸۸۸۸۶۰۶۰</p><p>سامانه نظارت بر استعلامات: داخلی ۴۰۲</p><p>تهران، خیابان ملاصدرا، برج فناوری نوآوران، طبقه ۱۰</p><div class="pt-space-sm flex items-center gap-space-sm"><span class="px-space-sm py-space-xs rounded bg-surface-container font-label-sm text-label-sm text-primary">پشتیبانی ۲۴/۷</span><span class="px-space-sm py-space-xs rounded bg-surface-container font-label-sm text-label-sm text-text-secondary">رمزنگاری SSL B2B</span></div></div></div></div><div class="pt-space-lg flex flex-col md:flex-row items-center justify-between gap-space-md"><p class="font-body-sm text-body-sm text-text-secondary">تمامی حقوق مادی و معنوی متعلق به سامانه تجاری ۶۰ آنلاین می‌باشد © ۱۴۰۳</p><div class="flex items-center gap-space-lg font-body-sm text-body-sm text-text-secondary"><a class="hover:text-on-surface transition-colors" href="#">حریم خصوصی</a><a class="hover:text-on-surface transition-colors" href="#">شرایط استفاده حقوقی</a><a class="hover:text-on-surface transition-colors" href="#">مجوزهای ستاد تدارکات دولت</a></div></div></div></footer></body></html>

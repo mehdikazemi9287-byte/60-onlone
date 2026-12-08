@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <meta content="web_standard" name="shell-type" />
+  <title>ثبت‌نام و احراز هویت سازمان جدید — ۶۰ آنلاین (دسکتاپ)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <style>
+    @layer base {
+      html, body { margin: 0; padding: 0; }
+      body { overscroll-behavior: none; font-family: 'Vazirmatn', 'Plus Jakarta Sans', sans-serif; }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "outline-variant": "#c2c6d3",
+            "surface": "#f8f9ff",
+            "on-primary-fixed": "#001a40",
+            "secondary-fixed": "#d0e4ff",
+            "outline": "#737783",
+            "surface-container-high": "#dee9fa",
+            "on-secondary": "#ffffff",
+            "secondary-fixed-dim": "#afc9e9",
+            "on-primary": "#ffffff",
+            "secondary-container": "#c2dcfd",
+            "on-primary-fixed-variant": "#004591",
+            "on-tertiary-fixed-variant": "#753400",
+            "on-tertiary": "#ffffff",
+            "on-background": "#111c28",
+            "inverse-primary": "#acc7ff",
+            "surface-container-highest": "#d8e3f4",
+            "on-secondary-container": "#48617d",
+            "primary-container": "#034ea2",
+            "error-container": "#ffdad6",
+            "surface-variant": "#d8e3f4",
+            "on-surface-variant": "#424752",
+            "secondary": "#47607c",
+            "surface-container-lowest": "#ffffff",
+            "on-error": "#ffffff",
+            "primary": "#003878",
+            "surface-dim": "#d0dbeb",
+            "error": "#ba1a1a",
+            "primary-fixed-dim": "#acc7ff",
+            "tertiary-fixed": "#ffdbc8",
+            "tertiary": "#612a00",
+            "surface-bright": "#f8f9ff",
+            "on-secondary-fixed-variant": "#2f4963",
+            "surface-tint": "#215db1",
+            "on-error-container": "#93000a",
+            "on-tertiary-container": "#ffb284",
+            "surface-container-low": "#eef4ff",
+            "inverse-surface": "#27313e",
+            "tertiary-fixed-dim": "#ffb68b",
+            "inverse-on-surface": "#e9f1ff",
+            "tertiary-container": "#843c00",
+            "on-primary-container": "#a6c3ff",
+            "background": "#f8f9ff",
+            "on-secondary-fixed": "#001d34",
+            "on-tertiary-fixed": "#321200",
+            "surface-container": "#e4efff",
+            "primary-fixed": "#d7e2ff",
+            "on-surface": "#111c28",
+            "accent-orange": "#C8501E",
+            "accent-orange-hover": "#A83D12",
+            "accent-yellow": "#F5D77F",
+            "accent-yellow-soft": "#FEF9E7",
+            "warm-cream": "#FAF6F0",
+            "warm-beige": "#F3ECE1",
+            "warm-peach": "#FDF1EC",
+            "warm-sand": "#F8F1E5",
+            "warm-sage": "#EFF6F0",
+            "warm-rose": "#FDF0F0"
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "space-md": "1rem",
+            "margin-desktop": "2.5rem",
+            "space-xl": "2.5rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem",
+            "gutter-desktop": "1.5rem",
+            "space-xs": "0.25rem",
+            "margin-tablet": "1.5rem",
+            "space-sm": "0.5rem",
+            "margin": "1rem"
+          },
+          fontFamily: {
+            "price-display": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "body-md": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "headline-md": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "headline-lg": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "label-md": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "headline-xl": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "label-lg": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "label-sm": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "headline-sm": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "body-lg": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "body-sm": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"]
+          },
+          fontSize: {
+            "price-display": ["18px", { "lineHeight": "24px", "fontWeight": "800" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "700" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "headline-xl": ["34px", { "lineHeight": "44px", "letterSpacing": "-0.01em", "fontWeight": "800" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "600" }],
+            "headline-sm": ["16px", { "lineHeight": "24px", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-warm-cream font-body-md text-on-surface antialiased min-h-screen flex flex-col">
+
+  <!-- CONTEXTUAL HEADER -->
+  <header class="bg-surface-container-lowest border-b border-outline-variant/25 shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+    <div class="bg-warm-beige/80 border-b border-outline-variant/20">
+      <div class="max-w-[1280px] mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop h-8 flex items-center justify-between text-label-sm font-label-sm">
+        <span class="text-on-surface-variant">بخش فروش سازمانی و عمده ۶۰ آنلاین • احراز هویت رسمی سامانه‌ی مودیان</span>
+        <span class="text-primary font-bold flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[15px]">support_agent</span>
+          <span>پشتیبانی سازمانی: ۰۲۱-۶۰۶۰۶۰ (داخلی ۳)</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="max-w-[1280px] mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop h-20 flex items-center justify-between gap-space-lg">
+      <div class="flex items-center gap-4">
+        <a href="#" class="shrink-0 flex items-center" aria-label="۶۰ آنلاین" dir="ltr">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 72" width="210" height="48" fill="none">
+            <g transform="translate(4, 4)">
+              <path d="M 32 4 C 18 4 6 16 6 34 C 6 48 16 58 32 58 C 46 58 56 48 56 34 C 56 22 46 14 34 14 C 24 14 18 20 16 28 C 18 22 24 18 32 18 C 42 18 48 24 48 34 C 48 44 40 50 32 50 C 22 50 16 42 16 34 C 16 20 24 10 32 10 C 38 10 43 13 46 17 L 52 11 C 47 6 40 4 32 4 Z" fill="#1F4FA8"></path>
+              <g transform="translate(58, 6)">
+                <path d="M 22 14 C 22 6 28 0 36 0 C 44 0 50 6 50 14" stroke="#1F4FA8" stroke-width="4.5" stroke-linecap="round" fill="none"></path>
+                <rect x="14" y="12" width="44" height="42" rx="10" fill="#1F4FA8"></rect>
+                <path d="M 24 22 C 28 26 44 26 48 22" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+                <g transform="translate(30, 24)">
+                  <line x1="-8" y1="4" x2="-2" y2="4" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                  <line x1="-12" y1="10" x2="-3" y2="10" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                  <line x1="-7" y1="16" x2="-1" y2="16" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                  <path d="M 2 2 L 6 2 L 11 16 L 24 16 L 27 6 L 8 6" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+                  <circle cx="13" cy="20" r="2.2" fill="#FFFFFF"></circle>
+                  <circle cx="22" cy="20" r="2.2" fill="#FFFFFF"></circle>
+                </g>
+              </g>
+              <text x="35" y="66" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="900" fill="#1F4FA8" letter-spacing="3">ONLINE</text>
+            </g>
+            <line x1="132" y1="14" x2="132" y2="58" stroke="#E2E8F0" stroke-width="1.5" stroke-linecap="round"></line>
+            <g transform="translate(144, 14)">
+              <text x="0" y="30" font-family="'Vazirmatn', Tahoma, sans-serif" font-size="23" font-weight="900" fill="#003878">شصت‌آنلاین</text>
+              <text x="0" y="47" font-family="'Vazirmatn', Tahoma, sans-serif" font-size="10" font-weight="600" fill="#47607c">فروشگاه جامع کالا و اقلام روزمره</text>
+            </g>
+          </svg>
+        </a>
+        <span class="h-6 w-px bg-outline-variant/40"></span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-yellow-soft border border-accent-yellow/70 text-tertiary font-label-md text-label-md">
+          <span class="material-symbols-outlined text-[16px] text-accent-orange">domain_add</span>
+          <span>ثبت‌نام سازمان جدید</span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a href="#org-login" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-outline-variant/40 bg-warm-cream hover:bg-warm-beige text-primary font-label-lg text-label-lg transition-colors">
+          <span class="material-symbols-outlined text-[18px]">login</span>
+          <span>ورود سازمان‌ها</span>
+        </a>
+        <a href="#home" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-outline-variant/30 bg-surface-container-lowest hover:bg-warm-cream text-on-surface-variant font-label-lg text-label-lg transition-colors">
+          <span class="material-symbols-outlined text-[18px]">storefront</span>
+          <span>فروشگاه</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 py-8 lg:py-10 px-margin md:px-margin-tablet lg:px-margin-desktop">
+    <div class="max-w-[1140px] mx-auto space-y-6">
+
+      <!-- 3-STEP PROGRESS BAR -->
+      <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/25 px-6 py-4 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="w-8 h-8 rounded-full bg-accent-orange text-white font-label-lg text-label-lg flex items-center justify-center">۱</span>
+          <div>
+            <p class="font-label-lg text-label-lg text-primary">مشخصات حقوقی سازمان</p>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">استعلام شناسه‌ی ملی و کد اقتصادی</p>
+          </div>
+        </div>
+        <div class="flex-1 h-px bg-outline-variant/40"></div>
+        <div class="flex items-center gap-3">
+          <span class="w-8 h-8 rounded-full bg-warm-beige text-on-surface-variant font-label-lg text-label-lg flex items-center justify-center border border-outline-variant/40">۲</span>
+          <div>
+            <p class="font-label-lg text-label-lg text-on-surface-variant">اطلاعات نماینده و تایید موبایل</p>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">ارسال کد یکبارمصرف به نماینده</p>
+          </div>
+        </div>
+        <div class="flex-1 h-px bg-outline-variant/40"></div>
+        <div class="flex items-center gap-3">
+          <span class="w-8 h-8 rounded-full bg-warm-beige text-on-surface-variant font-label-lg text-label-lg flex items-center justify-center border border-outline-variant/40">۳</span>
+          <div>
+            <p class="font-label-lg text-label-lg text-on-surface-variant">فعال‌سازی پنل و فاکتور رسمی</p>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">شروع خرید عمده و اعتباری</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SPLIT GRID: FORM (8 COLS) + GUIDE SIDEBAR (4 COLS) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- FORM CARD -->
+        <section class="lg:col-span-8 bg-surface-container-lowest rounded-2xl border border-outline-variant/30 shadow-[0_10px_32px_rgba(0,56,120,0.06)] p-8">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-yellow-soft border border-accent-yellow/60 text-tertiary font-label-sm text-label-sm mb-3">
+            <span class="material-symbols-outlined text-[15px] text-accent-orange">verified</span>
+            <span>احراز هویت سریع و متصل به سامانه‌ی مودیان</span>
+          </div>
+
+          <h1 class="font-headline-lg text-headline-lg text-primary mb-1.5">ثبت‌نام و احراز هویت سازمان جدید</h1>
+          <p class="font-body-md text-body-md text-on-surface-variant mb-7">
+            مشخصات حقوقی مجموعه و نماینده‌ی خرید را وارد کنید تا حساب سازمانی شما در کمتر از ۵ دقیقه فعال شود.
+          </p>
+
+          <form id="org-register-form" class="space-y-6">
+            <!-- Section 1: Legal Entity -->
+            <div class="space-y-4">
+              <h2 class="font-headline-sm text-headline-sm text-primary pb-2 border-b border-outline-variant/25 flex items-center gap-2">
+                <span class="material-symbols-outlined text-[20px] text-accent-orange">corporate_fare</span>
+                <span>۱. مشخصات حقوقی سازمان</span>
+              </h2>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label for="org-name" class="block font-label-md text-label-md text-on-surface mb-1.5">
+                    نام کامل شرکت، اداره یا نهاد
+                  </label>
+                  <div class="flex items-center bg-warm-cream/60 rounded-xl border border-outline-variant/40 focus-within:border-primary focus-within:bg-surface-container-lowest px-3.5 py-2.5">
+                    <input id="org-name" type="text" required placeholder="مثلاً شرکت گسترش فناوری پارس" class="flex-1 bg-transparent border-0 outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/60" />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="org-type" class="block font-label-md text-label-md text-on-surface mb-1.5">
+                    نوع مجموعه
+                  </label>
+                  <div class="flex items-center bg-warm-cream/60 rounded-xl border border-outline-variant/40 focus-within:border-primary focus-within:bg-surface-container-lowest px-3.5 py-2.5">
+                    <select id="org-type" class="flex-1 bg-transparent border-0 outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg font-body-md text-body-md text-on-surface">
+                      <option value="private">شرکت خصوصی / سهامی</option>
+                      <option value="gov">اداره یا دستگاه دولتی</option>
+                      <option value="charity">موسسه‌ی خیریه یا هیئت</option>
+                      <option value="edu">مدرسه، دانشگاه یا مرکز آموزشی</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label for="org-nat-id" class="block font-label-md text-label-md text-on-surface mb-1.5">
+                    شناسه‌ی ملی سازمان (۱۱ رقمی)
+                  </label>
+                  <div class="flex items-center gap-2 bg-warm-cream/60 rounded-xl border border-outline-variant/40 focus-within:border-primary focus-within:bg-surface-container-lowest pr-3.5 pl-1.5 py-1.5">
+                    <input id="org-nat-id" type="text" required placeholder="۱۰۱۰۱۲۳۴۵۶۷" class="flex-1 bg-transparent border-0 outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/60 py-1" />
+                    <button type="button" id="verify-id-btn" class="px-3 py-1.5 rounded-lg bg-primary text-white hover:bg-primary-container font-label-sm text-label-sm transition-colors shrink-0">
+                      استعلام خودکار
+                    </button>
+                  </div>
+                  <p id="verify-id-status" class="hidden mt-1.5 font-label-sm text-label-sm text-primary flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[15px]">check_circle</span>
+                    <span>شناسه‌ی ملی تایید شد • وضعیت: فعال</span>
+                  </p>
+                </div>
+
+                <div>
+                  <label for="org-eco-code" class="block font-label-md text-label-md text-on-surface mb-1.5">
+                    کد اقتصادی <span class="text-on-surface-variant font-normal">(اختیاری)</span>
+                  </label>
+                  <div class="flex items-center bg-warm-cream/60 rounded-xl border border-outline-variant/40 focus-within:border-primary focus-within:bg-surface-container-lowest px-3.5 py-2.5">
+                    <input id="org-eco-code" type="text" placeholder="کد ۱۲ رقمی یا کد رهگیری مالیاتی" class="flex-1 bg-transparent border-0 outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/60" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 2: Representative -->
+            <div class="space-y-4">
+              <h2 class="font-headline-sm text-headline-sm text-primary pb-2 border-b border-outline-variant/25 flex items-center gap-2">
+                <span class="material-symbols-outlined text-[20px] text-accent-orange">badge</span>
+                <span>۲. اطلاعات نماینده‌ی مجاز</span>
+              </h2>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label for="rep-name" class="block font-label-md text-label-md text-on-surface mb-1.5">
+                    نام و نام خانوادگی نماینده
+                  </label>
+                  <div class="flex items-center bg-warm-cream/60 rounded-xl border border-outline-variant/40 focus-within:border-primary focus-within:bg-surface-container-lowest px-3.5 py-2.5">
+                    <input id="rep-name" type="text" required placeholder="مثلاً علیرضا محمدی" class="flex-1 bg-transparent border-0 outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/60" />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="rep-role" class="block font-label-md text-label-md text-on-surface mb-1.5">
+                    سمت سازمانی
+                  </label>
+                  <div class="flex items-center bg-warm-cream/60 rounded-xl border border-outline-variant/40 focus-within:border-primary focus-within:bg-surface-container-lowest px-3.5 py-2.5">
+                    <input id="rep-role" type="text" placeholder="مثلاً مسئول تدارکات / مدیر اداری" class="flex-1 bg-transparent border-0 outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/60" />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="rep-mobile" class="block font-label-md text-label-md text-on-surface mb-1.5">
+                    شماره موبایل نماینده (دریافت کد تایید)
+                  </label>
+                  <div class="flex items-center bg-warm-cream/60 rounded-xl border border-outline-variant/40 focus-within:border-primary focus-within:bg-surface-container-lowest px-3.5 py-2.5">
+                    <input id="rep-mobile" type="tel" required placeholder="۰۹۱۲۳۴۵۶۷۸۹" class="flex-1 bg-transparent border-0 outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/60" />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="org-postal" class="block font-label-md text-label-md text-on-surface mb-1.5">
+                    کد پستی دفتر مرکزی
+                  </label>
+                  <div class="flex items-center bg-warm-cream/60 rounded-xl border border-outline-variant/40 focus-within:border-primary focus-within:bg-surface-container-lowest px-3.5 py-2.5">
+                    <input id="org-postal" type="text" required placeholder="کد پستی ۱۰ رقمی" class="flex-1 bg-transparent border-0 outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/60" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 3: Optional Document Upload -->
+            <div class="bg-warm-sand rounded-xl border border-dashed border-outline-variant/70 p-4 flex items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-surface-container-lowest border border-outline-variant/30 flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px] text-primary">upload_file</span>
+                </div>
+                <div>
+                  <p class="font-label-lg text-label-lg text-on-surface">بارگذاری معرفی‌نامه یا آگهی تاسیس <span class="text-on-surface-variant font-normal">(اختیاری)</span></p>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant">در صورت نیاز به خرید اعتباری یا سقف بالای فاکتور رسمی می‌توانید فایل را پیوست کنید.</p>
+                </div>
+              </div>
+              <button type="button" class="shrink-0 px-4 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 hover:border-primary text-primary font-label-md text-label-md transition-colors">
+                انتخاب فایل
+              </button>
+            </div>
+
+            <!-- Submit CTA -->
+            <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <button type="submit" class="w-full sm:w-auto flex-1 py-3.5 px-6 rounded-xl bg-accent-orange hover:bg-accent-orange-hover text-white font-headline-sm text-headline-sm shadow-sm transition-colors flex items-center justify-center gap-2">
+                <span>ثبت اطلاعات و دریافت کد تایید</span>
+                <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+              </button>
+
+              <a href="#org-login" class="font-label-md text-label-md text-primary hover:text-accent-orange transition-colors shrink-0">
+                قبلاً ثبت‌نام کرده‌اید؟ ورود به پنل
+              </a>
+            </div>
+
+            <p id="reg-feedback" class="hidden text-center font-label-md text-label-md text-primary bg-surface-container-low rounded-xl py-3 px-4 border border-primary/20"></p>
+          </form>
+        </section>
+
+        <!-- SIDEBAR: VERIFICATION GUIDE (4 COLS) -->
+        <aside class="lg:col-span-4 bg-warm-beige rounded-2xl border border-outline-variant/30 p-7 space-y-5">
+          <div>
+            <h2 class="font-headline-md text-headline-md text-primary mb-1.5">مراحل احراز هویت</h2>
+            <p class="font-body-sm text-body-sm text-on-surface-variant text-balance">
+              پس از ثبت این فرم، حساب سازمانی شما به سرعت بررسی و فعال می‌شود.
+            </p>
+          </div>
+
+          <div class="space-y-3.5">
+            <div class="bg-surface-container-lowest/95 rounded-xl p-4 border border-outline-variant/20 flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-accent-yellow-soft border border-accent-yellow/60 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px] text-tertiary">fact_check</span>
+              </div>
+              <div>
+                <h3 class="font-label-lg text-label-lg text-on-surface">۱. استعلام آنی شناسه‌ی ملی</h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                  تطبیق خودکار اطلاعات حقوقی با سامانه‌ی ثبت شرکت‌ها و مودیان.
+                </p>
+              </div>
+            </div>
+
+            <div class="bg-surface-container-lowest/95 rounded-xl p-4 border border-outline-variant/20 flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-warm-peach border border-accent-orange/25 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px] text-accent-orange">sms</span>
+              </div>
+              <div>
+                <h3 class="font-label-lg text-label-lg text-on-surface">۲. تایید موبایل نماینده</h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                  ارسال کد تایید به شماره‌ی نماینده برای امنیت ورود و ثبت سفارش.
+                </p>
+              </div>
+            </div>
+
+            <div class="bg-surface-container-lowest/95 rounded-xl p-4 border border-outline-variant/20 flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-warm-sage border border-primary/15 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px] text-primary">receipt_long</span>
+              </div>
+              <div>
+                <h3 class="font-label-lg text-label-lg text-on-surface">۳. فعال‌سازی فاکتور رسمی</h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                  دسترسی فوری به قیمت عمده، پیش‌فاکتور آنی و ارسال زمان‌بندی‌شده.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-outline-variant/30 flex items-center justify-between gap-2">
+            <div>
+              <p class="font-label-md text-label-md text-on-surface">راهنمایی ثبت‌نام سازمانی</p>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">پاسخگویی مستقیم کارشناسان</p>
+            </div>
+            <a href="tel:021606060" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-surface-container-lowest text-primary font-label-md text-label-md border border-outline-variant/30 hover:border-primary transition-colors">
+              <span class="material-symbols-outlined text-[16px]">call</span>
+              <span>۰۲۱-۶۰۶۰۶۰</span>
+            </a>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- SIMPLE FOOTER -->
+  <footer class="bg-surface-container-lowest border-t border-outline-variant/20 py-4 px-margin md:px-margin-tablet lg:px-margin-desktop">
+    <div class="max-w-[1280px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 font-body-sm text-body-sm text-on-surface-variant">
+      <span>© ۱۴۰۴ فروشگاه اینترنتی ۶۰ آنلاین — بخش فروش سازمانی و عمده</span>
+      <div class="flex items-center gap-5">
+        <a href="#" class="hover:text-primary transition-colors">قوانین خرید سازمانی</a>
+        <a href="#" class="hover:text-primary transition-colors">راهنمای فاکتور رسمی</a>
+        <a href="#" class="hover:text-primary transition-colors">تماس با پشتیبانی</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const verifyBtn = document.getElementById('verify-id-btn');
+    const verifyStatus = document.getElementById('verify-id-status');
+    const regForm = document.getElementById('org-register-form');
+    const regFeedback = document.getElementById('reg-feedback');
+
+    verifyBtn.addEventListener('click', () => {
+      verifyStatus.classList.remove('hidden');
+    });
+
+    regForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      regFeedback.textContent = 'اطلاعات سازمان ثبت شد و کد تایید به شماره‌ی موبایل نماینده ارسال گردید.';
+      regFeedback.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>

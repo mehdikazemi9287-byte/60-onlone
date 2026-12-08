@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <meta content="web_standard" name="shell-type" />
+  <title>پیام‌ها و اطلاع‌رسانی‌های حساب کاربری — ۶۰ آنلاین (موبایل)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <style>
+    @layer base {
+      html, body { margin: 0; padding: 0; overflow-x: hidden; max-width: 100%; }
+      body { overscroll-behavior: none; font-family: 'Vazirmatn', 'Plus Jakarta Sans', sans-serif; }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "outline-variant": "#c2c6d3",
+            "surface": "#f8f9ff",
+            "on-primary-fixed": "#001a40",
+            "secondary-fixed": "#d0e4ff",
+            "outline": "#737783",
+            "surface-container-high": "#dee9fa",
+            "on-secondary": "#ffffff",
+            "secondary-fixed-dim": "#afc9e9",
+            "on-primary": "#ffffff",
+            "secondary-container": "#c2dcfd",
+            "on-primary-fixed-variant": "#004591",
+            "on-tertiary-fixed-variant": "#753400",
+            "on-tertiary": "#ffffff",
+            "on-background": "#111c28",
+            "inverse-primary": "#acc7ff",
+            "surface-container-highest": "#d8e3f4",
+            "on-secondary-container": "#48617d",
+            "primary-container": "#034ea2",
+            "error-container": "#ffdad6",
+            "surface-variant": "#d8e3f4",
+            "on-surface-variant": "#424752",
+            "secondary": "#47607c",
+            "surface-container-lowest": "#ffffff",
+            "on-error": "#ffffff",
+            "primary": "#003878",
+            "surface-dim": "#d0dbeb",
+            "error": "#ba1a1a",
+            "primary-fixed-dim": "#acc7ff",
+            "tertiary-fixed": "#ffdbc8",
+            "tertiary": "#612a00",
+            "surface-bright": "#f8f9ff",
+            "on-secondary-fixed-variant": "#2f4963",
+            "surface-tint": "#215db1",
+            "on-error-container": "#93000a",
+            "on-tertiary-container": "#ffb284",
+            "surface-container-low": "#eef4ff",
+            "inverse-surface": "#27313e",
+            "tertiary-fixed-dim": "#ffb68b",
+            "inverse-on-surface": "#e9f1ff",
+            "tertiary-container": "#843c00",
+            "on-primary-container": "#a6c3ff",
+            "background": "#f8f9ff",
+            "on-secondary-fixed": "#001d34",
+            "on-tertiary-fixed": "#321200",
+            "surface-container": "#e4efff",
+            "primary-fixed": "#d7e2ff",
+            "on-surface": "#111c28",
+            "accent-orange": "#C8501E",
+            "accent-orange-hover": "#A83D12",
+            "accent-yellow": "#F5D77F",
+            "accent-yellow-soft": "#FEF9E7",
+            "warm-cream": "#FAF6F0",
+            "warm-beige": "#F3ECE1",
+            "warm-peach": "#FDF1EC",
+            "warm-sand": "#F8F1E5",
+            "warm-sage": "#EFF6F0",
+            "warm-rose": "#FDF0F0"
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "space-md": "1rem",
+            "margin-desktop": "2.5rem",
+            "space-xl": "2.5rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem",
+            "gutter-desktop": "1.5rem",
+            "space-xs": "0.25rem",
+            "margin-tablet": "1.5rem",
+            "space-sm": "0.5rem",
+            "margin": "1rem"
+          },
+          fontFamily: {
+            "price-display": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "body-md": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "headline-md": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "headline-lg": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "label-md": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "headline-xl": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "label-lg": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "label-sm": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "headline-sm": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "body-lg": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "body-sm": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"]
+          },
+          fontSize: {
+            "price-display": ["18px", { "lineHeight": "24px", "fontWeight": "800" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "700" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "headline-xl": ["34px", { "lineHeight": "44px", "letterSpacing": "-0.01em", "fontWeight": "800" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "600" }],
+            "headline-sm": ["16px", { "lineHeight": "24px", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-warm-cream font-body-md text-on-surface antialiased min-h-screen w-full flex flex-col">
+
+  <!-- MOBILE HEADER -->
+  <header class="bg-surface-container-lowest border-b border-outline-variant/25 shadow-[0_1px_6px_rgba(0,0,0,0.04)]">
+    <div class="px-4 py-2.5 flex items-center justify-between">
+      <a href="#" class="shrink-0 flex items-center" aria-label="۶۰ آنلاین" dir="ltr">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 72" width="145" height="34" fill="none">
+          <g transform="translate(4, 4)">
+            <path d="M 32 4 C 18 4 6 16 6 34 C 6 48 16 58 32 58 C 46 58 56 48 56 34 C 56 22 46 14 34 14 C 24 14 18 20 16 28 C 18 22 24 18 32 18 C 42 18 48 24 48 34 C 48 44 40 50 32 50 C 22 50 16 42 16 34 C 16 20 24 10 32 10 C 38 10 43 13 46 17 L 52 11 C 47 6 40 4 32 4 Z" fill="#1F4FA8"></path>
+            <g transform="translate(58, 6)">
+              <path d="M 22 14 C 22 6 28 0 36 0 C 44 0 50 6 50 14" stroke="#1F4FA8" stroke-width="4.5" stroke-linecap="round" fill="none"></path>
+              <rect x="14" y="12" width="44" height="42" rx="10" fill="#1F4FA8"></rect>
+              <path d="M 24 22 C 28 26 44 26 48 22" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+              <g transform="translate(30, 24)">
+                <line x1="-8" y1="4" x2="-2" y2="4" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                <line x1="-12" y1="10" x2="-3" y2="10" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                <line x1="-7" y1="16" x2="-1" y2="16" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                <path d="M 2 2 L 6 2 L 11 16 L 24 16 L 27 6 L 8 6" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+                <circle cx="13" cy="20" r="2.2" fill="#FFFFFF"></circle>
+                <circle cx="22" cy="20" r="2.2" fill="#FFFFFF"></circle>
+              </g>
+            </g>
+            <text x="35" y="66" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="900" fill="#1F4FA8" letter-spacing="3">ONLINE</text>
+          </g>
+          <line x1="132" y1="14" x2="132" y2="58" stroke="#E2E8F0" stroke-width="1.5" stroke-linecap="round"></line>
+          <g transform="translate(144, 14)">
+            <text x="0" y="30" font-family="'Vazirmatn', Tahoma, sans-serif" font-size="23" font-weight="900" fill="#003878">شصت‌آنلاین</text>
+            <text x="0" y="47" font-family="'Vazirmatn', Tahoma, sans-serif" font-size="10" font-weight="600" fill="#47607c">فروشگاه جامع کالا و اقلام روزمره</text>
+          </g>
+        </svg>
+      </a>
+
+      <a href="#" class="text-label-md font-bold text-primary flex items-center gap-1 bg-warm-sand px-3 py-1.5 rounded-lg border border-outline-variant/25">
+        <span class="material-symbols-outlined text-[16px]">storefront</span>
+        <span>فروشگاه</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 px-4 py-5 space-y-4">
+
+    <!-- COMPACT PROFILE HEADER + TABS -->
+    <section class="bg-surface-container-lowest border border-outline-variant/25 rounded-2xl p-4 shadow-[0_2px_8px_rgba(0,0,0,0.03)] space-y-3">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-primary text-white font-extrabold text-label-lg flex items-center justify-center shrink-0">ع‌م</div>
+          <div>
+            <h1 class="text-headline-sm font-extrabold text-on-surface">علی محمدی</h1>
+            <p class="text-body-sm text-on-surface-variant" dir="ltr" style="text-align: right;">۰۹۱۲۳۴۵۶۷۸۹</p>
+          </div>
+        </div>
+        <div class="bg-accent-yellow-soft border border-accent-yellow rounded-xl px-2.5 py-1.5 text-center">
+          <span class="text-label-sm font-extrabold text-on-surface block">۴۸۰ امتیاز</span>
+          <span class="text-label-sm text-on-surface-variant block">۶۰کلاب</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1.5 pt-1">
+        <a href="#" class="text-center py-2 rounded-xl bg-warm-cream text-on-surface font-semibold text-label-sm">سفارش‌ها</a>
+        <a href="#" class="text-center py-2 rounded-xl bg-warm-cream text-on-surface font-semibold text-label-sm">مرجوعی</a>
+        <a href="#" aria-current="page" class="text-center py-2 rounded-xl bg-warm-peach text-accent-orange-hover font-bold text-label-sm">پیام‌ها (۳)</a>
+      </div>
+    </section>
+
+    <!-- NOTIFICATIONS FEED -->
+    <section class="bg-surface-container-lowest border border-outline-variant/25 rounded-2xl p-4 shadow-[0_2px_8px_rgba(0,0,0,0.03)] space-y-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[20px] text-accent-orange-hover">notifications_active</span>
+          <h2 class="text-headline-sm font-extrabold text-on-surface">پیام‌ها و اطلاع‌رسانی‌ها</h2>
+        </div>
+        <button id="m-mark-all-btn" type="button" class="text-label-sm font-bold text-primary bg-warm-sand px-2.5 py-1.5 rounded-lg border border-outline-variant/25 flex items-center gap-1">
+          <span class="material-symbols-outlined text-[14px]">done_all</span>
+          <span>خواندن همه</span>
+        </button>
+      </div>
+
+      <!-- Horizontal Filter Pills -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+        <button type="button" data-filter="all" class="m-filter-tab shrink-0 px-3 py-1.5 rounded-xl bg-primary text-white font-bold text-label-sm">همه (۵)</button>
+        <button type="button" data-filter="orders" class="m-filter-tab shrink-0 px-3 py-1.5 rounded-xl bg-warm-cream text-on-surface font-semibold text-label-sm border border-outline-variant/25">سفارش‌ها</button>
+        <button type="button" data-filter="offers" class="m-filter-tab shrink-0 px-3 py-1.5 rounded-xl bg-warm-cream text-on-surface font-semibold text-label-sm border border-outline-variant/25">تخفیف‌ها</button>
+        <button type="button" data-filter="support" class="m-filter-tab shrink-0 px-3 py-1.5 rounded-xl bg-warm-cream text-on-surface font-semibold text-label-sm border border-outline-variant/25">پشتیبانی</button>
+        <button type="button" data-filter="wallet" class="m-filter-tab shrink-0 px-3 py-1.5 rounded-xl bg-warm-cream text-on-surface font-semibold text-label-sm border border-outline-variant/25">مالی و ۶۰کلاب</button>
+      </div>
+
+      <div class="space-y-3">
+        <!-- Item 1 -->
+        <article data-category="orders" class="m-notif-card bg-warm-peach/45 border border-accent-orange/30 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-start gap-2.5">
+            <div class="w-9 h-9 rounded-lg bg-primary text-white flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]">local_shipping</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-label-sm font-bold text-primary">سفارش‌ها</span>
+                <span class="text-label-sm text-on-surface-variant flex items-center gap-1">
+                  <span class="m-unread-dot w-2 h-2 rounded-full bg-accent-orange inline-block"></span>
+                  <span>۱۵ دقیقه پیش</span>
+                </span>
+              </div>
+              <h3 class="text-label-md font-extrabold text-on-surface mt-1 text-balance">ارسال سفارش #۶۰-۹۴۸۱۲۰ آغاز شد</h3>
+              <p class="text-body-sm text-on-surface-variant mt-1 text-balance">
+                مرسوله شما به ناوگان توزیع تحویل داده شد و امروز بین ساعت ۱۵ تا ۱۸ ارسال می‌شود.
+              </p>
+            </div>
+          </div>
+          <a href="#" class="w-full py-2 rounded-lg bg-accent-orange text-white font-bold text-label-sm flex items-center justify-center gap-1">
+            <span>رهگیری لحظه‌ای</span>
+            <span class="material-symbols-outlined text-[15px]">arrow_back</span>
+          </a>
+        </article>
+
+        <!-- Item 2 -->
+        <article data-category="offers" class="m-notif-card bg-warm-peach/45 border border-accent-orange/30 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-start gap-2.5">
+            <div class="w-9 h-9 rounded-lg bg-accent-yellow-soft border border-accent-yellow text-accent-orange-hover flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]">sell</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-label-sm font-bold text-accent-orange-hover">تخفیف‌ها</span>
+                <span class="text-label-sm text-on-surface-variant flex items-center gap-1">
+                  <span class="m-unread-dot w-2 h-2 rounded-full bg-accent-orange inline-block"></span>
+                  <span>۲ ساعت پیش</span>
+                </span>
+              </div>
+              <h3 class="text-label-md font-extrabold text-on-surface mt-1 text-balance">کاهش قیمت کالای مورد علاقه شما</h3>
+              <p class="text-body-sm text-on-surface-variant mt-1 text-balance">
+                ساعت هوشمند Galaxy Watch 6 با ۱۲٪ تخفیف ویژه به قیمت ۱۱,۹۰۰,۰۰۰ تومان موجود شد.
+              </p>
+            </div>
+          </div>
+          <a href="#" class="w-full py-2 rounded-lg bg-primary text-white font-bold text-label-sm flex items-center justify-center gap-1">
+            <span>مشاهده کالا</span>
+            <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+          </a>
+        </article>
+
+        <!-- Item 3 -->
+        <article data-category="support" class="m-notif-card bg-warm-peach/45 border border-accent-orange/30 rounded-xl p-3.5 space-y-2">
+          <div class="flex items-start gap-2.5">
+            <div class="w-9 h-9 rounded-lg bg-warm-sand border border-outline-variant/30 text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]">support_agent</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-label-sm font-bold text-primary">پشتیبانی</span>
+                <span class="text-label-sm text-on-surface-variant flex items-center gap-1">
+                  <span class="m-unread-dot w-2 h-2 rounded-full bg-accent-orange inline-block"></span>
+                  <span>دیروز</span>
+                </span>
+              </div>
+              <h3 class="text-label-md font-extrabold text-on-surface mt-1 text-balance">پاسخ کارشناس به تیکت #RET-۴۰۵۱۹۲</h3>
+              <p class="text-body-sm text-on-surface-variant mt-1 text-balance">
+                کارشناسی فنی اسپرسوساز دلونگی انجام شد و نتیجه در کارتابل مرجوعی ثبت گردید.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Item 4 -->
+        <article data-category="wallet" class="m-notif-card bg-warm-cream/60 border border-outline-variant/25 rounded-xl p-3.5 space-y-2">
+          <div class="flex items-start gap-2.5">
+            <div class="w-9 h-9 rounded-lg bg-warm-sage border border-emerald-700/20 text-emerald-800 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-label-sm font-bold text-emerald-800">مالی</span>
+                <span class="text-label-sm text-on-surface-variant">۲ آبان ۱۴۰۵</span>
+              </div>
+              <h3 class="text-label-md font-bold text-on-surface mt-1 text-balance">واریز ۱۴,۸۰۰,۰۰۰ تومان به کیف پول ۶۰ آنلاین</h3>
+              <p class="text-body-sm text-on-surface-variant mt-1 text-balance">
+                مبلغ بازگشت وجه پرونده #RET-۴۰۴۸۱۰ با موفقیت به موجودی کیف پول شما اضافه شد.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Item 5 -->
+        <article data-category="wallet" class="m-notif-card bg-warm-cream/60 border border-outline-variant/25 rounded-xl p-3.5 space-y-2">
+          <div class="flex items-start gap-2.5">
+            <div class="w-9 h-9 rounded-lg bg-accent-yellow-soft border border-accent-yellow text-accent-orange-hover flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]">stars</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-label-sm font-bold text-accent-orange-hover">۶۰کلاب</span>
+                <span class="text-label-sm text-on-surface-variant">۲۸ مهر ۱۴۰۵</span>
+              </div>
+              <h3 class="text-label-md font-bold text-on-surface mt-1 text-balance">دریافت ۴۵ امتیاز باشگاه مشتریان ۶۰کلاب</h3>
+              <p class="text-body-sm text-on-surface-variant mt-1 text-balance">
+                بابت تکمیل خرید قبلی، ۴۵ امتیاز جدید به حساب شما افزوده شد.
+              </p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- NOTIFICATION PREFERENCES -->
+    <section class="bg-surface-container-lowest border border-outline-variant/25 rounded-2xl p-4 shadow-[0_2px_8px_rgba(0,0,0,0.03)] space-y-3">
+      <div class="flex items-center gap-2 border-b border-outline-variant/20 pb-2.5">
+        <span class="material-symbols-outlined text-[20px] text-primary">tune</span>
+        <h2 class="text-headline-sm font-extrabold text-on-surface">تنظیمات اطلاع‌رسانی</h2>
+      </div>
+
+      <div class="divide-y divide-outline-variant/20">
+        <label class="py-2.5 flex items-center justify-between gap-3 cursor-pointer">
+          <span class="text-label-md font-bold text-on-surface text-balance">اطلاع‌رسانی پیامکی وضعیت سفارش</span>
+          <input type="checkbox" checked class="sr-only peer" />
+          <div class="w-11 h-6 bg-outline-variant/50 rounded-full peer peer-checked:bg-primary relative transition-colors shrink-0 after:content-[''] after:absolute after:top-0.5 after:right-0.5 after:w-5 after:h-5 after:bg-white after:rounded-full after:transition-transform peer-checked:after:-translate-x-5"></div>
+        </label>
+        <label class="py-2.5 flex items-center justify-between gap-3 cursor-pointer">
+          <span class="text-label-md font-bold text-on-surface text-balance">ارسال کدهای تخفیف و جشنواره‌ها</span>
+          <input type="checkbox" checked class="sr-only peer" />
+          <div class="w-11 h-6 bg-outline-variant/50 rounded-full peer peer-checked:bg-primary relative transition-colors shrink-0 after:content-[''] after:absolute after:top-0.5 after:right-0.5 after:w-5 after:h-5 after:bg-white after:rounded-full after:transition-transform peer-checked:after:-translate-x-5"></div>
+        </label>
+        <label class="py-2.5 flex items-center justify-between gap-3 cursor-pointer">
+          <span class="text-label-md font-bold text-on-surface text-balance">هشدار کاهش قیمت علاقه‌مندی‌ها</span>
+          <input type="checkbox" checked class="sr-only peer" />
+          <div class="w-11 h-6 bg-outline-variant/50 rounded-full peer peer-checked:bg-primary relative transition-colors shrink-0 after:content-[''] after:absolute after:top-0.5 after:right-0.5 after:w-5 after:h-5 after:bg-white after:rounded-full after:transition-transform peer-checked:after:-translate-x-5"></div>
+        </label>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const mFilterTabs = document.querySelectorAll('.m-filter-tab');
+    const mCards = document.querySelectorAll('.m-notif-card');
+    const mMarkAllBtn = document.getElementById('m-mark-all-btn');
+
+    mFilterTabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.filter;
+        mFilterTabs.forEach(b => {
+          b.classList.remove('bg-primary', 'text-white', 'font-bold');
+          b.classList.add('bg-warm-cream', 'text-on-surface', 'font-semibold', 'border', 'border-outline-variant/25');
+        });
+        btn.classList.remove('bg-warm-cream', 'text-on-surface', 'font-semibold', 'border', 'border-outline-variant/25');
+        btn.classList.add('bg-primary', 'text-white', 'font-bold');
+
+        mCards.forEach(card => {
+          if (filter === 'all' || card.dataset.category === filter) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      });
+    });
+
+    mMarkAllBtn.addEventListener('click', () => {
+      mCards.forEach(card => {
+        card.classList.remove('bg-warm-peach/45', 'border-accent-orange/30');
+        card.classList.add('bg-warm-cream/60', 'border-outline-variant/25');
+        const dot = card.querySelector('.m-unread-dot');
+        if (dot) dot.remove();
+      });
+    });
+  </script>
+</body>
+</html>

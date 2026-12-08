@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <meta content="web_standard" name="shell-type" />
+  <title>مدیریت نشانی‌ها و کیف پول کاربر — ۶۰ آنلاین (دسکتاپ)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <style>
+    @layer base {
+      html, body { margin: 0; padding: 0; }
+      body { overscroll-behavior: none; font-family: 'Vazirmatn', 'Plus Jakarta Sans', sans-serif; }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "outline-variant": "#c2c6d3",
+            "surface": "#f8f9ff",
+            "on-primary-fixed": "#001a40",
+            "secondary-fixed": "#d0e4ff",
+            "outline": "#737783",
+            "surface-container-high": "#dee9fa",
+            "on-secondary": "#ffffff",
+            "secondary-fixed-dim": "#afc9e9",
+            "on-primary": "#ffffff",
+            "secondary-container": "#c2dcfd",
+            "on-primary-fixed-variant": "#004591",
+            "on-tertiary-fixed-variant": "#753400",
+            "on-tertiary": "#ffffff",
+            "on-background": "#111c28",
+            "inverse-primary": "#acc7ff",
+            "surface-container-highest": "#d8e3f4",
+            "on-secondary-container": "#48617d",
+            "primary-container": "#034ea2",
+            "error-container": "#ffdad6",
+            "surface-variant": "#d8e3f4",
+            "on-surface-variant": "#424752",
+            "secondary": "#47607c",
+            "surface-container-lowest": "#ffffff",
+            "on-error": "#ffffff",
+            "primary": "#003878",
+            "surface-dim": "#d0dbeb",
+            "error": "#ba1a1a",
+            "primary-fixed-dim": "#acc7ff",
+            "tertiary-fixed": "#ffdbc8",
+            "tertiary": "#612a00",
+            "surface-bright": "#f8f9ff",
+            "on-secondary-fixed-variant": "#2f4963",
+            "surface-tint": "#215db1",
+            "on-error-container": "#93000a",
+            "on-tertiary-container": "#ffb284",
+            "surface-container-low": "#eef4ff",
+            "inverse-surface": "#27313e",
+            "tertiary-fixed-dim": "#ffb68b",
+            "inverse-on-surface": "#e9f1ff",
+            "tertiary-container": "#843c00",
+            "on-primary-container": "#a6c3ff",
+            "background": "#f8f9ff",
+            "on-secondary-fixed": "#001d34",
+            "on-tertiary-fixed": "#321200",
+            "surface-container": "#e4efff",
+            "primary-fixed": "#d7e2ff",
+            "on-surface": "#111c28",
+            "accent-orange": "#C8501E",
+            "accent-orange-hover": "#A83D12",
+            "accent-yellow": "#F5D77F",
+            "accent-yellow-soft": "#FEF9E7",
+            "warm-cream": "#FAF6F0",
+            "warm-beige": "#F3ECE1",
+            "warm-peach": "#FDF1EC",
+            "warm-sand": "#F8F1E5",
+            "warm-sage": "#EFF6F0",
+            "warm-rose": "#FDF0F0"
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "space-md": "1rem",
+            "margin-desktop": "2.5rem",
+            "space-xl": "2.5rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem",
+            "gutter-desktop": "1.5rem",
+            "space-xs": "0.25rem",
+            "margin-tablet": "1.5rem",
+            "space-sm": "0.5rem",
+            "margin": "1rem"
+          },
+          fontFamily: {
+            "price-display": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "body-md": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "headline-md": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "headline-lg": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "label-md": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "headline-xl": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "label-lg": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "label-sm": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "headline-sm": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "body-lg": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"],
+            "body-sm": ["Vazirmatn", "Plus Jakarta Sans", "sans-serif"]
+          },
+          fontSize: {
+            "price-display": ["18px", { "lineHeight": "24px", "fontWeight": "800" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "700" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "headline-xl": ["34px", { "lineHeight": "44px", "letterSpacing": "-0.01em", "fontWeight": "800" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "600" }],
+            "headline-sm": ["16px", { "lineHeight": "24px", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-warm-cream font-body-md text-on-surface antialiased min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="bg-surface-container-lowest border-b border-outline-variant/25 shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+    <!-- Thin Top Utility Bar -->
+    <div class="bg-warm-beige/80 border-b border-outline-variant/20">
+      <div class="max-w-[1280px] mx-auto px-margin-desktop h-8 flex items-center justify-between text-label-sm font-label-sm">
+        <div class="flex items-center gap-4">
+          <span class="text-primary font-bold flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[15px]">support_agent</span>
+            <span>پشتیبانی خرید و سفارش: ۰۲۱-۶۰۶۰۶۰</span>
+          </span>
+          <span class="text-on-surface-variant">|</span>
+          <a href="#" class="text-primary hover:text-accent-orange-hover font-bold transition-colors">ورود سازمان‌ها</a>
+        </div>
+        <a href="#" class="text-primary hover:text-accent-orange-hover font-bold flex items-center gap-1 transition-colors">
+          <span class="material-symbols-outlined text-[15px]">storefront</span>
+          <span>بازگشت به فروشگاه</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Main Header -->
+    <div class="max-w-[1280px] mx-auto px-margin-desktop h-20 flex items-center justify-between gap-space-lg">
+      <!-- Official 60Online Logo -->
+      <a href="#" class="shrink-0 flex items-center" aria-label="۶۰ آنلاین" dir="ltr">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 72" width="195" height="45" fill="none">
+          <g transform="translate(4, 4)">
+            <path d="M 32 4 C 18 4 6 16 6 34 C 6 48 16 58 32 58 C 46 58 56 48 56 34 C 56 22 46 14 34 14 C 24 14 18 20 16 28 C 18 22 24 18 32 18 C 42 18 48 24 48 34 C 48 44 40 50 32 50 C 22 50 16 42 16 34 C 16 20 24 10 32 10 C 38 10 43 13 46 17 L 52 11 C 47 6 40 4 32 4 Z" fill="#1F4FA8"></path>
+            <g transform="translate(58, 6)">
+              <path d="M 22 14 C 22 6 28 0 36 0 C 44 0 50 6 50 14" stroke="#1F4FA8" stroke-width="4.5" stroke-linecap="round" fill="none"></path>
+              <rect x="14" y="12" width="44" height="42" rx="10" fill="#1F4FA8"></rect>
+              <path d="M 24 22 C 28 26 44 26 48 22" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+              <g transform="translate(30, 24)">
+                <line x1="-8" y1="4" x2="-2" y2="4" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                <line x1="-12" y1="10" x2="-3" y2="10" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                <line x1="-7" y1="16" x2="-1" y2="16" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                <path d="M 2 2 L 6 2 L 11 16 L 24 16 L 27 6 L 8 6" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+                <circle cx="13" cy="20" r="2.2" fill="#FFFFFF"></circle>
+                <circle cx="22" cy="20" r="2.2" fill="#FFFFFF"></circle>
+              </g>
+            </g>
+            <text x="35" y="66" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="900" fill="#1F4FA8" letter-spacing="3">ONLINE</text>
+          </g>
+          <line x1="132" y1="14" x2="132" y2="58" stroke="#E2E8F0" stroke-width="1.5" stroke-linecap="round"></line>
+          <g transform="translate(144, 14)">
+            <text x="0" y="30" font-family="'Vazirmatn', Tahoma, sans-serif" font-size="23" font-weight="900" fill="#003878">شصت‌آنلاین</text>
+            <text x="0" y="47" font-family="'Vazirmatn', Tahoma, sans-serif" font-size="10" font-weight="600" fill="#47607c">فروشگاه جامع کالا و اقلام روزمره</text>
+          </g>
+        </svg>
+      </a>
+
+      <!-- Search Bar -->
+      <div class="flex-1 max-w-md">
+        <div class="relative flex items-center bg-warm-cream border border-outline-variant/40 rounded-xl px-3.5 h-11">
+          <span class="material-symbols-outlined text-[20px] text-on-surface-variant ml-2">search</span>
+          <input type="text" placeholder="جستجو در کالاها و دسته‌بندی‌ها..." class="w-full min-w-0 bg-transparent text-body-md text-on-surface placeholder:text-on-surface-variant outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg" />
+        </div>
+      </div>
+
+      <!-- User & Cart Pills -->
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-warm-peach border border-accent-orange/25 text-accent-orange-hover font-bold text-label-md">
+          <span class="material-symbols-outlined text-[19px]">account_circle</span>
+          <span>علی محمدی</span>
+        </div>
+        <a href="#" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-warm-sand hover:bg-warm-beige border border-outline-variant/30 text-primary font-bold text-label-md transition-colors">
+          <span class="material-symbols-outlined text-[19px]">shopping_cart</span>
+          <span>سبد خرید</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-[1280px] w-full mx-auto px-margin-desktop py-8">
+    <div class="grid grid-cols-12 gap-6 items-start">
+
+      <!-- RIGHT SIDEBAR: USER PROFILE & NAVIGATION (3 cols) -->
+      <aside class="col-span-3 space-y-5">
+        <section class="bg-surface-container-lowest border border-outline-variant/25 rounded-2xl p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] space-y-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-14 h-14 rounded-2xl bg-primary text-white font-extrabold text-headline-sm flex items-center justify-center shrink-0">
+              ع‌م
+            </div>
+            <div class="min-w-0">
+              <h1 class="text-headline-sm font-extrabold text-on-surface truncate">علی محمدی</h1>
+              <p class="text-body-sm text-on-surface-variant mt-0.5" dir="ltr" style="text-align: right;">۰۹۱۲۳۴۵۶۷۸۹</p>
+              <span class="inline-flex items-center gap-1 mt-1 text-label-sm font-bold text-emerald-800 bg-warm-sage px-2 py-0.5 rounded-full border border-emerald-700/20">
+                <span class="material-symbols-outlined text-[13px]">verified</span>
+                <span>حساب تاییدشده</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="bg-accent-yellow-soft border border-accent-yellow rounded-xl p-3.5 flex items-center justify-between">
+            <div>
+              <span class="text-label-sm text-on-surface-variant block">امتیاز ۶۰کلاب</span>
+              <span class="text-label-lg font-extrabold text-on-surface">۴۸۰ امتیاز</span>
+            </div>
+            <span class="material-symbols-outlined text-[24px] text-accent-orange-hover">stars</span>
+          </div>
+        </section>
+
+        <nav aria-label="منوی حساب کاربری" class="bg-surface-container-lowest border border-outline-variant/25 rounded-2xl p-2.5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] space-y-1">
+          <a href="#" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-on-surface hover:bg-warm-cream font-semibold text-label-lg transition-colors">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-primary">package_2</span>
+              <span>سفارش‌های من</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-warm-peach text-accent-orange-hover text-label-sm font-bold">۲ جاری</span>
+          </a>
+          <a href="#" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-warm-peach text-accent-orange-hover font-bold text-label-lg">
+            <span class="material-symbols-outlined text-[20px]">location_on</span>
+            <span>نشانی‌ها و کیف پول</span>
+          </a>
+          <a href="#" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-on-surface hover:bg-warm-cream font-semibold text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-[20px] text-primary">favorite</span>
+            <span>علاقه‌مندی‌ها</span>
+          </a>
+          <a href="#" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-on-surface hover:bg-warm-cream font-semibold text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-[20px] text-primary">person</span>
+            <span>اطلاعات حساب کاربری</span>
+          </a>
+          <div class="border-t border-outline-variant/20 my-1.5"></div>
+          <a href="#" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-error hover:bg-warm-rose font-semibold text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-[20px]">logout</span>
+            <span>خروج از حساب</span>
+          </a>
+        </nav>
+      </aside>
+
+      <!-- MAIN PANEL: WALLET + SAVED ADDRESSES + TRANSACTIONS (9 cols) -->
+      <div class="col-span-9 space-y-6">
+
+        <!-- WALLET HERO & TOP-UP CARD -->
+        <section class="bg-surface-container-lowest border border-outline-variant/25 rounded-2xl overflow-hidden shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+          <div class="p-6 bg-warm-sand/70 border-b border-outline-variant/20 flex items-center justify-between gap-6 flex-wrap">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-primary text-white flex items-center justify-center shrink-0 shadow-sm">
+                <span class="material-symbols-outlined text-[28px]">account_balance_wallet</span>
+              </div>
+              <div>
+                <span class="text-label-md font-bold text-on-surface-variant block">موجودی فعلی کیف پول ۶۰ آنلاین</span>
+                <p class="text-headline-lg font-extrabold text-primary mt-0.5">۱,۲۵۰,۰۰۰ تومان</p>
+              </div>
+            </div>
+
+            <!-- Quick Top-Up Controls -->
+            <div class="flex items-center gap-3 flex-wrap">
+              <div class="flex items-center gap-2">
+                <button type="button" class="px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/35 text-on-surface font-bold text-label-md hover:border-primary cursor-pointer">+ ۲۰۰,۰۰۰ ت</button>
+                <button type="button" class="px-3 py-2 rounded-xl bg-warm-peach border border-accent-orange/35 text-accent-orange-hover font-bold text-label-md cursor-pointer">+ ۵۰۰,۰۰۰ ت</button>
+                <button type="button" class="px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/35 text-on-surface font-bold text-label-md hover:border-primary cursor-pointer">+ ۱,۰۰۰,۰۰۰ ت</button>
+              </div>
+              <button type="button" class="px-5 py-2.5 rounded-xl bg-accent-orange hover:bg-accent-orange-hover text-white font-extrabold text-label-lg flex items-center gap-2 shadow-sm cursor-pointer">
+                <span class="material-symbols-outlined text-[20px]">add_card</span>
+                <span>افزایش موجودی</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Recent Transactions -->
+          <div class="p-5">
+            <h2 class="text-headline-sm font-bold text-on-surface mb-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-[19px] text-primary">swap_horiz</span>
+              <span>تراکنش‌های اخیر کیف پول</span>
+            </h2>
+            <div class="divide-y divide-outline-variant/20">
+              <div class="py-3 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <span class="w-9 h-9 rounded-xl bg-warm-sage text-emerald-700 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[19px]">south_west</span>
+                  </span>
+                  <div>
+                    <p class="text-label-lg font-bold text-on-surface">شارژ کیف پول (درگاه شاپرک)</p>
+                    <p class="text-body-sm text-on-surface-variant">۱۵ آذر ۱۴۰۵ • کد پیگیری: ۹۲۸۳۷۱</p>
+                  </div>
+                </div>
+                <span class="text-label-lg font-extrabold text-emerald-700">+۱,۵۰۰,۰۰۰ تومان</span>
+              </div>
+
+              <div class="py-3 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <span class="w-9 h-9 rounded-xl bg-warm-peach text-accent-orange-hover flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[19px]">north_east</span>
+                  </span>
+                  <div>
+                    <p class="text-label-lg font-bold text-on-surface">پرداخت بخشی از سفارش ۶۰-۸۴۸۷۵۰</p>
+                    <p class="text-body-sm text-on-surface-variant">۱۶ آذر ۱۴۰۵ • تسویه خرید</p>
+                  </div>
+                </div>
+                <span class="text-label-lg font-extrabold text-accent-orange-hover">۲۵۰,۰۰۰- تومان</span>
+              </div>
+
+              <div class="py-3 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <span class="w-9 h-9 rounded-xl bg-warm-sage text-emerald-700 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[19px]">replay</span>
+                  </span>
+                  <div>
+                    <p class="text-label-lg font-bold text-on-surface">بازگشت وجه مرجوعی سفارش ۶۰-۸۳۹۱۱۰</p>
+                    <p class="text-body-sm text-on-surface-variant">۰۲ آذر ۱۴۰۵ • واریز آنی</p>
+                  </div>
+                </div>
+                <span class="text-label-lg font-extrabold text-emerald-700">+۴۲۰,۰۰۰ تومان</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SAVED DELIVERY ADDRESSES -->
+        <section class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-headline-sm font-extrabold text-on-surface flex items-center gap-2">
+              <span class="material-symbols-outlined text-[20px] text-primary">location_on</span>
+              <span>نشانی‌های تحویل ذخیره‌شده (۲ نشانی)</span>
+            </h2>
+            <button type="button" class="px-4 py-2 rounded-xl bg-primary hover:bg-primary-container text-white font-bold text-label-md flex items-center gap-1.5 cursor-pointer shadow-sm">
+              <span class="material-symbols-outlined text-[18px]">add_location_alt</span>
+              <span>افزودن نشانی جدید</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <!-- Address 1: Default -->
+            <article class="bg-surface-container-lowest border-2 border-emerald-700/30 rounded-2xl p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex flex-col justify-between space-y-4">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-headline-sm font-extrabold text-on-surface flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[19px] text-emerald-700">home</span>
+                    <span>منزل</span>
+                  </span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-warm-sage border border-emerald-700/20 text-emerald-800 text-label-sm font-bold">
+                    نشانی پیش‌فرض
+                  </span>
+                </div>
+                <p class="text-body-md text-on-surface leading-relaxed">
+                  تهران، خیابان ولیعصر، بالاتر از پارک ساعی، پلاک ۲۴۳۰، واحد ۴
+                </p>
+                <div class="text-body-sm text-on-surface-variant space-y-0.5">
+                  <p>کد پستی: ۱۵۱۱۸۴۳۲۱۱</p>
+                  <p>گیرنده: علی محمدی • ۰۹۱۲۳۴۵۶۷۸۹</p>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-outline-variant/20 flex items-center justify-end gap-2">
+                <button type="button" class="px-3 py-1.5 rounded-lg bg-warm-cream hover:bg-warm-beige text-primary font-bold text-label-md flex items-center gap-1 cursor-pointer">
+                  <span class="material-symbols-outlined text-[16px]">edit</span>
+                  <span>ویرایش</span>
+                </button>
+                <button type="button" class="px-3 py-1.5 rounded-lg bg-warm-rose text-error font-bold text-label-md flex items-center gap-1 cursor-pointer">
+                  <span class="material-symbols-outlined text-[16px]">delete</span>
+                  <span>حذف</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Address 2: Work -->
+            <article class="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex flex-col justify-between space-y-4">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-headline-sm font-extrabold text-on-surface flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[19px] text-primary">work</span>
+                    <span>محل کار</span>
+                  </span>
+                  <button type="button" class="text-label-sm font-bold text-primary hover:text-accent-orange-hover cursor-pointer">
+                    انتخاب به‌عنوان پیش‌فرض
+                  </button>
+                </div>
+                <p class="text-body-md text-on-surface leading-relaxed text-balance">
+                  تهران، خیابان بهشتی، نبش خیابان پاکستان، ساختمان تجاری سرو، طبقه ۳
+                </p>
+                <div class="text-body-sm text-on-surface-variant space-y-0.5">
+                  <p>کد پستی: ۱۵۳۱۶۳۴۸۱۱</p>
+                  <p>گیرنده: علی محمدی • ۰۹۱۲۳۴۵۶۷۸۹</p>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-outline-variant/20 flex items-center justify-end gap-2">
+                <button type="button" class="px-3 py-1.5 rounded-lg bg-warm-cream hover:bg-warm-beige text-primary font-bold text-label-md flex items-center gap-1 cursor-pointer">
+                  <span class="material-symbols-outlined text-[16px]">edit</span>
+                  <span>ویرایش</span>
+                </button>
+                <button type="button" class="px-3 py-1.5 rounded-lg bg-warm-rose text-error font-bold text-label-md flex items-center gap-1 cursor-pointer">
+                  <span class="material-symbols-outlined text-[16px]">delete</span>
+                  <span>حذف</span>
+                </button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- SAVED BANK CARDS & IBAN -->
+        <section class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-headline-sm font-extrabold text-on-surface flex items-center gap-2">
+              <span class="material-symbols-outlined text-[20px] text-primary">credit_card</span>
+              <span>کارت‌های بانکی و شماره شبا (۲ کارت)</span>
+            </h2>
+            <button type="button" class="px-4 py-2 rounded-xl bg-warm-sand hover:bg-warm-beige border border-outline-variant/30 text-primary font-bold text-label-md flex items-center gap-1.5 cursor-pointer">
+              <span class="material-symbols-outlined text-[18px]">add_card</span>
+              <span>افزودن کارت جدید</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <!-- Card 1: Mellat Default -->
+            <article class="bg-surface-container-lowest border-2 border-emerald-700/30 rounded-2xl p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-label-lg font-extrabold text-on-surface flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-lg bg-warm-peach text-accent-orange-hover flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[18px]">account_balance</span>
+                  </span>
+                  <span>بانک ملت</span>
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full bg-warm-sage border border-emerald-700/20 text-emerald-800 text-label-sm font-bold">
+                  پیش‌فرض بازگشت وجه
+                </span>
+              </div>
+              <p class="text-headline-sm font-extrabold text-primary tracking-wider" dir="ltr" style="text-align: right;">۶۱۰۴ - ۳۳۷۸ - ۹۰۱۲ - ۴۵۸۱</p>
+              <p class="text-body-sm text-on-surface-variant" dir="ltr" style="text-align: right;">IR82 0120 0000 0000 9481 2045 81</p>
+              <div class="pt-2.5 border-t border-outline-variant/20 flex items-center justify-between text-label-sm">
+                <span class="text-emerald-800 font-bold">تاییدشده به نام علی محمدی</span>
+                <button type="button" class="text-error font-bold cursor-pointer">حذف کارت</button>
+              </div>
+            </article>
+
+            <!-- Card 2: Saman -->
+            <article class="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-label-lg font-extrabold text-on-surface flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-lg bg-warm-sand text-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[18px]">account_balance</span>
+                  </span>
+                  <span>بانک سامان</span>
+                </span>
+                <button type="button" class="text-label-sm font-bold text-primary hover:text-accent-orange-hover cursor-pointer">
+                  انتخاب به‌عنوان پیش‌فرض
+                </button>
+              </div>
+              <p class="text-headline-sm font-extrabold text-primary tracking-wider" dir="ltr" style="text-align: right;">۶۲۱۹ - ۸۶۱۰ - ۴۴۳۱ - ۷۷۹۰</p>
+              <p class="text-body-sm text-on-surface-variant" dir="ltr" style="text-align: right;">IR41 0560 0811 0000 4431 7790 12</p>
+              <div class="pt-2.5 border-t border-outline-variant/20 flex items-center justify-between text-label-sm">
+                <span class="text-emerald-800 font-bold">تاییدشده به نام علی محمدی</span>
+                <button type="button" class="text-error font-bold cursor-pointer">حذف کارت</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-surface-container-lowest border-t border-outline-variant/25 mt-auto">
+    <div class="max-w-[1280px] mx-auto px-margin-desktop py-4 flex items-center justify-between text-body-sm text-on-surface-variant">
+      <span>© ۱۴۰۵ فروشگاه اینترنتی ۶۰ آنلاین — تمامی حقوق محفوظ است.</span>
+      <div class="flex items-center gap-4">
+        <span>پشتیبانی: ۰۲۱-۶۰۶۰۶۰</span>
+        <span>•</span>
+        <span>ضمانت ۷ روزه بازگشت کالا</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

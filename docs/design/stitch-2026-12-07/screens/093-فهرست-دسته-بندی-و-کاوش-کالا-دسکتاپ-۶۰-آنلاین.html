@@ -1,0 +1,866 @@
+<!DOCTYPE html><html dir="rtl" lang="fa"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_standard" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@100..900&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{
+            "accent-orange": "#C8501E",
+            "accent-orange-hover": "#A83D12",
+            "accent-yellow": "#F5D77F",
+            "accent-yellow-soft": "#FEF9E7",
+            "warm-cream": "#FAF6F0",
+            "warm-beige": "#F3ECE1",
+            "warm-peach": "#FDF1EC",
+            "warm-sand": "#F8F1E5",
+            "warm-sage": "#EFF6F0",
+            "warm-rose": "#FDF0F0","secondary":"#47607c","inverse-primary":"#acc7ff","inverse-on-surface":"#e9f1ff","on-primary-container":"#a6c3ff","surface-container-lowest":"#ffffff","secondary-container":"#c2dcfd","surface-tint":"#215db1","on-primary-fixed-variant":"#004591","on-background":"#111c28","error":"#ba1a1a","primary-container": "#034ea2","secondary-fixed-dim":"#afc9e9","on-secondary-fixed-variant":"#2f4963","primary-fixed":"#d7e2ff","on-tertiary-fixed":"#321200","surface-container-highest":"#d8e3f4","on-error":"#ffffff","on-surface-variant":"#424752","on-tertiary-fixed-variant":"#753400","on-error-container":"#93000a","primary": "#003878","on-secondary":"#ffffff","surface-container":"#e4efff","surface-container-low":"#eef4ff","secondary-fixed":"#d0e4ff","tertiary":"#612a00","on-surface":"#111c28","on-secondary-container":"#48617d","tertiary-fixed":"#ffdbc8","on-tertiary":"#ffffff","surface-dim":"#d0dbeb","primary-fixed-dim":"#acc7ff","on-tertiary-container":"#ffb284","tertiary-fixed-dim":"#ffb68b","surface":"#f8f9ff","outline-variant":"#c2c6d3","on-primary-fixed":"#001a40","background":"#f8f9ff","inverse-surface":"#27313e","tertiary-container":"#843c00","outline":"#737783","on-primary":"#ffffff","surface-variant":"#d8e3f4","on-secondary-fixed":"#001d34","surface-container-high":"#dee9fa","error-container":"#ffdad6","surface-bright":"#f8f9ff"},borderRadius:{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},spacing:{"margin":"1rem","margin-tablet":"1.5rem","space-lg":"1.5rem","space-sm":"0.5rem","space-xs":"0.25rem","space-md":"1rem","gutter":"1rem","space-xl":"2.5rem","margin-desktop":"2.5rem","gutter-desktop":"1.5rem"},fontFamily:{"headline-lg-mobile":["Plus Jakarta Sans"],"headline-xl-mobile":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"body-sm":["Plus Jakarta Sans"],"label-md":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"headline-md":["Plus Jakarta Sans"],"price-display":["Plus Jakarta Sans"],"headline-xl":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"],"label-lg":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"]},fontSize:{"headline-lg-mobile":["22px",{lineHeight:"30px",fontWeight:"700"}],"headline-xl-mobile":["28px",{lineHeight:"36px",letterSpacing:"-0.01em",fontWeight:"800"}],"body-md":["14px",{lineHeight:"22px",fontWeight:"400"}],"body-sm":["12px",{lineHeight:"18px",fontWeight:"400"}],"label-md":["12px",{lineHeight:"16px",fontWeight:"600"}],"headline-lg":["28px",{lineHeight:"36px",fontWeight:"700"}],"headline-md":["20px",{lineHeight:"28px",fontWeight:"700"}],"price-display":["18px",{lineHeight:"24px",fontWeight:"800"}],"headline-xl":["36px",{lineHeight:"44px",letterSpacing:"-0.02em",fontWeight:"800"}],"label-sm":["10px",{lineHeight:"14px",letterSpacing:"0.02em",fontWeight:"700"}],"label-lg":["14px",{lineHeight:"20px",fontWeight:"600"}],"headline-sm":["16px",{lineHeight:"24px",fontWeight:"700"}],"body-lg":["16px",{lineHeight:"26px",fontWeight:"400"}]}}}}</script></head><body class="bg-warm-cream font-body-md text-on-surface antialiased min-h-screen flex flex-col"><header class="bg-surface-container-lowest border-b border-outline-variant/25 shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+    <div class="bg-warm-beige/80 border-b border-outline-variant/20">
+      <div class="max-w-[1280px] mx-auto px-6 h-8 flex items-center justify-between text-xs">
+        <div class="flex items-center gap-4">
+          <span class="text-primary font-bold flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[15px]">support_agent</span>
+            <span>پشتیبانی خرید و سفارش: ۰۲۱-۶۰۶۰۶۰</span>
+          </span>
+          <span class="text-on-surface-variant">|</span>
+          <a href="#" class="text-primary hover:text-accent-orange-hover font-bold transition-colors">ورود سازمان‌ها</a>
+        </div>
+        <a href="#" class="text-primary hover:text-accent-orange-hover font-bold flex items-center gap-1 transition-colors">
+          <span class="material-symbols-outlined text-[15px]">storefront</span>
+          <span>بازگشت به فروشگاه</span>
+        </a>
+      </div>
+    </div>
+    <div class="max-w-[1280px] mx-auto px-6 h-20 flex items-center justify-between gap-6">
+      <a href="#" class="shrink-0 flex items-center" aria-label="۶۰ آنلاین" dir="ltr">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 72" width="195" height="45" fill="none">
+          <g transform="translate(4, 4)">
+            <path d="M 32 4 C 18 4 6 16 6 34 C 6 48 16 58 32 58 C 46 58 56 48 56 34 C 56 22 46 14 34 14 C 24 14 18 20 16 28 C 18 22 24 18 32 18 C 42 18 48 24 48 34 C 48 44 40 50 32 50 C 22 50 16 42 16 34 C 16 20 24 10 32 10 C 38 10 43 13 46 17 L 52 11 C 47 6 40 4 32 4 Z" fill="#1F4FA8"></path>
+            <g transform="translate(58, 6)">
+              <path d="M 22 14 C 22 6 28 0 36 0 C 44 0 50 6 50 14" stroke="#1F4FA8" stroke-width="4.5" stroke-linecap="round" fill="none"></path>
+              <rect x="14" y="12" width="44" height="42" rx="10" fill="#1F4FA8"></rect>
+              <path d="M 24 22 C 28 26 44 26 48 22" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+              <g transform="translate(30, 24)">
+                <line x1="-8" y1="4" x2="-2" y2="4" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                <line x1="-12" y1="10" x2="-3" y2="10" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                <line x1="-7" y1="16" x2="-1" y2="16" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                <path d="M 2 2 L 6 2 L 11 16 L 24 16 L 27 6 L 8 6" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+                <circle cx="13" cy="20" r="2.2" fill="#FFFFFF"></circle>
+                <circle cx="22" cy="20" r="2.2" fill="#FFFFFF"></circle>
+              </g>
+            </g>
+            <text x="35" y="66" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="900" fill="#1F4FA8" letter-spacing="3">ONLINE</text>
+          </g>
+          <line x1="132" y1="14" x2="132" y2="58" stroke="#E2E8F0" stroke-width="1.5" stroke-linecap="round"></line>
+          <g transform="translate(144, 14)">
+            <text x="0" y="30" font-family="'Vazirmatn', Tahoma, sans-serif" font-size="23" font-weight="900" fill="#003878">شصت‌آنلاین</text>
+            <text x="0" y="47" font-family="'Vazirmatn', Tahoma, sans-serif" font-size="10" font-weight="600" fill="#47607c">فروشگاه جامع کالا و اقلام روزمره</text>
+          </g>
+        </svg>
+      </a>
+      <div class="flex-1 max-w-xl">
+        <div class="flex items-center h-11 bg-warm-cream rounded-xl px-3.5 border border-outline-variant/30 focus-within:border-primary transition-colors">
+          <span class="material-symbols-outlined text-on-surface-variant ml-2 text-[20px]">search</span>
+          <input class="w-full min-w-0 bg-transparent border-0 outline-none text-sm text-on-surface placeholder:text-on-surface-variant" placeholder="جستجوی کالا، برند، کد کالا یا دسته‌بندی..." type="text" />
+        </div>
+      </div>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <a href="#" class="px-3.5 py-2 rounded-xl bg-warm-sand hover:bg-warm-beige border border-outline-variant/25 text-primary font-bold text-xs flex items-center gap-1.5 transition-colors">
+          <span class="material-symbols-outlined text-[18px]">person</span>
+          <span>حساب کاربری</span>
+        </a>
+        <a href="#" class="relative px-3.5 py-2 rounded-xl bg-accent-orange hover:bg-accent-orange-hover text-white font-bold text-xs flex items-center gap-1.5 transition-colors shadow-sm">
+          <span class="material-symbols-outlined text-[18px]">shopping_bag</span>
+          <span>سبد خرید</span>
+          <span class="px-1.5 py-0.5 rounded-full bg-white text-accent-orange-hover text-[10px] font-extrabold leading-none">۲</span>
+        </a>
+      </div>
+    </div>
+    <nav class="max-w-[1280px] mx-auto px-6 h-11 border-t border-outline-variant/20 flex items-center gap-6 text-xs font-bold">
+      <a href="#" class="text-primary hover:text-accent-orange-hover transition-colors">دسته‌بندی کالاها</a>
+      <a href="#" class="text-on-surface-variant hover:text-accent-orange-hover transition-colors">سبدهای آماده</a>
+      <a href="#" class="text-on-surface-variant hover:text-accent-orange-hover transition-colors">سبدت رو خودت بچین</a>
+      <a href="#" class="text-on-surface-variant hover:text-accent-orange-hover transition-colors">خرید سازمانی و عمده</a>
+      <a href="#" class="text-on-surface-variant hover:text-accent-orange-hover transition-colors">فاکتور رسمی و قراردادها</a>
+      <a href="#" class="text-on-surface-variant hover:text-accent-orange-hover transition-colors">باشگاه ۶۰کلاب</a>
+    </nav>
+  </header><main class="w-full pt-44 bg-surface min-h-[calc(100vh-176px)]"><div class="flex flex-col w-full">
+<div class="max-w-[1440px] w-full mx-auto px-margin-desktop py-space-md">
+<!-- ۱. بردکرامب ناوبری -->
+<nav aria-label="Breadcrumb" class="flex items-center gap-space-xs text-secondary font-label-md text-label-md mb-space-md">
+<a class="flex items-center gap-1 hover:text-primary transition-colors" data-path="home" href="#">
+<span class="material-symbols-outlined text-[16px]">home</span>
+<span>خانه</span>
+</a>
+<span class="material-symbols-outlined text-[14px] text-outline">chevron_left</span>
+<a class="hover:text-primary transition-colors" href="#">مواد غذایی و خواربار</a>
+<span class="material-symbols-outlined text-[14px] text-outline">chevron_left</span>
+<a class="hover:text-primary transition-colors" href="#">برنج و غلات</a>
+<span class="material-symbols-outlined text-[14px] text-outline">chevron_left</span>
+<span class="text-primary font-bold">برنج ایرانی و اقلام اساسی</span>
+</nav>
+<!-- ۲. بنر بالای صفحه: تأمین مستقیم سازمانی -->
+<section class="relative overflow-hidden rounded-xl bg-gradient-to-l from-primary via-primary-container to-secondary p-space-lg text-on-primary shadow-sm mb-space-lg">
+<div class="absolute -top-12 -left-12 w-64 h-64 rounded-full bg-secondary-fixed/10 blur-2xl pointer-events-none"></div>
+<div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md">
+<div class="flex flex-col gap-space-xs max-w-3xl">
+<div class="flex items-center gap-space-sm flex-wrap">
+<span class="bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm px-space-sm py-1 rounded-full font-bold flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[14px]">local_shipping</span>
+              تأمین مستقیم از تعاونی‌های شالیکاران شمال
+            </span>
+<span class="bg-surface-container-lowest/15 text-surface font-label-sm text-label-sm px-space-sm py-1 rounded-full">
+              شناسه کالا و فاکتور سامانه مودیان فعال
+            </span>
+</div>
+<h1 class="font-headline-lg text-headline-lg font-bold text-surface tracking-tight mt-1">
+            جشنواره خرید فصلی شالی‌زار و خواربار عمده سازمان‌ها
+          </h1>
+<p class="font-body-md text-body-md text-surface-container-highest/90">
+            تخفیف‌های پلکانی تا ۲۲٪ ویژه انبارگردانی شرکت‌ها، سبدهای آماده معیشتی کارگری و رفاهیات پرسنلی با امکان بارگیری همزمان به چند انبار تجاری در سراسر کشور.
+          </p>
+</div>
+<div class="flex items-center gap-space-sm bg-surface-container-lowest/10 backdrop-blur p-space-sm rounded-xl">
+<div class="text-right">
+<div class="font-label-sm text-label-sm text-tertiary-fixed">نرخ تضمینی روز</div>
+<div class="font-headline-sm text-headline-sm text-surface font-extrabold">کاهش ۴٫۵٪</div>
+<div class="font-body-sm text-body-sm text-surface-container-highest">نسبت به بازار بنکداری</div>
+</div>
+<button class="bg-tertiary-container hover:bg-tertiary text-accent-orange-hover px-space-md py-space-sm rounded-lg font-label-md text-label-md font-bold transition-all flex items-center gap-1 shadow-md" type="button">
+<span>دریافت پیش‌فاکتور آنی</span>
+<span class="material-symbols-outlined text-[16px]">arrow_back</span>
+</button>
+</div>
+</div>
+</section>
+<!-- ناحیه اصلی: سایدبار فیلتر راست + بخش کالاها چپ -->
+<div class="grid grid-cols-12 gap-gutter-desktop items-start">
+<!-- ۳. سایدبار فیلتر سمت راست -->
+<aside class="col-span-12 lg:col-span-3 flex flex-col gap-space-md">
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-xs">
+<span class="font-headline-sm text-headline-sm text-primary font-bold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[20px]">filter_alt</span>
+              فیلترهای پیشرفته
+            </span>
+<button class="text-secondary hover:text-error font-label-sm text-label-sm transition-colors" type="button">
+              حذف همه
+            </button>
+</div>
+<!-- کلیدهای سوئیچ قانونی و لجستیکی -->
+<div class="flex flex-col gap-space-sm bg-surface-container-low p-space-sm rounded-lg">
+<label class="flex items-center justify-between cursor-pointer">
+<span class="font-body-sm text-body-sm text-on-surface">فقط کالاهای موجود در انبار</span>
+<input checked class="w-4 h-4 accent-primary rounded cursor-pointer" type="checkbox">
+</label>
+<label class="flex items-center justify-between cursor-pointer">
+<span class="font-body-sm text-body-sm text-on-surface">فاکتور رسمی سامانه مودیان</span>
+<input checked class="w-4 h-4 accent-primary rounded cursor-pointer" type="checkbox">
+</label>
+<label class="flex items-center justify-between cursor-pointer">
+<span class="font-body-sm text-body-sm text-on-surface">ارسال چندمقصدی ارگانی</span>
+<input class="w-4 h-4 accent-primary rounded cursor-pointer" type="checkbox">
+</label>
+</div>
+<!-- فیلتر استان تأمین‌کننده -->
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-md text-label-md text-primary font-bold">استان تأمین‌کننده شلتوک / کالا</span>
+<div class="flex flex-col gap-1 max-h-40 overflow-y-auto pr-1">
+<label class="flex items-center justify-between py-1 px-1.5 rounded hover:bg-surface font-body-sm text-body-sm cursor-pointer">
+<span class="flex items-center gap-2">
+<input checked class="accent-primary rounded" type="checkbox">
+<span>مازندران (فریدونکنار، آمل)</span>
+</span>
+<span class="text-secondary font-label-sm text-label-sm">۳۸</span>
+</label>
+<label class="flex items-center justify-between py-1 px-1.5 rounded hover:bg-surface font-body-sm text-body-sm cursor-pointer">
+<span class="flex items-center gap-2">
+<input checked class="accent-primary rounded" type="checkbox">
+<span>گیلان (هاشمی، دودی آستانه)</span>
+</span>
+<span class="text-secondary font-label-sm text-label-sm">۲۶</span>
+</label>
+<label class="flex items-center justify-between py-1 px-1.5 rounded hover:bg-surface font-body-sm text-body-sm cursor-pointer">
+<span class="flex items-center gap-2">
+<input class="accent-primary rounded" type="checkbox">
+<span>گلستان (عنبربو، فجر گرگان)</span>
+</span>
+<span class="text-secondary font-label-sm text-label-sm">۱۱</span>
+</label>
+<label class="flex items-center justify-between py-1 px-1.5 rounded hover:bg-surface font-body-sm text-body-sm cursor-pointer">
+<span class="flex items-center gap-2">
+<input class="accent-primary rounded" type="checkbox">
+<span>خوزستان (عنبربو شوشتر)</span>
+</span>
+<span class="text-secondary font-label-sm text-label-sm">۶</span>
+</label>
+<label class="flex items-center justify-between py-1 px-1.5 rounded hover:bg-surface font-body-sm text-body-sm cursor-pointer">
+<span class="flex items-center gap-2">
+<input class="accent-primary rounded" type="checkbox">
+<span>فارس (کامفیروزی دانه بلند)</span>
+</span>
+<span class="text-secondary font-label-sm text-label-sm">۳</span>
+</label>
+</div>
+</div>
+<!-- فیلتر نوع غرفه -->
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-md text-label-md text-primary font-bold">نوع غرفه و زنجیره ارزش</span>
+<div class="flex flex-wrap gap-1.5">
+<span class="px-2.5 py-1 bg-surface-container rounded-lg font-label-sm text-label-sm text-primary font-bold cursor-pointer hover:bg-primary hover:text-on-primary transition-colors">غرفه رسمی مادر</span>
+<span class="px-2.5 py-1 bg-surface-container-low rounded-lg font-label-sm text-label-sm text-secondary cursor-pointer hover:bg-primary-container hover:text-on-primary transition-colors">تعاونی روستایی</span>
+<span class="px-2.5 py-1 bg-surface-container-low rounded-lg font-label-sm text-label-sm text-secondary cursor-pointer hover:bg-primary-container hover:text-on-primary transition-colors">سورتینگ کارخانه‌ای</span>
+</div>
+</div>
+<!-- فیلتر برندها -->
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-md text-label-md text-primary font-bold">برندهای دارای کد اقتصادی</span>
+<div class="grid grid-cols-2 gap-1.5">
+<label class="flex items-center gap-1.5 p-1 rounded font-body-sm text-body-sm cursor-pointer hover:bg-surface">
+<input checked class="accent-primary rounded" type="checkbox">
+<span>طبیعت</span>
+</label>
+<label class="flex items-center gap-1.5 p-1 rounded font-body-sm text-body-sm cursor-pointer hover:bg-surface">
+<input checked class="accent-primary rounded" type="checkbox">
+<span>گلستان</span>
+</label>
+<label class="flex items-center gap-1.5 p-1 rounded font-body-sm text-body-sm cursor-pointer hover:bg-surface">
+<input class="accent-primary rounded" type="checkbox">
+<span>محسن</span>
+</label>
+<label class="flex items-center gap-1.5 p-1 rounded font-body-sm text-body-sm cursor-pointer hover:bg-surface">
+<input class="accent-primary rounded" type="checkbox">
+<span>هایلی</span>
+</label>
+<label class="flex items-center gap-1.5 p-1 rounded font-body-sm text-body-sm cursor-pointer hover:bg-surface">
+<input class="accent-primary rounded" type="checkbox">
+<span>آوازه</span>
+</label>
+<label class="flex items-center gap-1.5 p-1 rounded font-body-sm text-body-sm cursor-pointer hover:bg-surface">
+<input class="accent-primary rounded" type="checkbox">
+<span>مزارع طارم</span>
+</label>
+</div>
+</div>
+<!-- نوع بسته‌بندی -->
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-md text-label-md text-primary font-bold">نوع بسته‌بندی</span>
+<div class="flex flex-col gap-1">
+<label class="flex items-center gap-2 font-body-sm text-body-sm cursor-pointer">
+<input checked class="accent-primary" name="pack_type" type="radio">
+<span>کیسه متقال اسپان باند ۱۰ کیلوگرمی</span>
+</label>
+<label class="flex items-center gap-2 font-body-sm text-body-sm cursor-pointer">
+<input class="accent-primary" name="pack_type" type="radio">
+<span>گونی لمینت ضد رطوبت ۵۰ کیلوگرمی</span>
+</label>
+<label class="flex items-center gap-2 font-body-sm text-body-sm cursor-pointer">
+<input class="accent-primary" name="pack_type" type="radio">
+<span>سبد آماده وکیوم هدیه سازمانی (۵ کیلویی)</span>
+</label>
+</div>
+</div>
+<!-- محدوده قیمت -->
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<span class="font-label-md text-label-md text-primary font-bold">محدوده قیمت هر کیلوگرم (تومان)</span>
+<div class="flex items-center gap-2 text-secondary font-label-sm text-label-sm">
+<span>از ۹۵٬۰۰۰</span>
+<div class="h-1 flex-1 bg-surface-container-highest rounded-full relative">
+<div class="absolute right-2 left-6 h-full bg-primary rounded-full"></div>
+</div>
+<span>تا ۲۴۰٬۰۰۰</span>
+</div>
+<div class="flex items-center gap-2 mt-2">
+<input class="w-full bg-surface text-center py-1 rounded text-body-sm font-bold text-on-surface focus:outline-none" type="text" value="۹۵٬۰۰۰">
+<span class="text-secondary">تا</span>
+<input class="w-full bg-surface text-center py-1 rounded text-body-sm font-bold text-on-surface focus:outline-none" type="text" value="۲۴۰٬۰۰۰">
+</div>
+</div>
+<button class="w-full bg-primary text-on-primary py-2 rounded-lg font-label-md text-label-md hover:bg-primary-container transition-colors font-bold mt-space-xs" type="button">
+            اعمال فیلترها (۸۴ نتیجه)
+          </button>
+</div>
+<!-- کارت پشتیبانی استعلام تناژ بالا -->
+<div class="bg-surface-container rounded-xl p-space-md flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs text-primary font-headline-sm text-headline-sm font-bold">
+<span class="material-symbols-outlined text-[20px]">assignment</span>
+<span>خرید بالای ۱۰ تن؟</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary">
+            کارشناسان بازرگانی شصت‌آنلاین آماده عقد قرارداد رسمی، ارائه نمونه فیزیکی و تحویل در سیلوهای استانی هستند.
+          </p>
+<button class="mt-2 text-right text-primary font-label-md text-label-md font-bold flex items-center gap-1 hover:underline" type="button">
+<span>ثبت درخواست RFQ فوری</span>
+<span class="material-symbols-outlined text-[16px]">chevron_left</span>
+</button>
+</div>
+</aside>
+<!-- ۴. بخش محتوا و محصولات چپ -->
+<section class="col-span-12 lg:col-span-9 flex flex-col gap-space-md">
+<!-- نوار ابزار بالا -->
+<div class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm flex flex-col md:flex-row items-center justify-between gap-space-md">
+<!-- دکمه‌های مرتب‌سازی -->
+<div class="flex items-center gap-space-xs flex-wrap w-full md:w-auto">
+<span class="font-label-md text-label-md text-secondary font-bold flex items-center gap-1 ml-1">
+<span class="material-symbols-outlined text-[18px]">sort</span>
+              مرتب‌سازی:
+            </span>
+<button class="px-space-sm py-1 rounded-lg bg-primary text-on-primary font-label-sm text-label-sm font-bold" type="button">
+              پرفروش‌ترین‌های سازمان‌ها
+            </button>
+<button class="px-space-sm py-1 rounded-lg text-secondary hover:bg-surface-container font-label-sm text-label-sm transition-colors" type="button">
+              بیشترین تخفیف سازمانی
+            </button>
+<button class="px-space-sm py-1 rounded-lg text-secondary hover:bg-surface-container font-label-sm text-label-sm transition-colors" type="button">
+              ارزان‌ترین قیمت پایه
+            </button>
+<button class="px-space-sm py-1 rounded-lg text-secondary hover:bg-surface-container font-label-sm text-label-sm transition-colors" type="button">
+              سریع‌ترین تحویل انبار
+            </button>
+</div>
+<!-- کلید جابجایی حالت قیمت و شمارنده -->
+<div class="flex items-center justify-between md:justify-end gap-space-md w-full md:w-auto">
+<div class="flex items-center gap-1 bg-surface-container-low p-1 rounded-lg">
+<button class="px-2.5 py-1 rounded-md bg-surface-container-lowest text-primary shadow-xs font-label-sm text-label-sm font-bold flex items-center gap-1" id="view-bulk" type="button">
+<span class="material-symbols-outlined text-[14px]">corporate_fare</span>
+<span>نرخ عمده پلکانی</span>
+</button>
+<button class="px-2.5 py-1 rounded-md text-secondary hover:text-primary font-label-sm text-label-sm flex items-center gap-1" id="view-retail" type="button">
+<span class="material-symbols-outlined text-[14px]">person</span>
+<span>تک‌فروشی</span>
+</button>
+</div>
+<div class="font-label-sm text-label-sm text-secondary bg-surface-container px-2.5 py-1.5 rounded-lg whitespace-nowrap">
+<span class="text-primary font-bold">۸۴</span> محصول معتبر
+            </div>
+</div>
+</div>
+<!-- ۵. گرید کالاها (۴ ستونه در دسکتاپ) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter">
+<!-- کارت ۱: برنج طارم هاشمی مازندران -->
+<article class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+<div class="flex flex-col gap-space-xs">
+<div class="relative w-full aspect-square bg-surface-container-low rounded-lg overflow-hidden flex items-center justify-center p-2">
+<img class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300" data-alt="High quality package of Iranian Tarom Hashemi rice in modern clean ten kilogram burlap sack against clean white and navy gradient background, studio lighting commercial product shot" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD2m2H1vSCSHkGtwJm5E8HcCWZh67AVGCnIzqVfCrbD1D59poIbZEq0hcuXP95dHPM7HWOVRPxoWmXoV8evkrBkQWDvVQ3WhMDDmf1BpqacHRImjQEVo23PHPW1VdIQIeWmi-aAYpnUo25i11zeR9fVBgiydjae-s9CPemymSF5qP2sy3SdsiIUiyIjdSS9-JLeemneaoq8pyi0IzKk2inS3_jacDnZbjTfi38dF4U">
+<span class="absolute top-2 right-2 bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm px-2 py-0.5 rounded-full font-bold shadow-xs">
+                  صرفه‌جویی ۱۸٪ سازمانی
+                </span>
+<span class="absolute bottom-2 right-2 bg-surface-container-lowest/90 backdrop-blur text-primary text-[11px] font-label-sm px-1.5 py-0.5 rounded flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-primary">verified</span>
+                  اصالت گواهی‌شده
+                </span>
+</div>
+<div class="flex items-center justify-between text-secondary font-label-sm text-label-sm mt-1">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">location_on</span>
+                  مازندران، فریدونکنار
+                </span>
+<span class="text-primary font-bold">غرفه مادر طبیعت</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold line-clamp-2 leading-snug">
+                برنج طارم هاشمی درجه یک معطر (کیسه ۱۰ کیلوگرمی)
+              </h2>
+<div class="bg-surface-container-low p-2 rounded-lg flex flex-col gap-1 mt-1">
+<div class="flex items-center justify-between font-body-sm text-body-sm">
+<span class="text-secondary">قیمت تک‌فروشی:</span>
+<span class="line-through text-outline font-label-md text-label-md">۱٬۴۵۰٬۰۰۰</span>
+</div>
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-primary font-bold">تک با تخفیف:</span>
+<span class="text-on-surface font-bold">۱٬۲۸۰٬۰۰۰ تومان</span>
+</div>
+<div class="h-px bg-surface-container-highest my-0.5"></div>
+<div class="flex items-baseline justify-between">
+<span class="font-label-sm text-label-sm text-tertiary font-bold">پارت عمده (+۱۰ کیسه):</span>
+<span class="font-price-display text-price-display text-primary font-extrabold">۱٬۱۲۰٬۰۰۰ <span class="font-body-sm text-body-sm text-secondary font-normal">تومان</span></span>
+</div>
+<div class="font-label-sm text-label-sm text-secondary flex items-center justify-between">
+<span>حداقل تیراژ: ۱۰ کیسه</span>
+<span class="text-primary font-bold">ارسال رایگان باربری</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-1.5 mt-space-sm">
+<button class="w-full bg-primary hover:bg-primary-container text-on-primary py-2 rounded-lg font-label-md text-label-md font-bold flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">add_shopping_cart</span>
+<span>افزودن به سبد</span>
+</button>
+<button class="w-full bg-surface-container hover:bg-surface-container-high text-primary py-1.5 rounded-lg font-label-sm text-label-sm font-bold flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[15px]">inventory_2</span>
+<span>افزودن به سبدت رو خودت بچین سازمانی</span>
+</button>
+</div>
+</article>
+<!-- کارت ۲: برنج دودی اعلا گیلان -->
+<article class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+<div class="flex flex-col gap-space-xs">
+<div class="relative w-full aspect-square bg-surface-container-low rounded-lg overflow-hidden flex items-center justify-center p-2">
+<img class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300" data-alt="Traditional Persian premium smoked rice pack from Gilan province in luxury corporate packaging cloth bag with traditional patterns on white and soft beige tone background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAXc52c157gEktvgtUn7gnUlNNPibkdjZhPn43-ATshFEe41BeHI4ti90dRhRNkZJMkWikkDEsNLO0Lqc19Tcf-jOtUPizfYNsgnnlkMofetcSnlIkXgoa2LN703L19RhmDWjFkk823uNQIK22XiBUEi7fe0KTJ7ibeqKytsgkafRIQQeQsEBkJRHjSWOYL3JnaGBEjWrDnlu-b7cqIge99_VYQZUkp4nnL_19AWk4">
+<span class="absolute top-2 right-2 bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm px-2 py-0.5 rounded-full font-bold shadow-xs">
+                  صرفه‌جویی ۱۵٪ سازمانی
+                </span>
+<span class="absolute bottom-2 right-2 bg-surface-container-lowest/90 backdrop-blur text-primary text-[11px] font-label-sm px-1.5 py-0.5 rounded flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-primary">eco</span>
+                  دودی سنتی چوب راش
+                </span>
+</div>
+<div class="flex items-center justify-between text-secondary font-label-sm text-label-sm mt-1">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">location_on</span>
+                  گیلان، آستانه اشرفیه
+                </span>
+<span class="text-primary font-bold">تعاونی شالیکار</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold line-clamp-2 leading-snug">
+                برنج دودی سنتی دانه بلند آستانه (کیسه ۱۰ کیلوگرمی)
+              </h2>
+<div class="bg-surface-container-low p-2 rounded-lg flex flex-col gap-1 mt-1">
+<div class="flex items-center justify-between font-body-sm text-body-sm">
+<span class="text-secondary">قیمت تک‌فروشی:</span>
+<span class="line-through text-outline font-label-md text-label-md">۱٬۶۵۰٬۰۰۰</span>
+</div>
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-primary font-bold">تک با تخفیف:</span>
+<span class="text-on-surface font-bold">۱٬۴۹۰٬۰۰۰ تومان</span>
+</div>
+<div class="h-px bg-surface-container-highest my-0.5"></div>
+<div class="flex items-baseline justify-between">
+<span class="font-label-sm text-label-sm text-tertiary font-bold">پارت عمده (+۱۵ کیسه):</span>
+<span class="font-price-display text-price-display text-primary font-extrabold">۱٬۲۹۰٬۰۰۰ <span class="font-body-sm text-body-sm text-secondary font-normal">تومان</span></span>
+</div>
+<div class="font-label-sm text-label-sm text-secondary flex items-center justify-between">
+<span>حداقل تیراژ: ۱۵ کیسه</span>
+<span class="text-primary font-bold">فاکتور ارزش‌افزوده</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-1.5 mt-space-sm">
+<button class="w-full bg-primary hover:bg-primary-container text-on-primary py-2 rounded-lg font-label-md text-label-md font-bold flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">add_shopping_cart</span>
+<span>افزودن به سبد</span>
+</button>
+<button class="w-full bg-surface-container hover:bg-surface-container-high text-primary py-1.5 rounded-lg font-label-sm text-label-sm font-bold flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[15px]">inventory_2</span>
+<span>افزودن به سبدت رو خودت بچین سازمانی</span>
+</button>
+</div>
+</article>
+<!-- کارت ۳: روغن آفتابگردان ۵ لیتری تدارکاتی -->
+<article class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+<div class="flex flex-col gap-space-xs">
+<div class="relative w-full aspect-square bg-surface-container-low rounded-lg overflow-hidden flex items-center justify-center p-2">
+<img class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300" data-alt="Five-liter gallon of pure refined sunflower oil with professional commercial label for corporate pantry procurement clean product setup" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDCZ9UwJAHvNsND6KeCe01_S0PeqmE8UzMIj9cghLjFQt47KwMFpQNAxQqgAwOBhXfEpmeRc8AWMSI9eGSCP56M6D374UDo5blutOuBKInSkFlvrkzBzlLeiFHEQTG_J9aaGj_oC1QmKjEIRBiXJu7WzvbtnKoXIUxK47Txa1dQOpCVYqgHxsUScJNfv19-yxo8TNybFXnxDso-dA42_WwA-Z3eBerPMSfeZKubFd8">
+<span class="absolute top-2 right-2 bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm px-2 py-0.5 rounded-full font-bold shadow-xs">
+                  صرفه‌جویی ۲۰٪ سازمانی
+                </span>
+<span class="absolute bottom-2 right-2 bg-surface-container-lowest/90 backdrop-blur text-primary text-[11px] font-label-sm px-1.5 py-0.5 rounded flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-primary">verified</span>
+                  سیب سلامت غذا و دارو
+                </span>
+</div>
+<div class="flex items-center justify-between text-secondary font-label-sm text-label-sm mt-1">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">location_on</span>
+                  تهران، کارخانه مرکزی
+                </span>
+<span class="text-primary font-bold">غرفه رسمی هایلی</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold line-clamp-2 leading-snug">
+                روغن آفتابگردان خالص تصفیه شده (گالن پت ۵ لیتری)
+              </h2>
+<div class="bg-surface-container-low p-2 rounded-lg flex flex-col gap-1 mt-1">
+<div class="flex items-center justify-between font-body-sm text-body-sm">
+<span class="text-secondary">قیمت مصرف‌کننده:</span>
+<span class="line-through text-outline font-label-md text-label-md">۳۸۰٬۰۰۰</span>
+</div>
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-primary font-bold">تک با تخفیف:</span>
+<span class="text-on-surface font-bold">۳۴۵٬۰۰۰ تومان</span>
+</div>
+<div class="h-px bg-surface-container-highest my-0.5"></div>
+<div class="flex items-baseline justify-between">
+<span class="font-label-sm text-label-sm text-tertiary font-bold">پارت عمده (+۲۰ کارتن):</span>
+<span class="font-price-display text-price-display text-primary font-extrabold">۲۹۵٬۰۰۰ <span class="font-body-sm text-body-sm text-secondary font-normal">تومان</span></span>
+</div>
+<div class="font-label-sm text-label-sm text-secondary flex items-center justify-between">
+<span>حداقل: ۲۰ کارتن ۴ عددی</span>
+<span class="text-primary font-bold">تحویل بارانداز</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-1.5 mt-space-sm">
+<button class="w-full bg-primary hover:bg-primary-container text-on-primary py-2 rounded-lg font-label-md text-label-md font-bold flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">add_shopping_cart</span>
+<span>افزودن به سبد</span>
+</button>
+<button class="w-full bg-surface-container hover:bg-surface-container-high text-primary py-1.5 rounded-lg font-label-sm text-label-sm font-bold flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[15px]">inventory_2</span>
+<span>افزودن به سبدت رو خودت بچین سازمانی</span>
+</button>
+</div>
+</article>
+<!-- کارت ۴: کالای استعلامی و نیازمند تناژ (برنج کشت دوم طارم) -->
+<article class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+<div class="flex flex-col gap-space-xs">
+<div class="relative w-full aspect-square bg-surface-container-low rounded-lg overflow-hidden flex items-center justify-center p-2">
+<img class="w-full h-full object-contain grayscale group-hover:grayscale-0 transition-all duration-300" data-alt="Traditional Persian elite autumn rice harvest packaging bag labeled Keshte Dovom with authentic seal and serial identifier, clean corporate styling" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBZHJ1uA8ONLeG8h7xUlHZCWrgKrcAjYE5r-k7tFpdTIV7FRrWapHGRA_kaP40my8l9sxIkqUIdYIVBCFjGzGk8Q0W8gLmVx7bqsoYHGsuX64SB6FsrOSh4RHPbxsioJqHJSDPGbFrLCNtJBlt8fjerGbmKhCPmhv3P5rOcdSocsTKTSUvOO4vdgejgYeddFcTOlX6HQqT40RJDqEnapXotoFOjIQTmU-7PsTDwYAg">
+<span class="absolute top-2 right-2 bg-secondary text-on-secondary font-label-sm text-label-sm px-2 py-0.5 rounded-full font-bold shadow-xs">
+                  اتمام موجودی خرد
+                </span>
+<span class="absolute bottom-2 right-2 bg-surface-container-lowest/90 backdrop-blur text-tertiary text-[11px] font-label-sm px-1.5 py-0.5 rounded flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">contract</span>
+                  قرارداد سلف و تناژ
+                </span>
+</div>
+<div class="flex items-center justify-between text-secondary font-label-sm text-label-sm mt-1">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">location_on</span>
+                  مازندران، بابلسر
+                </span>
+<span class="text-secondary font-bold">اتحادیه مرکزی</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold line-clamp-2 leading-snug">
+                برنج طارم کشت دوم بینام اعلا (کیسه ۵۰ کیلوگرمی تجاری)
+              </h2>
+<div class="bg-surface-container-low p-2 rounded-lg flex flex-col gap-1.5 mt-1">
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-secondary">وضعیت موجودی خرد:</span>
+<span class="text-error font-bold">ناموجود در انبار</span>
+</div>
+<div class="h-px bg-surface-container-highest my-0.5"></div>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary font-bold">قیمت عمده:</span>
+<span class="font-headline-sm text-headline-sm text-tertiary font-bold">قیمت پس از استعلام</span>
+</div>
+<div class="font-label-sm text-label-sm text-secondary flex items-center justify-between">
+<span>حداقل حجم عرضه: ۵ تن</span>
+<span class="text-secondary">تحویل پای کارخانه</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-1.5 mt-space-sm">
+<button class="w-full bg-secondary hover:bg-on-secondary-fixed-variant text-on-secondary py-2 rounded-lg font-label-md text-label-md font-bold flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">receipt_long</span>
+<span>استعلام تناژ و قیمت روز</span>
+</button>
+<button class="w-full bg-surface-container-high hover:bg-surface-container-highest text-secondary py-1.5 rounded-lg font-label-sm text-label-sm font-bold flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[15px]">notifications</span>
+<span>اطلاع‌رسانی شارژ انبار</span>
+</button>
+</div>
+</article>
+<!-- کارت ۵: چای لاهیجان ممتاز بهاره -->
+<article class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+<div class="flex flex-col gap-space-xs">
+<div class="relative w-full aspect-square bg-surface-container-low rounded-lg overflow-hidden flex items-center justify-center p-2">
+<img class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300" data-alt="Traditional Iranian spring harvest black tea in elegant 500-gram metal tin box with gold foil embossed floral motifs, studio product lighting on slate background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBaKknLcOg2UkX6c6C9V8-jL_c7jD2KKTb-qBOyOYDV67kYR9yn6R2snzfojzH6JwMidG1p2R0mM-g3ObAchcrxBsuSXAmUAzmX-8_uANsxVJT6vvbBG-5sCDqgsLCqndJwTH7HqAJPokwwJSWclHkyaNPSeWfV4WMstEkYsbU3DSa_9omJx8bu6qKV7IVDYyqe2Wf5CZsGGNJ892ZbWcWPhSMc-JYlzviz_gOIfiY">
+<span class="absolute top-2 right-2 bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm px-2 py-0.5 rounded-full font-bold shadow-xs">
+                  صرفه‌جویی ۱۴٪ سازمانی
+                </span>
+<span class="absolute bottom-2 right-2 bg-surface-container-lowest/90 backdrop-blur text-primary text-[11px] font-label-sm px-1.5 py-0.5 rounded flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-primary">verified</span>
+                  بهاره لاهیجان
+                </span>
+</div>
+<div class="flex items-center justify-between text-secondary font-label-sm text-label-sm mt-1">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">location_on</span>
+                  گیلان، لاهیجان
+                </span>
+<span class="text-primary font-bold">غرفه رسمی گلستان</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold line-clamp-2 leading-snug">
+                چای سیاه شکسته زرین بهاره (بسته ۵۰۰ گرمی سلفونی)
+              </h2>
+<div class="bg-surface-container-low p-2 rounded-lg flex flex-col gap-1 mt-1">
+<div class="flex items-center justify-between font-body-sm text-body-sm">
+<span class="text-secondary">قیمت تک‌فروشی:</span>
+<span class="line-through text-outline font-label-md text-label-md">۱۹۰٬۰۰۰</span>
+</div>
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-primary font-bold">تک با تخفیف:</span>
+<span class="text-on-surface font-bold">۱۷۵٬۰۰۰ تومان</span>
+</div>
+<div class="h-px bg-surface-container-highest my-0.5"></div>
+<div class="flex items-baseline justify-between">
+<span class="font-label-sm text-label-sm text-tertiary font-bold">پارت عمده (+۳۰ عدد):</span>
+<span class="font-price-display text-price-display text-primary font-extrabold">۱۴۸٬۰۰۰ <span class="font-body-sm text-body-sm text-secondary font-normal">تومان</span></span>
+</div>
+<div class="font-label-sm text-label-sm text-secondary flex items-center justify-between">
+<span>حداقل تیراژ: ۳۰ بسته</span>
+<span class="text-primary font-bold">سبد آماده کادویی آماده</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-1.5 mt-space-sm">
+<button class="w-full bg-primary hover:bg-primary-container text-on-primary py-2 rounded-lg font-label-md text-label-md font-bold flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">add_shopping_cart</span>
+<span>افزودن به سبد</span>
+</button>
+<button class="w-full bg-surface-container hover:bg-surface-container-high text-primary py-1.5 rounded-lg font-label-sm text-label-sm font-bold flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[15px]">inventory_2</span>
+<span>افزودن به سبدت رو خودت بچین سازمانی</span>
+</button>
+</div>
+</article>
+<!-- کارت ۶: عسل طبیعی کوهستان سبلان -->
+<article class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+<div class="flex flex-col gap-space-xs">
+<div class="relative w-full aspect-square bg-surface-container-low rounded-lg overflow-hidden flex items-center justify-center p-2">
+<img class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300" data-alt="Pure amber organic honey in 1 kg glass jar with wooden honeycomb dipper and wax seal cap against minimalist corporate studio background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCq5TS-qK8srH_iMWrn91Tq-2kjyHsFBDUfDQ6oIHIMa1qNo32q25z8rxdpsdEAc6e5dRVVQ608JfiF6isz5wQWdlRMccMUroTLp3nqif6w4eFnENicDeagIhvG5_w3BcXfZjItvXDbf4Auq9B6LaFhxJbD4-JlCenvu5NVV-9VRPgwK2wMQb2fbv9zXbGP_S2TCKdKgM2amqlcbNt4QQ2e6u4aJaRvaAB2ldNjbUw">
+<span class="absolute top-2 right-2 bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm px-2 py-0.5 rounded-full font-bold shadow-xs">
+                  صرفه‌جویی ۱۶٪ سازمانی
+                </span>
+<span class="absolute bottom-2 right-2 bg-surface-container-lowest/90 backdrop-blur text-primary text-[11px] font-label-sm px-1.5 py-0.5 rounded flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-primary">science</span>
+                  برگه آنالیز آزمایشگاهی
+                </span>
+</div>
+<div class="flex items-center justify-between text-secondary font-label-sm text-label-sm mt-1">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">location_on</span>
+                  اردبیل، دامنه سبلان
+                </span>
+<span class="text-primary font-bold">تعاونی زنبورداران</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold line-clamp-2 leading-snug">
+                عسل چندگیاه طبیعی سبلان با ساکارز زیر ۲٪ (ظرف ۱ کیلوگرمی)
+              </h2>
+<div class="bg-surface-container-low p-2 rounded-lg flex flex-col gap-1 mt-1">
+<div class="flex items-center justify-between font-body-sm text-body-sm">
+<span class="text-secondary">قیمت تک‌فروشی:</span>
+<span class="line-through text-outline font-label-md text-label-md">۴۲۰٬۰۰۰</span>
+</div>
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-primary font-bold">تک با تخفیف:</span>
+<span class="text-on-surface font-bold">۳۷۵٬۰۰۰ تومان</span>
+</div>
+<div class="h-px bg-surface-container-highest my-0.5"></div>
+<div class="flex items-baseline justify-between">
+<span class="font-label-sm text-label-sm text-tertiary font-bold">پارت عمده (+۲۴ عدد):</span>
+<span class="font-price-display text-price-display text-primary font-extrabold">۳۱۵٬۰۰۰ <span class="font-body-sm text-body-sm text-secondary font-normal">تومان</span></span>
+</div>
+<div class="font-label-sm text-label-sm text-secondary flex items-center justify-between">
+<span>حداقل تیراژ: ۲ کارتن (۲۴ عدد)</span>
+<span class="text-primary font-bold">ضمانت آزمایشگاهی</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-1.5 mt-space-sm">
+<button class="w-full bg-primary hover:bg-primary-container text-on-primary py-2 rounded-lg font-label-md text-label-md font-bold flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">add_shopping_cart</span>
+<span>افزودن به سبد</span>
+</button>
+<button class="w-full bg-surface-container hover:bg-surface-container-high text-primary py-1.5 rounded-lg font-label-sm text-label-sm font-bold flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[15px]">inventory_2</span>
+<span>افزودن به سبدت رو خودت بچین سازمانی</span>
+</button>
+</div>
+</article>
+<!-- کارت ۷: برنج عنبربو ممتاز خوزستان -->
+<article class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+<div class="flex flex-col gap-space-xs">
+<div class="relative w-full aspect-square bg-surface-container-low rounded-lg overflow-hidden flex items-center justify-center p-2">
+<img class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300" data-alt="Traditional fragrant Anbarboo rice bag ten kg from Khuzestan province shushtar with green and golden seal packaging studio photography" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCzoPOfZV1WKDlP9C2MF8MBa6GGN1QSPynyJfG58AVCjNQvW7Ya90QuyPvXnig7KS0nZ5vD9sXErZP0i8nmeUPQGIhBQkzPCASIODzuwo_kCk2_uKi5CRopQOo5N84jd4D3CwKru4xPKeB7SAo7p-EFgxPr-UNLNU34Z-DBbGM7-gseWgFN0f9yVcvtcZdjPgehn6QHwr1L8rr0KhJkrCixouZumlb9kzhpZ9D6rtg">
+<span class="absolute top-2 right-2 bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm px-2 py-0.5 rounded-full font-bold shadow-xs">
+                  صرفه‌جویی ۱۹٪ سازمانی
+                </span>
+<span class="absolute bottom-2 right-2 bg-surface-container-lowest/90 backdrop-blur text-primary text-[11px] font-label-sm px-1.5 py-0.5 rounded flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-primary">spa</span>
+                  طبع گرم و معطر
+                </span>
+</div>
+<div class="flex items-center justify-between text-secondary font-label-sm text-label-sm mt-1">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">location_on</span>
+                  خوزستان، شوشتر
+                </span>
+<span class="text-primary font-bold">تعاونی کارون</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold line-clamp-2 leading-snug">
+                برنج عنبربو ممتاز شوشتر سورت شده (کیسه ۱۰ کیلوگرمی)
+              </h2>
+<div class="bg-surface-container-low p-2 rounded-lg flex flex-col gap-1 mt-1">
+<div class="flex items-center justify-between font-body-sm text-body-sm">
+<span class="text-secondary">قیمت تک‌فروشی:</span>
+<span class="line-through text-outline font-label-md text-label-md">۱٬۰۵۰٬۰۰۰</span>
+</div>
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-primary font-bold">تک با تخفیف:</span>
+<span class="text-on-surface font-bold">۹۲۰٬۰۰۰ تومان</span>
+</div>
+<div class="h-px bg-surface-container-highest my-0.5"></div>
+<div class="flex items-baseline justify-between">
+<span class="font-label-sm text-label-sm text-tertiary font-bold">پارت عمده (+۱۰ کیسه):</span>
+<span class="font-price-display text-price-display text-primary font-extrabold">۷۴۵٬۰۰۰ <span class="font-body-sm text-body-sm text-secondary font-normal">تومان</span></span>
+</div>
+<div class="font-label-sm text-label-sm text-secondary flex items-center justify-between">
+<span>حداقل تیراژ: ۱۰ کیسه</span>
+<span class="text-primary font-bold">پرفروش سبد آماده معیشتی</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-1.5 mt-space-sm">
+<button class="w-full bg-primary hover:bg-primary-container text-on-primary py-2 rounded-lg font-label-md text-label-md font-bold flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">add_shopping_cart</span>
+<span>افزودن به سبد</span>
+</button>
+<button class="w-full bg-surface-container hover:bg-surface-container-high text-primary py-1.5 rounded-lg font-label-sm text-label-sm font-bold flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[15px]">inventory_2</span>
+<span>افزودن به سبدت رو خودت بچین سازمانی</span>
+</button>
+</div>
+</article>
+<!-- کارت ۸: رب گوجه فرنگی قوطی ۸۰۰ گرمی تغلیظ شده -->
+<article class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+<div class="flex flex-col gap-space-xs">
+<div class="relative w-full aspect-square bg-surface-container-low rounded-lg overflow-hidden flex items-center justify-center p-2">
+<img class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300" data-alt="Corporate wholesale metal tin can of tomato paste 800 grams with red and golden label in clean studio lighting with soft shadows" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD_Tpl9ji7acuNc3DoeQlEhEus_KdRageeWE7Nmvk0R6lrurtcq3H1nstB-0Z-bAa4X3Lr6lxu0ln9r0660Epz1oKN8hWLsp4lbBQ3UV_kiubHFqC7cEmKevESuiUphuissde9kpOXVhby_O17h8snnyR9XAUWor8iIeFZJn4pLuJbUzje9_TNjJSA70510aMjMH0m2eMfBWAW-oDVWlUsIHsqqKSlziCj4EP4wXJ0">
+<span class="absolute top-2 right-2 bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm px-2 py-0.5 rounded-full font-bold shadow-xs">
+                  صرفه‌جویی ۲۱٪ سازمانی
+                </span>
+<span class="absolute bottom-2 right-2 bg-surface-container-lowest/90 backdrop-blur text-primary text-[11px] font-label-sm px-1.5 py-0.5 rounded flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-primary">verified</span>
+                  بریکس ۲۷٪ استاندارد
+                </span>
+</div>
+<div class="flex items-center justify-between text-secondary font-label-sm text-label-sm mt-1">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">location_on</span>
+                  فارس، مرودشت
+                </span>
+<span class="text-primary font-bold">غرفه رسمی آوازه</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold line-clamp-2 leading-snug">
+                رب گوجه‌فرنگی غلیظ بریکس ۲۷ کلیددار (قوطی ۸۰۰ گرمی)
+              </h2>
+<div class="bg-surface-container-low p-2 rounded-lg flex flex-col gap-1 mt-1">
+<div class="flex items-center justify-between font-body-sm text-body-sm">
+<span class="text-secondary">قیمت تک‌فروشی:</span>
+<span class="line-through text-outline font-label-md text-label-md">۶۸٬۰۰۰</span>
+</div>
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-primary font-bold">تک با تخفیف:</span>
+<span class="text-on-surface font-bold">۵۹٬۵۰۰ تومان</span>
+</div>
+<div class="h-px bg-surface-container-highest my-0.5"></div>
+<div class="flex items-baseline justify-between">
+<span class="font-label-sm text-label-sm text-tertiary font-bold">پارت عمده (+۵۰ شیرینک):</span>
+<span class="font-price-display text-price-display text-primary font-extrabold">۴۷٬۰۰۰ <span class="font-body-sm text-body-sm text-secondary font-normal">تومان</span></span>
+</div>
+<div class="font-label-sm text-label-sm text-secondary flex items-center justify-between">
+<span>حداقل تیراژ: ۵۰ شیرینک ۱۲ تایی</span>
+<span class="text-primary font-bold">کد شناسه مودیان</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-1.5 mt-space-sm">
+<button class="w-full bg-primary hover:bg-primary-container text-on-primary py-2 rounded-lg font-label-md text-label-md font-bold flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">add_shopping_cart</span>
+<span>افزودن به سبد</span>
+</button>
+<button class="w-full bg-surface-container hover:bg-surface-container-high text-primary py-1.5 rounded-lg font-label-sm text-label-sm font-bold flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[15px]">inventory_2</span>
+<span>افزودن به سبدت رو خودت بچین سازمانی</span>
+</button>
+</div>
+</article>
+</div>
+<!-- ۷. صفحه‌بندی (Pagination) فارسی و تغییر تعداد در صفحه -->
+<div class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm flex flex-col md:flex-row items-center justify-between gap-space-md mt-space-md">
+<div class="flex items-center gap-space-sm font-label-md text-label-md text-secondary">
+<span>تعداد نمایش در هر صفحه:</span>
+<select class="bg-surface-container-low px-space-sm py-1.5 rounded-lg text-primary font-bold focus:outline-none cursor-pointer">
+<option value="8">۸ مورد تجاری</option>
+<option selected value="16">۱۶ مورد تجاری</option>
+<option value="32">۳۲ مورد تجاری</option>
+<option value="64">۶۴ مورد تجاری</option>
+</select>
+</div>
+<!-- کلیدهای شماره صفحات -->
+<div class="flex items-center gap-1.5">
+<button class="w-9 h-9 rounded-lg bg-surface-container-low hover:bg-surface-container text-secondary flex items-center justify-center transition-colors disabled:opacity-40" disabled type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+<button class="w-9 h-9 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-bold" type="button">۱</button>
+<button class="w-9 h-9 rounded-lg bg-surface-container-low hover:bg-surface-container text-secondary font-label-md text-label-md transition-colors" type="button">۲</button>
+<button class="w-9 h-9 rounded-lg bg-surface-container-low hover:bg-surface-container text-secondary font-label-md text-label-md transition-colors" type="button">۳</button>
+<span class="text-secondary px-1">...</span>
+<button class="w-9 h-9 rounded-lg bg-surface-container-low hover:bg-surface-container text-secondary font-label-md text-label-md transition-colors" type="button">۶</button>
+<button class="w-9 h-9 rounded-lg bg-surface-container-low hover:bg-surface-container text-secondary flex items-center justify-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+</div>
+<div class="font-body-sm text-body-sm text-secondary">
+            نمایش <span class="text-primary font-bold">۱ تا ۸</span> از کل <span class="text-primary font-bold">۸۴</span> کالای تأیید شده
+          </div>
+</div>
+</section>
+</div>
+</div>
+</div>
+<script>
+  // سوئیچ بصری نمایش قیمت خرد در برابر قیمت عمده
+  const viewBulkBtn = document.getElementById('view-bulk');
+  const viewRetailBtn = document.getElementById('view-retail');
+
+  if (viewBulkBtn && viewRetailBtn) {
+    viewBulkBtn.addEventListener('click', () => {
+      viewBulkBtn.className = 'px-2.5 py-1 rounded-md bg-surface-container-lowest text-primary shadow-xs font-label-sm text-label-sm font-bold flex items-center gap-1';
+      viewRetailBtn.className = 'px-2.5 py-1 rounded-md text-secondary hover:text-primary font-label-sm text-label-sm flex items-center gap-1';
+    });
+
+    viewRetailBtn.addEventListener('click', () => {
+      viewRetailBtn.className = 'px-2.5 py-1 rounded-md bg-surface-container-lowest text-primary shadow-xs font-label-sm text-label-sm font-bold flex items-center gap-1';
+      viewBulkBtn.className = 'px-2.5 py-1 rounded-md text-secondary hover:text-primary font-label-sm text-label-sm flex items-center gap-1';
+    });
+  }
+</script></main><div class="fixed bottom-space-lg left-space-lg z-40"><button class="flex items-center gap-space-sm bg-primary text-on-primary hover:bg-primary-container px-space-md py-space-sm rounded-full shadow-[0_4px_16px_-2px_rgba(17,45,70,0.2)] transition-all" type="button"><span class="material-symbols-outlined text-tertiary-fixed">smart_toy</span><div class="flex flex-col text-right"><span class="font-label-md text-label-md font-bold">دستیار ۶۰AI</span><span class="text-body-sm font-body-sm text-surface-container-highest">مشاور هوشمند تأمین</span></div></button></div><footer class="bg-surface-container-lowest border-t border-outline-variant/25 mt-auto">
+    <div class="max-w-[1280px] mx-auto px-6 py-8 grid grid-cols-1 md:grid-cols-3 gap-8 border-b border-outline-variant/20">
+      <div class="space-y-3">
+        <a href="#" class="shrink-0 flex items-center" aria-label="۶۰ آنلاین" dir="ltr">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 72" width="195" height="45" fill="none">
+          <g transform="translate(4, 4)">
+            <path d="M 32 4 C 18 4 6 16 6 34 C 6 48 16 58 32 58 C 46 58 56 48 56 34 C 56 22 46 14 34 14 C 24 14 18 20 16 28 C 18 22 24 18 32 18 C 42 18 48 24 48 34 C 48 44 40 50 32 50 C 22 50 16 42 16 34 C 16 20 24 10 32 10 C 38 10 43 13 46 17 L 52 11 C 47 6 40 4 32 4 Z" fill="#1F4FA8"></path>
+            <g transform="translate(58, 6)">
+              <path d="M 22 14 C 22 6 28 0 36 0 C 44 0 50 6 50 14" stroke="#1F4FA8" stroke-width="4.5" stroke-linecap="round" fill="none"></path>
+              <rect x="14" y="12" width="44" height="42" rx="10" fill="#1F4FA8"></rect>
+              <path d="M 24 22 C 28 26 44 26 48 22" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+              <g transform="translate(30, 24)">
+                <line x1="-8" y1="4" x2="-2" y2="4" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                <line x1="-12" y1="10" x2="-3" y2="10" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                <line x1="-7" y1="16" x2="-1" y2="16" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                <path d="M 2 2 L 6 2 L 11 16 L 24 16 L 27 6 L 8 6" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+                <circle cx="13" cy="20" r="2.2" fill="#FFFFFF"></circle>
+                <circle cx="22" cy="20" r="2.2" fill="#FFFFFF"></circle>
+              </g>
+            </g>
+            <text x="35" y="66" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="900" fill="#1F4FA8" letter-spacing="3">ONLINE</text>
+          </g>
+          <line x1="132" y1="14" x2="132" y2="58" stroke="#E2E8F0" stroke-width="1.5" stroke-linecap="round"></line>
+          <g transform="translate(144, 14)">
+            <text x="0" y="30" font-family="'Vazirmatn', Tahoma, sans-serif" font-size="23" font-weight="900" fill="#003878">شصت‌آنلاین</text>
+            <text x="0" y="47" font-family="'Vazirmatn', Tahoma, sans-serif" font-size="10" font-weight="600" fill="#47607c">فروشگاه جامع کالا و اقلام روزمره</text>
+          </g>
+        </svg>
+      </a>
+        <p class="text-xs text-on-surface-variant leading-relaxed text-balance">پلتفرم تخصصی تامین کالاهای مصرفی خانوار و تدارکات رسمی سازمان‌ها با ضمانت اصالت و صدور پیش‌فاکتور رسمی.</p>
+      </div>
+      <div class="space-y-2.5 text-xs">
+        <p class="font-extrabold text-primary text-sm">خدمات و خرید</p>
+        <div class="flex flex-col gap-2 text-on-surface-variant">
+          <a href="#" class="hover:text-accent-orange-hover transition-colors">سبدهای آماده معیشتی و مناسبتی</a>
+          <a href="#" class="hover:text-accent-orange-hover transition-colors">سبدت رو خودت بچین (چیدمان دلخواه)</a>
+          <a href="#" class="hover:text-accent-orange-hover transition-colors">راهنمای خرید سازمانی و سامانه مودیان</a>
+        </div>
+      </div>
+      <div class="space-y-2.5 text-xs">
+        <p class="font-extrabold text-primary text-sm">پشتیبانی و ارتباط</p>
+        <div class="flex flex-col gap-2 text-on-surface-variant">
+          <span>تلفن پشتیبانی: ۰۲۱-۶۰۶۰۶۰</span>
+          <span>ضمانت ۷ روزه بازگشت کالا</span>
+          <a href="#" class="hover:text-accent-orange-hover transition-colors">مرکز پشتیبانی و تیکتینگ</a>
+        </div>
+      </div>
+    </div>
+    <div class="max-w-[1280px] mx-auto px-6 py-4 flex items-center justify-between text-xs text-on-surface-variant">
+      <span>© ۱۴۰۵ فروشگاه اینترنتی ۶۰ آنلاین — تمامی حقوق محفوظ است.</span>
+      <span>پشتیبانی: ۰۲۱-۶۰۶۰۶۰</span>
+    </div>
+  </footer></body></html>

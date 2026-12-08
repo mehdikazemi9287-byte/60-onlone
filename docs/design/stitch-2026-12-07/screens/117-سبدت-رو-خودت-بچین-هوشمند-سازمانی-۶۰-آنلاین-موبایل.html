@@ -1,0 +1,472 @@
+<!DOCTYPE html><html dir="rtl" lang="fa"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_tab" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;family=Vazirmatn:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: {
+            "accent-orange": "#C8501E",
+            "accent-orange-hover": "#A83D12",
+            "accent-yellow": "#F5D77F",
+            "accent-yellow-soft": "#FEF9E7",
+            "warm-cream": "#FAF6F0",
+            "warm-beige": "#F3ECE1",
+            "warm-peach": "#FDF1EC",
+            "warm-sand": "#F8F1E5",
+            "warm-sage": "#EFF6F0",
+            "warm-rose": "#FDF0F0", "inverse-primary": "#acc7ff", "surface-bright": "#f8f9ff", "on-primary-fixed-variant": "#004591", "primary-fixed-dim": "#acc7ff", "on-primary": "#ffffff", "outline": "#737783", "on-primary-fixed": "#001a40", "secondary-fixed-dim": "#afc9e9", "primary": "#003878", "primary-container": "#034ea2", "tertiary-fixed": "#ffdbc8", "secondary-fixed": "#d0e4ff", "secondary-container": "#c2dcfd", "on-primary-container": "#a6c3ff", "error": "#ba1a1a", "surface-container-low": "#eef4ff", "background": "#f8f9ff", "error-container": "#ffdad6", "outline-variant": "#c2c6d3", "surface-dim": "#d0dbeb", "tertiary-fixed-dim": "#ffb68b", "inverse-surface": "#27313e", "tertiary-container": "#843c00", "surface": "#f8f9ff", "on-tertiary-container": "#ffb284", "primary-fixed": "#d7e2ff", "surface-container-lowest": "#ffffff", "surface-variant": "#d8e3f4", "on-error": "#ffffff", "on-tertiary-fixed-variant": "#753400", "on-background": "#111c28", "on-surface-variant": "#424752", "on-secondary-fixed-variant": "#2f4963", "on-tertiary": "#ffffff", "tertiary": "#612a00", "surface-container-highest": "#d8e3f4", "surface-container": "#e4efff", "on-tertiary-fixed": "#321200", "on-error-container": "#93000a", "on-secondary-fixed": "#001d34", "surface-tint": "#215db1", "on-secondary": "#ffffff", "on-secondary-container": "#48617d", "surface-container-high": "#dee9fa", "inverse-on-surface": "#e9f1ff", "secondary": "#47607c", "on-surface": "#111c28" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "margin": "1rem", "gutter-desktop": "1.5rem", "margin-tablet": "1.5rem", "space-sm": "0.5rem", "margin-desktop": "2.5rem", "space-xs": "0.25rem", "space-lg": "1.5rem", "space-md": "1rem", "space-xl": "2.5rem", "gutter": "1rem" }, fontFamily: { "price-display": ["Plus Jakarta Sans", "Vazirmatn"], "headline-sm": ["Plus Jakarta Sans", "Vazirmatn"], "headline-lg-mobile": ["Plus Jakarta Sans", "Vazirmatn"], "headline-xl": ["Plus Jakarta Sans", "Vazirmatn"], "label-md": ["Plus Jakarta Sans", "Vazirmatn"], "headline-md": ["Plus Jakarta Sans", "Vazirmatn"], "body-sm": ["Plus Jakarta Sans", "Vazirmatn"], "headline-xl-mobile": ["Plus Jakarta Sans", "Vazirmatn"], "headline-lg": ["Plus Jakarta Sans", "Vazirmatn"], "label-lg": ["Plus Jakarta Sans", "Vazirmatn"], "label-sm": ["Plus Jakarta Sans", "Vazirmatn"], "body-md": ["Plus Jakarta Sans", "Vazirmatn"], "body-lg": ["Plus Jakarta Sans", "Vazirmatn"] }, fontSize: { "price-display": ["18px", { "lineHeight": "24px", "fontWeight": "800" }], "headline-sm": ["16px", { "lineHeight": "24px", "fontWeight": "700" }], "headline-lg-mobile": ["22px", { "lineHeight": "30px", "fontWeight": "700" }], "headline-xl": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "800" }], "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }], "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "700" }], "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }], "headline-xl-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "800" }], "headline-lg": ["28px", { "lineHeight": "36px", "fontWeight": "700" }], "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }], "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "700" }], "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }], "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }] } } } };</script><style>@layer base{html,body{overflow-x:hidden;max-width:100%;width:100%;margin:0;padding:0;font-family:'Vazirmatn','Plus Jakarta Sans',sans-serif;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-warm-cream font-body-md text-body-md text-on-surface flex flex-col min-h-screen"><header class="bg-surface-container-lowest border-b border-outline-variant/25 shadow-[0_1px_6px_rgba(0,0,0,0.04)]">
+    <div class="px-4 py-2.5 flex items-center justify-between">
+      <a href="#" class="shrink-0 flex items-center" aria-label="۶۰ آنلاین" dir="ltr">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 72" width="145" height="34" fill="none">
+          <g transform="translate(4, 4)">
+            <path d="M 32 4 C 18 4 6 16 6 34 C 6 48 16 58 32 58 C 46 58 56 48 56 34 C 56 22 46 14 34 14 C 24 14 18 20 16 28 C 18 22 24 18 32 18 C 42 18 48 24 48 34 C 48 44 40 50 32 50 C 22 50 16 42 16 34 C 16 20 24 10 32 10 C 38 10 43 13 46 17 L 52 11 C 47 6 40 4 32 4 Z" fill="#1F4FA8"></path>
+            <g transform="translate(58, 6)">
+              <path d="M 22 14 C 22 6 28 0 36 0 C 44 0 50 6 50 14" stroke="#1F4FA8" stroke-width="4.5" stroke-linecap="round" fill="none"></path>
+              <rect x="14" y="12" width="44" height="42" rx="10" fill="#1F4FA8"></rect>
+              <path d="M 24 22 C 28 26 44 26 48 22" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+              <g transform="translate(30, 24)">
+                <line x1="-8" y1="4" x2="-2" y2="4" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                <line x1="-12" y1="10" x2="-3" y2="10" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                <line x1="-7" y1="16" x2="-1" y2="16" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                <path d="M 2 2 L 6 2 L 11 16 L 24 16 L 27 6 L 8 6" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+                <circle cx="13" cy="20" r="2.2" fill="#FFFFFF"></circle>
+                <circle cx="22" cy="20" r="2.2" fill="#FFFFFF"></circle>
+              </g>
+            </g>
+            <text x="35" y="66" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="900" fill="#1F4FA8" letter-spacing="3">ONLINE</text>
+          </g>
+          <line x1="132" y1="14" x2="132" y2="58" stroke="#E2E8F0" stroke-width="1.5" stroke-linecap="round"></line>
+          <g transform="translate(144, 14)">
+            <text x="0" y="30" font-family="'Vazirmatn', Tahoma, sans-serif" font-size="23" font-weight="900" fill="#003878">شصت‌آنلاین</text>
+            <text x="0" y="47" font-family="'Vazirmatn', Tahoma, sans-serif" font-size="10" font-weight="600" fill="#47607c">فروشگاه جامع کالا و اقلام روزمره</text>
+          </g>
+        </svg>
+      </a>
+      <div class="flex items-center gap-2">
+        <a href="#" class="text-xs font-bold text-primary flex items-center gap-1 bg-warm-sand px-2.5 py-1.5 rounded-lg border border-outline-variant/25">
+          <span class="material-symbols-outlined text-[16px]">storefront</span>
+          <span>فروشگاه</span>
+        </a>
+        <a href="#" class="relative w-9 h-9 rounded-lg bg-accent-orange text-white flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]">shopping_bag</span>
+        </a>
+      </div>
+    </div>
+  </header><main class="flex flex-col relative w-full  pb-24 bg-surface min-h-screen"><div class="flex flex-col w-full pb-20">
+<!-- Hero Section (Mint Tone #EDF3EE / surface-container-low style) -->
+<section class="px-margin pt-space-sm pb-space-md">
+<div class="bg-surface-container-low rounded-xl p-space-md shadow-sm relative overflow-hidden">
+<!-- Decorative Backdrop Graphic -->
+<div class="absolute -left-6 -bottom-6 w-28 h-28 bg-secondary-container/40 rounded-full blur-xl pointer-events-none"></div>
+<div class="relative z-10 flex flex-col gap-space-xs">
+<div class="inline-flex items-center gap-space-xs bg-surface-container-lowest px-2.5 py-1 rounded-full shadow-sm self-start">
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;">verified</span>
+<span class="font-label-sm text-label-sm text-primary">تأمین مستقیم و عمده کالا</span>
+</div>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mt-space-xs leading-snug">
+          از یک ترکیب خوب، یک سبد آماده مناسب بسازید
+        </h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+          پلتفرم تخصصی چیدمان، بسته‌بندی سفارشی و تأمین کالاهای سازمانی، هدایای پرسنلی و اقلام معیشتی با تضمین تیراژ.
+        </p>
+<!-- AI Assistant Collapsible Button -->
+<div class="mt-space-sm">
+<button class="w-full bg-surface-container-lowest hover:bg-surface-bright transition-colors rounded-lg p-space-sm flex items-center justify-between shadow-sm" id="toggle-ai-btn" type="button">
+<div class="flex items-center gap-space-xs">
+<div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">smart_toy</span>
+</div>
+<div class="text-right">
+<div class="font-label-md text-label-md text-primary font-bold">دستیار هوشمند 60AI</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">پیشنهاد ترکیب بر اساس نیاز و بودجه</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant transition-transform duration-200" id="ai-arrow-icon">expand_more</span>
+</button>
+<!-- Collapsible Compact Form -->
+<div class="hidden mt-space-xs bg-surface-container-lowest rounded-lg p-space-sm shadow-sm flex flex-col gap-space-xs" id="ai-drawer">
+<div class="grid grid-cols-2 gap-space-xs">
+<div>
+<label class="font-label-sm text-label-sm text-on-surface-variant block mb-1">نوع مناسبت</label>
+<div class="bg-surface-container-low rounded-lg px-2 py-1.5 flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface">بسته‌های فصلی و معیشتی</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">arrow_drop_down</span>
+</div>
+</div>
+<div>
+<label class="font-label-sm text-label-sm text-on-surface-variant block mb-1">تعداد پرسنل / تیراژ</label>
+<div class="bg-surface-container-low rounded-lg px-2 py-1.5 flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface">۵۰ الی ۲۰۰ عدد</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">group</span>
+</div>
+</div>
+</div>
+<button class="w-full mt-1 bg-primary text-on-primary py-2 px-space-sm rounded-lg font-label-md text-label-md flex items-center justify-center gap-space-xs shadow-sm active:scale-[0.99] transition-transform" type="button">
+<span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+              تولید چیدمان هوشمند سبد آماده
+            </button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 4-Step Horizontal Compact Stepper -->
+<section class="px-margin py-space-xs mb-space-xs"><div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm border border-outline-variant/30 flex flex-col gap-space-sm"><div class="flex items-center justify-between"><div class="flex items-center gap-space-xs"><div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">branding_watermark</span></div><div><h3 class="font-headline-sm text-headline-sm text-on-surface">شخصی‌سازی کاتالوگ با لوگوی سازمان</h3><span class="font-label-sm text-label-sm text-on-surface-variant">درج لوگو و نام برند اختصاصی روی جلد PDF</span></div></div><span class="bg-secondary-container text-on-secondary-container text-label-sm font-label-sm px-2 py-0.5 rounded-full">PDF سازمانی</span></div><div class="grid grid-cols-1 gap-space-xs"><label class="font-label-sm text-label-sm text-on-surface-variant">نام و عنوان رسمی شرکت یا سازمان</label><div class="relative flex items-center"><input class="w-full bg-surface-container-low rounded-lg px-3 py-2 text-on-surface font-body-sm text-body-sm outline-none border border-outline-variant/40 focus:border-primary transition-colors text-right pl-9" placeholder="مثال: شرکت بین‌المللی توسعه فناوری" type="text" value="شرکت فناوران همراه پاسارگاد"><span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-2.5 pointer-events-none">apartment</span></div></div><div class="border-2 border-dashed border-outline-variant/60 rounded-xl p-space-sm bg-surface-container-low/40 flex flex-col items-center justify-center text-center gap-1.5 hover:bg-surface-container-low transition-colors cursor-pointer"><div class="w-10 h-10 rounded-full bg-surface-container-high text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[22px]">upload_file</span></div><div class="flex flex-col items-center"><span class="font-label-md text-label-md text-primary font-bold">کلیک یا Drag &amp; Drop لوگوی سازمان</span><span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">فرمت‌های SVG ، PNG یا JPG (حداکثر ۵ مگابایت)</span></div><div class="inline-flex items-center gap-1 mt-1 text-label-sm font-label-sm bg-surface-container-lowest px-2 py-0.5 rounded border border-outline-variant/30 text-on-surface"><span class="material-symbols-outlined text-[14px] text-primary">check_circle</span><span>لوگوی تستی آپلود شد: logo-pasargad-dark.svg</span></div></div><div class="bg-surface-container-low rounded-lg p-2.5 flex items-center gap-space-sm border border-outline-variant/30"><div class="w-16 h-20 bg-surface-container-lowest rounded shadow-sm border border-outline-variant/40 p-1 flex flex-col justify-between shrink-0 overflow-hidden"><div class="flex items-center justify-between pb-1 border-b border-outline-variant/30"><div class="w-4 h-3 bg-primary-container rounded-[2px] flex items-center justify-center text-[6px] text-on-primary font-bold">۶۰</div><div class="w-5 h-2.5 bg-primary/20 rounded-[2px] flex items-center justify-center text-[5px] text-primary font-bold">LOGO</div></div><div class="py-0.5 text-center"><span class="block text-[5px] text-on-surface font-bold leading-tight truncate">کاتالوگ سبدهای آماده ۱۴۰۳</span><span class="block text-[4px] text-on-surface-variant truncate">اختصاصی فناوران همراه</span></div><div class="w-full h-1 bg-primary/20 rounded-full"></div></div><div class="flex flex-col justify-center flex-1"><div class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-primary">visibility</span><span class="font-label-sm text-label-sm text-on-surface font-bold">پیش‌نمایش زنده جلد کاتالوگ</span></div><p class="font-body-sm text-body-sm text-on-surface-variant leading-tight mt-0.5">لوگوی سازمان در سمت راست و نشان رسمی شصت‌آنلاین در سمت چپ جلد، همراه با عنوان رسمی شرکت تعبیه می‌شود.</p></div></div><div class="flex items-center justify-between py-1 px-1"><label class="flex items-center gap-2 cursor-pointer"><input checked="checked" class="w-4 h-4 rounded text-primary focus:ring-primary accent-primary" type="checkbox"><span class="font-label-sm text-label-sm text-on-surface">درج لوگوی سازمان روی جلد کاتالوگ و برگه‌های استعلام</span></label></div><div class="grid grid-cols-2 gap-space-xs pt-1"><button class="w-full bg-surface-container hover:bg-surface-container-high text-primary font-label-md text-label-md py-2 px-space-sm rounded-lg flex items-center justify-center gap-1 transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">preview</span><span>پیش‌نمایش تستی</span></button><button class="w-full bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md py-2 px-space-sm rounded-lg flex items-center justify-center gap-1 shadow-sm active:scale-[0.99] transition-all" type="button"><span class="material-symbols-outlined text-[18px]">picture_as_pdf</span><span>دانلود کاتالوگ اختصاصی</span></button></div></div></section><section class="px-margin py-space-xs">
+<div class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm">
+<div class="flex items-center justify-between relative">
+<!-- Background Track -->
+<div class="absolute top-1/2 left-4 right-4 -translate-y-1/2 h-0.5 bg-surface-container-high z-0"></div>
+<!-- Step 1: Active -->
+<div class="relative z-10 flex flex-col items-center gap-1">
+<div class="w-7 h-7 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label-sm text-label-sm shadow-sm ring-4 ring-surface-container-lowest">
+            ۱
+          </div>
+<span class="font-label-sm text-label-sm text-primary font-bold">روش ساخت</span>
+</div>
+<!-- Step 2 -->
+<div class="relative z-10 flex flex-col items-center gap-1">
+<div class="w-7 h-7 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center font-label-sm text-label-sm shadow-sm ring-4 ring-surface-container-lowest">
+            ۲
+          </div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">چیدمان</span>
+</div>
+<!-- Step 3 -->
+<div class="relative z-10 flex flex-col items-center gap-1">
+<div class="w-7 h-7 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center font-label-sm text-label-sm shadow-sm ring-4 ring-surface-container-lowest">
+            ۳
+          </div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">بررسی</span>
+</div>
+<!-- Step 4 -->
+<div class="relative z-10 flex flex-col items-center gap-1">
+<div class="w-7 h-7 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center font-label-sm text-label-sm shadow-sm ring-4 ring-surface-container-lowest">
+            ۴
+          </div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">استعلام</span>
+</div>
+</div>
+</div>
+</section>
+<!-- 3 Pack Building Approaches (Horizontal Cards / Tabs) -->
+<section class="px-margin py-space-sm">
+<div class="flex items-center justify-between mb-space-xs">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">مسیر طراحی سبد آماده</h3>
+<span class="font-label-sm text-label-sm text-primary">راهنمای انتخاب</span>
+</div>
+<div class="grid grid-cols-3 gap-space-xs">
+<!-- Method 1: Active Preset -->
+<button class="group bg-surface-container-lowest hover:bg-surface-container-low transition-all p-space-sm rounded-xl shadow-sm text-right flex flex-col justify-between h-28 relative overflow-hidden bg-gradient-to-b from-surface-container-low/60 to-surface-container-lowest" type="button">
+<div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">inventory</span>
+</div>
+<div>
+<span class="block font-label-md text-label-md text-primary font-bold">سبدهای آماده</span>
+<span class="block font-label-sm text-label-sm text-on-surface-variant mt-0.5">استاندارد شرکتی</span>
+</div>
+<div class="absolute top-1 left-1">
+<span class="w-2 h-2 rounded-full bg-primary-container block"></span>
+</div>
+</button>
+<!-- Method 2: By Budget -->
+<button class="group bg-surface-container-lowest hover:bg-surface-container-low transition-all p-space-sm rounded-xl shadow-sm text-right flex flex-col justify-between h-28" type="button">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high text-on-surface-variant group-hover:text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">payments</span>
+</div>
+<div>
+<span class="block font-label-md text-label-md text-on-surface font-bold">بر اساس بودجه</span>
+<span class="block font-label-sm text-label-sm text-on-surface-variant mt-0.5">تطبیق سرانه مالی</span>
+</div>
+</button>
+<!-- Method 3: Manual Custom -->
+<button class="group bg-surface-container-lowest hover:bg-surface-container-low transition-all p-space-sm rounded-xl shadow-sm text-right flex flex-col justify-between h-28" type="button">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high text-on-surface-variant group-hover:text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+</div>
+<div>
+<span class="block font-label-md text-label-md text-on-surface font-bold">چیدمان دستی</span>
+<span class="block font-label-sm text-label-sm text-on-surface-variant mt-0.5">انتخاب صفر تا صد</span>
+</div>
+</button>
+</div>
+</section>
+<!-- Horizontal Category Filters (Scrollable Pills) -->
+<section class="py-space-xs">
+<div class="px-margin mb-space-xs flex items-center justify-between">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">دسته‌بندی سبدهای آماده</h3>
+<span class="font-label-sm text-label-sm text-on-surface-variant">۶ گروه سازمانی</span>
+</div>
+<div class="flex items-center gap-space-xs overflow-x-auto px-margin no-scrollbar py-1">
+<button class="whitespace-nowrap px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary font-label-md text-label-md shadow-sm" type="button">
+        همه موارد
+      </button>
+<button class="whitespace-nowrap px-3.5 py-1.5 rounded-full bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-label-md text-label-md shadow-sm transition-colors" type="button">
+        معیشتی و رفاهی
+      </button>
+<button class="whitespace-nowrap px-3.5 py-1.5 rounded-full bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-label-md text-label-md shadow-sm transition-colors" type="button">
+        مراسم و مناسبت‌ها
+      </button>
+<button class="whitespace-nowrap px-3.5 py-1.5 rounded-full bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-label-md text-label-md shadow-sm transition-colors" type="button">
+        فرهنگی و مدارس
+      </button>
+<button class="whitespace-nowrap px-3.5 py-1.5 rounded-full bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-label-md text-label-md shadow-sm transition-colors" type="button">
+        خیریه و نذر
+      </button>
+<button class="whitespace-nowrap px-3.5 py-1.5 rounded-full bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-label-md text-label-md shadow-sm transition-colors" type="button">
+        هدایای فاخر
+      </button>
+<button class="whitespace-nowrap px-3.5 py-1.5 rounded-full bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-label-md text-label-md shadow-sm transition-colors" type="button">
+        هتل و خدمات
+      </button>
+</div>
+</section>
+<!-- Vertical Pack Cards Section -->
+<section class="px-margin py-space-sm flex flex-col gap-space-md">
+<!-- Pack Card 1 -->
+<article class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm transition-all hover:shadow-md">
+<!-- Media Header -->
+<div class="relative w-full h-44 rounded-lg overflow-hidden bg-surface-container-low">
+<img class="w-full h-full object-cover" data-alt="A curated corporate grocery and pantry gift basket inside a minimal kraft box with white ribbons, containing premium rice, vegetable oil, saffron, and tea, studio soft box lighting, clean mint and navy blue background, modern Iranian B2B commerce catalog photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCVPSsO8CErKM-pTIfnu0dNxO83HawpTDFUOB0cHsjIjfMMTSo79bCeJ_VOjwokJH9H42RxxqRCBdolSUyH-yUvrqTeEpMa-VrhYQ5vk8y9jTbEGlFBE51SZcHSt1L0is7OrSlFcwLhVLfnYhQnLjqAaZhCHrgeAZAxxHxO5yR-AfFgPV7f6K0HBm9_6wUy00-pdjPL58Jd93nx56IoTnWxuXEO5uXGXae7tNaBOYI">
+<!-- Corporate Volume Badge (Orange Tone) -->
+<div class="absolute top-2.5 right-2.5 bg-accent-orange text-white-container px-2.5 py-1 rounded-full font-label-sm text-label-sm flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[14px]">local_offer</span>
+<span>تخفیف تیراژ سازمانی</span>
+</div>
+<div class="absolute bottom-2.5 right-2.5 bg-inverse-surface/80 text-inverse-on-surface px-2 py-0.5 rounded font-label-sm text-label-sm backdrop-blur-sm">
+          کد استاندارد: PK-882
+        </div>
+</div>
+<!-- Content Stack -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<h4 class="font-headline-sm text-headline-sm text-on-surface">سبد آماده معیشتی کرامت (پایه سازمانی)</h4>
+<span class="font-label-sm text-label-sm text-primary font-bold">حداقل سفارش: ۲۰ عدد</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          ترکیب کاربردی اقلام ضروری خوراکی ویژه عیدانه، پاداش‌های فصلی و توزیع سبد رفاهی کارکنان.
+        </p>
+<!-- Composition Summary Tags -->
+<div class="flex flex-wrap gap-1.5 my-1">
+<span class="bg-surface-container-low text-on-surface text-label-sm font-label-sm px-2 py-1 rounded">برنج هاشمی ۵ کیلو</span>
+<span class="bg-surface-container-low text-on-surface text-label-sm font-label-sm px-2 py-1 rounded">روغن آفتابگردان ۱.۵ لیتری</span>
+<span class="bg-surface-container-low text-on-surface text-label-sm font-label-sm px-2 py-1 rounded">چای سیلان ۵۰۰ گرم</span>
+<span class="bg-surface-container-low text-on-surface text-label-sm font-label-sm px-2 py-1 rounded">حبوبات سورت‌شده</span>
+</div>
+<!-- Quantity & Inquire Status Row -->
+<div class="flex items-center justify-between pt-space-xs bg-surface-container-low/50 p-2.5 rounded-lg">
+<div>
+<span class="block font-label-sm text-label-sm text-on-surface-variant">ارزش محاسباتی واحد:</span>
+<span class="font-label-lg text-label-lg text-primary font-bold">پس از استعلام</span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">schedule</span>
+<span class="font-label-sm text-label-sm">تحویل ۳ روز کاری</span>
+</div>
+</div>
+<!-- CTAs -->
+<div class="grid grid-cols-2 gap-space-xs mt-1">
+<button class="w-full bg-surface-container hover:bg-surface-container-high text-primary font-label-md text-label-md py-2.5 px-space-sm rounded-lg flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">palette</span>
+            شخصی‌سازی
+          </button>
+<button class="w-full bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md py-2.5 px-space-sm rounded-lg flex items-center justify-center gap-1 shadow-sm active:scale-[0.99] transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+            استعلام قیمت
+          </button>
+</div>
+</div>
+</article>
+<!-- Pack Card 2 -->
+<article class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm transition-all hover:shadow-md">
+<!-- Media Header -->
+<div class="relative w-full h-44 rounded-lg overflow-hidden bg-surface-container-low">
+<img class="w-full h-full object-cover" data-alt="An executive Iranian premium promotional gift pack with a modern thermal flask, leather bound notebook, metal executive pen, and artisanal copper confectionery box neatly organized in a matte blue partitioned gift box, elegant studio lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuATZf2vtdUQg2Onwo1nsrCwQBRxM5a8Fo0zYNBhCuqwOFaOURP0iTaSGNlpRpaRW-a9q_FGUf-8zrzp5AJDAJofbR6wW14ZsDeXrslkVx0_CNPzkvS7CTAIjtHp-AsKCJzxJ7F91pzCt5ZqOoxr5KWdQLXYOBbZcAEkUh4cAxXX8enEzcYn-i4j11M34s0KE9IytiRNGoJ4X0Bz_5O2uEegH6bFT42y8hFi9_TuB3Y">
+<div class="absolute top-2.5 right-2.5 bg-accent-orange text-white-container px-2.5 py-1 rounded-full font-label-sm text-label-sm flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[14px]">local_offer</span>
+<span>تخفیف تیراژ سازمانی</span>
+</div>
+<div class="absolute bottom-2.5 right-2.5 bg-inverse-surface/80 text-inverse-on-surface px-2 py-0.5 rounded font-label-sm text-label-sm backdrop-blur-sm">
+          کد استاندارد: PK-914
+        </div>
+</div>
+<!-- Content Stack -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<h4 class="font-headline-sm text-headline-sm text-on-surface">سبد آماده پذیرایی و همایش «الوند»</h4>
+<span class="font-label-sm text-label-sm text-primary font-bold">حداقل سفارش: ۱۵ عدد</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          چیدمان شکیل برای سمینارها، میهمانان اداری و اعضای هیئت‌مدیره با امکان چاپ لوگو روی تمامی اجزا.
+        </p>
+<!-- Composition Summary Tags -->
+<div class="flex flex-wrap gap-1.5 my-1">
+<span class="bg-surface-container-low text-on-surface text-label-sm font-label-sm px-2 py-1 rounded">فلاسک حرارتی هوشمند</span>
+<span class="bg-surface-container-low text-on-surface text-label-sm font-label-sm px-2 py-1 rounded">سررسید نفیس چرمی</span>
+<span class="bg-surface-container-low text-on-surface text-label-sm font-label-sm px-2 py-1 rounded">روان‌نویس رولربال</span>
+<span class="bg-surface-container-low text-on-surface text-label-sm font-label-sm px-2 py-1 rounded">مغزیجات درجه یک</span>
+</div>
+<!-- Quantity & Inquire Status Row -->
+<div class="flex items-center justify-between pt-space-xs bg-surface-container-low/50 p-2.5 rounded-lg">
+<div>
+<span class="block font-label-sm text-label-sm text-on-surface-variant">ارزش محاسباتی واحد:</span>
+<span class="font-label-lg text-label-lg text-primary font-bold">پس از استعلام</span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+<span class="font-label-sm text-label-sm">حک رایگان آرم</span>
+</div>
+</div>
+<!-- CTAs -->
+<div class="grid grid-cols-2 gap-space-xs mt-1">
+<button class="w-full bg-surface-container hover:bg-surface-container-high text-primary font-label-md text-label-md py-2.5 px-space-sm rounded-lg flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">palette</span>
+            شخصی‌سازی
+          </button>
+<button class="w-full bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md py-2.5 px-space-sm rounded-lg flex items-center justify-center gap-1 shadow-sm active:scale-[0.99] transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+            استعلام قیمت
+          </button>
+</div>
+</div>
+</article>
+<!-- Pack Card 3 (Charity / School) -->
+<article class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm transition-all hover:shadow-md">
+<!-- Media Header -->
+<div class="relative w-full h-44 rounded-lg overflow-hidden bg-surface-container-low">
+<img class="w-full h-full object-cover" data-alt="An educational school stationery supply pack in an organized fabric backpack, featuring colorful notebooks, pencil case, markers, watercolor set, clean neutral background, studio setting, crisp commercial catalog look." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD-j1lByl8i37wxwsJ0Q9mcmT7rrpDsj7hbon0KBN6FpjbuuhKtIHFaGunf7Tfmh20gdsvYEaXS4J3WUM-_AjtKlkCs8KkUMRtUgghG30LA15ehMKJPQlkTaqWM-hRkQ6QIkOKcTK8aQc_V6RmcjyZL6S85xoUleZTALA0Dlhshqi3xPGC4MgqkLKdA8EnCBHYRcvWredIBbRq5aqmoRrNbdRyBivKW44ZUkecTbQk">
+<div class="absolute top-2.5 right-2.5 bg-accent-orange text-white-container px-2.5 py-1 rounded-full font-label-sm text-label-sm flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[14px]">local_offer</span>
+<span>تخفیف تیراژ سازمانی</span>
+</div>
+<div class="absolute bottom-2.5 right-2.5 bg-inverse-surface/80 text-inverse-on-surface px-2 py-0.5 rounded font-label-sm text-label-sm backdrop-blur-sm">
+          کد استاندارد: PK-405
+        </div>
+</div>
+<!-- Content Stack -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<h4 class="font-headline-sm text-headline-sm text-on-surface">سبد آماده تحصیلی و آموزشی «امید دانش»</h4>
+<span class="font-label-sm text-label-sm text-primary font-bold">حداقل سفارش: ۵۰ عدد</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          بهترین گزینه برای مسئولیت اجتماعی (CSR) شرکت‌ها و خیریه‌ها در پویش بازگشایی مدارس و دانش‌آموزی.
+        </p>
+<!-- Composition Summary Tags -->
+<div class="flex flex-wrap gap-1.5 my-1">
+<span class="bg-surface-container-low text-on-surface text-label-sm font-label-sm px-2 py-1 rounded">کوله پشتی ارگونومیک</span>
+<span class="bg-surface-container-low text-on-surface text-label-sm font-label-sm px-2 py-1 rounded">۵ جلد دفتر سیمی</span>
+<span class="bg-surface-container-low text-on-surface text-label-sm font-label-sm px-2 py-1 rounded">ست کامل نوشت‌افزار</span>
+<span class="bg-surface-container-low text-on-surface text-label-sm font-label-sm px-2 py-1 rounded">جعبه رنگ‌آمیزی</span>
+</div>
+<!-- Quantity & Inquire Status Row -->
+<div class="flex items-center justify-between pt-space-xs bg-surface-container-low/50 p-2.5 rounded-lg">
+<div>
+<span class="block font-label-sm text-label-sm text-on-surface-variant">ارزش محاسباتی واحد:</span>
+<span class="font-label-lg text-label-lg text-primary font-bold">پس از استعلام</span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">inventory_2</span>
+<span class="font-label-sm text-label-sm">بسته‌بندی شیرینگ و کارتن</span>
+</div>
+</div>
+<!-- CTAs -->
+<div class="grid grid-cols-2 gap-space-xs mt-1">
+<button class="w-full bg-surface-container hover:bg-surface-container-high text-primary font-label-md text-label-md py-2.5 px-space-sm rounded-lg flex items-center justify-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">palette</span>
+            شخصی‌سازی
+          </button>
+<button class="w-full bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md py-2.5 px-space-sm rounded-lg flex items-center justify-center gap-1 shadow-sm active:scale-[0.99] transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+            استعلام قیمت
+          </button>
+</div>
+</div>
+</article>
+</section>
+<!-- B2B Procurement Compliance & Setad Section -->
+<section class="px-margin py-space-xs mb-space-xs"><div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm border border-outline-variant/30 flex flex-col gap-space-sm"><div class="flex items-center justify-between"><div class="flex items-center gap-space-xs"><div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">branding_watermark</span></div><div><h3 class="font-headline-sm text-headline-sm text-on-surface">شخصی‌سازی کاتالوگ با لوگوی سازمان</h3><span class="font-label-sm text-label-sm text-on-surface-variant">درج لوگو و نام برند اختصاصی روی جلد PDF</span></div></div><span class="bg-secondary-container text-on-secondary-container text-label-sm font-label-sm px-2 py-0.5 rounded-full">PDF سازمانی</span></div><div class="grid grid-cols-1 gap-space-xs"><label class="font-label-sm text-label-sm text-on-surface-variant">نام و عنوان رسمی شرکت یا سازمان</label><div class="relative flex items-center"><input class="w-full bg-surface-container-low rounded-lg px-3 py-2 text-on-surface font-body-sm text-body-sm outline-none border border-outline-variant/40 focus:border-primary transition-colors text-right pl-9" placeholder="مثال: شرکت بین‌المللی توسعه فناوری" type="text" value="شرکت فناوران همراه پاسارگاد"><span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-2.5 pointer-events-none">apartment</span></div></div><div class="border-2 border-dashed border-outline-variant/60 rounded-xl p-space-sm bg-surface-container-low/40 flex flex-col items-center justify-center text-center gap-1.5 hover:bg-surface-container-low transition-colors cursor-pointer"><div class="w-10 h-10 rounded-full bg-surface-container-high text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[22px]">upload_file</span></div><div class="flex flex-col items-center"><span class="font-label-md text-label-md text-primary font-bold">کلیک یا Drag &amp; Drop لوگوی سازمان</span><span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">فرمت‌های SVG ، PNG یا JPG (حداکثر ۵ مگابایت)</span></div><div class="inline-flex items-center gap-1 mt-1 text-label-sm font-label-sm bg-surface-container-lowest px-2 py-0.5 rounded border border-outline-variant/30 text-on-surface"><span class="material-symbols-outlined text-[14px] text-primary">check_circle</span><span>لوگوی تستی آپلود شد: logo-pasargad-dark.svg</span></div></div><div class="bg-surface-container-low rounded-lg p-2.5 flex items-center gap-space-sm border border-outline-variant/30"><div class="w-16 h-20 bg-surface-container-lowest rounded shadow-sm border border-outline-variant/40 p-1 flex flex-col justify-between shrink-0 overflow-hidden"><div class="flex items-center justify-between pb-1 border-b border-outline-variant/30"><div class="w-4 h-3 bg-primary-container rounded-[2px] flex items-center justify-center text-[6px] text-on-primary font-bold">۶۰</div><div class="w-5 h-2.5 bg-primary/20 rounded-[2px] flex items-center justify-center text-[5px] text-primary font-bold">LOGO</div></div><div class="py-0.5 text-center"><span class="block text-[5px] text-on-surface font-bold leading-tight truncate">کاتالوگ سبدهای آماده ۱۴۰۳</span><span class="block text-[4px] text-on-surface-variant truncate">اختصاصی فناوران همراه</span></div><div class="w-full h-1 bg-primary/20 rounded-full"></div></div><div class="flex flex-col justify-center flex-1"><div class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-primary">visibility</span><span class="font-label-sm text-label-sm text-on-surface font-bold">پیش‌نمایش زنده جلد کاتالوگ</span></div><p class="font-body-sm text-body-sm text-on-surface-variant leading-tight mt-0.5">لوگوی سازمان در سمت راست و نشان رسمی شصت‌آنلاین در سمت چپ جلد، همراه با عنوان رسمی شرکت تعبیه می‌شود.</p></div></div><div class="flex items-center justify-between py-1 px-1"><label class="flex items-center gap-2 cursor-pointer"><input checked="checked" class="w-4 h-4 rounded text-primary focus:ring-primary accent-primary" type="checkbox"><span class="font-label-sm text-label-sm text-on-surface">درج لوگوی سازمان روی جلد کاتالوگ و برگه‌های استعلام</span></label></div><div class="grid grid-cols-2 gap-space-xs pt-1"><button class="w-full bg-surface-container hover:bg-surface-container-high text-primary font-label-md text-label-md py-2 px-space-sm rounded-lg flex items-center justify-center gap-1 transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">preview</span><span>پیش‌نمایش تستی</span></button><button class="w-full bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md py-2 px-space-sm rounded-lg flex items-center justify-center gap-1 shadow-sm active:scale-[0.99] transition-all" type="button"><span class="material-symbols-outlined text-[18px]">picture_as_pdf</span><span>دانلود کاتالوگ اختصاصی</span></button></div></div></section><section class="px-margin py-space-xs">
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center gap-space-xs">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">account_balance</span>
+</div>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface">خرید سازمانی و سامانه ستاد ایران</h4>
+<span class="font-label-sm text-label-sm text-on-surface-variant">صدور فاکتور رسمی الکترونیک با شناسه ملی</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+        تمامی سفارش‌های نهادهای دولتی، بانک‌ها و شرکت‌های بورسی در بستر سامانه تدارکات الکترونیکی دولت (ستاد) همراه با ضمانت‌نامه حسن انجام تعهدات قابل ثبت و پیگیری است.
+      </p>
+<div class="grid grid-cols-2 gap-space-xs pt-1">
+<div class="bg-surface-container-low p-2 rounded-lg flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">receipt_long</span>
+<span class="font-label-sm text-label-sm text-on-surface">ارزش افزوده قانونی</span>
+</div>
+<div class="bg-surface-container-low p-2 rounded-lg flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">contract</span>
+<span class="font-label-sm text-label-sm text-on-surface">عقد قرارداد حقوقی</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Logistics & Fleet Estimation Mini-Panel -->
+<section class="px-margin py-space-sm mb-space-sm">
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">local_shipping</span>
+<h4 class="font-headline-sm text-headline-sm text-on-surface">برآورد ناوگان و لجستیک</h4>
+</div>
+<span class="bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full font-label-sm text-label-sm">سراسری</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+        ارسال پالت‌بندی شده مستقیم از انبار مرکزی تهران به تمامی استان‌ها با خاور مسقف و ناوگان اختصاصی شصت‌آنلاین.
+      </p>
+<div class="flex items-center justify-between pt-space-xs text-on-surface">
+<div class="flex items-center gap-1 font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px] text-primary">pin_drop</span>
+<span>تخمین زمان تخلیه: تهران ۲۴ ساعت / شهرستان‌ها ۷۲ ساعت</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Sticky Inquire Tray (Above App Shell Bottom Tab) -->
+<aside class="fixed bottom-16 inset-x-0 z-40 bg-surface-container-lowest/95 backdrop-blur-md px-margin py-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
+<div class="flex items-center justify-between gap-space-sm max-w-[420px] mx-auto">
+<!-- Summary Info -->
+<div class="flex flex-col">
+<div class="flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="font-label-md text-label-md text-on-surface font-bold">سبد استعلام: ۳ سبد آماده</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-bold">مجموع برآورد: پس از استعلام</span>
+</div>
+<!-- Action Button -->
+<button class="bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md px-4 py-2.5 rounded-lg flex items-center gap-1.5 shadow-sm active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">description</span>
+<span>دریافت پیش‌فاکتور</span>
+</button>
+</div>
+</aside>
+</div>
+<script>
+  // Simple micro-interaction for AI drawer toggle
+  document.getElementById('toggle-ai-btn')?.addEventListener('click', function () {
+    const drawer = document.getElementById('ai-drawer');
+    const arrow = document.getElementById('ai-arrow-icon');
+    if (drawer && arrow) {
+      const isHidden = drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden');
+      arrow.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+  });
+</script></main><nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_-2px_12px_rgba(0,0,0,0.05)]" data-active-classes="text-primary-container font-headline-sm fill-1"><div class="flex justify-around items-center h-16 px-space-xs"><a class="flex flex-col items-center justify-center gap-space-xs min-w-[56px] h-14 text-on-surface-variant transition-colors" data-path="home" href="#"><span class="material-symbols-outlined text-[22px]">home</span><span class="font-label-sm text-label-sm">خانه</span></a><a class="flex flex-col items-center justify-center gap-space-xs min-w-[56px] h-14 text-on-surface-variant transition-colors" data-path="categories" href="#"><span class="material-symbols-outlined text-[22px]">category</span><span class="font-label-sm text-label-sm">دسته‌بندی</span></a><a aria-current="page" class="flex flex-col items-center justify-center gap-space-xs min-w-[56px] h-14 transition-colors text-primary-container font-headline-sm fill-1" data-path="pack-builder" href="#"><span class="material-symbols-outlined text-[22px]">inventory_2</span><span class="font-label-sm text-label-sm">سبدت رو خودت بچین</span></a><a class="flex flex-col items-center justify-center gap-space-xs min-w-[56px] h-14 text-on-surface-variant transition-colors" data-path="inquiries" href="#"><span class="material-symbols-outlined text-[22px]">request_quote</span><span class="font-label-sm text-label-sm">استعلام‌ها</span></a><a class="flex flex-col items-center justify-center gap-space-xs min-w-[56px] h-14 text-on-surface-variant transition-colors" data-path="account" href="#"><span class="material-symbols-outlined text-[22px]">person</span><span class="font-label-sm text-label-sm">حساب</span></a></div></nav>
+
+
+  <footer class="bg-surface-container-lowest border-t border-outline-variant/25 mt-auto">
+    <div class="px-4 py-4 text-center space-y-1 text-xs text-on-surface-variant">
+      <p>© ۱۴۰۵ فروشگاه اینترنتی ۶۰ آنلاین — تمامی حقوق محفوظ است.</p>
+      <p>پشتیبانی خرید: ۰۲۱-۶۰۶۰۶۰</p>
+    </div>
+  </footer>
+</body></html>

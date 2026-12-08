@@ -1,0 +1,806 @@
+<!DOCTYPE html><html dir="rtl" lang="fa"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{
+            "accent-orange": "#C8501E",
+            "accent-orange-hover": "#A83D12",
+            "accent-yellow": "#F5D77F",
+            "accent-yellow-soft": "#FEF9E7",
+            "warm-cream": "#FAF6F0",
+            "warm-beige": "#F3ECE1",
+            "warm-peach": "#FDF1EC",
+            "warm-sand": "#F8F1E5",
+            "warm-sage": "#EFF6F0",
+            "warm-rose": "#FDF0F0","on-surface-variant":"#424752","primary-fixed":"#d7e2ff","on-primary":"#ffffff","on-secondary-container":"#48617d","surface-tint":"#215db1","inverse-surface":"#27313e","background":"#f8f9ff","primary": "#003878","secondary-fixed":"#d0e4ff","on-tertiary-container":"#ffb284","on-primary-container":"#a6c3ff","on-tertiary-fixed-variant":"#753400","surface-container-lowest":"#ffffff","on-tertiary":"#ffffff","inverse-on-surface":"#e9f1ff","tertiary-fixed":"#ffdbc8","surface-container-low":"#eef4ff","secondary":"#47607c","on-background":"#111c28","tertiary-container":"#843c00","on-tertiary-fixed":"#321200","on-surface":"#111c28","on-secondary":"#ffffff","on-primary-fixed":"#001a40","tertiary":"#612a00","on-primary-fixed-variant":"#004591","outline":"#737783","on-error-container":"#93000a","secondary-container":"#c2dcfd","secondary-fixed-dim":"#afc9e9","surface-dim":"#d0dbeb","error":"#ba1a1a","surface-bright":"#f8f9ff","on-error":"#ffffff","outline-variant":"#c2c6d3","on-secondary-fixed-variant":"#2f4963","primary-fixed-dim":"#acc7ff","primary-container": "#034ea2","tertiary-fixed-dim":"#ffb68b","surface":"#f8f9ff","surface-variant":"#d8e3f4","surface-container-high":"#dee9fa","inverse-primary":"#acc7ff","surface-container-highest":"#d8e3f4","surface-container":"#e4efff","error-container":"#ffdad6","on-secondary-fixed":"#001d34"},borderRadius:{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},spacing:{"space-sm":"0.5rem","space-lg":"1.5rem","gutter":"1rem","space-xs":"0.25rem","space-md":"1rem","margin":"1rem","margin-desktop":"2.5rem","gutter-desktop":"1.5rem","margin-tablet":"1.5rem","space-xl":"2.5rem"},fontFamily:{"body-md":["Plus Jakarta Sans"],"headline-xl-mobile":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"headline-xl":["Plus Jakarta Sans"],"price-display":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"],"label-lg":["Plus Jakarta Sans"],"headline-md":["Plus Jakarta Sans"],"headline-lg-mobile":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"label-md":["Plus Jakarta Sans"],"body-sm":["Plus Jakarta Sans"]},fontSize:{"body-md":["14px",{"lineHeight":"22px","fontWeight":"400"}],"headline-xl-mobile":["28px",{"lineHeight":"36px","letterSpacing":"-0.01em","fontWeight":"800"}],"body-lg":["16px",{"lineHeight":"26px","fontWeight":"400"}],"headline-xl":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"800"}],"price-display":["18px",{"lineHeight":"24px","fontWeight":"800"}],"label-sm":["10px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"700"}],"label-lg":["14px",{"lineHeight":"20px","fontWeight":"600"}],"headline-md":["20px",{"lineHeight":"28px","fontWeight":"700"}],"headline-lg-mobile":["22px",{"lineHeight":"30px","fontWeight":"700"}],"headline-sm":["16px",{"lineHeight":"24px","fontWeight":"700"}],"headline-lg":["28px",{"lineHeight":"36px","fontWeight":"700"}],"label-md":["12px",{"lineHeight":"16px","fontWeight":"600"}],"body-sm":["12px",{"lineHeight":"18px","fontWeight":"400"}]}}}};</script></head><body class="bg-warm-cream font-body-md text-body-md text-on-surface antialiased min-h-screen flex flex-col"><aside class="fixed right-0 top-0 h-full w-72 bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between py-6"><div class="flex flex-col gap-6"><div class="px-6 flex items-center justify-between"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-lg bg-primary-container flex items-center justify-center text-on-primary font-headline-md text-headline-md">۶۰</div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-primary tracking-tight">شصت‌آنلاین</span><span class="font-label-sm text-label-sm text-on-surface-variant">مدیریت پشت صحنه</span></div></div></div><nav class="flex flex-col gap-1 px-4" data-active-classes="bg-primary-container text-on-primary font-label-lg rounded-lg shadow-sm"><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container hover:text-on-surface transition-all" data-path="overview" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span>پیشخوان کل</span></a><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container hover:text-on-surface transition-all" data-path="catalog-management" href="#"><span class="material-symbols-outlined text-[20px]">inventory_2</span><span>مدیریت کاتالوگ و کالاها</span></a><a aria-current="page" class="flex items-center gap-3 px-3 py-2.5 transition-all bg-primary-container text-on-primary font-label-lg rounded-lg shadow-sm" data-path="media-campaigns" href="#"><span class="material-symbols-outlined text-[20px]">campaign</span><span>رسانه، بنرها و کمپین</span></a><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container hover:text-on-surface transition-all" data-path="rbac-permissions" href="#"><span class="material-symbols-outlined text-[20px]">admin_panel_settings</span><span>نقش‌های کاربری و دسترسی (RBAC)</span></a><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container hover:text-on-surface transition-all" data-path="content-seo" href="#"><span class="material-symbols-outlined text-[20px]">article</span><span>محتوا و سئو</span></a><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container hover:text-on-surface transition-all" data-path="system-reports" href="#"><span class="material-symbols-outlined text-[20px]">monitoring</span><span>گزارش‌های سیستم</span></a><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container hover:text-on-surface transition-all" data-path="global-settings" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span>تنظیمات کلان</span></a></nav></div><div class="px-4"><div class="p-3 rounded-lg bg-surface-container-low flex items-center justify-between"><div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-secondary"></span><span class="font-label-sm text-label-sm text-on-surface">وضعیت سرورها: پایدار</span></div><span class="font-label-sm text-label-sm text-on-surface-variant">نسخه ۴.۲</span></div></div></aside><div class="pr-72"><header class="bg-surface-container-lowest border-b border-outline-variant/25 shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+    <div class="bg-warm-beige/80 border-b border-outline-variant/20">
+      <div class="max-w-[1280px] mx-auto px-6 h-8 flex items-center justify-between text-xs">
+        <div class="flex items-center gap-4">
+          <span class="text-primary font-bold flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[15px]">support_agent</span>
+            <span>پشتیبانی خرید و سفارش: ۰۲۱-۶۰۶۰۶۰</span>
+          </span>
+          <span class="text-on-surface-variant">|</span>
+          <a href="#" class="text-primary hover:text-accent-orange-hover font-bold transition-colors">ورود سازمان‌ها</a>
+        </div>
+        <a href="#" class="text-primary hover:text-accent-orange-hover font-bold flex items-center gap-1 transition-colors">
+          <span class="material-symbols-outlined text-[15px]">storefront</span>
+          <span>بازگشت به فروشگاه</span>
+        </a>
+      </div>
+    </div>
+    <div class="max-w-[1280px] mx-auto px-6 h-20 flex items-center justify-between gap-6">
+      <a href="#" class="shrink-0 flex items-center" aria-label="۶۰ آنلاین" dir="ltr">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 72" width="195" height="45" fill="none">
+          <g transform="translate(4, 4)">
+            <path d="M 32 4 C 18 4 6 16 6 34 C 6 48 16 58 32 58 C 46 58 56 48 56 34 C 56 22 46 14 34 14 C 24 14 18 20 16 28 C 18 22 24 18 32 18 C 42 18 48 24 48 34 C 48 44 40 50 32 50 C 22 50 16 42 16 34 C 16 20 24 10 32 10 C 38 10 43 13 46 17 L 52 11 C 47 6 40 4 32 4 Z" fill="#1F4FA8"></path>
+            <g transform="translate(58, 6)">
+              <path d="M 22 14 C 22 6 28 0 36 0 C 44 0 50 6 50 14" stroke="#1F4FA8" stroke-width="4.5" stroke-linecap="round" fill="none"></path>
+              <rect x="14" y="12" width="44" height="42" rx="10" fill="#1F4FA8"></rect>
+              <path d="M 24 22 C 28 26 44 26 48 22" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+              <g transform="translate(30, 24)">
+                <line x1="-8" y1="4" x2="-2" y2="4" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                <line x1="-12" y1="10" x2="-3" y2="10" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                <line x1="-7" y1="16" x2="-1" y2="16" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                <path d="M 2 2 L 6 2 L 11 16 L 24 16 L 27 6 L 8 6" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+                <circle cx="13" cy="20" r="2.2" fill="#FFFFFF"></circle>
+                <circle cx="22" cy="20" r="2.2" fill="#FFFFFF"></circle>
+              </g>
+            </g>
+            <text x="35" y="66" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="900" fill="#1F4FA8" letter-spacing="3">ONLINE</text>
+          </g>
+          <line x1="132" y1="14" x2="132" y2="58" stroke="#E2E8F0" stroke-width="1.5" stroke-linecap="round"></line>
+          <g transform="translate(144, 14)">
+            <text x="0" y="30" font-family="'Vazirmatn', Tahoma, sans-serif" font-size="23" font-weight="900" fill="#003878">شصت‌آنلاین</text>
+            <text x="0" y="47" font-family="'Vazirmatn', Tahoma, sans-serif" font-size="10" font-weight="600" fill="#47607c">فروشگاه جامع کالا و اقلام روزمره</text>
+          </g>
+        </svg>
+      </a>
+      <div class="flex-1 max-w-xl">
+        <div class="flex items-center h-11 bg-warm-cream rounded-xl px-3.5 border border-outline-variant/30 focus-within:border-primary transition-colors">
+          <span class="material-symbols-outlined text-on-surface-variant ml-2 text-[20px]">search</span>
+          <input class="w-full min-w-0 bg-transparent border-0 outline-none text-sm text-on-surface placeholder:text-on-surface-variant" placeholder="جستجوی کالا، برند، کد کالا یا دسته‌بندی..." type="text" />
+        </div>
+      </div>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <a href="#" class="px-3.5 py-2 rounded-xl bg-warm-sand hover:bg-warm-beige border border-outline-variant/25 text-primary font-bold text-xs flex items-center gap-1.5 transition-colors">
+          <span class="material-symbols-outlined text-[18px]">person</span>
+          <span>حساب کاربری</span>
+        </a>
+        <a href="#" class="relative px-3.5 py-2 rounded-xl bg-accent-orange hover:bg-accent-orange-hover text-white font-bold text-xs flex items-center gap-1.5 transition-colors shadow-sm">
+          <span class="material-symbols-outlined text-[18px]">shopping_bag</span>
+          <span>سبد خرید</span>
+          <span class="px-1.5 py-0.5 rounded-full bg-white text-accent-orange-hover text-[10px] font-extrabold leading-none">۲</span>
+        </a>
+      </div>
+    </div>
+    <nav class="max-w-[1280px] mx-auto px-6 h-11 border-t border-outline-variant/20 flex items-center gap-6 text-xs font-bold">
+      <a href="#" class="text-primary hover:text-accent-orange-hover transition-colors">دسته‌بندی کالاها</a>
+      <a href="#" class="text-on-surface-variant hover:text-accent-orange-hover transition-colors">سبدهای آماده</a>
+      <a href="#" class="text-on-surface-variant hover:text-accent-orange-hover transition-colors">سبدت رو خودت بچین</a>
+      <a href="#" class="text-on-surface-variant hover:text-accent-orange-hover transition-colors">خرید سازمانی و عمده</a>
+      <a href="#" class="text-on-surface-variant hover:text-accent-orange-hover transition-colors">فاکتور رسمی و قراردادها</a>
+      <a href="#" class="text-on-surface-variant hover:text-accent-orange-hover transition-colors">باشگاه ۶۰کلاب</a>
+    </nav>
+  </header><main class="w-full  bg-background min-h-screen px-8 py-6"><div class="flex flex-col w-full gap-6 pb-12">
+<!-- Top Navigation & Action Row -->
+<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container"></span>
+<span class="font-label-md text-label-md text-secondary">مرکز مدیریت تبلیغات و بازاریابی بصری</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">مدیریت جایگاه‌های بنر، رسانه‌ها و کمپین‌های تبلیغاتی</h1>
+</div>
+<div class="flex items-center gap-3">
+<button class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-high text-primary hover:bg-surface-variant font-label-lg text-label-lg transition-all" onclick="document.getElementById(&#39;uploadModal&#39;).classList.remove(&#39;hidden&#39;)">
+<span class="material-symbols-outlined text-[20px]">cloud_upload</span>
+<span>بارگذاری سریع رسانه</span>
+</button>
+<button class="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary-container text-on-primary hover:bg-primary font-label-lg text-label-lg shadow-sm hover:shadow transition-all" onclick="openBannerModal()">
+<span class="material-symbols-outlined text-[20px]">add_circle</span>
+<span>ایجاد بنر تبلیغاتی جدید</span>
+</button>
+</div>
+</div>
+<!-- Metric Overview Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+<!-- Metric 1 -->
+<div class="relative overflow-hidden rounded-xl bg-surface-container-lowest p-5 shadow-sm hover:shadow transition-all">
+<div class="flex items-start justify-between">
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant">کمپین‌های در حال اجرا</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-headline-xl text-headline-xl text-primary">۶</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">کمپین سراسری</span>
+</div>
+</div>
+<div class="w-12 h-12 rounded-lg bg-surface-container-low flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[26px]">campaign</span>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between text-on-surface-variant">
+<span class="font-label-sm text-label-sm">۲ کمپین در آستانه انقضا</span>
+<span class="inline-flex items-center text-primary text-[12px] font-label-sm">
+<span>مشاهده</span>
+<span class="material-symbols-outlined text-[14px]">arrow_left</span>
+</span>
+</div>
+</div>
+<!-- Metric 2 -->
+<div class="relative overflow-hidden rounded-xl bg-surface-container-lowest p-5 shadow-sm hover:shadow transition-all">
+<div class="flex items-start justify-between">
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant">بنرهای فعال در صفحات</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-headline-xl text-headline-xl text-primary">۱۸</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">اسلات فعال</span>
+</div>
+</div>
+<div class="w-12 h-12 rounded-lg bg-surface-container-low flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[26px]">ad_units</span>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between text-on-surface-variant">
+<span class="font-label-sm text-label-sm">۱۲ دسکتاپ · ۶ اپلیکیشن</span>
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+</div>
+</div>
+<!-- Metric 3 -->
+<div class="relative overflow-hidden rounded-xl bg-surface-container-lowest p-5 shadow-sm hover:shadow transition-all">
+<div class="flex items-start justify-between">
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant">کل کلیک‌های ماه جاری</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-headline-xl text-headline-xl text-primary">۲۸۴,۰۰۰</span>
+<span class="font-label-sm text-label-sm text-tertiary-container font-bold">+۱۴.۸٪</span>
+</div>
+</div>
+<div class="w-12 h-12 rounded-lg bg-surface-container-low flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[26px]">touch_app</span>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between text-on-surface-variant">
+<span class="font-label-sm text-label-sm">میانگین نرخ کلیک: ۴.۶٪</span>
+<span class="font-label-sm text-label-sm text-primary">هدف محقق شد</span>
+</div>
+</div>
+<!-- Metric 4 -->
+<div class="relative overflow-hidden rounded-xl bg-surface-container-lowest p-5 shadow-sm hover:shadow transition-all">
+<div class="flex items-start justify-between">
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant">فضای ذخیره‌سازی رسانه‌ها</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-headline-xl text-headline-xl text-primary">۴.۲</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">از ۱۰ گیگابایت</span>
+</div>
+</div>
+<div class="w-12 h-12 rounded-lg bg-surface-container-low flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[26px]">cloud_done</span>
+</div>
+</div>
+<!-- Storage progress bar -->
+<div class="mt-4 pt-2">
+<div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 42%;"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Primary Tab Controller -->
+<div class="rounded-xl bg-surface-container-lowest p-2 shadow-sm flex items-center gap-2">
+<button class="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg transition-all shadow-sm" id="tab-banners-btn" onclick="switchTab(&#39;banners&#39;)">
+<span class="material-symbols-outlined text-[20px]">view_quilt</span>
+<span>اسلات‌های بنر صفحه اصلی و صفحات داخلی</span>
+</button>
+<button class="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-lg text-label-lg transition-all" id="tab-campaigns-btn" onclick="switchTab(&#39;campaigns&#39;)">
+<span class="material-symbols-outlined text-[20px]">timer</span>
+<span>کمپین‌های زمان‌دار و تخفیف‌های مناسبتی</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm">۶ فعال</span>
+</button>
+<button class="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-lg text-label-lg transition-all" id="tab-library-btn" onclick="switchTab(&#39;library&#39;)">
+<span class="material-symbols-outlined text-[20px]">photo_library</span>
+<span>کتابخانه رسانه‌ها و تصاویر بارگذاری‌شده</span>
+</button>
+</div>
+<!-- TAB CONTENT 1: BANNERS MANAGEMENT -->
+<div class="flex flex-col gap-5" id="tab-banners">
+<!-- Slot Selector Strip -->
+<div class="rounded-xl bg-surface-container-lowest p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant whitespace-nowrap ml-2">موقعیت جایگاه:</span>
+<button class="px-3.5 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md whitespace-nowrap shadow-xs">
+          اسلایدر اصلی هدر دسکتاپ (۴)
+        </button>
+<button class="px-3.5 py-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high font-label-md text-label-md whitespace-nowrap transition-colors">
+          بنر نواری باریک زیر هدر (۲)
+        </button>
+<button class="px-3.5 py-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high font-label-md text-label-md whitespace-nowrap transition-colors">
+          بنرهای دوتایی میانی کاتالوگ (۴)
+        </button>
+<button class="px-3.5 py-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high font-label-md text-label-md whitespace-nowrap transition-colors">
+          اسلایدر اپلیکیشن موبایل (۶)
+        </button>
+<button class="px-3.5 py-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high font-label-md text-label-md whitespace-nowrap transition-colors">
+          پاپ‌آپ خوش‌آمدگویی سازمانی (۲)
+        </button>
+</div>
+<div class="flex items-center gap-3">
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-low text-secondary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px]">drag_indicator</span>
+<span>امکان جابه‌جایی و مرتب‌سازی ترتیب بنرها فعال است</span>
+</div>
+</div>
+</div>
+<!-- Banner Slot Cards List (Drag & Sort Simulation) -->
+<div class="flex flex-col gap-3">
+<!-- Item 1 -->
+<div class="group rounded-xl bg-surface-container-lowest p-4 shadow-sm hover:shadow-md transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div class="flex items-center gap-4 flex-1 min-w-0">
+<div class="cursor-grab active:cursor-grabbing text-outline hover:text-on-surface p-1">
+<span class="material-symbols-outlined text-[24px]">drag_indicator</span>
+</div>
+<div class="w-32 h-20 rounded-lg overflow-hidden flex-shrink-0 bg-surface-container relative">
+<img class="w-full h-full object-cover" data-alt="A modern professional commercial e-commerce advertising banner for Nowruz corporate supply bundles and gifts. Iranian stylized motifs, corporate blue and clean aesthetic, crisp lighting, high quality 3d rendering of corporate packages." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDAzxW1iUr3wh5pV2sejvj18SGPs4feaVaRXuAYQBeTknq_1D6r5g9mf9YWR1ye8qGxfdzdHrIY2iCM2mxHwrZemb-guQ9iuCw_omfMuW0XkbkR4bB8JE67Xn6ECz3jYkmqZaXhlpttyje5GRUl8OnWiDbOeUv9WVv3ukff5w3jZFZN-OfactShRw73rQtB2wpGXo6qzAiCGt_htMIOoMbhwEvPE3weBrvpZM4VrZ4">
+<span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-inverse-surface/80 text-inverse-on-surface font-label-sm text-[10px]">۱۲۰۰x۴۰۰</span>
+</div>
+<div class="flex flex-col gap-1 min-w-0 flex-1">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<h3 class="font-headline-sm text-headline-sm text-primary truncate">جشنواره تأمین نوروزی ادارات و سازمان‌ها</h3>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm">اولویت ۱</span>
+</div>
+<div class="flex flex-wrap items-center gap-y-1 gap-x-4 font-body-sm text-body-sm text-on-surface-variant">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">link</span>
+<span class="font-mono text-label-sm text-primary">/b2b-packs</span>
+</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">event</span>
+<span>۱ اسفند ۱۴۰۳ تا ۲۹ اسفند ۱۴۰۳ (ساعت ۲۳:۵۹)</span>
+</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">devices</span>
+<span>دسکتاپ و تبلت</span>
+</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between lg:justify-end gap-6 pt-3 lg:pt-0 border-t border-surface-container lg:border-t-0">
+<div class="flex flex-col text-left">
+<span class="font-label-sm text-label-sm text-on-surface-variant">نرخ کلیک (CTR)</span>
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-primary">۵.۸٪</span>
+<span class="font-label-sm text-label-sm text-secondary">(۴۲,۳۰۰ کلیک)</span>
+</div>
+</div>
+<!-- Switch & Actions -->
+<div class="flex items-center gap-3">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked class="sr-only peer" type="checkbox">
+<div class="w-11 h-6 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[&#39;&#39;] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+<button class="p-2 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors" onclick="openBannerModal()" title="ویرایش بنر">
+<span class="material-symbols-outlined text-[20px]">edit</span>
+</button>
+<button class="p-2 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/40 transition-colors" title="حذف">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="group rounded-xl bg-surface-container-lowest p-4 shadow-sm hover:shadow-md transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div class="flex items-center gap-4 flex-1 min-w-0">
+<div class="cursor-grab active:cursor-grabbing text-outline hover:text-on-surface p-1">
+<span class="material-symbols-outlined text-[24px]">drag_indicator</span>
+</div>
+<div class="w-32 h-20 rounded-lg overflow-hidden flex-shrink-0 bg-surface-container relative">
+<img class="w-full h-full object-cover" data-alt="A promotional banner layout for Ramadan institutional food packs, featuring food parcels, dates, tea, and grains in branded packages, warm respectful ambient lighting with navy corporate accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCp559eZtDpw1JOYrLsAwX3RNveIj6HDwxbO0SRmXEquxvIWisSGBppEvlpTUnfGjJlPwf8KlqcMqNNqvsIKWX0-j8-U9a3x_b-cS3XuDEUAKeTeoNyeq4obuomoiFZxm1o9klJ-l5WPVyQakRkuFzulAgejatXUqitaYwUgggDpHE6lmLqyDKZWR-E9WqIRy3o-3jzrzfXh6XoTk4zZPm6e0E6DXOPv1oxoj3svEI">
+<span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-inverse-surface/80 text-inverse-on-surface font-label-sm text-[10px]">۱۲۰۰x۴۰۰</span>
+</div>
+<div class="flex flex-col gap-1 min-w-0 flex-1">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<h3 class="font-headline-sm text-headline-sm text-primary truncate">جشنواره سبد آماده معیشتی رمضان ویژه شرکت‌ها</h3>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm">اولویت ۲</span>
+</div>
+<div class="flex flex-wrap items-center gap-y-1 gap-x-4 font-body-sm text-body-sm text-on-surface-variant">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">link</span>
+<span class="font-mono text-label-sm text-primary">/ramadan-rations</span>
+</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">event</span>
+<span>۵ اسفند ۱۴۰۳ تا ۲۰ فروردین ۱۴۰۴</span>
+</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">devices</span>
+<span>همه پلتفرم‌ها</span>
+</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between lg:justify-end gap-6 pt-3 lg:pt-0 border-t border-surface-container lg:border-t-0">
+<div class="flex flex-col text-left">
+<span class="font-label-sm text-label-sm text-on-surface-variant">نرخ کلیک (CTR)</span>
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-primary">۶.۲٪</span>
+<span class="font-label-sm text-label-sm text-secondary">(۵۱,۱۲۰ کلیک)</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked class="sr-only peer" type="checkbox">
+<div class="w-11 h-6 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[&#39;&#39;] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+<button class="p-2 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors" onclick="openBannerModal()" title="ویرایش بنر">
+<span class="material-symbols-outlined text-[20px]">edit</span>
+</button>
+<button class="p-2 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/40 transition-colors" title="حذف">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Item 3 -->
+<div class="group rounded-xl bg-surface-container-lowest p-4 shadow-sm hover:shadow-md transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div class="flex items-center gap-4 flex-1 min-w-0">
+<div class="cursor-grab active:cursor-grabbing text-outline hover:text-on-surface p-1">
+<span class="material-symbols-outlined text-[24px]">drag_indicator</span>
+</div>
+<div class="w-32 h-20 rounded-lg overflow-hidden flex-shrink-0 bg-surface-container relative">
+<img class="w-full h-full object-cover" data-alt="Commercial wholesale banner for bulk office paper and stationery supplies, stacks of paper reams, pens, modern corporate office desk setting, bright clear studio lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDXZZ86mCFDBWZdBLkUIGNW7J08w7YlaK4lwkjvQSIHr5NMhl7EsYcp6mRwaz1ZBTzq7xMF7sAqo8XCQUjttt38WdQb6bM2EfV7BN-XpyOT7aQIoozqt0KOBiTCKPZwuhviBN4c-xYj62pZEz0-uDadGO_IRsutohcApUASOk9qVGocmzo9ytNkozgWH0oAg1as8p59-sHbMJF9bN3h9MTDOw1baxpcLZHWc3d8u5s">
+<span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-inverse-surface/80 text-inverse-on-surface font-label-sm text-[10px]">۱۲۰۰x۴۰۰</span>
+</div>
+<div class="flex flex-col gap-1 min-w-0 flex-1">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-tertiary-container"></span>
+<h3 class="font-headline-sm text-headline-sm text-primary truncate">فروش ویژه عمده ملزومات کاغذی و اداری</h3>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm">اولویت ۳</span>
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm">زمان‌بندی‌شده</span>
+</div>
+<div class="flex flex-wrap items-center gap-y-1 gap-x-4 font-body-sm text-body-sm text-on-surface-variant">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">link</span>
+<span class="font-mono text-label-sm text-primary">/corporate-stationery</span>
+</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">event</span>
+<span>شروع از ۱۵ اسفند ۱۴۰۳ (ساعت ۰۸:۰۰)</span>
+</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">devices</span>
+<span>فقط دسکتاپ</span>
+</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between lg:justify-end gap-6 pt-3 lg:pt-0 border-t border-surface-container lg:border-t-0">
+<div class="flex flex-col text-left">
+<span class="font-label-sm text-label-sm text-on-surface-variant">نرخ کلیک (CTR)</span>
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-on-surface-variant">—</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">(در انتظار شروع)</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<label class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox">
+<div class="w-11 h-6 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[&#39;&#39;] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+<button class="p-2 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors" onclick="openBannerModal()" title="ویرایش بنر">
+<span class="material-symbols-outlined text-[20px]">edit</span>
+</button>
+<button class="p-2 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/40 transition-colors" title="حذف">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- TAB CONTENT 2: TIMED CAMPAIGNS (Hidden by default) -->
+<div class="hidden flex-col gap-5" id="tab-campaigns">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+<!-- Campaign Card 1 -->
+<div class="rounded-xl bg-surface-container-lowest p-5 shadow-sm flex flex-col justify-between gap-4">
+<div class="flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm">فعال و در جریان</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">کد: CMP-1403-09</span>
+</div>
+<h4 class="font-headline-md text-headline-md text-primary">تخفیف سازمانی خرید اقلام مصرفی زمستانه</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">تخفیف پله‌ای تا ۱۵ درصد ویژه سفارش‌های اداری بالای ۵۰ میلیون تومان با تحویل اکسپرس رایگان.</p>
+<div class="p-3 rounded-lg bg-surface-container-low flex flex-col gap-2">
+<div class="flex justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant">زمان باقی‌مانده کمپین:</span>
+<span class="text-primary font-bold">۱۴ روز و ۶ ساعت</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 65%;"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-3 border-t border-surface-container">
+<div class="flex items-center gap-1 font-label-sm text-label-sm text-secondary">
+<span class="material-symbols-outlined text-[18px]">ad_units</span>
+<span>۴ بنر متصل</span>
+</div>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container text-primary hover:bg-surface-container-high font-label-md text-label-md transition-colors">
+            مدیریت بنرهای کمپین
+          </button>
+</div>
+</div>
+<!-- Campaign Card 2 -->
+<div class="rounded-xl bg-surface-container-lowest p-5 shadow-sm flex flex-col justify-between gap-4">
+<div class="flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm">فعال و در جریان</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">کد: CMP-1403-12</span>
+</div>
+<h4 class="font-headline-md text-headline-md text-primary">جشنواره پیش‌فروش سررسید و تقویم ۱۴۰۴</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">امکان شخصی‌سازی لوگو و پلاک اختصاصی برای سازمان‌ها با ضمانت تحویل پیش از ۲۵ اسفند.</p>
+<div class="p-3 rounded-lg bg-surface-container-low flex flex-col gap-2">
+<div class="flex justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant">زمان باقی‌مانده کمپین:</span>
+<span class="text-primary font-bold">۶ روز و ۱۲ ساعت</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-tertiary-container rounded-full" style="width: 82%;"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-3 border-t border-surface-container">
+<div class="flex items-center gap-1 font-label-sm text-label-sm text-secondary">
+<span class="material-symbols-outlined text-[18px]">ad_units</span>
+<span>۳ بنر متصل</span>
+</div>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container text-primary hover:bg-surface-container-high font-label-md text-label-md transition-colors">
+            مدیریت بنرهای کمپین
+          </button>
+</div>
+</div>
+<!-- Campaign Card 3 -->
+<div class="rounded-xl bg-surface-container-lowest p-5 shadow-sm flex flex-col justify-between gap-4">
+<div class="flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm">زمان‌بندی آتی</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">کد: CMP-1404-01</span>
+</div>
+<h4 class="font-headline-md text-headline-md text-primary">تأمین اقلام بهداشتی و نظافتی بهاره</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">عرضه عمده شوینده‌ها و ملزومات نظافتی ویژه مراکز درمانی، هتل‌ها و کارخانجات با صدور آنی پیش‌فاکتور رسمی.</p>
+<div class="p-3 rounded-lg bg-surface-container-low flex flex-col gap-2">
+<div class="flex justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant">شروع کمپین:</span>
+<span class="text-secondary font-bold">۱۵ فروردین ۱۴۰۴</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-secondary rounded-full" style="width: 10%;"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-3 border-t border-surface-container">
+<div class="flex items-center gap-1 font-label-sm text-label-sm text-secondary">
+<span class="material-symbols-outlined text-[18px]">ad_units</span>
+<span>۲ بنر آماده انتشار</span>
+</div>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container text-primary hover:bg-surface-container-high font-label-md text-label-md transition-colors">
+            مدیریت بنرهای کمپین
+          </button>
+</div>
+</div>
+</div>
+</div>
+<!-- TAB CONTENT 3: MEDIA LIBRARY (Hidden by default) -->
+<div class="hidden flex-col gap-5" id="tab-library">
+<!-- Filter and Search Toolbar -->
+<div class="rounded-xl bg-surface-container-lowest p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-center gap-3 flex-1 max-w-md">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+<input class="w-full pr-10 pl-4 py-2 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest transition-all" placeholder="جستجو بر اساس نام فایل یا برچسب رسانه..." type="text">
+</div>
+</div>
+<div class="flex items-center gap-2 overflow-x-auto">
+<span class="font-label-sm text-label-sm text-on-surface-variant whitespace-nowrap">قالب فایل:</span>
+<button class="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md whitespace-nowrap">همه قالب‌ها</button>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high font-label-md text-label-md whitespace-nowrap">تصاویر وِب‌پی (WebP)</button>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high font-label-md text-label-md whitespace-nowrap">پی‌ان‌جی (PNG)</button>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high font-label-md text-label-md whitespace-nowrap">جی‌پگ (JPG)</button>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high font-label-md text-label-md whitespace-nowrap">وکتور (SVG)</button>
+</div>
+</div>
+<!-- Media Grid -->
+<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+<!-- Media Card 1 -->
+<div class="rounded-xl bg-surface-container-lowest p-3 shadow-sm hover:shadow transition-all flex flex-col gap-2 group">
+<div class="w-full aspect-square rounded-lg overflow-hidden bg-surface-container relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Corporate office stationery mockup banner image, premium quality desk accessories, leather binder, gold finish pen, isolated on neutral blue studio backdrop." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBgScMFcj8uWSk7YhpnvSyDFxP4P5ZuSJFhFdpCx7kA-LatGILqWR6an421P-0k8tW4aGbIl0xjDkWeGQZYmReHwXXDWaLZRIBZCUUwoI-etkvo5lAJEw5Knmle8vmnwa0Fz6g_unuWVRIVkEWhJAMj1fe1Bqabu-wbWqv6506pE4ffEziXNM0-HPnCMuo17jd8PQz8FsybTT91OrzX5FG0h2pKWOGC0EHCD-vAgWg">
+<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-inverse-surface/80 text-inverse-on-surface font-label-sm text-[10px]">WebP</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface truncate" title="office-stationery-hero.webp">ملزومات_اداری_هدر.webp</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant">۴۲۰ کیلوبایت · ۱۲۰۰x۴۰۰</span>
+</div>
+</div>
+<!-- Media Card 2 -->
+<div class="rounded-xl bg-surface-container-lowest p-3 shadow-sm hover:shadow transition-all flex flex-col gap-2 group">
+<div class="w-full aspect-square rounded-lg overflow-hidden bg-surface-container relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Luxury Ramadan food basket package preview shot, dried fruits, tea box, premium tin containers, arranged aesthetically." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZSoW0mxZMbyGy6a9HiKPCIEAd7urTtwBRud9VCfQSq5qdqhE46wui3Obxyg3G6ZWAuAMdVscGePM3k2DCKxoqXu-nnT_smaa-O0uP2Aj4fqYUkvERzo03xlI_5ZA9bjeQIR4eodWrxxu6PJEgUxnNI51gipfHrPynGS0IvtvlikSn_DP5aBV92ZWR6WhmkJAJcq4IIS9oIOP4iDCbuyz6gf5JloJabm8xDzZMbYE">
+<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-inverse-surface/80 text-inverse-on-surface font-label-sm text-[10px]">PNG</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface truncate" title="ramadan-pack-square.png">سبد آماده_معیشتی_مربع.png</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant">۶۱۰ کیلوبایت · ۸۰۰x۸۰۰</span>
+</div>
+</div>
+<!-- Media Card 3 -->
+<div class="rounded-xl bg-surface-container-lowest p-3 shadow-sm hover:shadow transition-all flex flex-col gap-2 group">
+<div class="w-full aspect-square rounded-lg overflow-hidden bg-surface-container relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Corporate logo branding on cardboard packaging box for B2B procurement deliveries." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBHRQr7lQGDoroU26WP-_jUhm_hRujZ0JNQUMi7HSA8k1WfP3ZRR4hMDa4ID1TXsn9cp4PExf5NrVKQUlAqxYBwIjH-fDJnkd8otkk1JGvazRb0E0sD9bXTec_ertEnGZH4NHDpT044426PBa5Bbm8g2KkkzW118B4pFFlRonGeDQs261rLi6pZscfbeeE_tAC6Hauxbp6xzNvjjNdfcqdCmBLcGvSmtU5fDp2Ay1s">
+<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-inverse-surface/80 text-inverse-on-surface font-label-sm text-[10px]">JPG</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface truncate" title="logistics-b2b-box.jpg">جعبه_تأمین_لوگو.jpg</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant">۳۱۰ کیلوبایت · ۱۰۲۴x۷۶۸</span>
+</div>
+</div>
+<!-- Media Card 4 -->
+<div class="rounded-xl bg-surface-container-lowest p-3 shadow-sm hover:shadow transition-all flex flex-col gap-2 group">
+<div class="w-full aspect-square rounded-lg overflow-hidden bg-surface-container relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Nowruz gift hamper containing traditional Iranian saffron, nuts, confectionery in navy and gold gift box." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZbFQg3ty-odJ3fZY40N8rA0KIW1xYdy9Dma0J6hbwVtwV7zsROskFNjF0-dLo-5Bf0DvLGZDIAhpELcYRupRePOLGI_WHtzwqMvy02DXb7dVSZmfoKatE8307inOBc23A0sdr-d6orrMq6GsIOtQr6qPmKr9nDc3n7A7Mv9h87-zP0-gp0lZ5IMqELMrI-kpS58MxZOp_igvovre__EQc1oL3vu-WV6FAaK969tE">
+<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-inverse-surface/80 text-inverse-on-surface font-label-sm text-[10px]">WebP</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface truncate" title="nowruz-gift-set-2025.webp">هدایای_نوروزی_ویژه.webp</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant">۵۱۵ کیلوبایت · ۱۲۰۰x۶۰۰</span>
+</div>
+</div>
+<!-- Media Card 5 -->
+<div class="rounded-xl bg-surface-container-lowest p-3 shadow-sm hover:shadow transition-all flex flex-col gap-2 group">
+<div class="w-full aspect-square rounded-lg overflow-hidden bg-surface-container relative flex items-center justify-center">
+<span class="material-symbols-outlined text-[48px] text-primary-container">polyline</span>
+<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-inverse-surface/80 text-inverse-on-surface font-label-sm text-[10px]">SVG</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface truncate" title="badge-official-partner.svg">نشان_تأمین_رسمی.svg</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant">۴۲ کیلوبایت · وکتور برداری</span>
+</div>
+</div>
+<!-- Media Card 6 -->
+<div class="rounded-xl bg-surface-container-lowest p-3 shadow-sm hover:shadow transition-all flex flex-col gap-2 group">
+<div class="w-full aspect-square rounded-lg overflow-hidden bg-surface-container relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Mobile application mockup banner showing 60online app interface on modern smartphone screen with blue gradient background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDA_3wSWfLdDi-vyffnP4wEgRHbSZBzqC3qa-naACP0kgkW4QbF6g3WLrtfc6NZdqw1lGMkcQeeBWLQeg0JJaztael67bM4ADlBF9isaPTVYrmlA0OasoQZHAA8pfcTLUIJQ9QDkKUpkHfSwDDKVIQbTM1MO63B5A62rNhPUoSh54o0_yDKSZijtsBatn_glW9qIKQHNGzj6J78DSOxQ3eKaO203vZ0Ql-eSSvxSPQ">
+<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-inverse-surface/80 text-inverse-on-surface font-label-sm text-[10px]">WebP</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface truncate" title="app-download-banner.webp">بنر_دانلود_اپلیکیشن.webp</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant">۲۸۰ کیلوبایت · ۷۲۰x۳۶۰</span>
+</div>
+</div>
+</div>
+</div>
+<!-- MODAL: CREATE / EDIT BANNER FORM -->
+<div class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-inverse-surface/50 backdrop-blur-xs" id="bannerModal">
+<div class="relative w-full max-w-2xl rounded-2xl bg-surface-container-lowest shadow-2xl p-6 overflow-y-auto max-h-[921px] flex flex-col gap-5">
+<!-- Modal Header -->
+<div class="flex items-center justify-between pb-3 border-b border-surface-container">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[20px]">add_photo_alternate</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-primary">ایجاد یا ویرایش بنر تبلیغاتی</h3>
+</div>
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" onclick="closeBannerModal()">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Drag & Drop Upload Zone -->
+<div class="flex flex-col gap-2">
+<label class="font-label-md text-label-md text-on-surface">تصویر بنر (دسکتاپ یا موبایل)</label>
+<div class="border-2 border-dashed border-outline-variant hover:border-primary-container rounded-xl p-6 bg-surface-container-low/50 flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors text-center">
+<span class="material-symbols-outlined text-[40px] text-primary-container">cloud_upload</span>
+<span class="font-label-lg text-label-lg text-primary">تصویر مورد نظر را بکشید و اینجا رها کنید</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">یا جهت انتخاب فایل از رایانه کلیک فرمایید (فرمت‌های مجاز: WebP، PNG، JPG حداکثر ۲ مگابایت)</span>
+</div>
+</div>
+<!-- Form Inputs Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- Title -->
+<div class="flex flex-col gap-1.5 md:col-span-2">
+<label class="font-label-md text-label-md text-on-surface">عنوان بنر (جهت شناسایی در پنل مدیریت)</label>
+<input class="w-full px-3.5 py-2.5 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest transition-all" placeholder="مثال: جشنواره تأمین نوروزی ادارات و سازمان‌ها" type="text">
+</div>
+<!-- Alt Text -->
+<div class="flex flex-col gap-1.5 md:col-span-2">
+<label class="font-label-md text-label-md text-on-surface">متن جایگزین تصویر (Alt Text برای سئو و دسترس‌پذیری)</label>
+<input class="w-full px-3.5 py-2.5 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest transition-all" placeholder="توضیح کوتاه و دقیق محتوای بنر جهت موتورهای جستجو" type="text">
+</div>
+<!-- Target Link -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface">لینک مقصد داخلی</label>
+<input class="w-full px-3.5 py-2.5 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest transition-all text-left font-mono" placeholder="/b2b-packs یا /corporate-stationery" type="text">
+</div>
+<!-- Target Placement -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface">موقعیت جایگاه نمایش</label>
+<select class="w-full px-3.5 py-2.5 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-container-lowest transition-all">
+<option>اسلایدر اصلی هدر دسکتاپ (۱۲۰۰x۴۰۰)</option>
+<option>بنر نواری باریک زیر هدر (۱۲۰۰x۱۰۰)</option>
+<option>بنرهای دوتایی میانی کاتالوگ (۶۰۰x۳۵۰)</option>
+<option>اسلایدر اپلیکیشن موبایل (۷۲۰x۳۶۰)</option>
+<option>پاپ‌آپ خوش‌آمدگویی سازمانی (۵۰۰x۶۰۰)</option>
+</select>
+</div>
+<!-- Target Platform -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface">پلتفرم هدف</label>
+<select class="w-full px-3.5 py-2.5 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-container-lowest transition-all">
+<option>نمایش در همه پلتفرم‌ها (وب و اپلیکیشن)</option>
+<option>فقط نسخه دسکتاپ</option>
+<option>فقط اپلیکیشن موبایل</option>
+</select>
+</div>
+<!-- Priority Sorting -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface">اولویت ترتیب نمایش (۱ بالاترین اولویت)</label>
+<input class="w-full px-3.5 py-2.5 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-container-lowest transition-all" max="99" min="1" type="number" value="1">
+</div>
+<!-- Start Date -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface">تاریخ و ساعت شروع نمایش</label>
+<input class="w-full px-3.5 py-2.5 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest transition-all text-left" placeholder="۱۴۰۳/۱۲/۰۱ - ۰۸:۰۰" type="text">
+</div>
+<!-- End Date -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface">تاریخ و ساعت پایان نمایش</label>
+<input class="w-full px-3.5 py-2.5 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest transition-all text-left" placeholder="۱۴۰۳/۱۲/۲۹ - ۲۳:۵۹" type="text">
+</div>
+</div>
+<!-- Immediate Publish Toggle -->
+<div class="p-3.5 rounded-lg bg-surface-container-low flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-primary">انتشار آنی پس از ذخیره</span>
+<span class="font-body-sm text-[12px] text-on-surface-variant">در صورت عدم فعال‌سازی، بنر در وضعیت پیش‌نویس باقی می‌ماند</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked class="sr-only peer" type="checkbox">
+<div class="w-11 h-6 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[&#39;&#39;] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+<!-- Action Buttons -->
+<div class="flex items-center justify-end gap-3 pt-3 border-t border-surface-container">
+<button class="px-5 py-2.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high font-label-lg text-label-lg transition-colors" onclick="closeBannerModal()">
+          انصراف
+        </button>
+<button class="px-6 py-2.5 rounded-lg bg-primary-container text-on-primary hover:bg-primary font-label-lg text-label-lg shadow-sm hover:shadow transition-all flex items-center gap-2" onclick="closeBannerModal()">
+<span class="material-symbols-outlined text-[20px]">check</span>
+<span>ذخیره و انتشار بنر</span>
+</button>
+</div>
+</div>
+</div>
+<!-- MODAL: QUICK MEDIA UPLOAD -->
+<div class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-inverse-surface/50 backdrop-blur-xs" id="uploadModal">
+<div class="relative w-full max-w-lg rounded-2xl bg-surface-container-lowest shadow-2xl p-6 flex flex-col gap-4">
+<div class="flex items-center justify-between pb-2 border-b border-surface-container">
+<h3 class="font-headline-sm text-headline-sm text-primary">بارگذاری رسانه در کتابخانه مرکزی</h3>
+<button class="p-1 rounded-lg text-on-surface-variant hover:bg-surface-container" onclick="document.getElementById(&#39;uploadModal&#39;).classList.add(&#39;hidden&#39;)">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="border-2 border-dashed border-outline-variant hover:border-primary-container rounded-xl p-8 bg-surface-container-low/40 flex flex-col items-center justify-center gap-3 text-center">
+<span class="material-symbols-outlined text-[48px] text-primary-container">upload_file</span>
+<span class="font-headline-sm text-headline-sm text-primary">پرونده‌ها را انتخاب یا رها کنید</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">پشتیبانی همزمان از چندین فایل WebP، JPG، PNG و SVG</span>
+</div>
+<div class="flex items-center justify-end gap-2 pt-2">
+<button class="px-4 py-2 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md" onclick="document.getElementById(&#39;uploadModal&#39;).classList.add(&#39;hidden&#39;)">بستن</button>
+<button class="px-5 py-2 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md" onclick="document.getElementById(&#39;uploadModal&#39;).classList.add(&#39;hidden&#39;)">شروع بارگذاری</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  function switchTab(tabId) {
+    const bannersContent = document.getElementById('tab-banners');
+    const campaignsContent = document.getElementById('tab-campaigns');
+    const libraryContent = document.getElementById('tab-library');
+
+    const bannersBtn = document.getElementById('tab-banners-btn');
+    const campaignsBtn = document.getElementById('tab-campaigns-btn');
+    const libraryBtn = document.getElementById('tab-library-btn');
+
+    // Hide all
+    bannersContent.classList.add('hidden');
+    campaignsContent.classList.add('hidden');
+    libraryContent.classList.add('hidden');
+
+    bannersContent.classList.remove('flex');
+    campaignsContent.classList.remove('flex');
+    libraryContent.classList.remove('flex');
+
+    // Reset button styling
+    const defaultBtnClass = "flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-lg text-label-lg transition-all";
+    const activeBtnClass = "flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg transition-all shadow-sm";
+
+    bannersBtn.className = defaultBtnClass;
+    campaignsBtn.className = defaultBtnClass;
+    libraryBtn.className = defaultBtnClass;
+
+    // Show active
+    if (tabId === 'banners') {
+      bannersContent.classList.remove('hidden');
+      bannersContent.classList.add('flex');
+      bannersBtn.className = activeBtnClass;
+    } else if (tabId === 'campaigns') {
+      campaignsContent.classList.remove('hidden');
+      campaignsContent.classList.add('flex');
+      campaignsBtn.className = activeBtnClass;
+    } else if (tabId === 'library') {
+      libraryContent.classList.remove('hidden');
+      libraryContent.classList.add('flex');
+      libraryBtn.className = activeBtnClass;
+    }
+  }
+
+  function openBannerModal() {
+    document.getElementById('bannerModal').classList.remove('hidden');
+  }
+
+  function closeBannerModal() {
+    document.getElementById('bannerModal').classList.add('hidden');
+  }
+</script></main></div>
+  <footer class="bg-surface-container-lowest border-t border-outline-variant/25 mt-auto">
+    <div class="max-w-[1280px] mx-auto px-6 py-8 grid grid-cols-1 md:grid-cols-3 gap-8 border-b border-outline-variant/20">
+      <div class="space-y-3">
+        <a href="#" class="shrink-0 flex items-center" aria-label="۶۰ آنلاین" dir="ltr">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 72" width="195" height="45" fill="none">
+          <g transform="translate(4, 4)">
+            <path d="M 32 4 C 18 4 6 16 6 34 C 6 48 16 58 32 58 C 46 58 56 48 56 34 C 56 22 46 14 34 14 C 24 14 18 20 16 28 C 18 22 24 18 32 18 C 42 18 48 24 48 34 C 48 44 40 50 32 50 C 22 50 16 42 16 34 C 16 20 24 10 32 10 C 38 10 43 13 46 17 L 52 11 C 47 6 40 4 32 4 Z" fill="#1F4FA8"></path>
+            <g transform="translate(58, 6)">
+              <path d="M 22 14 C 22 6 28 0 36 0 C 44 0 50 6 50 14" stroke="#1F4FA8" stroke-width="4.5" stroke-linecap="round" fill="none"></path>
+              <rect x="14" y="12" width="44" height="42" rx="10" fill="#1F4FA8"></rect>
+              <path d="M 24 22 C 28 26 44 26 48 22" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+              <g transform="translate(30, 24)">
+                <line x1="-8" y1="4" x2="-2" y2="4" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                <line x1="-12" y1="10" x2="-3" y2="10" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                <line x1="-7" y1="16" x2="-1" y2="16" stroke="#FF6D41" stroke-width="2" stroke-linecap="round"></line>
+                <path d="M 2 2 L 6 2 L 11 16 L 24 16 L 27 6 L 8 6" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+                <circle cx="13" cy="20" r="2.2" fill="#FFFFFF"></circle>
+                <circle cx="22" cy="20" r="2.2" fill="#FFFFFF"></circle>
+              </g>
+            </g>
+            <text x="35" y="66" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="900" fill="#1F4FA8" letter-spacing="3">ONLINE</text>
+          </g>
+          <line x1="132" y1="14" x2="132" y2="58" stroke="#E2E8F0" stroke-width="1.5" stroke-linecap="round"></line>
+          <g transform="translate(144, 14)">
+            <text x="0" y="30" font-family="'Vazirmatn', Tahoma, sans-serif" font-size="23" font-weight="900" fill="#003878">شصت‌آنلاین</text>
+            <text x="0" y="47" font-family="'Vazirmatn', Tahoma, sans-serif" font-size="10" font-weight="600" fill="#47607c">فروشگاه جامع کالا و اقلام روزمره</text>
+          </g>
+        </svg>
+      </a>
+        <p class="text-xs text-on-surface-variant leading-relaxed text-balance">پلتفرم تخصصی تامین کالاهای مصرفی خانوار و تدارکات رسمی سازمان‌ها با ضمانت اصالت و صدور پیش‌فاکتور رسمی.</p>
+      </div>
+      <div class="space-y-2.5 text-xs">
+        <p class="font-extrabold text-primary text-sm">خدمات و خرید</p>
+        <div class="flex flex-col gap-2 text-on-surface-variant">
+          <a href="#" class="hover:text-accent-orange-hover transition-colors">سبدهای آماده معیشتی و مناسبتی</a>
+          <a href="#" class="hover:text-accent-orange-hover transition-colors">سبدت رو خودت بچین (چیدمان دلخواه)</a>
+          <a href="#" class="hover:text-accent-orange-hover transition-colors">راهنمای خرید سازمانی و سامانه مودیان</a>
+        </div>
+      </div>
+      <div class="space-y-2.5 text-xs">
+        <p class="font-extrabold text-primary text-sm">پشتیبانی و ارتباط</p>
+        <div class="flex flex-col gap-2 text-on-surface-variant">
+          <span>تلفن پشتیبانی: ۰۲۱-۶۰۶۰۶۰</span>
+          <span>ضمانت ۷ روزه بازگشت کالا</span>
+          <a href="#" class="hover:text-accent-orange-hover transition-colors">مرکز پشتیبانی و تیکتینگ</a>
+        </div>
+      </div>
+    </div>
+    <div class="max-w-[1280px] mx-auto px-6 py-4 flex items-center justify-between text-xs text-on-surface-variant">
+      <span>© ۱۴۰۵ فروشگاه اینترنتی ۶۰ آنلاین — تمامی حقوق محفوظ است.</span>
+      <span>پشتیبانی: ۰۲۱-۶۰۶۰۶۰</span>
+    </div>
+  </footer>
+</body></html>
