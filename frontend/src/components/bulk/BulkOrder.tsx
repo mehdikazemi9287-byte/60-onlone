@@ -5,7 +5,7 @@
 // The client never sends or computes a price; it only renders what the server classified.
 import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { apiRequest, catalog, newIdempotencyKey } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { faDate, formatPrice, toPersianNum } from "@/lib/utils";
@@ -19,9 +19,13 @@ type Summary = { line_count: number; priced_count: number; inquiry_count: number
   priced_subtotal_minor: number; total_minor: number | null; max_lead_time_days: number | null; excludes: string };
 type Mine = { tracking_code: string; occasion_fa: string; status_fa: string; need_date: string | null; created_at: string };
 
-const field = "w-full rounded-xl border border-gray-300 bg-white p-2.5 text-sm dark:bg-transparent";
+// 2026-12-08 wave 2: warm look of Stitch 156/157; prefill from ?buyer=&occasion=&org= (cards on /bulk, org panel).
+const field = "mt-1 w-full rounded-xl border border-warm-beige bg-warm-cream p-2.5 text-sm outline-none focus:border-cta focus:bg-white dark:bg-transparent";
+const box = "rounded-2xl border border-warm-beige bg-white p-4 md:p-5";
+const btn = "inline-flex min-h-11 items-center justify-center rounded-xl bg-cta px-5 text-sm font-bold text-white transition hover:bg-cta-hover disabled:opacity-60";
+const h2 = "text-base font-black text-mm-navy";
 const KIND_STYLE: Record<string, string> = {
-  priced: "bg-green-50 text-green-800", tiered: "bg-blue-50 text-blue-800", inquiry: "bg-amber-50 text-amber-800",
+  priced: "bg-warm-sage text-petrol", tiered: "bg-warm-peach text-cta", inquiry: "bg-sun-soft text-[#8A6414]",
 };
 let seq = 0;
 const blank = (): Row => ({ key: "r" + ++seq, title: "", quantity: 1, unit: "", brand_preference: "", substitution: "same_tier" });
@@ -29,6 +33,7 @@ const blank = (): Row => ({ key: "r" + ++seq, title: "", quantity: 1, unit: "", 
 export default function BulkOrder() {
   const { user, token, loading } = useAuth();
   const router = useRouter();
+  const params = useSearchParams();
   const [meta, setMeta] = useState<Meta | null>(null);
   const [buyerKind, setBuyerKind] = useState("person"), [groupName, setGroupName] = useState("");
   const [occasion, setOccasion] = useState(""), [needDate, setNeedDate] = useState(""), [city, setCity] = useState("");
@@ -48,15 +53,23 @@ export default function BulkOrder() {
       .then((r) => setOrgs(r.items.map((o) => ({ id: o.id, name: o.display_name || o.name_fa || o.name || "سازمان " + o.id }))))
       .catch(() => setOrgs([]));
   }, [token]);
+  // Prefill from the link that opened the form (/bulk cards, organization panel). Only known codes are taken.
+  useEffect(() => {
+    if (!meta) return;
+    const b = params.get("buyer"), o = params.get("occasion"), g = params.get("org");
+    if (b && meta.buyer_kinds.some((k) => k.code === b) && (b !== "organization" || orgs.length > 0)) setBuyerKind(b);
+    if (o && meta.occasions.some((k) => k.code === o)) setOccasion(o);
+    if (g && orgs.some((x) => String(x.id) === g)) setOrg(g);
+  }, [meta, orgs, params]);
   // Any change invalidates the shown prices and the idempotency key (a different request is a different case).
   useEffect(() => { setPriced(null); key.current = newIdempotencyKey(); }, [buyerKind, groupName, occasion, needDate, city, note, org, rows]);
 
   if (loading) return <p className="py-8">در حال بررسی ورود…</p>;
   if (!user || !token)
     return (
-      <section className="card p-6 my-6">
+      <section className={box + " my-6"}>
         <p className="mb-4">برای ثبت سفارش عمده و پیگیری آن، با شماره‌ی موبایل وارد شوید.</p>
-        <Link className="btn-warm inline-block" href={"/login?next=" + encodeURIComponent("/bulk")}>ورود با موبایل</Link>
+        <Link className={btn} href={"/login?next=" + encodeURIComponent("/bulk")}>ورود با موبایل</Link>
       </section>
     );
 
@@ -102,21 +115,21 @@ export default function BulkOrder() {
   return (
     <div className="space-y-6">
       {mine.length > 0 && (
-        <section className="card p-4">
-          <h2 className="font-bold mb-3">پرونده‌های من</h2>
-          <ul className="divide-y">
+        <section className={box}>
+          <h2 className={h2 + " mb-3"}>پرونده‌های من</h2>
+          <ul className="divide-y divide-warm-beige">
             {mine.map((m) => (
               <li key={m.tracking_code} className="py-2 flex flex-wrap justify-between gap-2 text-sm">
-                <Link className="font-medium text-blue-700" href={"/bulk/" + m.tracking_code}>{m.tracking_code}</Link>
-                <span>{m.occasion_fa}</span><span>{m.status_fa}</span><span className="text-gray-500">{faDate(m.created_at)}</span>
+                <Link className="font-medium text-petrol" href={"/bulk/" + m.tracking_code}>{m.tracking_code}</Link>
+                <span>{m.occasion_fa}</span><span>{m.status_fa}</span><span className="text-mm-muted">{faDate(m.created_at)}</span>
               </li>
             ))}
           </ul>
         </section>
       )}
 
-      <section className="card p-4 space-y-4">
-        <h2 className="font-bold">۱. برای چه کسی و چه مناسبتی؟</h2>
+      <section className={box + " space-y-4"}>
+        <h2 className={h2}>۱. برای چه کسی و چه مناسبتی؟</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="text-sm">خریدار
             <select className={field} value={buyerKind} onChange={(e) => setBuyerKind(e.target.value)}>
@@ -152,26 +165,26 @@ export default function BulkOrder() {
         </div>
       </section>
 
-      <section className="card p-4 space-y-4">
-        <h2 className="font-bold">۲. چه می‌خواهید؟</h2>
+      <section className={box + " space-y-4"}>
+        <h2 className={h2}>۲. چه می‌خواهید؟</h2>
         <form onSubmit={search} className="flex gap-2">
           <input className={field} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="جستجو در کالاها (مثلاً برنج، روغن، خرما)" />
-          <button className="btn-warm shrink-0" type="submit">جستجو</button>
+          <button className={btn + " shrink-0"} type="submit">جستجو</button>
         </form>
         {results.length > 0 && (
-          <ul className="border rounded-xl divide-y">
+          <ul className="divide-y divide-warm-beige rounded-xl border border-warm-beige">
             {results.map((p) => (
               <li key={p.slug} className="flex justify-between items-center gap-2 p-2 text-sm">
                 <span>{p.name}</span>
-                <button type="button" className="text-blue-700 font-medium" onClick={() => addProduct(p)}>افزودن</button>
+                <button type="button" className="text-petrol font-medium" onClick={() => addProduct(p)}>افزودن</button>
               </li>
             ))}
           </ul>
         )}
-        <p className="text-xs text-gray-500">اگر کالایی را پیدا نکردید، نامش را در یک ردیف خالی بنویسید؛ برایش استعلام قیمت می‌گیریم.</p>
+        <p className="text-xs text-mm-muted">اگر کالایی را پیدا نکردید، نامش را در یک ردیف خالی بنویسید؛ برایش استعلام قیمت می‌گیریم.</p>
         <div className="space-y-3">
           {rows.map((r, i) => (
-            <div key={r.key} className="grid gap-2 sm:grid-cols-12 items-end border rounded-xl p-3">
+            <div key={r.key} className="grid gap-2 sm:grid-cols-12 items-end rounded-xl border border-warm-beige p-3">
               <label className="text-xs sm:col-span-4">ردیف {toPersianNum(i + 1)}
                 {r.slug ? <p className="p-2.5 text-sm font-medium">{r.title}</p>
                   : <input className={field} value={r.title} maxLength={160} placeholder="نام کالا" onChange={(e) => set(r.key, { title: e.target.value })} />}
@@ -198,7 +211,7 @@ export default function BulkOrder() {
             </div>
           ))}
         </div>
-        {rows.length < max && <button type="button" className="text-blue-700 font-medium text-sm" onClick={() => setRows((rs) => [...rs, blank()])}>+ ردیف تازه</button>}
+        {rows.length < max && <button type="button" className="text-petrol font-medium text-sm" onClick={() => setRows((rs) => [...rs, blank()])}>+ ردیف تازه</button>}
         <label className="text-sm block">توضیحات (بسته‌بندی، نحوه‌ی تحویل، هر نکته‌ی دیگر)
           <textarea className={field} rows={3} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} />
         </label>
@@ -206,15 +219,15 @@ export default function BulkOrder() {
 
       {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-800 text-sm">{error}</p>}
 
-      <section className="card p-4 space-y-4">
-        <h2 className="font-bold">۳. بررسی قیمت و ثبت</h2>
+      <section className={box + " space-y-4"}>
+        <h2 className={h2}>۳. بررسی قیمت و ثبت</h2>
         {!priced ? (
-          <button type="button" className="btn-warm" disabled={busy || !occasion} onClick={check}>
+          <button type="button" className={btn} disabled={busy || !occasion} onClick={check}>
             {busy ? "در حال بررسی…" : "بررسی قیمت‌ها"}
           </button>
         ) : (
           <>
-            <ul className="divide-y text-sm">
+            <ul className="divide-y divide-warm-beige text-sm">
               {priced.lines.map((l, i) => (
                 <li key={i} className="py-2 flex flex-wrap items-center justify-between gap-2">
                   <span className="font-medium">{l.title_fa} × {toPersianNum(l.quantity)}{l.unit ? " " + l.unit : ""}</span>
@@ -223,15 +236,15 @@ export default function BulkOrder() {
                 </li>
               ))}
             </ul>
-            <div className="rounded-xl bg-gray-50 p-3 text-sm space-y-1 dark:bg-white/5">
+            <div className="rounded-xl bg-warm-cream p-3 text-sm space-y-1 dark:bg-white/5">
               {priced.summary.all_priced
                 ? <p className="font-bold">جمع اقلام: {formatPrice(priced.summary.total_minor ?? 0)}</p>
                 : <p><b>{toPersianNum(priced.summary.inquiry_count)} ردیف</b> نیاز به استعلام دارد؛ بعد از ثبت، قیمت کامل را تا پایان روز کاری بعد اعلام می‌کنیم.
                     {priced.summary.priced_count > 0 && <> جمع ردیف‌های قیمت‌دار: {formatPrice(priced.summary.priced_subtotal_minor)}.</>}</p>}
               {priced.summary.max_lead_time_days !== null && <p>زمان آماده‌سازی تأمین‌کننده: حدود {toPersianNum(priced.summary.max_lead_time_days)} روز</p>}
-              <p className="text-gray-600">{priced.summary.excludes}</p>
+              <p className="text-mm-muted">{priced.summary.excludes}</p>
             </div>
-            <button type="button" className="btn-warm" disabled={busy} onClick={submit}>{busy ? "در حال ثبت…" : "ثبت درخواست"}</button>
+            <button type="button" className={btn} disabled={busy} onClick={submit}>{busy ? "در حال ثبت…" : "ثبت درخواست"}</button>
           </>
         )}
       </section>

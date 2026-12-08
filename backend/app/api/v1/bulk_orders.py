@@ -1,7 +1,8 @@
 """«سفارش عمده و مراسم» (migration 0094; docs/specs/BULK-ORDER-SCENARIO-2026-12-07-FA.md, stage 1).
 
 Customer (signed in): GET /bulk-orders/meta, POST /bulk-orders/preview (read-only pricing), POST /bulk-orders
-(Idempotency-Key header), GET /bulk-orders, GET /bulk-orders/<code>.
+(Idempotency-Key header), GET /bulk-orders, GET /bulk-orders/<code>,
+POST /bulk-orders/parse-sheet (multipart «file»: .xlsx/.csv → lines only; read-only, Stitch 182/183).
 Staff (admin): GET /admin/bulk-orders/queue, GET /admin/bulk-orders/<code>, PATCH /admin/bulk-orders/<code>.
 """
 from __future__ import annotations
@@ -24,6 +25,20 @@ def bulk_meta():
 def bulk_preview():
     with get_db().read_transaction() as conn:
         return jsonify(svc.preview(conn, user_id=current_user()["id"], data=request.get_json(silent=True)))
+
+
+@bp.post("/bulk-orders/parse-sheet")
+@require_auth()
+def bulk_parse_sheet():
+    """Stitch 182/183: read an uploaded .xlsx/.csv into lines (no DB access, no prices; see bulk_sheet_service)."""
+    from app.core.errors import ValidationError
+    from app.services import bulk_sheet_service
+
+    upload = request.files.get("file")
+    if upload is None:
+        raise ValidationError("فایل را انتخاب کنید")
+    data = upload.read(bulk_sheet_service.MAX_BYTES + 1)
+    return jsonify(bulk_sheet_service.parse(upload.filename or "", data))
 
 
 @bp.post("/bulk-orders")

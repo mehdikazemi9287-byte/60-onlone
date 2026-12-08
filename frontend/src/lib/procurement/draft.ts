@@ -52,7 +52,7 @@ export interface Draft {
 }
 
 export const KIND_LABEL: Record<RequestKind, string> = {
-  general: "خرید عمومی", gift_pack: "پک هدیه/مناسبتی", it_equipment: "تجهیزات فناوری", office: "لوازم اداری", event: "رویداد",
+  general: "خرید عمومی", gift_pack: "سبد آماده‌ی هدیه/مناسبتی", it_equipment: "تجهیزات فناوری", office: "لوازم اداری", event: "رویداد",
 };
 export const PRIORITY_LABEL: Record<Priority, string> = { low: "کم", normal: "عادی", high: "بالا", urgent: "فوری" };
 export const UNITS = ["عدد", "دستگاه", "بسته", "کارتن", "پک", "جفت", "کیلوگرم", "لیتر", "متر", "سرویس"];
@@ -219,7 +219,7 @@ export function toRequestPayload(d: Draft, currency: string | undefined) {
     d.recipients ? `تعداد گیرندگان: ${d.recipients}` : "",
     d.budgetPerCapitaToman ? `بودجه سرانه: ${d.budgetPerCapitaToman.toLocaleString("en-US")} تومان` : "",
     d.constraints.length ? `محدودیت‌ها: ${d.constraints.join("؛ ")}` : "",
-    `منبع: ${d.source === "assistant" ? "دستیار خرید 60AI" : d.source === "pack_builder" ? "پک‌ساز" : "ساخت دستی"}`,
+    `منبع: ${d.source === "assistant" ? "دستیار خرید 60AI" : d.source === "pack_builder" ? "سبدت رو خودت بچین" : "ساخت دستی"}`,
   ].filter(Boolean).join("\n");
   const single = d.destinations.length === 1;
   return {

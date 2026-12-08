@@ -29,7 +29,7 @@ export function ApplicationStatus() {
   if (loading) return null;
   if (!user) return (
     <p className="mt-3 text-sm leading-7 text-mm-muted">
-      درخواست داده‌اید؟ با همان شماره‌ی موبایلی که در فرم نوشتید <Link href="/login?next=/business%23status" className="font-bold text-mm-blue underline underline-offset-2">وارد شوید</Link> تا وضعیت بررسی را ببینید.
+      درخواست داده‌اید؟ با همان شماره‌ی موبایلی که در فرم نوشتید <Link href="/login?next=/business%23status" className="font-bold text-petrol underline underline-offset-2">وارد شوید</Link> تا وضعیت بررسی را ببینید.
     </p>
   );
   if (err) return <p role="alert" className="mt-3 text-sm text-red-700">{err}</p>;
@@ -53,7 +53,7 @@ export function ApplicationStatus() {
                 </li>))}
             </ol>
             <p className="mt-2 text-xs text-mm-muted">ثبت: {faDate(a.created_at)}{a.reviewed_at ? ` · بررسی: ${faDate(a.reviewed_at)}` : ""}</p>
-            {a.status === "approved" && <Link href="/account/invitations" className="mt-2 inline-block text-xs font-bold text-mm-blue underline underline-offset-2">دعوت‌نامه‌های من</Link>}
+            {a.status === "approved" && <Link href="/account/invitations" className="mt-2 inline-block text-xs font-bold text-petrol underline underline-offset-2">دعوت‌نامه‌های من</Link>}
           </li>);
       })}
     </ul>

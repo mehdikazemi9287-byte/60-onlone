@@ -308,6 +308,9 @@ def create_app(
             ct = request.content_type or ""
             # Order documents / delivery evidence are the only multipart uploads.
             upload = request.method == "POST" and request.path.endswith("/documents") and ct.startswith("multipart/form-data")
+            # Bulk-order spreadsheet (Stitch 182/183): parsed in memory, never stored (bulk_sheet_service).
+            upload = upload or (request.method == "POST" and request.path == "/api/v1/bulk-orders/parse-sheet"
+                                and ct.startswith("multipart/form-data"))
             # The bank posts the customer's browser back as an ordinary HTML form.
             bank_return = (request.method == "POST" and request.path.startswith("/api/v1/payments/")
                            and request.path.endswith("/callback")

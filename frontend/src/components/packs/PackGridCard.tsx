@@ -40,10 +40,10 @@ export function PackGridCard({ p, good, used, selected, onSelect, onCustomize, c
         <p className="mt-1 line-clamp-2 min-h-[40px] text-xs leading-5 text-[#6B7280]">{p.purpose_fa}</p>
         <dl className="mt-3 grid grid-cols-2 gap-2 text-[11px]">
           <div className="flex items-center gap-1 rounded-lg bg-[#F9FAFB] px-2 py-1.5"><Layers className="h-3.5 w-3.5 text-[#034EA2]" strokeWidth={1.75} aria-hidden /><dt className="sr-only">تعداد اقلام</dt><dd className="font-bold text-[#112D46]">شامل {toPersianNum(p.item_count)} قلم کالا</dd></div>
-          <div className="rounded-lg bg-[#F9FAFB] px-2 py-1.5"><dt className="inline text-[#6B7280]">حداقل تیراژ: </dt><dd className="inline font-bold text-[#112D46]">{toPersianNum(p.min_order_qty)} پک</dd></div>
+          <div className="rounded-lg bg-[#F9FAFB] px-2 py-1.5"><dt className="inline text-[#6B7280]">حداقل تیراژ: </dt><dd className="inline font-bold text-[#112D46]">{toPersianNum(p.min_order_qty)} سبد آماده</dd></div>
         </dl>
         <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#F3F4F6] pt-3">
-          <span className="text-[11px] text-[#6B7280]">ارزش محاسباتی هر پک</span>
+          <span className="text-[11px] text-[#6B7280]">ارزش محاسباتی هر سبد آماده</span>
           <b className={`text-sm font-extrabold ${p.price_minor != null ? "text-[#112D46]" : "text-[#034EA2]"}`}>{p.price_minor != null ? formatPrice(p.price_minor) : "پس از استعلام"}</b>
         </div>
         <div className="mt-3 grid gap-2">

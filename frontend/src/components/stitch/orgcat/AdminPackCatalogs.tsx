@@ -71,9 +71,9 @@ export function AdminPackCatalogs() {
 
   return (
     <div className="space-y-5">
-      <OpsHero icon={BookOpen} eyebrow="مدیریت پک‌ها" title="کاتالوگ‌های فصلی پک"
-        desc={<>کاتالوگ‌های مناسبتی (یلدا، نوروز، …) را از پک‌های منتشرشده بسازید و منتشر کنید. صفحهٔ عمومی: <Link href="/packs/catalogs" className="font-bold text-mm-blue">/packs/catalogs</Link></>}
-        actions={<><OpsButton primary onClick={() => setDraft({ ...empty })}><Plus className="h-4 w-4" aria-hidden />کاتالوگ تازه</OpsButton><OpsButton href="/admin/packs">مدیریت پک‌ها</OpsButton></>} />
+      <OpsHero icon={BookOpen} eyebrow="مدیریت سبدهای آماده" title="کاتالوگ‌های فصلی سبدهای آماده"
+        desc={<>کاتالوگ‌های مناسبتی (یلدا، نوروز، …) را از سبدهای آماده‌ی منتشرشده بسازید و منتشر کنید. صفحهٔ عمومی: <Link href="/packs/catalogs" className="font-bold text-mm-blue">/packs/catalogs</Link></>}
+        actions={<><OpsButton primary onClick={() => setDraft({ ...empty })}><Plus className="h-4 w-4" aria-hidden />کاتالوگ تازه</OpsButton><OpsButton href="/admin/packs">مدیریت سبدهای آماده</OpsButton></>} />
       {msg && <Alert ok={msg.ok}>{msg.text}</Alert>}
 
       {draft && data && (
@@ -96,9 +96,9 @@ export function AdminPackCatalogs() {
               <textarea maxLength={1000} rows={2} value={draft.description_fa} onChange={(e) => setDraft({ ...draft, description_fa: e.target.value })} className={field} /></label>
             <div className="grid gap-4 md:grid-cols-2">
               <div>
-                <p className="mb-2 text-xs font-bold">پک‌های منتشرشده (برای افزودن انتخاب کنید)</p>
+                <p className="mb-2 text-xs font-bold">سبدهای آماده‌ی منتشرشده (برای افزودن انتخاب کنید)</p>
                 <ul className="max-h-72 space-y-1 overflow-y-auto rounded-xl border border-line p-2 text-sm">
-                  {data.packs.length === 0 && <li className="p-2 text-xs text-neutral-500">پک منتشرشده‌ای نیست.</li>}
+                  {data.packs.length === 0 && <li className="p-2 text-xs text-neutral-500">سبد آماده‌ی منتشرشده‌ای نیست.</li>}
                   {data.packs.filter((p) => !draft.pack_slugs.includes(p.slug)).map((p) => (
                     <li key={p.slug}><button type="button" className="w-full rounded-lg px-2 py-1.5 text-right hover:bg-neutral-50"
                       onClick={() => setDraft({ ...draft, pack_slugs: [...draft.pack_slugs, p.slug] })}>+ {p.title_fa}{p.occasion ? <span className="text-xs text-neutral-400"> · {p.occasion}</span> : null}</button></li>
@@ -106,9 +106,9 @@ export function AdminPackCatalogs() {
                 </ul>
               </div>
               <div>
-                <p className="mb-2 text-xs font-bold">ترتیب پک‌های کاتالوگ ({toPersianNum(draft.pack_slugs.length)})</p>
+                <p className="mb-2 text-xs font-bold">ترتیب سبدهای آماده‌ی کاتالوگ ({toPersianNum(draft.pack_slugs.length)})</p>
                 <ol className="space-y-1 rounded-xl border border-line p-2 text-sm">
-                  {draft.pack_slugs.length === 0 && <li className="p-2 text-xs text-neutral-500">هنوز پکی انتخاب نشده.</li>}
+                  {draft.pack_slugs.length === 0 && <li className="p-2 text-xs text-neutral-500">هنوز سبد آماده‌ای انتخاب نشده.</li>}
                   {draft.pack_slugs.map((slug, i) => (
                     <li key={slug} className="flex items-center gap-2 rounded-lg bg-neutral-50 px-2 py-1.5">
                       <span className="min-w-0 flex-1 truncate">{toPersianNum(i + 1)}. {titleOf(slug)}</span>
@@ -133,7 +133,7 @@ export function AdminPackCatalogs() {
       <OpsSection icon={BookOpen} title="کاتالوگ‌ها">
         {!data ? <EmptyState>در حال بارگذاری…</EmptyState> : data.items.length === 0 ? <EmptyState>هنوز کاتالوگی ساخته نشده است.</EmptyState> : (
           <div className={T.wrap}><table className={T.table}>
-            <thead className={T.thead}><tr><th className={T.th}>کاتالوگ</th><th className={T.th}>مناسبت</th><th className={T.th}>پک‌ها (قابل نمایش)</th><th className={T.th}>وضعیت</th><th className={T.th} /></tr></thead>
+            <thead className={T.thead}><tr><th className={T.th}>کاتالوگ</th><th className={T.th}>مناسبت</th><th className={T.th}>سبدهای آماده (قابل نمایش)</th><th className={T.th}>وضعیت</th><th className={T.th} /></tr></thead>
             <tbody>{data.items.map((c) => (
               <tr key={c.id} className={T.tr}>
                 <td className={T.td}><b>{c.title_fa}</b><div className="text-xs text-neutral-500" dir="ltr">{c.slug}</div></td>

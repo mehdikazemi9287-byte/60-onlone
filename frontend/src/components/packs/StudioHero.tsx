@@ -14,10 +14,10 @@ export function StudioHero({ onIntent }: { onIntent: (intent: PackIntent) => voi
     e.preventDefault();
     const intent = parsePackIntent(text);
     if (!intent.people && !intent.budgetToman && !intent.occasion) {
-      setHint("نوع پک، تعداد و بودجه هر پک را بنویسید؛ مثلاً «پک معیشتی ۲۰۰ نفره، هر پک ۲ میلیون».");
+      setHint("نوع سبد آماده، تعداد و بودجه هر سبد آماده را بنویسید؛ مثلاً «سبد آماده‌ی معیشتی ۲۰۰ نفره، هر سبد آماده ۲ میلیون».");
       return;
     }
-    setHint(!intent.budgetToman ? "بودجه هر پک مشخص نشد؛ آن را در فرم بودجه وارد کنید." : "");
+    setHint(!intent.budgetToman ? "بودجه هر سبد آماده مشخص نشد؛ آن را در فرم بودجه وارد کنید." : "");
     onIntent(intent);
   };
   return (
@@ -25,13 +25,13 @@ export function StudioHero({ onIntent }: { onIntent: (intent: PackIntent) => voi
       <div className="flex flex-col gap-6">
         <div className="max-w-3xl">
           <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 text-[11px] font-bold text-[#112D46] md:text-xs">
-            <ShieldCheck className="h-4 w-4 text-[#034EA2]" strokeWidth={1.75} aria-hidden /> تدارکات سازمانی B2B شصت‌آنلاین · پک‌های معیشتی و مناسبتی
+            <ShieldCheck className="h-4 w-4 text-[#034EA2]" strokeWidth={1.75} aria-hidden /> تدارکات سازمانی B2B شصت‌آنلاین · سبدهای آماده‌ی معیشتی و مناسبتی
           </p>
           <h1 id="pack-studio-title" tabIndex={-1} className="text-[22px] font-extrabold leading-[1.6] text-[#112D46] outline-none md:text-3xl md:leading-[1.5]">
-            از یک ترکیب خوب، یک پک مناسب بسازید
+            از یک ترکیب خوب، یک سبد آماده‌ی مناسب بسازید
           </h1>
           <p className="mt-2 text-sm leading-7 text-[#4B5563]">
-            سامانهٔ طراحی و بسته‌بندی سفارش پک‌های سازمانی، معیشتی و مناسبتی؛ پک آماده، بر اساس بودجه یا انتخاب دستی. قیمت نهایی و ارسال با استعلام تأیید می‌شود و پیش‌فاکتور رسمی و برگهٔ استعلام ستاد صادر می‌شود.
+            سامانهٔ طراحی و بسته‌بندی سفارش سبدهای آماده‌ی سازمانی، معیشتی و مناسبتی؛ سبد آماده، بر اساس بودجه یا انتخاب دستی. قیمت نهایی و ارسال با استعلام تأیید می‌شود و پیش‌فاکتور رسمی و برگهٔ استعلام ستاد صادر می‌شود.
           </p>
         </div>
         <form onSubmit={submit} className="max-w-3xl" aria-label="دستیار هوشمند 60AI">
@@ -41,7 +41,7 @@ export function StudioHero({ onIntent }: { onIntent: (intent: PackIntent) => voi
             </label>
             <div className="flex flex-col gap-2 sm:flex-row">
               <input id="pack-ai-input" value={text} onChange={(e) => setText(e.target.value)} maxLength={300}
-                placeholder="مثال: پک معیشتی ۵۰۰ نفره، هر پک تا ۱٫۵ میلیون"
+                placeholder="مثال: سبد آماده‌ی معیشتی ۵۰۰ نفره، هر سبد آماده تا ۱٫۵ میلیون"
                 className="h-12 min-w-0 flex-1 rounded-xl border border-white bg-white px-3 shadow-[0_1px_2px_rgba(17,24,39,0.04)] text-sm placeholder:text-[#9CA3AF] focus:border-[#034EA2] focus:outline-none focus:ring-4 focus:ring-[#034EA2]/10" />
               <button type="submit" className={btnPrimary}><Sparkles className="h-4 w-4" strokeWidth={1.75} aria-hidden /> پیشنهاد هوشمند 60AI</button>
             </div>

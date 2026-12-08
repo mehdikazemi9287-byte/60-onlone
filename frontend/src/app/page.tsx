@@ -10,12 +10,12 @@ import { toPersianNum } from "@/lib/utils";
 export const revalidate = 120;
 
 const TITLE = "شصت‌آنلاین | فروشگاه اینترنتی خرید روزانه‌ی خانه";
-const DESCRIPTION = "خرید اینترنتی کالاهای مصرفی خانه از فروشندگان و غرفه‌های تأییدشده در شصت‌آنلاین؛ قیمت تأییدشده‌ی فروشنده، پک‌های آماده‌ی خانواده و باشگاه مشتریان ۶۰کلاب.";
+const DESCRIPTION = "خرید اینترنتی کالاهای مصرفی خانه از فروشندگان و غرفه‌های تأییدشده در شصت‌آنلاین؛ قیمت تأییدشده‌ی فروشنده، سبدهای آماده‌ی خانواده و باشگاه مشتریان ۶۰کلاب.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
-  keywords: ["خرید اینترنتی", "فروشگاه اینترنتی", "خرید روزانه", "پک خانواده", "شصت‌آنلاین", "60Online"],
+  keywords: ["خرید اینترنتی", "فروشگاه اینترنتی", "خرید روزانه", "سبد آماده‌ی خانواده", "شصت‌آنلاین", "60Online"],
   alternates: { canonical: "https://60online.ir/" },
   openGraph: { title: TITLE, description: DESCRIPTION, url: "https://60online.ir/", locale: "fa_IR", type: "website", siteName: "شصت‌آنلاین" },
 };
@@ -33,7 +33,7 @@ export default async function HomePage() {
             <h1 id="home-h1" className="text-lg font-black text-mm-text md:text-2xl">شصت‌آنلاین؛ فروشگاه اینترنتی خرید روزانه‌ی خانه</h1>
             <p className="mt-3 max-w-4xl text-sm leading-8 text-mm-muted md:text-[15px]">
               در شصت‌آنلاین کالاهای مصرفی خانه را از فروشندگان و غرفه‌های تأییدشده بخرید. قیمت هر کالا فقط از پیشنهاد تأییدشده‌ی فروشنده نمایش داده می‌شود
-              و برای کالاهایی که قیمت روز ندارند می‌توانید استعلام قیمت بگیرید. پک‌های آماده‌ی خانواده را ببینید یا پک خودتان را بسازید، سفارش‌ها را پیگیری کنید
+              و برای کالاهایی که قیمت روز ندارند می‌توانید استعلام قیمت بگیرید. سبدهای آماده‌ی خانواده را ببینید یا سبدتان را خودتان بچینید، سفارش‌ها را پیگیری کنید
               و با هر خرید در باشگاه مشتریان ۶۰کلاب سکه‌ی ۶۰کوین جمع کنید.
             </p>
             {topCats.length > 0 && <nav aria-label="دسته‌های پرکالا" className="mt-4 flex flex-wrap gap-2">

@@ -33,7 +33,7 @@ export function PackCard({ p, good, compare, used }: { p: PackDetail; good: Set<
       <h3 className="mt-1 text-lg font-black leading-8" style={{ color: UI.ink }}><Link href={href}>{p.title_fa}</Link></h3>
       <p className="mt-1 line-clamp-2 min-h-[48px] text-sm leading-6" style={{ color: UI.ink }}>{p.purpose_fa}</p>
       <p className="mt-2 text-xs" style={{ color: UI.muted }}>{toPersianNum(p.item_count)} نوع کالا{p.customizable ? " · قابل شخصی‌سازی" : ""}</p>
-      <p className="mt-2 text-[11px]" style={{color:UI.muted}}>حداقل تعداد: {toPersianNum(p.min_order_qty)} پک</p>
+      <p className="mt-2 text-[11px]" style={{color:UI.muted}}>حداقل تعداد: {toPersianNum(p.min_order_qty)} سبد آماده</p>
       <div className="mt-3 flex items-center justify-between gap-2">
         <b className="text-base font-black" style={{ color: UI.ink }}>{p.price_minor != null ? (p.availability==="quote_only" ? "برآورد "+formatPrice(p.price_minor) : formatPrice(p.price_minor)) : "استعلام قیمت"}</b>
         {compare && <label className="flex min-h-11 items-center gap-1.5 text-xs" style={{ color: UI.muted }}><input type="checkbox" checked={compare.picked} onChange={compare.onPick} className="h-4 w-4" /> مقایسه</label>}
