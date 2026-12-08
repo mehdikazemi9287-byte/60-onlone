@@ -4,7 +4,7 @@
 // recurring baskets from Stitch are not rendered (see docs/design/stitch/impl/personal-tools/REPORT.md).
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowUpDown, Filter, Heart, Info } from "lucide-react";
+import { ArrowUpDown, BadgeCheck, Filter, Heart, Contact, Info, Mail, Phone, User } from "lucide-react";
 import { addresses as addressesApi, catalog } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { ProductCard } from "@/components/product/ProductCard";
@@ -12,7 +12,44 @@ import { useWishlist } from "@/lib/wishlist";
 import type { Product } from "@/lib/types";
 import { cn, toPersianNum } from "@/lib/utils";
 import { WishlistAddressFrame } from "./WishlistAddressFrame";
-import { pBtnPrimary, pCard } from "./PersonalShell";
+import { SoonBadge, pBtnPrimary, pCard } from "./PersonalShell";
+
+/** Stitch 176/177 «اطلاعات حساب کاربری»: only the fields GET /auth/me returns (name, mobile, email).
+ *  National ID, birth date and refund card have no backend field → not shown; profile editing → «به‌زودی». */
+function AccountInfo() {
+  const { user } = useAuth();
+  if (!user) return null;
+  const rows: { icon: typeof User; label: string; value: string | null | undefined; ltr?: boolean; verified?: boolean }[] = [
+    { icon: User, label: "نام و نام خانوادگی", value: user.full_name },
+    { icon: Phone, label: "شماره موبایل", value: user.phone ? toPersianNum(user.phone) : null, ltr: true },
+    { icon: Mail, label: "ایمیل", value: user.email, ltr: true },
+  ];
+  return (
+    <section aria-labelledby="acct-info-h" className={cn(pCard, "mt-6 p-4 md:p-6")}>
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-warm-sand text-petrol" aria-hidden><Contact className="h-5 w-5" /></span>
+          <div>
+            <h2 id="acct-info-h" className="text-base font-black text-ink">اطلاعات حساب کاربری</h2>
+            <p className="mt-0.5 text-xs text-mm-muted">مشخصاتی که برای صدور فاکتور و پیگیری سفارش به کار می‌رود.</p>
+          </div>
+        </div>
+        <span className="flex items-center gap-2 text-xs font-bold text-mm-muted">ویرایش اطلاعات <SoonBadge /></span>
+      </div>
+      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {rows.map((r) => (
+          <div key={r.label} className="rounded-xl bg-warm-cream p-3">
+            <dt className="flex items-center gap-1.5 text-[11px] font-bold text-mm-muted"><r.icon className="h-3.5 w-3.5" aria-hidden />{r.label}</dt>
+            <dd className="mt-1 truncate text-sm font-bold text-ink" dir={r.ltr && r.value ? "ltr" : undefined} style={r.ltr ? { textAlign: "right" } : undefined}>
+              {r.value || <span className="font-normal text-mm-muted">ثبت نشده</span>}
+              {r.label === "شماره موبایل" && r.value && <BadgeCheck className="ms-1 inline h-4 w-4 text-emerald-700" aria-label="ثبت‌شده" />}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
 
 type FilterId = "all" | "discount" | "available";
 const FILTERS: { id: FilterId; label: string; test: (p: Product) => boolean }[] = [
@@ -80,7 +117,7 @@ export function WishlistView() {
               {FILTERS.map((f) => (
                 <button key={f.id} type="button" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}
                   className={cn("min-h-9 shrink-0 rounded-full px-3 text-xs font-bold transition",
-                    filter === f.id ? "bg-mm-navy text-white" : "bg-[#EEF2F6] text-mm-navy hover:bg-[#E3E9F0]")}>
+                    filter === f.id ? "bg-petrol text-white" : "bg-warm-sand text-petrol hover:bg-warm-beige")}>
                   {f.label} ({toPersianNum(counts[f.id] ?? 0)})
                 </button>
               ))}
@@ -88,7 +125,7 @@ export function WishlistView() {
             <label className="flex items-center gap-2 text-xs text-mm-muted">
               <ArrowUpDown className="h-4 w-4" aria-hidden />مرتب‌سازی:
               <select value={sort} onChange={(e) => setSort(e.target.value as "newest" | "oldest")}
-                className="min-h-9 rounded-lg border border-[#E3E8EE] bg-white px-2 text-xs font-bold text-mm-navy">
+                className="min-h-9 rounded-xl border border-warm-beige bg-white px-2 text-xs font-bold text-petrol">
                 <option value="newest">جدیدترین نشان‌شده‌ها</option>
                 <option value="oldest">قدیمی‌ترین نشان‌شده‌ها</option>
               </select>
@@ -107,12 +144,13 @@ export function WishlistView() {
           {products.length < wishlist.slugs.length && (
             <p className="mt-4 text-xs text-mm-muted">{toPersianNum(wishlist.slugs.length - products.length)} کالای نشان‌شده دیگر در کاتالوگ در دسترس نیست و نمایش داده نمی‌شود.</p>
           )}
-          <p className="mt-4 flex items-start gap-2 rounded-lg bg-[#EEF2F6] p-3 text-xs leading-6 text-mm-muted">
+          <p className="mt-4 flex items-start gap-2 rounded-xl border border-sun/60 bg-sun-soft p-3 text-xs leading-6 text-mm-muted">
             <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
             فهرست علاقه‌مندی فعلاً فقط روی همین مرورگر نگه داشته می‌شود و با ورود از دستگاه دیگر منتقل نمی‌شود.
           </p>
         </>
       )}
+      <AccountInfo />
     </WishlistAddressFrame>
   );
 }

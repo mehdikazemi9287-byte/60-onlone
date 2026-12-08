@@ -104,6 +104,13 @@ const config: Config = {
         // ── Mega-market homepage (owner-approved 2026-11-19, Stitch screens 65/66) ──
         // Honey yellow is an emphasis accent only (primary CTAs, badges, timers, assistant FAB).
         honey: { DEFAULT: "#E9B949", hover: "#D4A43A", tint: "#FFF6DC" },
+        // ── Stitch 2026-12-07 harmonized warm palette (wave 1, customer pages) ──
+        // New tokens only; no existing token changed (homepage unaffected).
+        // warm-* = section/page backgrounds, cta = orange for discounts and the main buy CTA,
+        // sun = soft muted yellow accent (hints, «سفارش عمده» link boxes).
+        warm: { cream: "#FAF6F0", beige: "#F3ECE1", peach: "#FDF1EC", sand: "#F8F1E5", sage: "#EFF6F0", rose: "#FDF0F0" },
+        cta: { DEFAULT: "#C8501E", hover: "#A83D12" },
+        sun: { DEFAULT: "#F5D77F", soft: "#FEF9E7" },
         mm: {
           blue: "#034EA2",
           navy: "#112D46",
