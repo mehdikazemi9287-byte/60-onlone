@@ -1,0 +1,981 @@
+{
+ "passed": 193,
+ "total": 193,
+ "results": [
+  [
+   "visit guest /business 1440",
+   true,
+   ""
+  ],
+  [
+   "one h1 guest /business 1440",
+   true,
+   "h1=1"
+  ],
+  [
+   "canonical guest /business 1440",
+   true,
+   "https://60online.ir/business"
+  ],
+  [
+   "title guest /business 1440",
+   true,
+   "ورود سازمان‌ها و خرید سازمانی | شصت‌آنلاین"
+  ],
+  [
+   "official logo only guest /business 1440",
+   true,
+   ""
+  ],
+  [
+   "no «پک» in new pages guest /business 1440",
+   true,
+   ""
+  ],
+  [
+   "visit guest /business/register 1440",
+   true,
+   ""
+  ],
+  [
+   "one h1 guest /business/register 1440",
+   true,
+   "h1=1"
+  ],
+  [
+   "canonical guest /business/register 1440",
+   true,
+   "https://60online.ir/business/register"
+  ],
+  [
+   "title guest /business/register 1440",
+   true,
+   "ثبت‌نام و احراز هویت سازمان جدید | شصت‌آنلاین"
+  ],
+  [
+   "official logo only guest /business/register 1440",
+   true,
+   ""
+  ],
+  [
+   "no «پک» in new pages guest /business/register 1440",
+   true,
+   ""
+  ],
+  [
+   "visit guest /business/guide 1440",
+   true,
+   ""
+  ],
+  [
+   "one h1 guest /business/guide 1440",
+   true,
+   "h1=1"
+  ],
+  [
+   "canonical guest /business/guide 1440",
+   true,
+   "https://60online.ir/business/guide"
+  ],
+  [
+   "title guest /business/guide 1440",
+   true,
+   "راهنمای خرید سازمانی و عمده | شصت‌آنلاین"
+  ],
+  [
+   "official logo only guest /business/guide 1440",
+   true,
+   ""
+  ],
+  [
+   "no «پک» in new pages guest /business/guide 1440",
+   true,
+   ""
+  ],
+  [
+   "visit guest /bulk 1440",
+   true,
+   ""
+  ],
+  [
+   "one h1 guest /bulk 1440",
+   true,
+   "h1=1"
+  ],
+  [
+   "canonical guest /bulk 1440",
+   true,
+   "https://60online.ir/bulk"
+  ],
+  [
+   "title guest /bulk 1440",
+   true,
+   "سفارش عمده برای مراسم و مجموعه‌ها | شصت‌آنلاین"
+  ],
+  [
+   "official logo only guest /bulk 1440",
+   true,
+   ""
+  ],
+  [
+   "no «پک» in new pages guest /bulk 1440",
+   true,
+   ""
+  ],
+  [
+   "visit guest /org 1440",
+   true,
+   ""
+  ],
+  [
+   "one h1 guest /org 1440",
+   true,
+   "h1=1"
+  ],
+  [
+   "noindex guest /org 1440",
+   true,
+   "noindex, nofollow"
+  ],
+  [
+   "title guest /org 1440",
+   true,
+   "داشبورد پنل سازمانی | شصت‌آنلاین"
+  ],
+  [
+   "official logo only guest /org 1440",
+   true,
+   ""
+  ],
+  [
+   "no «پک» in new pages guest /org 1440",
+   true,
+   ""
+  ],
+  [
+   "panel closed for guest /org 1440",
+   true,
+   "پرتال سازمانی ۶۰ سامانهٔ مدیریت تدارکات B2B سامانهٔ سازمانی نمای کلی پنل شخصی پنل سازمانی  برای ورود به فضای سازمان، با "
+  ],
+  [
+   "visit guest /organization/bulk-upload 1440",
+   true,
+   ""
+  ],
+  [
+   "one h1 guest /organization/bulk-upload 1440",
+   true,
+   "h1=1"
+  ],
+  [
+   "noindex guest /organization/bulk-upload 1440",
+   true,
+   "noindex, nofollow"
+  ],
+  [
+   "title guest /organization/bulk-upload 1440",
+   true,
+   "ثبت سفارش عمده با فایل اکسل — پنل سازمانی | شصت‌آنلاین"
+  ],
+  [
+   "official logo only guest /organization/bulk-upload 1440",
+   true,
+   ""
+  ],
+  [
+   "no «پک» in new pages guest /organization/bulk-upload 1440",
+   true,
+   ""
+  ],
+  [
+   "panel closed for guest /organization/bulk-upload 1440",
+   true,
+   "پرتال سازمانی ۶۰ سامانهٔ مدیریت تدارکات B2B سامانهٔ سازمانی ثبت سفارش عمده با فایل اکسل پنل شخصی پنل سازمانی  برای ورود "
+  ],
+  [
+   "visit guest /business 390",
+   true,
+   ""
+  ],
+  [
+   "one h1 guest /business 390",
+   true,
+   "h1=1"
+  ],
+  [
+   "canonical guest /business 390",
+   true,
+   "https://60online.ir/business"
+  ],
+  [
+   "title guest /business 390",
+   true,
+   "ورود سازمان‌ها و خرید سازمانی | شصت‌آنلاین"
+  ],
+  [
+   "official logo only guest /business 390",
+   true,
+   ""
+  ],
+  [
+   "no «پک» in new pages guest /business 390",
+   true,
+   ""
+  ],
+  [
+   "visit guest /business/register 390",
+   true,
+   ""
+  ],
+  [
+   "one h1 guest /business/register 390",
+   true,
+   "h1=1"
+  ],
+  [
+   "canonical guest /business/register 390",
+   true,
+   "https://60online.ir/business/register"
+  ],
+  [
+   "title guest /business/register 390",
+   true,
+   "ثبت‌نام و احراز هویت سازمان جدید | شصت‌آنلاین"
+  ],
+  [
+   "official logo only guest /business/register 390",
+   true,
+   ""
+  ],
+  [
+   "no «پک» in new pages guest /business/register 390",
+   true,
+   ""
+  ],
+  [
+   "visit guest /business/guide 390",
+   true,
+   ""
+  ],
+  [
+   "one h1 guest /business/guide 390",
+   true,
+   "h1=1"
+  ],
+  [
+   "canonical guest /business/guide 390",
+   true,
+   "https://60online.ir/business/guide"
+  ],
+  [
+   "title guest /business/guide 390",
+   true,
+   "راهنمای خرید سازمانی و عمده | شصت‌آنلاین"
+  ],
+  [
+   "official logo only guest /business/guide 390",
+   true,
+   ""
+  ],
+  [
+   "no «پک» in new pages guest /business/guide 390",
+   true,
+   ""
+  ],
+  [
+   "visit guest /bulk 390",
+   true,
+   ""
+  ],
+  [
+   "one h1 guest /bulk 390",
+   true,
+   "h1=1"
+  ],
+  [
+   "canonical guest /bulk 390",
+   true,
+   "https://60online.ir/bulk"
+  ],
+  [
+   "title guest /bulk 390",
+   true,
+   "سفارش عمده برای مراسم و مجموعه‌ها | شصت‌آنلاین"
+  ],
+  [
+   "official logo only guest /bulk 390",
+   true,
+   ""
+  ],
+  [
+   "no «پک» in new pages guest /bulk 390",
+   true,
+   ""
+  ],
+  [
+   "visit guest /org 390",
+   true,
+   ""
+  ],
+  [
+   "one h1 guest /org 390",
+   true,
+   "h1=1"
+  ],
+  [
+   "noindex guest /org 390",
+   true,
+   "noindex, nofollow"
+  ],
+  [
+   "title guest /org 390",
+   true,
+   "داشبورد پنل سازمانی | شصت‌آنلاین"
+  ],
+  [
+   "official logo only guest /org 390",
+   true,
+   ""
+  ],
+  [
+   "no «پک» in new pages guest /org 390",
+   true,
+   ""
+  ],
+  [
+   "panel closed for guest /org 390",
+   true,
+   "پرتال سازمانی ۶۰ سامانهٔ مدیریت تدارکات B2B سامانهٔ سازمانی نمای کلی پنل شخصی پنل سازمانی  برای ورود به فضای سازمان، با "
+  ],
+  [
+   "visit guest /organization/bulk-upload 390",
+   true,
+   ""
+  ],
+  [
+   "one h1 guest /organization/bulk-upload 390",
+   true,
+   "h1=1"
+  ],
+  [
+   "noindex guest /organization/bulk-upload 390",
+   true,
+   "noindex, nofollow"
+  ],
+  [
+   "title guest /organization/bulk-upload 390",
+   true,
+   "ثبت سفارش عمده با فایل اکسل — پنل سازمانی | شصت‌آنلاین"
+  ],
+  [
+   "official logo only guest /organization/bulk-upload 390",
+   true,
+   ""
+  ],
+  [
+   "no «پک» in new pages guest /organization/bulk-upload 390",
+   true,
+   ""
+  ],
+  [
+   "panel closed for guest /organization/bulk-upload 390",
+   true,
+   "پرتال سازمانی ۶۰ سامانهٔ مدیریت تدارکات B2B سامانهٔ سازمانی ثبت سفارش عمده با فایل اکسل پنل شخصی پنل سازمانی  برای ورود "
+  ],
+  [
+   "visit personal /org 1440",
+   true,
+   ""
+  ],
+  [
+   "one h1 personal /org 1440",
+   true,
+   "h1=1"
+  ],
+  [
+   "noindex personal /org 1440",
+   true,
+   "noindex, nofollow"
+  ],
+  [
+   "title personal /org 1440",
+   true,
+   "داشبورد پنل سازمانی | شصت‌آنلاین"
+  ],
+  [
+   "official logo only personal /org 1440",
+   true,
+   ""
+  ],
+  [
+   "no «پک» in new pages personal /org 1440",
+   true,
+   ""
+  ],
+  [
+   "panel closed for personal /org 1440",
+   true,
+   "پرتال سازمانی ۶۰ سامانهٔ مدیریت تدارکات B2B ک کاربر نمونه سامانهٔ سازمانی نمای کلی پنل شخصی نقش خرید سازمانی ندارید  پنل"
+  ],
+  [
+   "visit personal /organization/bulk-upload 1440",
+   true,
+   ""
+  ],
+  [
+   "one h1 personal /organization/bulk-upload 1440",
+   true,
+   "h1=1"
+  ],
+  [
+   "noindex personal /organization/bulk-upload 1440",
+   true,
+   "noindex, nofollow"
+  ],
+  [
+   "title personal /organization/bulk-upload 1440",
+   true,
+   "ثبت سفارش عمده با فایل اکسل — پنل سازمانی | شصت‌آنلاین"
+  ],
+  [
+   "official logo only personal /organization/bulk-upload 1440",
+   true,
+   ""
+  ],
+  [
+   "no «پک» in new pages personal /organization/bulk-upload 1440",
+   true,
+   ""
+  ],
+  [
+   "panel closed for personal /organization/bulk-upload 1440",
+   true,
+   "پرتال سازمانی ۶۰ سامانهٔ مدیریت تدارکات B2B ک کاربر نمونه سامانهٔ سازمانی ثبت سفارش عمده با فایل اکسل پنل شخصی نقش خرید "
+  ],
+  [
+   "visit personal /bulk?buyer=group&occasion=nazri 1440",
+   true,
+   ""
+  ],
+  [
+   "one h1 personal /bulk?buyer=group&occasion=nazri 1440",
+   true,
+   "h1=1"
+  ],
+  [
+   "canonical personal /bulk?buyer=group&occasion=nazri 1440",
+   true,
+   "https://60online.ir/bulk"
+  ],
+  [
+   "title personal /bulk?buyer=group&occasion=nazri 1440",
+   true,
+   "سفارش عمده برای مراسم و مجموعه‌ها | شصت‌آنلاین"
+  ],
+  [
+   "official logo only personal /bulk?buyer=group&occasion=nazri 1440",
+   true,
+   ""
+  ],
+  [
+   "no «پک» in new pages personal /bulk?buyer=group&occasion=nazri 1440",
+   true,
+   ""
+  ],
+  [
+   "visit personal /org 390",
+   true,
+   ""
+  ],
+  [
+   "one h1 personal /org 390",
+   true,
+   "h1=1"
+  ],
+  [
+   "noindex personal /org 390",
+   true,
+   "noindex, nofollow"
+  ],
+  [
+   "title personal /org 390",
+   true,
+   "داشبورد پنل سازمانی | شصت‌آنلاین"
+  ],
+  [
+   "official logo only personal /org 390",
+   true,
+   ""
+  ],
+  [
+   "no «پک» in new pages personal /org 390",
+   true,
+   ""
+  ],
+  [
+   "panel closed for personal /org 390",
+   true,
+   "پرتال سازمانی ۶۰ سامانهٔ مدیریت تدارکات B2B ک کاربر نمونه سامانهٔ سازمانی نمای کلی پنل شخصی نقش خرید سازمانی ندارید  پنل"
+  ],
+  [
+   "visit personal /organization/bulk-upload 390",
+   true,
+   ""
+  ],
+  [
+   "one h1 personal /organization/bulk-upload 390",
+   true,
+   "h1=1"
+  ],
+  [
+   "noindex personal /organization/bulk-upload 390",
+   true,
+   "noindex, nofollow"
+  ],
+  [
+   "title personal /organization/bulk-upload 390",
+   true,
+   "ثبت سفارش عمده با فایل اکسل — پنل سازمانی | شصت‌آنلاین"
+  ],
+  [
+   "official logo only personal /organization/bulk-upload 390",
+   true,
+   ""
+  ],
+  [
+   "no «پک» in new pages personal /organization/bulk-upload 390",
+   true,
+   ""
+  ],
+  [
+   "panel closed for personal /organization/bulk-upload 390",
+   true,
+   "پرتال سازمانی ۶۰ سامانهٔ مدیریت تدارکات B2B ک کاربر نمونه سامانهٔ سازمانی ثبت سفارش عمده با فایل اکسل پنل شخصی نقش خرید "
+  ],
+  [
+   "visit personal /bulk?buyer=group&occasion=nazri 390",
+   true,
+   ""
+  ],
+  [
+   "one h1 personal /bulk?buyer=group&occasion=nazri 390",
+   true,
+   "h1=1"
+  ],
+  [
+   "canonical personal /bulk?buyer=group&occasion=nazri 390",
+   true,
+   "https://60online.ir/bulk"
+  ],
+  [
+   "title personal /bulk?buyer=group&occasion=nazri 390",
+   true,
+   "سفارش عمده برای مراسم و مجموعه‌ها | شصت‌آنلاین"
+  ],
+  [
+   "official logo only personal /bulk?buyer=group&occasion=nazri 390",
+   true,
+   ""
+  ],
+  [
+   "no «پک» in new pages personal /bulk?buyer=group&occasion=nazri 390",
+   true,
+   ""
+  ],
+  [
+   "visit employee /org 1440",
+   true,
+   ""
+  ],
+  [
+   "one h1 employee /org 1440",
+   true,
+   "h1=1"
+  ],
+  [
+   "noindex employee /org 1440",
+   true,
+   "noindex, nofollow"
+  ],
+  [
+   "title employee /org 1440",
+   true,
+   "داشبورد پنل سازمانی | شصت‌آنلاین"
+  ],
+  [
+   "official logo only employee /org 1440",
+   true,
+   ""
+  ],
+  [
+   "no «پک» in new pages employee /org 1440",
+   true,
+   ""
+  ],
+  [
+   "panel closed for employee /org 1440",
+   true,
+   "پرتال سازمانی ۶۰ سامانهٔ مدیریت تدارکات B2B ا الهام رضایی سامانهٔ سازمانی نمای کلی پنل شخصی نقش خرید سازمانی ندارید  پنل"
+  ],
+  [
+   "visit employee /organization/bulk-upload 1440",
+   true,
+   ""
+  ],
+  [
+   "one h1 employee /organization/bulk-upload 1440",
+   true,
+   "h1=1"
+  ],
+  [
+   "noindex employee /organization/bulk-upload 1440",
+   true,
+   "noindex, nofollow"
+  ],
+  [
+   "title employee /organization/bulk-upload 1440",
+   true,
+   "ثبت سفارش عمده با فایل اکسل — پنل سازمانی | شصت‌آنلاین"
+  ],
+  [
+   "official logo only employee /organization/bulk-upload 1440",
+   true,
+   ""
+  ],
+  [
+   "no «پک» in new pages employee /organization/bulk-upload 1440",
+   true,
+   ""
+  ],
+  [
+   "panel closed for employee /organization/bulk-upload 1440",
+   true,
+   "پرتال سازمانی ۶۰ سامانهٔ مدیریت تدارکات B2B ا الهام رضایی سامانهٔ سازمانی ثبت سفارش عمده با فایل اکسل پنل شخصی نقش خرید "
+  ],
+  [
+   "visit employee /org 390",
+   true,
+   ""
+  ],
+  [
+   "one h1 employee /org 390",
+   true,
+   "h1=1"
+  ],
+  [
+   "noindex employee /org 390",
+   true,
+   "noindex, nofollow"
+  ],
+  [
+   "title employee /org 390",
+   true,
+   "داشبورد پنل سازمانی | شصت‌آنلاین"
+  ],
+  [
+   "official logo only employee /org 390",
+   true,
+   ""
+  ],
+  [
+   "no «پک» in new pages employee /org 390",
+   true,
+   ""
+  ],
+  [
+   "panel closed for employee /org 390",
+   true,
+   "پرتال سازمانی ۶۰ سامانهٔ مدیریت تدارکات B2B ا الهام رضایی سامانهٔ سازمانی نمای کلی پنل شخصی نقش خرید سازمانی ندارید  پنل"
+  ],
+  [
+   "visit employee /organization/bulk-upload 390",
+   true,
+   ""
+  ],
+  [
+   "one h1 employee /organization/bulk-upload 390",
+   true,
+   "h1=1"
+  ],
+  [
+   "noindex employee /organization/bulk-upload 390",
+   true,
+   "noindex, nofollow"
+  ],
+  [
+   "title employee /organization/bulk-upload 390",
+   true,
+   "ثبت سفارش عمده با فایل اکسل — پنل سازمانی | شصت‌آنلاین"
+  ],
+  [
+   "official logo only employee /organization/bulk-upload 390",
+   true,
+   ""
+  ],
+  [
+   "no «پک» in new pages employee /organization/bulk-upload 390",
+   true,
+   ""
+  ],
+  [
+   "panel closed for employee /organization/bulk-upload 390",
+   true,
+   "پرتال سازمانی ۶۰ سامانهٔ مدیریت تدارکات B2B ا الهام رضایی سامانهٔ سازمانی ثبت سفارش عمده با فایل اکسل پنل شخصی نقش خرید "
+  ],
+  [
+   "visit orgadmin /business 1440",
+   true,
+   ""
+  ],
+  [
+   "one h1 orgadmin /business 1440",
+   true,
+   "h1=1"
+  ],
+  [
+   "canonical orgadmin /business 1440",
+   true,
+   "https://60online.ir/business"
+  ],
+  [
+   "title orgadmin /business 1440",
+   true,
+   "ورود سازمان‌ها و خرید سازمانی | شصت‌آنلاین"
+  ],
+  [
+   "official logo only orgadmin /business 1440",
+   true,
+   ""
+  ],
+  [
+   "no «پک» in new pages orgadmin /business 1440",
+   true,
+   ""
+  ],
+  [
+   "visit orgadmin /org 1440",
+   true,
+   ""
+  ],
+  [
+   "one h1 orgadmin /org 1440",
+   true,
+   "h1=1"
+  ],
+  [
+   "noindex orgadmin /org 1440",
+   true,
+   "noindex, nofollow"
+  ],
+  [
+   "title orgadmin /org 1440",
+   true,
+   "داشبورد پنل سازمانی | شصت‌آنلاین"
+  ],
+  [
+   "official logo only orgadmin /org 1440",
+   true,
+   ""
+  ],
+  [
+   "no «پک» in new pages orgadmin /org 1440",
+   true,
+   ""
+  ],
+  [
+   "visit orgadmin /organization/bulk-upload 1440",
+   true,
+   ""
+  ],
+  [
+   "one h1 orgadmin /organization/bulk-upload 1440",
+   true,
+   "h1=1"
+  ],
+  [
+   "noindex orgadmin /organization/bulk-upload 1440",
+   true,
+   "noindex, nofollow"
+  ],
+  [
+   "title orgadmin /organization/bulk-upload 1440",
+   true,
+   "ثبت سفارش عمده با فایل اکسل — پنل سازمانی | شصت‌آنلاین"
+  ],
+  [
+   "official logo only orgadmin /organization/bulk-upload 1440",
+   true,
+   ""
+  ],
+  [
+   "no «پک» in new pages orgadmin /organization/bulk-upload 1440",
+   true,
+   ""
+  ],
+  [
+   "visit orgadmin /business 390",
+   true,
+   ""
+  ],
+  [
+   "one h1 orgadmin /business 390",
+   true,
+   "h1=1"
+  ],
+  [
+   "canonical orgadmin /business 390",
+   true,
+   "https://60online.ir/business"
+  ],
+  [
+   "title orgadmin /business 390",
+   true,
+   "ورود سازمان‌ها و خرید سازمانی | شصت‌آنلاین"
+  ],
+  [
+   "official logo only orgadmin /business 390",
+   true,
+   ""
+  ],
+  [
+   "no «پک» in new pages orgadmin /business 390",
+   true,
+   ""
+  ],
+  [
+   "visit orgadmin /org 390",
+   true,
+   ""
+  ],
+  [
+   "one h1 orgadmin /org 390",
+   true,
+   "h1=1"
+  ],
+  [
+   "noindex orgadmin /org 390",
+   true,
+   "noindex, nofollow"
+  ],
+  [
+   "title orgadmin /org 390",
+   true,
+   "داشبورد پنل سازمانی | شصت‌آنلاین"
+  ],
+  [
+   "official logo only orgadmin /org 390",
+   true,
+   ""
+  ],
+  [
+   "no «پک» in new pages orgadmin /org 390",
+   true,
+   ""
+  ],
+  [
+   "visit orgadmin /organization/bulk-upload 390",
+   true,
+   ""
+  ],
+  [
+   "one h1 orgadmin /organization/bulk-upload 390",
+   true,
+   "h1=1"
+  ],
+  [
+   "noindex orgadmin /organization/bulk-upload 390",
+   true,
+   "noindex, nofollow"
+  ],
+  [
+   "title orgadmin /organization/bulk-upload 390",
+   true,
+   "ثبت سفارش عمده با فایل اکسل — پنل سازمانی | شصت‌آنلاین"
+  ],
+  [
+   "official logo only orgadmin /organization/bulk-upload 390",
+   true,
+   ""
+  ],
+  [
+   "no «پک» in new pages orgadmin /organization/bulk-upload 390",
+   true,
+   ""
+  ],
+  [
+   "visit orgadmin upload 1440",
+   true,
+   ""
+  ],
+  [
+   "sheet parsed 1440",
+   true,
+   ""
+  ],
+  [
+   "server priced + unknown code became inquiry 1440",
+   true,
+   ""
+  ],
+  [
+   "no fake total while inquiry lines exist 1440",
+   true,
+   ""
+  ],
+  [
+   "case filed and opened",
+   true,
+   "http://127.0.0.1:3998/bulk/BK-W8SR6983"
+  ],
+  [
+   "visit orgadmin upload 390",
+   true,
+   ""
+  ],
+  [
+   "sheet parsed 390",
+   true,
+   ""
+  ],
+  [
+   "server priced + unknown code became inquiry 390",
+   true,
+   ""
+  ],
+  [
+   "no fake total while inquiry lines exist 390",
+   true,
+   ""
+  ],
+  [
+   "api org preview personal -> 404",
+   true,
+   "404"
+  ],
+  [
+   "api org preview employee -> 404",
+   true,
+   "404"
+  ],
+  [
+   "api org preview orgadmin -> 200",
+   true,
+   "200"
+  ],
+  [
+   "api org preview guest -> 401",
+   true,
+   "401"
+  ]
+ ],
+ "console": [
+  [
+   "http://127.0.0.1:3998/organization/bulk-upload",
+   "Failed to load resource: the server responded with a status of 404 (Not Found) @http://127.0.0.1:3998/api/v1/bulk-orders/preview"
+  ],
+  [
+   "http://127.0.0.1:3998/organization/bulk-upload",
+   "Failed to load resource: the server responded with a status of 404 (Not Found) @http://127.0.0.1:3998/api/v1/bulk-orders/preview"
+  ]
+ ]
+}
