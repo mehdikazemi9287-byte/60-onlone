@@ -189,6 +189,7 @@ export default function Requests({
         <Link href="/search">کاتالوگ</Link>
         <Link href="/requests">درخواست‌های من</Link>
         <Link href="/requests/new">درخواست جدید</Link>
+        <Link href="/bulk">سفارش عمده و مراسم</Link>
         {user.role === "admin" && <Link href="/crm">پیگیری مشتریان</Link>}
       </nav>
       <h1 className="text-2xl font-bold mb-5">
