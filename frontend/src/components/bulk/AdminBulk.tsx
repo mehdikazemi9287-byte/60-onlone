@@ -114,7 +114,7 @@ export function AdminBulkCase({ code }: { code: string }) {
           <div className="flex flex-wrap gap-2">
             <button className="btn-secondary-warm" disabled={busy} onClick={() => save()}>ذخیره</button>
             {NEXT[c.status].map(([s, label]) => (
-              <button key={s} className={s === "cancelled" ? "text-red-700 px-3" : "btn-primary"} disabled={busy} onClick={() => save(s)}>{label}</button>
+              <button key={s} className={s === "cancelled" ? "text-red-700 px-3" : "btn-warm"} disabled={busy} onClick={() => save(s)}>{label}</button>
             ))}
           </div>
         </section>

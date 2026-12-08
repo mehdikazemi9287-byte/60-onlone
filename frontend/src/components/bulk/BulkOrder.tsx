@@ -56,7 +56,7 @@ export default function BulkOrder() {
     return (
       <section className="card p-6 my-6">
         <p className="mb-4">برای ثبت سفارش عمده و پیگیری آن، با شماره‌ی موبایل وارد شوید.</p>
-        <Link className="btn-primary inline-block" href={"/login?next=" + encodeURIComponent("/bulk")}>ورود با موبایل</Link>
+        <Link className="btn-warm inline-block" href={"/login?next=" + encodeURIComponent("/bulk")}>ورود با موبایل</Link>
       </section>
     );
 
@@ -156,7 +156,7 @@ export default function BulkOrder() {
         <h2 className="font-bold">۲. چه می‌خواهید؟</h2>
         <form onSubmit={search} className="flex gap-2">
           <input className={field} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="جستجو در کالاها (مثلاً برنج، روغن، خرما)" />
-          <button className="btn-primary shrink-0" type="submit">جستجو</button>
+          <button className="btn-warm shrink-0" type="submit">جستجو</button>
         </form>
         {results.length > 0 && (
           <ul className="border rounded-xl divide-y">
@@ -209,7 +209,7 @@ export default function BulkOrder() {
       <section className="card p-4 space-y-4">
         <h2 className="font-bold">۳. بررسی قیمت و ثبت</h2>
         {!priced ? (
-          <button type="button" className="btn-primary" disabled={busy || !occasion} onClick={check}>
+          <button type="button" className="btn-warm" disabled={busy || !occasion} onClick={check}>
             {busy ? "در حال بررسی…" : "بررسی قیمت‌ها"}
           </button>
         ) : (
@@ -231,7 +231,7 @@ export default function BulkOrder() {
               {priced.summary.max_lead_time_days !== null && <p>زمان آماده‌سازی تأمین‌کننده: حدود {toPersianNum(priced.summary.max_lead_time_days)} روز</p>}
               <p className="text-gray-600">{priced.summary.excludes}</p>
             </div>
-            <button type="button" className="btn-primary" disabled={busy} onClick={submit}>{busy ? "در حال ثبت…" : "ثبت درخواست"}</button>
+            <button type="button" className="btn-warm" disabled={busy} onClick={submit}>{busy ? "در حال ثبت…" : "ثبت درخواست"}</button>
           </>
         )}
       </section>
