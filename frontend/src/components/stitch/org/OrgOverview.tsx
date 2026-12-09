@@ -13,7 +13,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  BadgeCheck, CalendarClock, ChevronLeft, ClipboardList, FileText, Headphones, Landmark, MessageSquareText,
+  BadgeCheck, CalendarClock, FileSpreadsheet, Gift, PackagePlus, ChevronLeft, ClipboardList, FileText, Headphones, Landmark, MessageSquareText,
   PackageSearch, PlusCircle, Repeat, Search, TrendingUp, Truck, Wallet,
 } from "lucide-react";
 import { apiRequest } from "@/lib/api";
@@ -39,10 +39,10 @@ const TABS = [
   { key: "finance", label: "در انتظار تأیید مالی", test: (r: OrderRow) => r.status === "pending" || r.cash_status === "pending" },
 ] as const;
 
-const card = "rounded-2xl border border-line bg-white";
+const card = "rounded-2xl border border-warm-beige bg-white";
 const faDate = (iso: string) => { const d = new Date(iso.replace(" ", "T") + (iso.endsWith("Z") ? "" : "Z")); return isNaN(+d) ? iso : d.toLocaleDateString("fa-IR"); };
 const pill = (tone: "navy" | "blue" | "gray" | "honey") => ({
-  navy: "bg-mm-deep text-white", blue: "bg-mm-blue/10 text-mm-blue", gray: "bg-neutral-100 text-mm-muted", honey: "bg-honey-tint text-[#8A6414]",
+  navy: "bg-mm-deep text-white", blue: "bg-warm-sage text-petrol", gray: "bg-warm-sand text-mm-muted", honey: "bg-honey-tint text-[#8A6414]",
 })[tone];
 const statusTone = (s: string) => (s === "delivered" ? "gray" : s === "shipped" ? "navy" : s === "cancelled" || s === "refunded" ? "gray" : s === "pending" ? "honey" : "blue");
 
@@ -79,7 +79,7 @@ export function OrgOverview({ orgId, role, orgName }: Props) {
       {/* Welcome card */}
       <section className={`${card} flex flex-wrap items-center justify-between gap-4 p-6`}>
         <div className="min-w-0">
-          <p className="flex items-center gap-1.5 text-sm font-bold text-mm-blue">
+          <p className="flex items-center gap-1.5 text-sm font-bold text-petrol">
             <BadgeCheck size={16} aria-hidden />
             {org ? (org.status === "active" ? "سازمان حقوقی فعال" : "سازمان در انتظار تأیید") : "پنل سازمانی"}
             <span className="font-normal text-mm-muted">· {ROLE_FA[role] ?? role}</span>
@@ -93,11 +93,11 @@ export function OrgOverview({ orgId, role, orgName }: Props) {
         </div>
         <div className="flex flex-wrap gap-2">
           {finance && (
-            <Link href="/organization/statement" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-neutral-100 px-5 text-sm font-bold text-mm-text hover:bg-neutral-200">
+            <Link href="/organization/statement" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-warm-sand px-5 text-sm font-bold text-mm-text hover:bg-warm-beige">
               <FileText size={16} aria-hidden /> صورت‌حساب ماهانهٔ سازمان
             </Link>
           )}
-          <Link href="/organization/compose" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-mm-deep px-5 text-sm font-bold text-white hover:bg-mm-navy">
+          <Link href="/organization/compose" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-cta px-5 text-sm font-bold text-white hover:bg-cta-hover">
             <PlusCircle size={16} aria-hidden /> ثبت سفارش شرکتی جدید
           </Link>
         </div>
@@ -111,7 +111,7 @@ export function OrgOverview({ orgId, role, orgName }: Props) {
         <Kpi icon={PackageSearch} title="سفارش‌های در حال پردازش"
           value={orders === undefined ? "…" : orders ? `${toPersianNum(orders.filter((r) => ACTIVE.includes(r.status)).length)} سفارش فعال` : "دسترسی ندارید"}
           sub={orders ? <span className="flex flex-wrap gap-3">
-            <span><i className="me-1 inline-block size-1.5 rounded-full bg-mm-blue align-middle" />{toPersianNum(orders.filter((r) => ["paid", "processing", "fulfilling"].includes(r.status)).length)} در حال آماده‌سازی</span>
+            <span><i className="me-1 inline-block size-1.5 rounded-full bg-petrol align-middle" />{toPersianNum(orders.filter((r) => ["paid", "processing", "fulfilling"].includes(r.status)).length)} در حال آماده‌سازی</span>
             <span><i className="me-1 inline-block size-1.5 rounded-full bg-brand-coral align-middle" />{toPersianNum(orders.filter((r) => r.status === "shipped").length)} در مسیر تحویل</span>
           </span> : ordersErr || "سفارش‌های ثبت‌شدهٔ سازمان"} />
         <Kpi icon={TrendingUp} title="صرفه‌جویی تدارکات امسال" value={<span className="rounded-full bg-honey-tint px-2 py-0.5 text-xs font-bold text-[#8A6414]">به‌زودی</span>}
@@ -120,6 +120,8 @@ export function OrgOverview({ orgId, role, orgName }: Props) {
           value={recR === undefined ? "…" : `${toPersianNum(activeContracts.length)} پیمان تأمین`}
           sub={activeContracts.length ? activeContracts.slice(0, 2).map((l) => l.title).join("، ") : "فهرست‌های دوره‌ای شما برای این سازمان"} />
       </section>
+
+      <QuickActions orgId={orgId} finance={finance} />
 
       <LatestOrders orders={orders} error={ordersErr} />
 
@@ -131,6 +133,31 @@ export function OrgOverview({ orgId, role, orgName }: Props) {
   );
 }
 
+/** Stitch 160/161 quick actions — every tile opens an existing page; benefits only for finance roles (orgRouteAllowed). */
+function QuickActions({ orgId, finance }: { orgId: string; finance: boolean }) {
+  const items: [typeof Wallet, string, string, string, string][] = [
+    [FileSpreadsheet, "ثبت سفارش عمده با فایل", "فهرست اکسل یا CSV؛ قیمت هر ردیف همان لحظه", "/organization/bulk-upload", "bg-warm-peach text-cta"],
+    [PackagePlus, "سفارش عمده و مراسم", "فرم دستی با جستجوی کالا، به نام سازمان", `/bulk?buyer=organization&org=${encodeURIComponent(orgId)}#bulk-form`, "bg-sun-soft text-[#8A6414]"],
+    [ClipboardList, "درخواست خرید و پیش‌فاکتور", "استعلام از تأمین‌کننده و پیگیری پیشنهادها", "/organization/requests", "bg-warm-sage text-petrol"],
+    finance
+      ? [Gift, "تخصیص اعتبار پرسنل", "اعتبار خرید و مزایای کارکنان", "/organization/benefits", "bg-warm-rose text-mm-navy"]
+      : [Truck, "تحویل و مرجوعی", "مقصدهای تحویل و وضعیت رسیدگی", "/organization/delivery", "bg-warm-rose text-mm-navy"],
+  ];
+  return (
+    <section aria-labelledby="org-quick" className="space-y-3">
+      <h2 id="org-quick" className="text-base font-extrabold text-mm-text">کارهای پرتکرار</h2>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {items.map(([Icon, t, d, href, tone]) => (
+          <Link key={href} href={href} className={`${card} group flex items-start gap-3 p-4 transition hover:border-cta/40`}>
+            <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${tone}`}><Icon size={20} aria-hidden /></span>
+            <span className="min-w-0"><b className="block text-sm font-extrabold text-mm-text group-hover:text-cta">{t}</b><span className="mt-1 block text-xs leading-6 text-mm-muted">{d}</span></span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function Kpi({ icon: Icon, title, value, sub }: { icon: typeof Wallet; title: string; value: React.ReactNode; sub: React.ReactNode }) {
   return (
     <div className={`${card} flex flex-col gap-3 p-5`}>
@@ -139,7 +166,7 @@ function Kpi({ icon: Icon, title, value, sub }: { icon: typeof Wallet; title: st
           <p className="text-sm text-mm-muted">{title}</p>
           <p className="mt-1 text-base font-extrabold text-mm-text">{value}</p>
         </div>
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-neutral-100 text-mm-deep"><Icon size={20} aria-hidden /></span>
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-warm-sand text-mm-deep"><Icon size={20} aria-hidden /></span>
       </div>
       <div className="mt-auto text-xs leading-6 text-mm-muted">{sub}</div>
     </div>
@@ -151,22 +178,22 @@ function CreditCard({ c, err }: { c: { contract: CreditContract | null } | null 
   const limit = k ? (k.effective_limit_minor ?? k.limit_minor) : 0;
   const pct = k && limit > 0 ? Math.min(100, Math.round((k.outstanding_minor * 100) / limit)) : 0;
   return (
-    <Link href="/organization/credit" className={`${card} flex flex-col gap-3 p-5 hover:border-mm-blue/40`}>
+    <Link href="/organization/credit" className={`${card} flex flex-col gap-3 p-5 hover:border-cta/40`}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-sm text-mm-muted">اعتبار سازمانی فعال</p>
           <p className="mt-1 text-base font-extrabold text-mm-text">{err ? "در دسترس نیست" : c === undefined ? "…" : k ? formatPrice(k.headroom_minor) : "قرارداد اعتباری ندارد"}</p>
         </div>
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-neutral-100 text-mm-deep"><Landmark size={20} aria-hidden /></span>
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-warm-sand text-mm-deep"><Landmark size={20} aria-hidden /></span>
       </div>
       {k && limit > 0 && (
-        <div role="meter" aria-label="درصد مصرف اعتبار" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="h-1.5 overflow-hidden rounded-full bg-neutral-100">
+        <div role="meter" aria-label="درصد مصرف اعتبار" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="h-1.5 overflow-hidden rounded-full bg-warm-sand">
           <i className={`block h-full rounded-full ${pct >= 80 || k.status === "frozen" ? "bg-brand-coral" : "bg-mm-deep"}`} style={{ width: `${Math.max(pct, 2)}%` }} />
         </div>
       )}
       <p className="mt-auto flex justify-between text-xs text-mm-muted">
         <span>{k ? `سقف مصوب: ${formatPrice(limit)}` : "سقف و مانده از قرارداد واقعی"}</span>
-        {k && <span className="font-bold text-mm-blue">{k.status === "frozen" ? "مسدود" : "فعال"}</span>}
+        {k && <span className="font-bold text-petrol">{k.status === "frozen" ? "مسدود" : "فعال"}</span>}
       </p>
     </Link>
   );
@@ -186,12 +213,12 @@ function LatestOrders({ orders, error }: { orders: OrderRow[] | null | undefined
         <div>
           <h2 id="org-latest-orders" className="flex flex-wrap items-center gap-3 text-base font-extrabold text-mm-text">
             آخرین سفارش‌ها و درخواست‌های تدارکات سازمان
-            {orders && <span className="rounded-full bg-neutral-100 px-3 py-1 text-xs font-bold text-mm-muted">{toPersianNum(orders.length)} سفارش اخیر</span>}
+            {orders && <span className="rounded-full bg-warm-sand px-3 py-1 text-xs font-bold text-mm-muted">{toPersianNum(orders.length)} سفارش اخیر</span>}
           </h2>
           <p className="mt-1 text-sm text-mm-muted">فهرست فاکتورها و وضعیت سفارش‌های ثبت‌شدهٔ سازمان</p>
         </div>
         <div className="flex flex-col gap-2">
-          <div role="tablist" aria-label="فیلتر وضعیت سفارش" className="flex flex-wrap gap-1 rounded-xl bg-neutral-100 p-1">
+          <div role="tablist" aria-label="فیلتر وضعیت سفارش" className="flex flex-wrap gap-1 rounded-xl bg-warm-sand p-1">
             {TABS.map((t) => {
               const n = (orders ?? []).filter(t.test).length;
               return (
@@ -202,7 +229,7 @@ function LatestOrders({ orders, error }: { orders: OrderRow[] | null | undefined
               );
             })}
           </div>
-          <label className="flex items-center gap-2 rounded-xl bg-neutral-100 px-3">
+          <label className="flex items-center gap-2 rounded-xl bg-warm-sand px-3">
             <Search size={16} className="text-mm-muted" aria-hidden />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="فیلتر کد سفارش یا کالا…" aria-label="فیلتر کد سفارش یا کالا"
               className="min-h-10 w-full bg-transparent text-sm outline-none" />
@@ -210,13 +237,13 @@ function LatestOrders({ orders, error }: { orders: OrderRow[] | null | undefined
         </div>
       </div>
       {error ? <p role="alert" className="px-6 pb-6 text-sm text-mm-muted">{error}</p> : orders === undefined ? <p role="status" className="px-6 pb-6 text-sm text-mm-muted">در حال دریافت سفارش‌ها…</p> : !shown.length ? (
-        <div className="border-t border-line px-6 py-10 text-center text-sm text-mm-muted">
+        <div className="border-t border-warm-beige px-6 py-10 text-center text-sm text-mm-muted">
           <ClipboardList className="mx-auto mb-2" aria-hidden />
           {orders && orders.length ? "سفارشی با این فیلتر پیدا نشد." : "هنوز سفارش سازمانی ثبت نشده است؛ درخواست خرید پس از تأیید به سفارش تبدیل می‌شود."}
         </div>
       ) : (
         <>
-        <ul className="divide-y divide-line border-t border-line md:hidden">
+        <ul className="divide-y divide-warm-beige border-t border-warm-beige md:hidden">
           {shown.map((r) => (
             <li key={r.id} className="space-y-1 px-5 py-4 text-sm">
               <div className="flex items-center justify-between gap-2"><b dir="ltr">{r.order_number}</b><span className={`rounded-full px-2 py-0.5 text-xs font-bold ${pill(statusTone(r.status))}`}>{ORDER_STATUS_FA[r.status] ?? r.status}</span></div>
@@ -226,12 +253,12 @@ function LatestOrders({ orders, error }: { orders: OrderRow[] | null | undefined
         </ul>
         <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[860px] text-sm">
-            <thead className="bg-neutral-50 text-right text-mm-text">
+            <thead className="bg-warm-cream text-right text-mm-text">
               <tr>{["شمارهٔ سفارش", "تاریخ ثبت", "عنوان اقلام و شرح خرید", "تعداد اقلام", "مبلغ فاکتور", "شیوهٔ تسویه", "وضعیت فرایند", "عملیات"].map((h) => <th key={h} className="px-5 py-4 font-bold">{h}</th>)}</tr>
             </thead>
             <tbody>
               {shown.map((r, i) => (
-                <tr key={r.id} className={i % 2 ? "bg-neutral-50/60" : ""}>
+                <tr key={r.id} className={i % 2 ? "bg-warm-cream/60" : ""}>
                   <td className="px-5 py-4 font-bold" dir="ltr">{r.order_number}</td>
                   <td className="px-5 py-4 text-mm-muted">{faDate(r.placed_at)}</td>
                   <td className="px-5 py-4">
@@ -243,7 +270,7 @@ function LatestOrders({ orders, error }: { orders: OrderRow[] | null | undefined
                   <td className="px-5 py-4"><span className={`rounded-full px-3 py-1 text-xs font-bold ${pill(r.payment_method === "credit" ? "blue" : "gray")}`}>{PAY_FA[r.payment_method ?? ""] ?? r.payment_method ?? "—"}</span></td>
                   <td className="px-5 py-4"><span className={`rounded-full px-3 py-1 text-xs font-bold ${pill(statusTone(r.status))}`}>{ORDER_STATUS_FA[r.status] ?? r.status}</span></td>
                   <td className="px-5 py-4">
-                    <Link href="/organization/b2b-orders" className="inline-flex size-9 items-center justify-center rounded-lg bg-neutral-100 text-mm-deep hover:bg-neutral-200" aria-label={`فاکتور سفارش ${r.order_number}`} title="فاکتور و جزئیات">
+                    <Link href="/organization/b2b-orders" className="inline-flex size-9 items-center justify-center rounded-lg bg-warm-sand text-mm-deep hover:bg-warm-beige" aria-label={`فاکتور سفارش ${r.order_number}`} title="فاکتور و جزئیات">
                       <FileText size={16} aria-hidden />
                     </Link>
                   </td>
@@ -255,9 +282,9 @@ function LatestOrders({ orders, error }: { orders: OrderRow[] | null | undefined
         </>
       )}
       {orders && orders.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-neutral-50 px-6 py-3 text-sm text-mm-muted">
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-warm-cream px-6 py-3 text-sm text-mm-muted">
           <span>نمایش {toPersianNum(shown.length)} سفارش از کل {toPersianNum(orders.length)} سفارش ثبت‌شدهٔ سازمان</span>
-          <Link href="/organization/b2b-orders" className="rounded-lg bg-white px-4 py-2 font-bold text-mm-text shadow-sm hover:bg-neutral-100">مشاهدهٔ تمام تاریخچهٔ سفارش‌ها</Link>
+          <Link href="/organization/b2b-orders" className="rounded-lg bg-white px-4 py-2 font-bold text-mm-text shadow-sm hover:bg-warm-sand">مشاهدهٔ تمام تاریخچهٔ سفارش‌ها</Link>
         </div>
       )}
     </section>
@@ -281,19 +308,19 @@ function SupplyContractsCard({ lists, token, onChanged }: { lists: RecurringList
           <h2 id="org-supply" className="flex items-center gap-2 text-base font-extrabold text-mm-text"><Truck size={18} aria-hidden /> قراردادهای تأمین دوره‌ای و شارژ خودکار</h2>
           <p className="mt-1 text-sm text-mm-muted">سفارش‌گذاری خودکار اقلام مصرفی بدون نیاز به تأیید مجدد هر بار</p>
         </div>
-        <Link href="/organization/supply-contracts" className="text-sm font-bold text-mm-blue">مدیریت قراردادها</Link>
+        <Link href="/organization/supply-contracts" className="text-sm font-bold text-petrol">مدیریت قراردادها</Link>
       </div>
       {err && <p role="alert" className="mb-2 text-sm text-red-700">{err}</p>}
       {lists === undefined ? <p role="status" className="text-sm text-mm-muted">در حال دریافت…</p> : !lists.length ? (
-        <div className="rounded-xl bg-neutral-50 p-5 text-sm text-mm-muted">هنوز قرارداد تأمین دوره‌ای برای این سازمان نساخته‌اید. <Link href="/organization/supply-contracts" className="font-bold text-mm-blue">ساخت قرارداد</Link></div>
+        <div className="rounded-xl bg-warm-cream p-5 text-sm text-mm-muted">هنوز قرارداد تأمین دوره‌ای برای این سازمان نساخته‌اید. <Link href="/organization/supply-contracts" className="font-bold text-petrol">ساخت قرارداد</Link></div>
       ) : (
         <ul className="space-y-3">
           {lists.slice(0, 4).map((l) => (
-            <li key={l.id} className="flex items-center justify-between gap-3 rounded-xl bg-neutral-50 p-4">
+            <li key={l.id} className="flex items-center justify-between gap-3 rounded-xl bg-warm-cream p-4">
               <div className="flex min-w-0 items-center gap-3">
                 <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-mm-deep text-white"><Repeat size={18} aria-hidden /></span>
                 <div className="min-w-0">
-                  <p className="flex flex-wrap items-center gap-2 font-bold text-mm-text">{l.title}<span className="rounded-md bg-mm-blue/10 px-2 py-0.5 text-xs text-mm-blue">{FREQ_FA[l.frequency] ?? l.frequency}</span></p>
+                  <p className="flex flex-wrap items-center gap-2 font-bold text-mm-text">{l.title}<span className="rounded-md bg-petrol/10 px-2 py-0.5 text-xs text-petrol">{FREQ_FA[l.frequency] ?? l.frequency}</span></p>
                   <p className="text-xs text-mm-muted"><CalendarClock size={12} className="me-1 inline" aria-hidden />تحویل بعدی: {faDate(l.next_run_on)} · {toPersianNum(l.items.length)} قلم</p>
                 </div>
               </div>
@@ -314,15 +341,15 @@ function SupportCard() {
   return (
     <section className={`${card} flex flex-col p-6`} aria-labelledby="org-support">
       <div className="mb-4 flex items-center justify-between gap-2">
-        <h2 id="org-support" className="flex items-center gap-2 text-base font-extrabold text-mm-blue"><Headphones size={18} aria-hidden /> پشتیبانی سازمانی</h2>
+        <h2 id="org-support" className="flex items-center gap-2 text-base font-extrabold text-petrol"><Headphones size={18} aria-hidden /> پشتیبانی سازمانی</h2>
         <span className="rounded-full bg-honey-tint px-2 py-0.5 text-[11px] font-bold text-[#8A6414]">کارشناس اختصاصی به‌زودی</span>
       </div>
-      <p className="rounded-xl bg-neutral-50 p-4 text-sm leading-7 text-mm-muted">
+      <p className="rounded-xl bg-warm-cream p-4 text-sm leading-7 text-mm-muted">
         برای افزایش سقف اعتبار، استعلام اقلام خاص یا پیگیری سفارش‌های سازمان، تیکت پشتیبانی ثبت کنید؛ پاسخ در همین حساب و در مرکز اعلان‌ها می‌آید.
       </p>
       <div className="mt-auto flex flex-wrap gap-2 pt-5">
         <Link href="/support" className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-mm-deep px-4 text-sm font-bold text-white hover:bg-mm-navy"><MessageSquareText size={16} aria-hidden /> ارسال تیکت تدارکات</Link>
-        <Link href="/contact" className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-neutral-100 px-4 text-sm font-bold text-mm-text hover:bg-neutral-200">راه‌های تماس <ChevronLeft size={16} aria-hidden /></Link>
+        <Link href="/contact" className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-warm-sand px-4 text-sm font-bold text-mm-text hover:bg-warm-beige">راه‌های تماس <ChevronLeft size={16} aria-hidden /></Link>
       </div>
     </section>
   );

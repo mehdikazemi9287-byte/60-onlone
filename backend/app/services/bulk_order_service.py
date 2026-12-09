@@ -276,7 +276,9 @@ def detail(conn, *, tracking_code: str, user_id: int | None = None, staff: bool 
 
 def list_mine(conn, *, user_id: int) -> list[dict]:
     rows = conn.execute("SELECT * FROM bulk_orders WHERE user_id=? ORDER BY id DESC LIMIT 100", (user_id,))
-    return [{k: r[k] for k in ("tracking_code", "occasion", "status", "need_date", "created_at")}
+    # buyer_kind / organization_id (additive, 2026-12-08): the org panel lists the caller's own cases per organization.
+    return [{k: r[k] for k in ("tracking_code", "occasion", "status", "need_date", "created_at", "buyer_kind",
+                                "organization_id")}
             | {"occasion_fa": OCCASIONS.get(r["occasion"]), "status_fa": STATUSES[r["status"]]} for r in rows]
 
 
@@ -352,7 +354,7 @@ def queue(conn, *, status: str | None = None) -> list[dict]:
                     "created_at": r["created_at"], "href": "/admin/inquiries"})
     for r in conn.execute("SELECT id, organization_name, occasion, status, created_at FROM pack_catalog_requests "
                           "WHERE status='new' ORDER BY id DESC LIMIT 100"):
-        out.append({"source": "pack_catalog", "source_fa": "درخواست کاتالوگ پک", "ref": str(r["id"]),
+        out.append({"source": "pack_catalog", "source_fa": "درخواست کاتالوگ سبد آماده", "ref": str(r["id"]),
                     "title": f"{r['organization_name']} — {r['occasion']}", "status": r["status"],
                     "status_fa": "جدید", "created_at": r["created_at"], "href": "/admin/packs/catalogs"})
     for r in conn.execute("SELECT id, legal_name, status, created_at FROM b2b_applications WHERE status='new' "

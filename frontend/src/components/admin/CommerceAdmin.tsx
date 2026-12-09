@@ -39,17 +39,17 @@ export function AdminPacks() {
   const [edit, setEdit] = useState<AdminPack | "new" | null>(null), [flash, setFlash] = useState("");
   if (gate) return <div className={s.root}>{gate}</div>;
   const act = async (p: AdminPack, action: string) => {
-    try { await apiRequest(`/admin/packs/${p.id}/${action}`, { token: token!, method: "POST" }); setFlash("وضعیت پک به‌روز شد."); load(); }
+    try { await apiRequest(`/admin/packs/${p.id}/${action}`, { token: token!, method: "POST" }); setFlash("وضعیت سبد آماده به‌روز شد."); load(); }
     catch (e) { setFlash(e instanceof Error ? e.message : "ناموفق"); }
   };
   return (
     <div className={s.root}>
-      <header className={s.head}><div className={s.headRow}><div><div className={s.eyebrow}>مدیریت پلتفرم</div><h1 className={s.title}>مدیریت پک‌ها</h1>
+      <header className={s.head}><div className={s.headRow}><div><div className={s.eyebrow}>مدیریت پلتفرم</div><h1 className={s.title}>مدیریت سبدهای آماده</h1>
         <div className={s.meta}><span>فقط کالای واقعی و قابل نمایش؛ انتشار با کنترل تنوع ترکیب</span></div></div>
-        <button className={cx(s.btn, s.primary)} onClick={() => setEdit("new")}><Plus /> پک جدید</button></div></header>
+        <button className={cx(s.btn, s.primary)} onClick={() => setEdit("new")}><Plus /> سبد آماده‌ی جدید</button></div></header>
       {flash && <Notice tone="info" icon={<CheckCircle2 />}>{flash}</Notice>}
       <div className={s.tableWrap}><table className={cx(s.table, s.cards)}>
-        <thead><tr><th>پک</th><th>نوع</th><th>اقلام</th><th>وضعیت</th><th /></tr></thead>
+        <thead><tr><th>سبد آماده</th><th>نوع</th><th>اقلام</th><th>وضعیت</th><th /></tr></thead>
         <tbody>{d!.items.map((p) => (
           <tr key={p.id}><td className={s.full}><b>{p.title_fa}</b><div className={s.small} style={{ color: "var(--muted)" }}>{p.slug}</div></td>
             <td data-label="نوع">{KIND[p.kind]}{p.tier_fa ? ` · ${p.tier_fa}` : ""}</td><td data-label="اقلام">{n(p.item_count)}</td>
@@ -59,7 +59,7 @@ export function AdminPacks() {
               {p.status === "published" && <button className={cx(s.btn, s.sm)} onClick={() => act(p, "unpublish")}>توقف انتشار</button>}
               {p.status !== "archived" && <button className={cx(s.btn, s.sm, s.danger)} onClick={() => act(p, "archive")}>بایگانی</button>}</div></td></tr>))}</tbody>
       </table></div>
-      {edit && token && <PackEditor token={token} pack={edit === "new" ? null : edit} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); setFlash("پک ذخیره شد."); load(); }} />}
+      {edit && token && <PackEditor token={token} pack={edit === "new" ? null : edit} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); setFlash("سبد آماده ذخیره شد."); load(); }} />}
     </div>
   );
 }
@@ -88,7 +88,7 @@ function PackEditor({ token, pack, onClose, onSaved }: { token: string; pack: Ad
     catch (e) { setErr(e instanceof Error ? e.message : "ذخیره ناموفق بود"); } finally { setBusy(false); }
   };
   return (
-    <Drawer open title={pack ? `ویرایش ${pack.title_fa}` : "پک جدید"} onClose={onClose} footer={<button className={cx(s.btn, s.primary)} disabled={busy} onClick={save}>{busy ? "در حال ذخیره…" : "ذخیره"}</button>}>
+    <Drawer open title={pack ? `ویرایش ${pack.title_fa}` : "سبد آماده‌ی جدید"} onClose={onClose} footer={<button className={cx(s.btn, s.primary)} disabled={busy} onClick={save}>{busy ? "در حال ذخیره…" : "ذخیره"}</button>}>
       <div className={s.stack}>
         <div className={s.grid2}>
           {!pack && <label className={s.field}>شناسه نشانی (لاتین)<input className={s.input} dir="ltr" value={f.slug} onChange={(e) => set("slug", e.target.value)} /></label>}
@@ -149,7 +149,7 @@ export function AdminCatalogReview() {
         <button className={cx(s.btn)} onClick={rebuild}><RefreshCcw /> بازسازی ساختار (خانواده/دسته/SKU)</button></div></header>
       {flash && <Notice tone="info" icon={<CheckCircle2 />}>{flash}</Notice>}
       {m && <div className={s.kpis}>{[["SKU واقعی نمایش", m.storefront_skus.real_visible], ["خانواده محصول", m.variants.families], ["قیمت تأییدشده", m.priced_skus],
-        ["موجودی تأییدشده", m.in_stock_skus], ["قابل خرید", m.purchasable_skus], ["برند", m.brands], ["عمق دسته", m.categories.depth], ["پک منتشرشده", m.packs.published]].map(([k, v]) => (
+        ["موجودی تأییدشده", m.in_stock_skus], ["قابل خرید", m.purchasable_skus], ["برند", m.brands], ["عمق دسته", m.categories.depth], ["سبد آماده‌ی منتشرشده", m.packs.published]].map(([k, v]) => (
         <div key={k as string} className={s.kpi}><small>{k as string}</small><strong className={s.num} style={{ fontSize: 20 }}>{n(v as number)}</strong></div>))}</div>}
       <div className={s.tabs}>{[["hidden", "نمایش‌داده‌نشده"], ["visible", "در حال نمایش"], ["all", "همه"]].map(([k, l]) => (
         <button key={k} className={cx(s.tab, filter === k && s.tabOn)} onClick={() => setFilter(k)}>{l}</button>))}</div>

@@ -64,7 +64,7 @@ export function CatalogBrowser({ categorySlug }: { categorySlug?: string }) {
   return (
     <div className="internal-page container-page py-8" dir="rtl">
       <nav className="mb-5 flex flex-wrap gap-4 text-sm">
-        <Link href="/">خانه</Link><Link href="/category">دسته‌بندی‌ها</Link><Link href="/pack-builder">پک‌ها</Link><Link href="/requests">درخواست‌های من</Link>
+        <Link href="/">خانه</Link><Link href="/category">دسته‌بندی‌ها</Link><Link href="/pack-builder">سبدهای آماده</Link><Link href="/requests">درخواست‌های من</Link>
       </nav>
       <h1 className="mb-5 text-2xl font-bold text-brand-navy">{name || (q ? `نتایج «${q}»` : "جستجوی کالا")}</h1>
       <form className="mb-4 flex flex-wrap gap-3" onSubmit={(e) => { e.preventDefault(); change({ q: query, page: "1", sort: "" }); }}>
@@ -114,8 +114,8 @@ export function CatalogBrowser({ categorySlug }: { categorySlug?: string }) {
         </nav>
       )}
       {!loading && packs.length > 0 && (
-        <section className="mt-10" aria-label="پک‌های مرتبط">
-          <h2 className="mb-3 text-lg font-black text-brand-navy">پک‌هایی که این کالا را دارند</h2>
+        <section className="mt-10" aria-label="سبدهای آماده‌ی مرتبط">
+          <h2 className="mb-3 text-lg font-black text-brand-navy">سبدهای آماده‌ای که این کالا را دارند</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{packs.map((p) => (
             <Link key={p.slug} href={`/packs/${p.slug}`} className="card p-4 hover:border-brand-blue">
               <span className="text-[11px] font-bold text-neutral-500">{p.kind_fa}{p.tier_fa ? ` · ${p.tier_fa}` : ""}</span>

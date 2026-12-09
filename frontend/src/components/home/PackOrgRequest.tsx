@@ -31,7 +31,7 @@ export function PackOrgRequest({ lines: initial, purposeLabel, onClose }: { line
   const [lines, setLines] = useState<RfqLine[]>(initial);
   const [orgs, setOrgs] = useState<Org[] | null>(null);
   const [orgId, setOrgId] = useState("");
-  const [title, setTitle] = useState(`پک سازمانی — ${purposeLabel}`);
+  const [title, setTitle] = useState(`سبد آماده‌ی سازمانی — ${purposeLabel}`);
   const [recipients, setRecipients] = useState("");
   const [budgetToman, setBudgetToman] = useState("");
   const [needed, setNeeded] = useState("");
@@ -107,7 +107,7 @@ export function PackOrgRequest({ lines: initial, purposeLabel, onClose }: { line
     const extra = [recipients ? `تعداد گیرندگان/کارکنان: ${recipients}` : "", notes.trim()].filter(Boolean).join("\n");
     const body = JSON.stringify({
       title: title.trim(),
-      description: "ثبت‌شده از پک‌ساز ۶۰ — درخواست استعلام قیمت (RFQ)؛ قیمت نهایی پس از پیشنهاد تأمین‌کننده و تأیید سازمان.",
+      description: "ثبت‌شده از بخش «سبدت رو خودت بچین» شصت‌آنلاین — درخواست استعلام قیمت (RFQ)؛ قیمت نهایی پس از پیشنهاد تأمین‌کننده و تأیید سازمان.",
       notes: extra || null,
       items: lines.map((l) => ({
         ...(l.masterProductId ? { master_product_id: l.masterProductId } : { free_text_description: l.name }),

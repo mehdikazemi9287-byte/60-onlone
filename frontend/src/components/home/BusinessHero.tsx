@@ -17,14 +17,14 @@ export default function BusinessHero({content}:{content?:{title?:string;body?:st
       <div>
         <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-canvas px-3 py-2 text-xs font-bold text-[#0a2735]"><Building2 size={15}/>60Online Business · تأمین برای سازمان شما</p>
         <h1 id="business-title" className="text-[28px] font-extrabold leading-[1.65] text-[#0a2735] md:text-[42px]">{content?.title||<>چند تأمین‌کننده.<br/><span className="text-accent-500">چند مقصد. یک درخواست.</span></>}</h1>
-        <p className="mt-4 max-w-xl text-sm leading-8 text-ink-muted md:text-base">{content?.body||"از تدارکات روزمره و مواد غذایی تا نوشت‌افزار و پک کارکنان؛ اقلام را انتخاب کنید، مقدار و شهر هر مجموعه را مشخص کنید و برای بررسی تأمین و قیمت روز درخواست بفرستید."}</p>
+        <p className="mt-4 max-w-xl text-sm leading-8 text-ink-muted md:text-base">{content?.body||"از تدارکات روزمره و مواد غذایی تا نوشت‌افزار و سبد آماده‌ی کارکنان؛ اقلام را انتخاب کنید، مقدار و شهر هر مجموعه را مشخص کنید و برای بررسی تأمین و قیمت روز درخواست بفرستید."}</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href={content?.link||"/business/catalog"} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-ink px-6 text-sm font-bold text-white hover:bg-primary-700">{content?.button_label||"انتخاب کالا و ساخت درخواست"} <ArrowLeft size={17}/></Link>
           <Link href="/organization/compose" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-line-strong bg-white px-5 text-sm font-bold text-[#0a2735]">نیازتان را بنویسید <FileText size={17}/></Link>
         </div>
         <form onSubmit={compose} className="mt-6 flex items-center gap-2 rounded-full border border-line-strong bg-white p-1.5">
           <Sparkles size={18} className="mr-1 shrink-0 text-accent-500"/>
-          <input aria-label="شرح نیاز سازمان" value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="مثلاً پک پذیرایی برای شعبه‌های چند شهر…" className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none focus:ring-2 focus:ring-[#004e72]"/>
+          <input aria-label="شرح نیاز سازمان" value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="مثلاً سبد آماده‌ی پذیرایی برای شعبه‌های چند شهر…" className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none focus:ring-2 focus:ring-[#004e72]"/>
           <button className="min-h-10 rounded-lg bg-[#0a2735] px-3 text-xs font-bold text-white">شروع درخواست</button>
         </form>
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#6B767D]"><span className="inline-flex items-center gap-1"><Check size={14}/>قیمت و امکان ارسال پس از استعلام</span><Link href="/search" className="inline-flex min-h-10 items-center gap-1 font-bold text-[#0a2735]">خرید شخصی <ArrowLeft size={14}/></Link></div>

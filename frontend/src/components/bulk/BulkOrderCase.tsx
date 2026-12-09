@@ -60,7 +60,7 @@ export default function BulkOrderCase({ code }: { code: string }) {
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-black">پرونده‌ی {c.tracking_code}</h1>
-      <div className="card p-4 grid gap-2 sm:grid-cols-2 text-sm">
+      <div className="rounded-2xl border border-warm-beige bg-white p-4 grid gap-2 sm:grid-cols-2 text-sm">
         <p><b>وضعیت:</b> {c.status_fa}</p>
         <p><b>مناسبت:</b> {c.occasion_fa}{c.group_name ? " — " + c.group_name : ""}</p>
         <p><b>خریدار:</b> {c.buyer_kind_fa}</p>
@@ -70,9 +70,9 @@ export default function BulkOrderCase({ code }: { code: string }) {
         {c.note && <p className="sm:col-span-2"><b>توضیحات شما:</b> {c.note}</p>}
       </div>
       {c.staff_message && <p className="rounded-xl bg-blue-50 p-3 text-sm text-blue-900"><b>پیام همکاران ما:</b> {c.staff_message}</p>}
-      <section className="card p-4"><h2 className="font-bold mb-3">اقلام و قیمت</h2><CaseTable c={c} /></section>
-      <section className="card p-4">
-        <h2 className="font-bold mb-3">تاریخچه</h2>
+      <section className="rounded-2xl border border-warm-beige bg-white p-4"><h2 className="mb-3 font-black text-mm-navy">اقلام و قیمت</h2><CaseTable c={c} /></section>
+      <section className="rounded-2xl border border-warm-beige bg-white p-4">
+        <h2 className="mb-3 font-black text-mm-navy">تاریخچه</h2>
         <ol className="space-y-2 text-sm">
           {c.events.filter((e) => e.event_type !== "line_priced").map((e, i) => (
             <li key={i} className="flex flex-wrap gap-3"><span className="text-gray-500">{faDate(e.created_at)}</span><span>{e.message}</span></li>

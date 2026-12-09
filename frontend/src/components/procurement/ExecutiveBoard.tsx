@@ -49,7 +49,7 @@ export default function ExecutiveBoard({ orgId }: { orgId: string }) {
           <div className={s.row}>
             <Link href="/organization/compose?tab=assistant" className={cx(s.btn, s.primary)}><Bot /> دستیار خرید 60AI</Link>
             <Link href="/organization/compose" className={s.btn}><PenSquare /> ساخت دستی</Link>
-            <Link href="/pack-builder" className={s.btn} style={{ background: "transparent", color: "#fff", borderColor: "#ffffff40" }}>پک‌ساز</Link>
+            <Link href="/pack-builder" className={s.btn} style={{ background: "transparent", color: "#fff", borderColor: "#ffffff40" }}>سبدت رو خودت بچین</Link>
           </div>
         </div>
       </div>

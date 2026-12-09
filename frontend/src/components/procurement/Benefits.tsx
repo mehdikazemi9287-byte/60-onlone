@@ -18,7 +18,7 @@ type Program = { id: number; title: string; mode: "fixed_pack" | "pack_choice" |
   closes_at: string | null; packs: PackSummary[]; selections: { total: number; by_pack: { pack_id: number; count: number }[] };
   my_selection?: { pack_id: number; status: string } | null; purchase_request_id: number | null;
   credit?: { id: number; allocated_minor: number; expires_at: string | null; category_slugs_json: string | null }[] };
-const MODE: Record<string, string> = { fixed_pack: "پک ثابت", pack_choice: "انتخاب بین پک‌ها", credit: "اعتبار کارمند" };
+const MODE: Record<string, string> = { fixed_pack: "سبد آماده‌ی ثابت", pack_choice: "انتخاب بین سبدهای آماده", credit: "اعتبار کارمند" };
 const STATUS: Record<string, [string, "muted" | "ok" | "info"]> = { draft: ["پیش‌نویس", "muted"], open: ["باز برای انتخاب", "ok"], closed: ["بسته", "info"] };
 
 export function OrgBenefits() {
@@ -39,7 +39,7 @@ export function OrgBenefits() {
   return (
     <div className={s.root}>
       <header className={s.head}><div className={s.headRow}><div><div className={s.eyebrow}>میز کار سازمانی</div><h1 className={s.title}>مزایای کارکنان</h1>
-        <div className={s.meta}><span>{o.org?.display_name}</span><span>پک ثابت، انتخاب بین پک‌ها یا اعتبار کارمند</span></div></div>
+        <div className={s.meta}><span>{o.org?.display_name}</span><span>سبد آماده‌ی ثابت، انتخاب بین سبدهای آماده یا اعتبار کارمند</span></div></div>
         {hr && <button className={cx(s.btn, s.primary)} onClick={() => setCreate(true)}><Plus /> برنامه جدید</button>}</div></header>
       {flash && <Notice tone="info" icon={<CheckCircle2 />}>{flash}</Notice>}
       {!items.length ? <Empty icon={<Gift />} title="برنامه مزایایی تعریف نشده است">{hr ? "یک برنامه بسازید و برای کارکنان باز کنید." : "برنامه‌ای برای شما باز نیست."}</Empty> : (
@@ -79,7 +79,7 @@ function CreateProgram({ token, org, onClose, onDone }: { token: string; org: st
         <label className={s.field}>عنوان<input className={s.input} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="مثلاً هدیه نوروز کارکنان" /></label>
         <label className={s.field}>نوع برنامه<select className={s.select} value={mode} onChange={(e) => { setMode(e.target.value); setPicked([]); }}>{Object.entries(MODE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
         {mode === "credit" ? <Notice tone="info" icon={<AlertTriangle />}>در این حالت کارکنان با اعتبار تخصیص‌یافته از بخش «اعتبار سازمان» و محدودیت دسته‌های تعیین‌شده خرید می‌کنند؛ پرداخت ترکیبی اعتبار و نقد طبق سیاست سازمان است.</Notice> : (
-          <div><b className={s.small}>{mode === "fixed_pack" ? "یک پک انتخاب کنید" : "۲ تا ۶ پک انتخاب کنید"}</b>
+          <div><b className={s.small}>{mode === "fixed_pack" ? "یک سبد آماده انتخاب کنید" : "۲ تا ۶ سبد آماده انتخاب کنید"}</b>
             {packs.map((p) => <label key={p.slug} className={s.row} style={{ marginTop: 6 }}><input type={mode === "fixed_pack" ? "radio" : "checkbox"} name="packs" checked={picked.includes(p.slug)} onChange={() => toggle(p.slug)} />
               {p.title_fa} <span className={s.small} style={{ color: "var(--muted)" }}>({toPersianNum(p.item_count)} قلم)</span></label>)}</div>)}
         <label className={s.field}>توضیح برای کارکنان<textarea className={s.textarea} rows={2} value={note} onChange={(e) => setNote(e.target.value)} /></label>
@@ -136,7 +136,7 @@ export function MyBenefits() {
               const mine = p.my_selection?.pack_id === pk.id && p.my_selection.status === "selected";
               return <div key={pk.slug} className={s.stat} style={mine ? { outline: "2px solid var(--blue)" } : undefined}>
                 <small><Link href={`/packs/${pk.slug}`}>{pk.title_fa}</Link></small><b>{n(pk.item_count)} قلم</b>
-                {p.status === "open" ? <button className={cx(s.btn, s.sm, mine ? undefined : s.primary)} disabled={mine} onClick={() => choose(p, pk.slug)}>{mine ? "انتخاب شما" : "انتخاب این پک"}</button>
+                {p.status === "open" ? <button className={cx(s.btn, s.sm, mine ? undefined : s.primary)} disabled={mine} onClick={() => choose(p, pk.slug)}>{mine ? "انتخاب شما" : "انتخاب این سبد آماده"}</button>
                   : mine ? <Chip tone="ok">انتخاب شما</Chip> : null}</div>; })}</div>}
           </section>))}</div>
       )}

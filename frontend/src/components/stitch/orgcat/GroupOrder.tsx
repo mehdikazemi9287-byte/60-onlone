@@ -90,7 +90,7 @@ function GroupHome({ token, joinError }: { token: string; joinError: string | nu
   return (
     <div className="container-page space-y-5 pb-10">
       <Hero title="سفارش مشارکتی و خرید گروهی همکاران"
-        desc="با همکاران همان سازمان یک سبد مشترک بسازید: هر نفر پک‌های مجاز مزایای خودش را به سهم خود اضافه می‌کند، سرگروه سبد را نهایی می‌کند و هر نفر سهم خودش را از سهمیه و کیف پول رفاهی خودش در سبد پرسنلی پرداخت می‌کند." />
+        desc="با همکاران همان سازمان یک سبد مشترک بسازید: هر نفر سبدهای آماده‌ی مجاز مزایای خودش را به سهم خود اضافه می‌کند، سرگروه سبد را نهایی می‌کند و هر نفر سهم خودش را از سهمیه و کیف پول رفاهی خودش در سبد پرسنلی پرداخت می‌کند." />
       {error && <Alert>{error}</Alert>}
       {data && !data.staff_allowed && <Alert>{data.reason ?? "خرید پرسنلی برای حساب شما فعال نیست"}</Alert>}
       <div className="grid gap-5 lg:grid-cols-2">
@@ -204,7 +204,7 @@ function GroupDetail({ token, id }: { token: string; id: number }) {
   return (
     <div className="container-page space-y-5 pb-10">
       <Hero title={g.title}
-        desc={`سبد گروهی همکاران ${g.organization?.display_name ?? ""}. هر نفر سهم خودش را از پک‌های مجاز مزایای سازمان انتخاب می‌کند؛ پس از نهایی‌شدن، هر نفر سهم خودش را در سبد پرسنلی خودش پرداخت می‌کند.`}
+        desc={`سبد گروهی همکاران ${g.organization?.display_name ?? ""}. هر نفر سهم خودش را از سبدهای آماده‌ی مجاز مزایای سازمان انتخاب می‌کند؛ پس از نهایی‌شدن، هر نفر سهم خودش را در سبد پرسنلی خودش پرداخت می‌کند.`}
         chips={<>
           {g.invite_code && <Chip tone="navy">کد سبد: <span dir="ltr" className="font-mono">{g.invite_code}</span></Chip>}
           <Chip tone={g.status === "open" ? "mint" : g.status === "locked" ? "navy" : "danger"}>{GROUP_STATUS_FA[g.status]}</Chip>
@@ -222,7 +222,7 @@ function GroupDetail({ token, id }: { token: string; id: number }) {
       <section className="grid gap-3 sm:grid-cols-3">
         <Stat icon={Users} label="همکاران حاضر در این گروه" value={`${toPersianNum(g.merged.member_count)} نفر`} />
         <Stat icon={Package} label="تعداد بسته‌های سبد گروهی" value={`${toPersianNum(g.merged.units)} بسته`} />
-        <Stat icon={Receipt} label="ارزش سبد گروهی (قیمت عمومی پک‌ها)" value={g.merged.units ? price(g.merged.total_minor) : "—"} />
+        <Stat icon={Receipt} label="ارزش سبد گروهی (قیمت عمومی سبدهای آماده)" value={g.merged.units ? price(g.merged.total_minor) : "—"} />
       </section>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
@@ -276,9 +276,9 @@ function GroupDetail({ token, id }: { token: string; id: number }) {
         {/* my share + settlement (Stitch left column) */}
         <div className="space-y-5">
           <OpsSection icon={Plus} title={open ? "افزودن اقلام به سهم من در این سبد" : "سهم من در این سبد"}
-            desc="پک‌های مجاز برنامه‌های مزایای سازمان شما؛ قیمت‌ها همان قیمت عمومی پک است و قیمت نهایی در پرداخت مشخص می‌شود."
+            desc="سبدهای آماده‌ی مجاز برنامه‌های مزایای سازمان شما؛ قیمت‌ها همان قیمت عمومی سبد آماده است و قیمت نهایی در پرداخت مشخص می‌شود."
             action={<Chip tone="honey">مزایای پرسنل</Chip>}>
-            {packs.length === 0 ? <EmptyState>{open ? "پک مجازی برای سازمان شما منتشر نشده است." : "سهم شما در این سبد خالی است."}</EmptyState> : (
+            {packs.length === 0 ? <EmptyState>{open ? "سبد آماده‌ی مجازی برای سازمان شما منتشر نشده است." : "سهم شما در این سبد خالی است."}</EmptyState> : (
               <ul className="grid gap-3 sm:grid-cols-2">
                 {packs.map((p) => {
                   const q = mine.get(p.slug) ?? 0;

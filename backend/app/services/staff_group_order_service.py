@@ -213,7 +213,7 @@ def create(conn, *, user_id: int, data: dict, ip_address: str | None = None) -> 
         if closes_at <= _now():
             raise ValidationError("مهلت باید در آینده باشد")
     if not allowed_pack_ids(conn, org_id):
-        raise ConflictError("سازمان شما فعلاً برنامهٔ مزایای باز با پک مجاز ندارد", code="no_allowed_packs")
+        raise ConflictError("سازمان شما فعلاً برنامهٔ مزایای باز با سبد آماده‌ی مجاز ندارد", code="no_allowed_packs")
     for _ in range(5):
         code = "".join(secrets.choice(CODE_ALPHABET) for _ in range(CODE_LEN))
         if not conn.execute("SELECT 1 FROM staff_group_orders WHERE invite_code = ?", (code,)).fetchone():
@@ -252,10 +252,10 @@ def set_item(conn, *, user_id: int, group_id: int, pack_slug, quantity) -> dict:
         raise ConflictError("مهلت این سفارش گروهی تمام شده است", code="group_expired")
     qty = _int(quantity, "تعداد", 0, MAX_PACK_QTY)
     if not isinstance(pack_slug, str) or not pack_slug.strip():
-        raise ValidationError("پک را انتخاب کنید")
+        raise ValidationError("سبد آماده را انتخاب کنید")
     pack = conn.execute("SELECT id FROM packs WHERE slug = ?", (pack_slug.strip(),)).fetchone()
     if not pack or pack["id"] not in allowed_pack_ids(conn, g["organization_id"]):
-        raise ValidationError("این پک در مزایای سازمان شما مجاز نیست", code="pack_not_allowed")
+        raise ValidationError("این سبد آماده در مزایای سازمان شما مجاز نیست", code="pack_not_allowed")
     # Re-check "still open" in the same statement that touches the group row: on PostgreSQL (READ COMMITTED) a
     # concurrent lock/cancel committed after our read makes this match 0 rows instead of editing a locked basket.
     if conn.execute("UPDATE staff_group_orders SET updated_at = ? WHERE id = ? AND status = 'open'",
