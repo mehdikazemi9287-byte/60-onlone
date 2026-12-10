@@ -1,4 +1,4 @@
-# 70online — Phase 8 Production Hardening
+# 60online — Phase 8 Production Hardening
 
 A B2B/B2C/B2E marketplace, built as a **modular monolith**.
 
@@ -11,7 +11,7 @@ A B2B/B2C/B2E marketplace, built as a **modular monolith**.
 
 ## Most important acceptance principle
 
-> **NO CUSTOMER SHOULD BE SUCCESSFULLY CHARGED FOR AN ORDER THAT 70ONLINE HAS
+> **NO CUSTOMER SHOULD BE SUCCESSFULLY CHARGED FOR AN ORDER THAT 60ONLINE HAS
 > NOT SUCCESSFULLY PLANNED AND RESERVED FOR FULFILLMENT.**
 
 This is enforced at the code level: supplier stock is reserved inside `_begin_attempt`

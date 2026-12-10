@@ -1,6 +1,6 @@
 # AUDIT_EVIDENCE.md
 
-**Project:** 70online MVP · **Phase:** 6 Final (Zero-Touch Product Onboarding, Discovery Pipeline, Finance Automation, Connector Platform)  
+**Project:** 60online MVP · **Phase:** 6 Final (Zero-Touch Product Onboarding, Discovery Pipeline, Finance Automation, Connector Platform)\
 **Generated:** 2026-08-08 · **Schema head:** `0013`
 
 ## Status Legend

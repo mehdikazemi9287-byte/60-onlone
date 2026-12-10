@@ -43,7 +43,7 @@ function assert(condition, label, detail) {
 // -------------------------------------------------------------------- main
 async function main() {
   await mkdir(SHOTS, { recursive: true });
-  console.log(bold('\n70online — UI smoke test (real Chromium, 414x896)\n'));
+  console.log(bold('\n60online — UI smoke test (real Chromium, 414x896)\n'));
 
   const { child, info } = await launchChrome();
   const ws = new WebSocket(info.webSocketDebuggerUrl);

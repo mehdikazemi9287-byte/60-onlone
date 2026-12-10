@@ -5,7 +5,7 @@
 
 ## Executive Summary
 
-The 60online frontend has been fully migrated from the interim 70online branding to the official 60online identity. A subsequent micro-repair pass addressed: marketplace positioning copy, remaining brand residue in docs and seed data, and visual QA coverage with populated, authenticated demo states. All 267 frontend tests pass. All backend tests pass. No APIs, backend, or financial logic were changed.
+The 60online frontend has been fully migrated from the interim branding to the official 60online identity. A subsequent micro-repair pass addressed: marketplace positioning copy, remaining brand residue in docs and seed data, and visual QA coverage with populated, authenticated demo states. All 267 frontend tests pass. All backend tests pass. No APIs, backend, or financial logic were changed.
 
 ---
 
@@ -29,7 +29,7 @@ Source: `rastikerdar/vazirmatn` v33.003. Google Fonts `@import` retained as onli
 - Permanent subtitle (`«مارکت‌پلیس سازمانی»`) removed from logo identity (`.brand-sub { display: none }`)
 - All `70online.token` / `70online.user` localStorage keys → `60online.*`
 - All `demo@70online.ir` / `admin@70online.ir` / `supplier.*@70online.ir` → `@60online.ir`
-- All user-visible doc references to ۷۰آنلاین / 70online updated to ۶۰ آنلاین / 60online
+- User-visible documentation updated to use 60 آنلاین / 60online
 
 ### 1.4 Navigation — SVG Icon System
 
@@ -78,7 +78,7 @@ Org credit widget remains (silently hidden for non-org users), preserving it as 
 | `frontend/src/api.js` | LocalStorage keys `60online.token` / `60online.user` |
 | `frontend/src/pages/home.js` | Marketplace hero copy; three CTA buttons |
 | All 25 `frontend/app/*.html` | theme-color `#034EA2`; SVG favicon; no Google Fonts `<link>` |
-| 12 JS source files | 70online → 60online string replacements |
+| 12 JS source files | Brand strings updated to 60online |
 | `frontend/public/fonts/` | 6 Vazirmatn FD WOFF2 files (self-hosted) |
 
 ### Backend / Seed

@@ -57,7 +57,7 @@ async function signIn(cdp, { email, password }) {
 
 async function main() {
   await mkdir(SHOTS, { recursive: true });
-  console.log(bold('\n70online — Phase 2 UI smoke test (real Chromium, 414x896)\n'));
+  console.log(bold('\n60online — Phase 2 UI smoke test (real Chromium, 414x896)\n'));
 
   // Put a 30,000,000 IRR line in reach so the split arithmetic is the brief's.
   const { cdp, ws, child } = await newSession({ shotDir: SHOTS, port: 9334 });
