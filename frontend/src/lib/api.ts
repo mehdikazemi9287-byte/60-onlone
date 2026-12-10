@@ -446,10 +446,6 @@ export const checkout = {
   welfare: (token: string) =>
     request<{ available: boolean; allowed_minor: number; remaining_minor: number }>("/checkout/welfare", { token }),
 
-  // Personal wallet (کیف پول ۶۰آنلاین): balance the checkout may use; personal shopping mode only.
-  wallet: (token: string) =>
-    request<{ available: boolean; balance_minor: number; currency: string; reason: string | null }>("/checkout/wallet", { token }),
-
   place: (
     token: string,
     idempotencyKey: string,
@@ -461,7 +457,6 @@ export const checkout = {
     proforma_number?: string,
     redeem_coins?: number,
     address_id?: number,
-    use_wallet?: boolean,
   ) =>
     request<CheckoutPlaced>("/checkout", {
       method: "POST",
@@ -469,8 +464,7 @@ export const checkout = {
       // A saved address is sent by id; the server resolves it (owner-scoped) instead of trusting the typed copy.
       body: JSON.stringify({ ...(address_id ? { address_id } : { shipping_address }), payment_method, ...(accepted_terms_version ? { accepted_terms_version } : {}),
         ...(payment_provider ? { payment_provider } : {}), ...(use_welfare ? { use_welfare: true } : {}),
-        ...(proforma_number ? { proforma_number } : {}), ...(redeem_coins && redeem_coins > 0 ? { redeem_coins } : {}),
-        ...(use_wallet ? { use_wallet: true } : {}) }),
+        ...(proforma_number ? { proforma_number } : {}), ...(redeem_coins && redeem_coins > 0 ? { redeem_coins } : {}) }),
       headers: { "Idempotency-Key": idempotencyKey },
     }),
 };
@@ -511,32 +505,6 @@ export const addresses = {
     request<{ address: import("./types").SavedAddress }>(`/me/addresses/${id}/default`, { method: "POST", token }),
   remove: (token: string, id: number) =>
     request<{ items: import("./types").SavedAddress[] }>(`/me/addresses/${id}`, { method: "DELETE", token }),
-};
-
-// ── Personal wallet, bank cards / Sheba (migration 0095) ─────────────────────
-// Amounts are IRR minor units (server-authoritative). Card numbers are never sent: only the last 4 digits.
-
-export const wallet = {
-  get: (token: string) => request<import("./types").WalletSummary>("/me/wallet", { token }),
-  transactions: (token: string, page = 1) =>
-    request<import("./types").WalletTransactionPage>(`/me/wallet/transactions?page=${page}&page_size=20`, { token }),
-  topup: (token: string, idempotencyKey: string, amount_minor: number) =>
-    request<{ topup: import("./types").WalletTopup; payment_redirect?: PaymentRedirect }>(
-      "/me/wallet/topups", { method: "POST", token, body: JSON.stringify({ amount_minor }), headers: { "Idempotency-Key": idempotencyKey } }),
-  withdrawals: (token: string) => request<{ items: import("./types").WalletWithdrawal[] }>("/me/wallet/withdrawals", { token }),
-  requestWithdrawal: (token: string, idempotencyKey: string, amount_minor: number, bank_account_id: number) =>
-    request<{ withdrawal: import("./types").WalletWithdrawal }>("/me/wallet/withdrawals", {
-      method: "POST", token, body: JSON.stringify({ amount_minor, bank_account_id }), headers: { "Idempotency-Key": idempotencyKey } }),
-};
-
-export const bankAccounts = {
-  list: (token: string) => request<{ items: import("./types").BankAccount[]; max: number }>("/me/bank-accounts", { token }),
-  create: (token: string, body: import("./types").BankAccountInput) =>
-    request<{ bank_account: import("./types").BankAccount }>("/me/bank-accounts", { method: "POST", token, body: JSON.stringify(body) }),
-  setDefault: (token: string, id: number) =>
-    request<{ bank_account: import("./types").BankAccount }>(`/me/bank-accounts/${id}/default`, { method: "POST", token }),
-  archive: (token: string, id: number) =>
-    request<{ items: import("./types").BankAccount[] }>(`/me/bank-accounts/${id}/archive`, { method: "POST", token }),
 };
 
 // ── Organization ─────────────────────────────────────────────────────────────

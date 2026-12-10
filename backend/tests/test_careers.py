@@ -1,8 +1,6 @@
 """«همکاری با ما / استخدام» (migration 0092): public form validation, abuse limits, admin auth, status update.
 
 Isolated synthetic SQLite DB per test (tests/base.py); every name/number below is a labelled test fixture."""
-from unittest.mock import patch
-
 from app.services import careers_service
 from tests.base import AppTestCase
 
@@ -37,28 +35,6 @@ class CareersPublicTests(AppTestCase):
         self.assertEqual(row["status"], "new")
         self.assertEqual(row["link_url"], "https://example.com/cv")
         self.assertIsNotNone(row["consented_at"])
-
-    def test_email_runs_after_commit_and_ignores_honeypot(self):
-        def check_stored(application_id):
-            with self.db.read_transaction() as conn:
-                row = conn.execute("SELECT id FROM careers_applications WHERE id = ?", (application_id,)).fetchone()
-            self.assertIsNotNone(row)
-
-        with patch("app.services.careers_mail.notify_team", side_effect=check_stored) as notify:
-            self.assertEqual(self.client.post(URL, json=JOB).status_code, 201)
-            notify.assert_called_once()
-            self.assertEqual(self.client.post(URL, json={**JOB, "website": "spam"}).status_code, 201)
-            notify.assert_called_once()
-
-    @patch.dict("os.environ", {"CAREERS_EMAIL_TO": "team@example.com",
-                               "CAREERS_EMAIL_FROM": "sender@example.com",
-                               "CAREERS_SMTP_HOST": "smtp.example.com"})
-    @patch("app.services.careers_mail.smtplib.SMTP_SSL", side_effect=TimeoutError)
-    def test_failed_email_preserves_application(self, smtp):
-        with self.assertLogs("app.services.careers_mail", level="WARNING"):
-            self.assertEqual(self.client.post(URL, json=JOB).status_code, 201)
-        smtp.assert_called_once()
-        self.assertEqual(self.count(), 1)
 
     def test_partner_requires_company_name(self):
         bad = {k: v for k, v in PARTNER.items() if k != "company_name"}

@@ -37,9 +37,6 @@ DEFAULT_ACCOUNTS: tuple[tuple[str, str, str], ...] = (
     (ACCOUNT_SHIPPING_REVENUE, "درآمد حمل و نقل", "revenue"),
     # Migration 0085: card/gateway money owed back to customers for cancelled orders.
     ("2060", "بازپرداختنی به مشتریان (لغو سفارش)", "liability"),
-    # Migration 0095: personal wallet (کیف پول ۶۰آنلاین) — customers' own prepaid balance, and withdrawals pending.
-    ("2070", "کیف پول مشتریان (موجودی شخصی)", "liability"),
-    ("2071", "برداشت از کیف پول در انتظار پرداخت", "liability"),
 )
 
 DEBIT_POSITIVE_TYPES = {"asset", "expense"}

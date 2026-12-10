@@ -67,8 +67,6 @@ def checkout():
         callback_url=_callback_url(settings, provider_name),
         use_welfare=body.get("use_welfare") is True,
         mode=shopping_mode.from_request(body),
-        use_wallet=body.get("use_wallet") is True,
-        wallet_max_minor=body.get("wallet_amount_minor") if body.get("use_wallet") is True else None,
     )
     if status == 202:  # pay on the bank page first; the order is created on return
         return jsonify(payload), status

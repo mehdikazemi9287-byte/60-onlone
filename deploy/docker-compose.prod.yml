@@ -64,7 +64,6 @@ services:
     environment:
       NODE_ENV: production
       BACKEND_INTERNAL_URL: http://backend:8000   # server-side rendering talks to Flask directly
-      VAMBI_REDIRECT_ENABLED: ${VAMBI_REDIRECT_ENABLED:-false}
       VAMBI_HOSTS: ${VAMBI_DOMAIN:-vambi.ir},www.${VAMBI_DOMAIN:-vambi.ir}
     restart: unless-stopped
     depends_on:
