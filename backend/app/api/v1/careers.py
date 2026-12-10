@@ -10,7 +10,7 @@ from flask import Blueprint, jsonify, request
 
 from app.core.deps import client_ip, current_user, get_db, require_auth, still_authorized
 from app.core.errors import PermissionError_
-from app.services import careers_service as svc
+from app.services import careers_mail, careers_service as svc
 
 bp = Blueprint("careers", __name__, url_prefix="/api/v1")
 
@@ -24,7 +24,10 @@ def careers_meta():
 def careers_apply():
     data = request.get_json(silent=True)
     with get_db().write_transaction() as conn:
-        return jsonify(svc.submit(conn, data=data, ip_address=client_ip())), 201
+        application_id = svc.submit(conn, data=data, ip_address=client_ip())
+    if application_id is not None:
+        careers_mail.notify_team(application_id)
+    return jsonify({"received": True}), 201
 
 
 @bp.get("/admin/careers/applications")
