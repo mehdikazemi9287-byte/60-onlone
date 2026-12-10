@@ -16,6 +16,7 @@ from app.api.v1 import health as health_api
 from app.api.v1 import logistics as logistics_api
 from app.api.v1 import orders as orders_api
 from app.api.v1 import addresses as addresses_api
+from app.api.v1 import wallet as wallet_api
 from app.api.v1 import reviews as reviews_api
 from app.api.v1 import support_tickets as support_tickets_api
 from app.api.v1 import organizations as organizations_api
@@ -183,6 +184,7 @@ def create_app(
         cart_api.bp,
         orders_api.bp,
         addresses_api.bp,
+        wallet_api.bp,
         reviews_api.bp,
         support_tickets_api.bp,
         credit_api.bp,
@@ -313,7 +315,7 @@ def create_app(
                                 and ct.startswith("multipart/form-data"))
             # The bank posts the customer's browser back as an ordinary HTML form.
             bank_return = (request.method == "POST" and request.path.startswith("/api/v1/payments/")
-                           and request.path.endswith("/callback")
+                           and (request.path.endswith("/callback") or request.path.endswith("/wallet-callback"))
                            and ct.startswith("application/x-www-form-urlencoded"))
             if not ct.startswith("application/json") and not upload and not bank_return:
                 return (

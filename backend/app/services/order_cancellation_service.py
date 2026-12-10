@@ -125,6 +125,7 @@ def _view(conn: sqlite3.Connection, row: sqlite3.Row) -> dict:
         "total_minor": row["total_minor"], "card_refund_minor": row["card_refund_minor"],
         "credit_restored_minor": row["credit_restored_minor"],
         "welfare_restored_minor": row["welfare_restored_minor"],
+        "wallet_restored_minor": row["wallet_restored_minor"] if "wallet_restored_minor" in row.keys() else 0,
         "coins_restored": row["coins_restored"], "coins_clawed_back": row["coins_clawed_back"],
         "coins_clawback_shortfall": row["coins_clawback_shortfall"],
         "fulfillment_orders": json.loads(row["fulfillment_orders_json"] or "[]"),
@@ -167,8 +168,9 @@ def cancel(conn: sqlite3.Connection, *, user_id: int, order_number: str, reason=
     credit_minor = int(order["credit_minor"] or 0)
     cash_minor = int(order["cash_minor"] or 0)
     welfare_minor = int(order["welfare_minor"] or 0) if "welfare_minor" in order.keys() else 0
-    card_minor = cash_minor - welfare_minor
-    if card_minor < 0 or card_minor + credit_minor + welfare_minor != total:
+    wallet_minor = int(order["wallet_minor"] or 0) if "wallet_minor" in order.keys() else 0
+    card_minor = cash_minor - welfare_minor - wallet_minor
+    if card_minor < 0 or card_minor + credit_minor + welfare_minor + wallet_minor != total:
         raise ConflictError("مبالغ سفارش با هم نمی‌خوانند؛ لغو خودکار ممکن نیست. با پشتیبانی تماس بگیرید.",
                             code="order_amounts_inconsistent")
     intent_id = order["payment_intent_id"]
@@ -249,6 +251,8 @@ def cancel(conn: sqlite3.Connection, *, user_id: int, order_number: str, reason=
             entries.append(E(ledger_service.ACCOUNT_ORG_RECEIVABLE, "credit", credit_minor + welfare_minor))
         if card_minor > 0:
             entries.append(E(ACCOUNT_CUSTOMER_REFUNDS_PAYABLE, "credit", card_minor))
+        if wallet_minor > 0:  # personal wallet share goes straight back to the wallet (migration 0095)
+            entries.append(E("2070", "credit", wallet_minor))
         ledger_reference = f"order-cancel:{order['order_number']}"
         ledger_service.post_transaction(conn, reference=ledger_reference,
                                         description=f"لغو سفارش {order['order_number']} توسط مشتری",
@@ -258,11 +262,18 @@ def cancel(conn: sqlite3.Connection, *, user_id: int, order_number: str, reason=
         """INSERT INTO order_cancellations
                (order_id, user_id, reason, total_minor, card_refund_minor, credit_restored_minor,
                 welfare_restored_minor, coins_restored, coins_clawed_back, coins_clawback_shortfall,
-                fulfillment_orders_json, ledger_reference)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+                fulfillment_orders_json, ledger_reference, wallet_restored_minor)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
         (order_id, user_id, reason, total, card_minor, credit_restored, welfare_restored, coins_restored,
-         clawback, shortfall, json.dumps(fo_log), ledger_reference))
+         clawback, shortfall, json.dumps(fo_log), ledger_reference, wallet_minor))
     cancellation_id = int(cur.lastrowid)
+
+    # 5b. Personal wallet share → back into the customer's wallet now (GL credit 2070 is in the reversal above).
+    if wallet_minor > 0:
+        from app.services import wallet_service
+        wallet_service.restore_for_cancellation(conn, user_id=user_id, order_id=order_id,
+                                                order_number=order["order_number"], amount_minor=wallet_minor,
+                                                ledger_reference=ledger_reference)
 
     # 6. Card/gateway share → a refund finance must pay (never pretended to be paid).
     if card_minor > 0:
@@ -280,7 +291,8 @@ def cancel(conn: sqlite3.Connection, *, user_id: int, order_number: str, reason=
         conn, action="order.cancelled_by_customer", entity_type="order", entity_id=order_id, actor_user_id=user_id,
         metadata={"order_number": order["order_number"], "reason": reason, "total_minor": total,
                   "card_refund_minor": card_minor, "credit_restored_minor": credit_restored,
-                  "welfare_restored_minor": welfare_restored, "coins_restored": coins_restored,
+                  "welfare_restored_minor": welfare_restored, "wallet_restored_minor": wallet_minor,
+                  "coins_restored": coins_restored,
                   "coins_clawed_back": clawback, "coins_clawback_shortfall": shortfall,
                   "fulfillment_orders": fo_log, "ledger_reference": ledger_reference},
         ip_address=ip_address)

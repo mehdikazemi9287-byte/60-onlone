@@ -170,8 +170,11 @@ def admin_transition(conn, *, actor: int, return_id: int, action: str, data: dic
     if action == "reject" and not note:
         raise ValidationError("علت رد الزامی است")
     amount = ref = None
+    to_wallet = action == "refund" and data.get("destination") == "wallet"
     if action == "refund":
         amount, ref = data.get("amount_minor"), (data.get("reference") or "").strip()
+        if to_wallet:  # personal wallet (migration 0095): the reference is ours, no bank transfer happens
+            ref = f"wallet:return:{return_id}"
         order = conn.execute("SELECT id, total_minor FROM orders WHERE id=?", (r["order_id"],)).fetchone()
         prior = conn.execute("SELECT COALESCE(SUM(refund_amount_minor),0) FROM order_return_requests WHERE order_id=? AND status='refunded'",
                              (r["order_id"],)).fetchone()[0]
@@ -181,13 +184,16 @@ def admin_transition(conn, *, actor: int, return_id: int, action: str, data: dic
             raise ValidationError("مرجع بانکی بازپرداخت الزامی است")
         if not gateway_settled:
             from app.services.gateway_refund_service import gateway_payment
+            if to_wallet and gateway_payment(conn, int(r["order_id"])) is not None:
+                raise ConflictError("سفارش پرداخت‌شده با ونداپی فقط از طریق ونداپی بازپرداخت می‌شود، نه به کیف پول.",
+                                    code="gateway_refund_required")
             if gateway_payment(conn, int(r["order_id"])) is not None and data.get("manual_override") is not True:
                 # VandaPay-paid: the refund goes back through VandaPay (each funding leg to its source).
                 raise ConflictError("این سفارش با ونداپی پرداخت شده؛ بازپرداخت از طریق ونداپی انجام می‌شود. "
                                     "برای ثبت دستی (پس از بررسی)، manual_override=true بفرستید.",
                                     code="gateway_refund_required")
         split = refund_split(conn, return_id=return_id, amount=amount)
-        if split["welfare_minor"] and data.get("bank_amount_minor") != split["bank_minor"]:
+        if split["welfare_minor"] and not to_wallet and data.get("bank_amount_minor") != split["bank_minor"]:
             raise ConflictError(f"بخشی از این بازپرداخت ({split['welfare_minor']:,} ریال) به کیف پول رفاهی برمی‌گردد؛ "
                                 f"واریز بانکی باید {split['bank_minor']:,} ریال باشد. مبلغ واریز بانکی را تأیید کنید",
                                 code="refund_split_mismatch")
@@ -203,6 +209,16 @@ def admin_transition(conn, *, actor: int, return_id: int, action: str, data: dic
         refunded = conn.execute("SELECT COALESCE(SUM(refund_amount_minor),0) FROM order_return_requests WHERE order_id=? AND status='refunded'",
                                 (r["order_id"],)).fetchone()[0]
         _restore_welfare(conn, order_id=r["order_id"], return_id=return_id, amount=amount)
+        if to_wallet:
+            from app.services import wallet_service
+            wallet_part = split["bank_minor"]  # the welfare share (if any) went back to the welfare wallet above
+            if wallet_part > 0:
+                o = conn.execute("SELECT order_number, currency FROM orders WHERE id=?", (r["order_id"],)).fetchone()
+                wallet_service.refund_return_to_wallet(
+                    conn, return_id=return_id, user_id=int(r["user_id"]), order_id=int(r["order_id"]),
+                    order_number=o["order_number"], amount_minor=wallet_part, actor_user_id=actor,
+                    currency=o["currency"])
+                conn.execute("UPDATE order_return_requests SET wallet_refund_minor=? WHERE id=?", (wallet_part, return_id))
         if refunded >= total:
             conn.execute("UPDATE orders SET status='refunded' WHERE id=?", (r["order_id"],))
     view = _return_view(conn, conn.execute("SELECT * FROM order_return_requests WHERE id=?", (return_id,)).fetchone())
