@@ -1,8 +1,7 @@
 "use client";
 // Packs: merchandising compositions of real catalog products. Priced only when every required item has a
 // verified seller offer; otherwise "quote only". Never the storefront's main surface.
-import { useEffect, useRef, useState } from "react";
-import * as Dialog from "@radix-ui/react-dialog";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, CheckSquare, ImageOff, Repeat } from "lucide-react";
@@ -14,92 +13,9 @@ import { formatPrice, toPersianNum } from "@/lib/utils";
 import { useGoodImages } from "@/lib/imageQuality";
 import { UI } from "./PackCard";
 import { Steps } from "./PackStudio";
-import { btnPrimary, btnSecondary } from "./studio-ui";
 
 const weight = (g: number | null) => (g ? (g >= 1000 ? `${toPersianNum(+(g / 1000).toFixed(1))} کیلوگرم` : `${toPersianNum(g)} گرم`) : "—");
 const price = (p: PackSummary) => (p.price_minor != null ? formatPrice(p.price_minor) : "قیمت با استعلام");
-
-function PackCartDialog({ pack, count }: { pack: PackDetail; count: number }) {
-  const { token } = useAuth();
-  const router = useRouter();
-  const [step, setStep] = useState<"items" | "final" | null>(null);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
-  const inFlight = useRef(false);
-  const requestKey = useRef<string | null>(null);
-  const title = useRef<HTMLHeadingElement>(null);
-  const validCount = Number.isSafeInteger(count) && count >= pack.min_order_qty && count <= 1000;
-  const login = () => router.push(`/login?next=${encodeURIComponent(`/packs/${pack.slug}`)}`);
-
-  useEffect(() => { if (step) title.current?.focus(); }, [step]);
-
-  function changeOpen(open: boolean) {
-    if (inFlight.current) return;
-    if (open && !token) { login(); return; }
-    setError("");
-    setStep(open ? "items" : null);
-  }
-
-  async function addToCart() {
-    if (step !== "final" || !validCount || inFlight.current) return;
-    if (!token) { login(); return; }
-    inFlight.current = true;
-    setPending(true);
-    setError("");
-    try {
-      // Reuse the key if the response was lost after the server updated the cart.
-      requestKey.current ??= newIdempotencyKey();
-      await apiRequest(`/cart/packs/${encodeURIComponent(pack.slug)}`, {
-        token, method: "POST", body: JSON.stringify({ count }),
-        headers: { "Idempotency-Key": requestKey.current },
-      });
-      router.push("/cart");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "افزودن به سبد خرید ناموفق بود.");
-      inFlight.current = false;
-      setPending(false);
-    }
-  }
-
-  return <Dialog.Root open={step !== null} onOpenChange={changeOpen}>
-    <Dialog.Trigger asChild>
-      <button type="button" disabled={!validCount} className={`${btnPrimary} w-full`}>انتخاب این سبد آماده</button>
-    </Dialog.Trigger>
-    {!validCount && <p role="status" className="text-xs text-red-800">تعداد قابل افزودن به سبد خرید حداکثر ۱٬۰۰۰ سبد آماده است.</p>}
-    <Dialog.Portal>
-      <Dialog.Overlay className="fixed inset-0 z-[60] bg-[#111827]/40 backdrop-blur-[2px]" />
-      <Dialog.Content dir="rtl" className="fixed inset-x-0 bottom-0 z-[61] flex max-h-[92vh] flex-col rounded-t-2xl bg-white shadow-2xl focus:outline-none md:inset-auto md:left-1/2 md:top-1/2 md:w-[min(480px,94vw)] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-xl">
-        <header className="border-b border-[#F3F4F6] p-4 md:p-5">
-          <Dialog.Title ref={title} tabIndex={-1} className="text-base font-extrabold text-[#112D46] md:text-lg">
-            {step === "items" ? "۱ از ۲ · بررسی اقلام سبد آماده" : "۲ از ۲ · تأیید افزودن به سبد خرید"}
-          </Dialog.Title>
-          <Dialog.Description className="mt-1 text-sm text-[#6B7280]">{toPersianNum(count)} سبد آماده «{pack.title_fa}»</Dialog.Description>
-        </header>
-        <div className="min-h-0 overflow-y-auto p-4 text-sm md:p-5">
-          {step === "items" ? <ul aria-label="اقلام انتخاب‌شده" className="divide-y divide-[#F3F4F6]">
-            {pack.items.filter(i => i.required || i.available).map(i =>
-              <li key={i.master_product_id} className="flex items-center justify-between gap-3 py-2">
-                <span>{i.title_fa}</span><b className="shrink-0">{toPersianNum(i.quantity * count)} عدد</b>
-              </li>)}
-          </ul> : <>
-            <p className="font-bold">جمع مبلغ سبدهای انتخاب‌شده: {pack.price_minor != null ? formatPrice(pack.price_minor * count) : "پس از استعلام"}</p>
-            <p className="mt-2 text-xs text-[#6B7280]">قیمت و موجودی هنگام افزودن به سبد خرید دوباره بررسی می‌شود.</p>
-          </>}
-          {error && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-2 text-red-800">{error}</p>}
-        </div>
-        <footer className="flex flex-wrap gap-2 border-t border-[#F3F4F6] p-4 md:p-5">
-          {step === "items"
-            ? <button type="button" className={btnPrimary} onClick={() => setStep("final")}>تأیید اقلام و ادامه</button>
-            : <button type="button" className={btnPrimary} disabled={pending} onClick={e => { if (e.detail <= 1) void addToCart(); }}>
-                {pending ? "در حال افزودن…" : "تأیید نهایی و افزودن به سبد خرید"}
-              </button>}
-          {step === "final" && <button type="button" className={btnSecondary} disabled={pending} onClick={() => { setError(""); setStep("items"); }}>بازگشت</button>}
-          <Dialog.Close asChild><button type="button" disabled={pending} className={btnSecondary}>انصراف</button></Dialog.Close>
-        </footer>
-      </Dialog.Content>
-    </Dialog.Portal>
-  </Dialog.Root>;
-}
 
 /** `initial` is the server-fetched pack (app/packs/[slug]/page.tsx) so the main text is in the first HTML (SEO). */
 export function PackPage({ slug, initial }: { slug: string; initial?: PackDetail }) {
@@ -172,7 +88,12 @@ export function PackPage({ slug, initial }: { slug: string; initial?: PackDetail
           <p className="text-sm font-bold" style={{ color: UI.ink }}>قیمت هر سبد آماده: {p.price_minor != null ? formatPrice(p.price_minor) : "استعلام قیمت"}</p>
           <p className="text-base font-black" style={{ color: UI.ink }}>جمع کل: {p.price_minor != null ? formatPrice(p.price_minor * qty) : "پس از استعلام"}</p>
           {p.availability === "purchasable"
-            ? <PackCartDialog key={`${p.slug}:${qty}`} pack={p} count={qty} />
+            ? <button type="button" disabled={busy} onClick={async () => {
+                if (!token) { router.push(`/login?next=/packs/${slug}`); return; }
+                setBusy(true);
+                try { await apiRequest(`/cart/packs/${slug}`, { token, method: "POST", body: JSON.stringify({ count: qty }), headers: { "Idempotency-Key": newIdempotencyKey() } }); router.push("/cart"); }
+                catch (e) { setDoneBad(true); setDone(e instanceof Error ? e.message : "افزودن ناموفق بود"); } finally { setBusy(false); } }}
+                className="h-11 w-full rounded-xl text-sm font-bold text-white disabled:opacity-60" style={{ background: UI.ink }}>افزودن سبد آماده به سبد</button>
             : <button type="button" onClick={request} disabled={busy||!allowed.includes("retail")} className="h-11 w-full rounded-xl text-sm font-bold text-white disabled:opacity-60" style={{ background: UI.ink }}>{busy ? "در حال ثبت…" : "ثبت استعلام قیمت"}</button>}
           <button type="button" onClick={toOrg} disabled={!allowed.includes("organization")} className="flex h-11 w-full items-center justify-center gap-1 rounded-xl border bg-white text-sm font-bold" style={{ color: UI.ink, borderColor: UI.line }}><CheckSquare className="h-4 w-4" /> افزودن به درخواست سازمانی</button>
           <p className="text-xs" style={{ color: UI.muted }}>قیمت و موجودی در زمان ثبت بررسی می‌شود.</p>

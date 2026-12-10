@@ -204,63 +204,6 @@ export interface SavedAddress extends SavedAddressInput {
   updated_at: string | null;
 }
 
-// ── Personal wallet «کیف پول ۶۰آنلاین» (backend migration 0095). IRR minor units. ──
-export interface WalletTransaction {
-  id: number;
-  entry_type: string;
-  title_fa: string;
-  direction: "credit" | "debit";
-  amount_minor: number;
-  signed_amount_minor: number;
-  currency: string;
-  order_number: string | null;
-  note: string | null;
-  created_at: string;
-}
-export interface WalletTransactionPage { items: WalletTransaction[]; page: number; page_size: number; total: number }
-export interface WalletTopup {
-  id: number; reference: string; amount_minor: number; currency: string;
-  status: "pending" | "redirected" | "paid" | "failed" | "expired";
-  provider: string | null; failure_reason: string | null; created_at: string; paid_at: string | null;
-}
-export interface WalletSummary {
-  balance_minor: number;
-  currency: string;
-  pending_withdrawal_minor: number;
-  topup_min_minor: number;
-  topup_max_minor: number;
-  card_payment_mode: "live" | "test" | "unavailable";
-  transactions: WalletTransactionPage;
-  topups: WalletTopup[];
-}
-export interface BankAccount {
-  id: number;
-  bank_name: string;
-  holder_name: string;
-  card_last4: string | null;
-  card_masked: string | null;
-  sheba_masked: string | null;
-  sheba_last4: string | null;
-  has_sheba: boolean;
-  is_default_refund: boolean;
-  status: string;
-  bank_verified: boolean;
-  created_at: string;
-}
-export interface BankAccountInput {
-  bank_name: string;
-  holder_name: string;
-  card_last4?: string;
-  sheba?: string;
-  is_default_refund?: boolean;
-}
-export interface WalletWithdrawal {
-  id: number; reference: string; amount_minor: number; currency: string;
-  status: "pending_finance" | "paid" | "rejected";
-  bank_reference: string | null; staff_note: string | null; created_at: string; decided_at: string | null;
-  bank_account_id: number; bank_account?: BankAccount | null;
-}
-
 export interface OrderItem {
   product_id: number;
   slug?: string;

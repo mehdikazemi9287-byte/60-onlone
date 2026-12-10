@@ -1,22 +1,35 @@
 "use client";
 // /me/addresses — Stitch 174/175 (2026-12-07) «نشانی‌ها، کیف پول و کارت‌های بانکی»; earlier Stitch 89 address tab.
-// 2026-12-08 (D-2026-12-08-2): the wallet and bank-card/Sheba blocks are real — WalletSection (/me/wallet, top-up via
-// the card gateway) and BankAccountsSection (/me/bank-accounts, refund-to-bank requests). They replace the «به‌زودی» blocks.
+// Wallet and bank-card sections are shown disabled with «به‌زودی»: the backend has no personal money wallet
+// and no saved bank cards / IBAN (only /me/credit for staff allocations and /me/loyalty for 60Coin) — see the wave-1 report.
 // Address book data: Data: /me/addresses (owner-scoped) — list / create / update / set default / delete.
 // Same behaviour as the previous page: server validates the Iranian mobile and the 10-digit postal code and converts
 // Persian/Arabic digits to ASCII; field errors come back in ApiError.details.
 import { useCallback, useEffect, useState } from "react";
-import { Home, MapPin, Pencil, Plus, Star, Trash2, Phone, Mail } from "lucide-react";
+import { CreditCard, Home, MapPin, Pencil, Plus, Star, Trash2, Phone, Mail, Wallet } from "lucide-react";
 import { addresses as addressesApi, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { useWishlist } from "@/lib/wishlist";
 import { cn, toPersianNum } from "@/lib/utils";
 import type { SavedAddress, SavedAddressInput } from "@/lib/types";
 import { WishlistAddressFrame } from "./WishlistAddressFrame";
-import { LoginPrompt, pBtnOutline, pBtnPrimary, pCard } from "./PersonalShell";
-import { WalletSection } from "./WalletSection";
-import { BankAccountsSection } from "./BankAccountsSection";
-import type { WalletSummary } from "@/lib/types";
+import { LoginPrompt, SoonBadge, pBtnOutline, pBtnPrimary, pCard } from "./PersonalShell";
+
+/** Stitch 174 wallet + bank-card blocks. No backend yet → honest disabled placeholders, no sample balances or cards. */
+function SoonSection({ icon, title, body, action }: { icon: React.ReactNode; title: string; body: string; action: string }) {
+  return (
+    <section aria-label={title} className={cn(pCard, "flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between md:p-5")}>
+      <div className="flex min-w-0 items-start gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-warm-sand text-petrol" aria-hidden>{icon}</span>
+        <div className="min-w-0">
+          <h2 className="flex flex-wrap items-center gap-2 text-base font-black text-ink">{title}<SoonBadge /></h2>
+          <p className="mt-1 text-xs leading-6 text-mm-muted">{body}</p>
+        </div>
+      </div>
+      <button type="button" disabled aria-disabled className={cn(pBtnOutline, "cursor-not-allowed self-start opacity-60 md:self-center")}>{action}</button>
+    </section>
+  );
+}
 
 const EMPTY: SavedAddressInput = { title: "", recipient: "", phone: "", province: "", city: "", postal_code: "", line1: "" };
 const FIELDS: [keyof SavedAddressInput, string, { ltr?: boolean; wide?: boolean; numeric?: boolean }][] = [
@@ -70,9 +83,6 @@ export function AddressBookView() {
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [walletBalance, setWalletBalance] = useState<number | null>(null);
-  const [walletRev, setWalletRev] = useState(0);
-  const onWallet = useCallback((w: WalletSummary) => setWalletBalance(w.balance_minor), []);
 
   const load = useCallback(() => {
     if (!token) return;
@@ -115,7 +125,9 @@ export function AddressBookView() {
       ) : undefined}
     >
       <div className="mb-5">
-        {token && <WalletSection key={walletRev} token={token} onChanged={onWallet} />}
+        <SoonSection icon={<Wallet className="h-5 w-5" />} title="کیف پول ۶۰آنلاین"
+          body="شارژ کیف پول، پرداخت بخشی از سفارش از موجودی و واریز بازگشت وجه به کیف پول هنوز راه‌اندازی نشده است. بازگشت وجه فعلاً از همان مسیر پرداخت انجام می‌شود."
+          action="افزایش موجودی" />
       </div>
       <h2 className="mb-2 flex items-center gap-2 text-base font-black text-ink"><MapPin className="h-5 w-5 text-cta" aria-hidden />نشانی‌های تحویل ذخیره‌شده{items && <span className="text-sm font-bold text-mm-muted">({toPersianNum(items.length)} نشانی)</span>}</h2>
       <p className="mb-4 text-sm text-mm-muted">نشانی پیش‌فرض هنگام پرداخت خودکار انتخاب می‌شود. تغییر یا حذف نشانی، سفارش‌های ثبت‌شده را تغییر نمی‌دهد.{items && <> سقف نشانی‌ها: {toPersianNum(max)}.</>}</p>
@@ -166,7 +178,9 @@ export function AddressBookView() {
       )}
 
       <div className="mt-6">
-        {token && <BankAccountsSection token={token} balanceMinor={walletBalance} onWalletChanged={() => setWalletRev((n) => n + 1)} />}
+        <SoonSection icon={<CreditCard className="h-5 w-5" />} title="کارت‌های بانکی و شماره شبا"
+          body="ثبت کارت یا شبا برای بازگشت وجه به‌زودی فعال می‌شود. شمارهٔ کارت را در هیچ پیام یا تیکتی برای ما نفرستید."
+          action="افزودن کارت" />
       </div>
     </WishlistAddressFrame>
   );

@@ -116,7 +116,7 @@ Weight scale (300, 400, 500, 600, 700) is consistent across all three products.
 2. **Using brand colors as status colors** — do not use CheckLine amber as "in-progress" in 60online.
 3. **Mismatched font weights** — H1 is weight 700 in all products.
 4. **Dark-mode inconsistency** — if dark mode is added, all three products adopt it simultaneously.
-5. **Using a former brand name** — use 60online / 60 آنلاین throughout.
+5. **Using "۷۰آنلاین" or "70online"** — the correct brand is 60online / ۶۰ آنلاین everywhere.
 
 ---
 
