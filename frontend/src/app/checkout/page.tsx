@@ -375,6 +375,11 @@ function ConfirmStep({
   const [welfare, setWelfare] = useState<{ available: boolean; allowed_minor: number } | null>(null);
   const [useWelfare, setUseWelfare] = useState(false);
   useEffect(() => { checkoutApi.welfare(token).then(setWelfare).catch(() => setWelfare(null)); }, [token]);
+  // Personal wallet (کیف پول ۶۰آنلاین, D-2026-12-08-2): opt-in; personal mode only; never with welfare or VandaPay.
+  // The server takes min(balance, card share) and recomputes everything; this is only the preview.
+  const [walletInfo, setWalletInfo] = useState<{ available: boolean; balance_minor: number } | null>(null);
+  const [useWallet, setUseWallet] = useState(false);
+  useEffect(() => { checkoutApi.wallet(token).then(setWalletInfo).catch(() => setWalletInfo(null)); }, [token]);
   // Card gateway or an external credit provider (Tara pattern: the lender funds, we only accept).
   const [payOptions, setPayOptions] = useState<{ provider: string; kind: string; label: string; note?: string }[]>([]);
   const [provider, setProvider] = useState<string | null>(null);
@@ -384,7 +389,8 @@ function ConfirmStep({
   // welfare wallet cannot be combined with it — the server refuses use_welfare=true with VandaPay (422).
   const vandapaySelected = payOptions.some((o) => o.provider === provider && o.kind === "vandapay");
   const welfareApplied = useWelfare && !vandapaySelected;
-  useEffect(() => { if (vandapaySelected) setUseWelfare(false); }, [vandapaySelected]);
+  const walletApplied = useWallet && !vandapaySelected && !welfareApplied && !!walletInfo?.available;
+  useEffect(() => { if (vandapaySelected) { setUseWelfare(false); setUseWallet(false); } }, [vandapaySelected]);
   useEffect(() => {
     apiRequest<{ options: { provider: string; kind: string; label: string; note?: string }[]; card_payment_mode?: "live" | "test" | "unavailable" }>("/checkout/payment-options")
       .then((r) => { setPayOptions(r.options); setCardMode(r.card_payment_mode ?? null); }).catch(() => {});
@@ -427,7 +433,7 @@ function ConfirmStep({
       const external = payOptions.find((o) => o.provider === provider && o.kind !== "card");
       let proforma: string | undefined;
       try { proforma = new URLSearchParams(window.location.search).get("proforma") ?? undefined; } catch {}
-      const placed = await checkoutApi.place(token, idempotencyKey, address, method, terms?.version, external?.provider, welfareApplied, proforma, redeemCoins, addressId ?? undefined);
+      const placed = await checkoutApi.place(token, idempotencyKey, address, method, terms?.version, external?.provider, welfareApplied, proforma, redeemCoins, addressId ?? undefined, walletApplied);
       if (placed.payment_redirect) {
         // Pay on the bank page; the bank sends the customer back to the order or here with the result.
         setRedirecting(true);
@@ -479,7 +485,9 @@ function ConfirmStep({
     );
   }
 
-  const payable = welfareApplied && welfare ? Math.max(0, quote.cash_due_minor - welfare.allowed_minor) : quote.cash_due_minor;
+  const afterWelfare = welfareApplied && welfare ? Math.max(0, quote.cash_due_minor - welfare.allowed_minor) : quote.cash_due_minor;
+  const walletShare = walletApplied && walletInfo ? Math.min(walletInfo.balance_minor, afterWelfare) : 0;
+  const payable = afterWelfare - walletShare;
 
   return (
     <div className="space-y-5">
@@ -563,6 +571,19 @@ function ConfirmStep({
             </span>
           </label>
         )}
+        {walletInfo?.available && (
+          <label className={`flex items-start gap-2 rounded-lg p-2 ${vandapaySelected || welfareApplied ? "bg-neutral-50 text-neutral-500" : "bg-warm-cream text-mm-text"}`}>
+            <input type="checkbox" className="mt-1" checked={walletApplied} disabled={vandapaySelected || welfareApplied}
+              onChange={(e) => setUseWallet(e.target.checked)} data-testid="use-wallet" />
+            <span>
+              پرداخت از کیف پول ۶۰آنلاین (موجودی {formatPrice(walletInfo.balance_minor)}). هر مقدار که موجودی کافی نباشد، با کارت پرداخت می‌شود.
+              {(vandapaySelected || welfareApplied) && (
+                <span className="block text-xs">کیف پول شخصی با ونداپی یا کیف پول رفاهی در یک سفارش ترکیب نمی‌شود.</span>
+              )}
+            </span>
+          </label>
+        )}
+        {walletShare > 0 && <TotalsRow tone="success" label="از کیف پول ۶۰آنلاین" value={`−${formatPrice(walletShare)}`} />}
         {method !== "card" && quote.credit_to_use_minor > 0 && (
           <TotalsRow tone="success" label="اعتبار سازمانی" value={`−${formatPrice(quote.credit_to_use_minor)}`} />
         )}

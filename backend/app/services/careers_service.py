@@ -5,7 +5,7 @@
 * Abuse: a hidden honeypot field (``website``) silently accepts and stores nothing; per-mobile and per-IP daily caps
   (same pattern as pack-catalog requests, 0090). The global per-IP limiter in main.py applies too.
 * Privacy: nothing personal goes to logs or audit metadata (only kind/category/status); the IP is stored for the rate
-  limit and never returned by the admin API. Nothing is e-mailed or sent by SMS automatically.
+  limit and never returned by the admin API. The API may notify staff using only the application ID.
 * Staff queue: super-admin or the scoped 'support' staff role (core/staff_access.py) lists, filters and sets
   status/note. Categories and statuses are fixed labels, not business data.
 """
@@ -80,11 +80,11 @@ def meta() -> dict:
 
 # ── public ──
 
-def submit(conn, *, data, ip_address: str | None) -> dict:
+def submit(conn, *, data, ip_address: str | None) -> int | None:
     if not isinstance(data, dict):
         raise ValidationError("بدنهٔ درخواست نامعتبر است")
     if data.get("website"):  # honeypot: invisible to people, bots fill it — accept silently, store nothing
-        return {"received": True}
+        return None
     if data.get("privacy_consent") is not True:
         raise ValidationError("برای ثبت درخواست، رضایت به تماس و نگهداری اطلاعات لازم است", code="consent_required")
     kind = data.get("kind")
@@ -123,7 +123,7 @@ def submit(conn, *, data, ip_address: str | None) -> dict:
     # No personal data in audit metadata (name/mobile/email stay in the table only).
     audit_service.record(conn, action="careers_application.created", entity_type="careers_application", entity_id=rid,
                          metadata={"kind": kind, "category": category}, ip_address=ip_address)
-    return {"received": True}
+    return rid
 
 
 # ── staff ──
