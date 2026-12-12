@@ -4,6 +4,7 @@
 // manual entry. Submitting creates a purchase request through the existing
 // procurement API and sends it into review/RFQ; nothing here is a sale.
 
+import { unitLabel } from "@/lib/procurement/unit-label";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -377,7 +378,7 @@ function ItemsSection({ draft, dispatch, openLine, setOpenLine, onAdd, onReplace
                   <div className={s.row}>
                     <QtyStepper value={i.quantity} onChange={(v) => upd(i.id, { quantity: v })} label={`تعداد ${i.name || idx + 1}`} />
                     <select className={cx(s.select, s.inputSm)} style={{ width: 92 }} value={i.unit} onChange={(e) => upd(i.id, { unit: e.target.value })} aria-label="واحد">
-                      {Array.from(new Set([i.unit, ...UNITS])).map((u) => <option key={u}>{u}</option>)}
+                      {Array.from(new Set([i.unit, ...UNITS])).map((u) => <option key={u} value={u}>{unitLabel(u)}</option>)}
                     </select>
                     <button type="button" className={cx(s.btn, s.sm, s.icon)} onClick={() => setOpenLine(open ? null : i.id)} aria-expanded={open} title="مشخصات و قیمت هدف"><ChevronDown style={{ transform: open ? "rotate(180deg)" : undefined }} /></button>
                     <button type="button" className={cx(s.btn, s.sm, s.icon)} onClick={() => onReplace(i.id)} title="جایگزینی کالا"><RefreshCw /></button>
@@ -454,7 +455,7 @@ function DestinationsSection({ draft, dispatch }: { draft: Draft; dispatch: (op:
                 const a = allocated(draft, i.id), ok = a === i.quantity;
                 return (
                   <tr key={i.id}>
-                    <td><b>{i.name || "بدون شرح"}</b> <span className={s.muted}>({n(i.quantity)} {i.unit})</span></td>
+                    <td><b>{i.name || "بدون شرح"}</b> <span className={s.muted}>({n(i.quantity)} {unitLabel(i.unit)})</span></td>
                     {draft.destinations.map((d) => (
                       <td key={d.id}>
                         <input type="number" min={0} className={cx(!ok && s.off)} value={d.alloc[i.id] ?? 0} aria-label={`سهم ${d.label || d.city} از ${i.name}`}

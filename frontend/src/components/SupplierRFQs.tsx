@@ -1,4 +1,5 @@
 "use client";
+import { unitLabel } from "@/lib/procurement/unit-label";
 import { FormEvent, useEffect, useState } from "react";
 import { apiRequest, newIdempotencyKey } from "@/lib/api";
 type Item = {
@@ -98,7 +99,7 @@ function QuoteForm({ rfq, token }: { rfq: RFQ; token: string }) {
                   {i.product_name_fa ||
                     i.free_text_description ||
                     "ردیف " + i.id}{" "}
-                  · مقدار درخواست: {i.quantity} {i.unit}
+                  · مقدار درخواست: {i.quantity} {unitLabel(i.unit)}
                 </p>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <label>
