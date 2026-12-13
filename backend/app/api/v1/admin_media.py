@@ -117,7 +117,7 @@ def transition(aid,action):
    url='/api/v1/media/'+aid
    used=c.execute('SELECT 1 FROM cms_pages p JOIN cms_revisions r ON r.id=p.published_revision_id WHERE instr(r.content_json,?)>0',(url,)).fetchone()
    masters=c.execute('SELECT 1 FROM master_products WHERE instr(image_urls_json,?)>0',(url,)).fetchone()
-   covers=c.execute('SELECT 1 FROM packs WHERE image_url=? UNION ALL SELECT 1 FROM categories WHERE image_url=?',(url,url)).fetchone()
+   covers=c.execute('SELECT 1 FROM packs WHERE image_url=? UNION ALL SELECT 1 FROM categories WHERE image_url=? UNION ALL SELECT 1 FROM brand_logos WHERE logo_url=?',(url,url,url)).fetchone()
    if used or masters or covers:raise ConflictError('رسانه در محتوای منتشرشده یا کاتالوگ استفاده می‌شود؛ ابتدا کاربرد آن را تغییر دهید')
    c.execute("UPDATE media_assets SET status='archived',row_version=row_version+1,updated_at=? WHERE id=?",(now(),aid));event(c,aid,'archived',reason)
   else:raise ValidationError('اقدام رسانه نامعتبر است')

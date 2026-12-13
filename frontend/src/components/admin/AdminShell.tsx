@@ -12,7 +12,7 @@ import s from "./admin.module.css";
 import { DashThemeToggle, useDashTheme } from "@/components/ui/DashTheme";
 export const adminNavigation = [
  {label:"پیشخوان",href:"/admin",icon:LayoutDashboard}, {label:"کاتالوگ و کالاها",href:"/admin/catalog",icon:Package},
- {label:"دسته‌بندی‌ها و برندها",href:"/admin/taxonomy",icon:Boxes},
+ {label:"دسته‌بندی‌ها و برندها",href:"/admin/taxonomy",icon:Boxes}, {label:"لوگوی برندها",href:"/admin/brand-logos",icon:Image},
  {label:"کیفیت و انتشار کاتالوگ",href:"/admin/catalog-review",icon:ShieldCheck}, {label:"تأمین‌کنندگان و Offerها",href:"/admin/suppliers",icon:Truck},
  {label:"بررسی Offer و تاریخچه قیمت",href:"/admin/offers",icon:Truck},
  {label:"صف سفارش عمده و استعلام‌ها",href:"/admin/bulk",icon:ClipboardList}, {label:"استعلام مشتریان",href:"/admin/inquiries",icon:Users}, {label:"حساب‌های سازمانی و فروشگاهی",href:"/admin/b2b",icon:Building2}, {label:"تسویه همکاران فروش",href:"/admin/affiliates",icon:Users}, {label:"سازمان‌ها و قراردادها",href:"/admin/organizations",icon:Building2}, {label:"شبکهٔ فروشگاه‌ها",href:"/admin/network",icon:Building2},
@@ -26,7 +26,7 @@ export const adminNavigation = [
 // Which staff roles see each section (super-admin sees all). Mirrors backend app/core/staff_access.py;
 // the backend is authoritative and still answers 403 for anything outside a role.
 const SECTION_ROLES:Record<string,string[]>={"/admin":["finance","support","catalog","marketing","content","logistics"],
- "/admin/catalog":["catalog"],"/admin/taxonomy":["catalog"],"/admin/catalog-review":["catalog"],"/admin/suppliers":["catalog"],"/admin/offers":["catalog"],
+ "/admin/catalog":["catalog"],"/admin/taxonomy":["catalog"],"/admin/brand-logos":["catalog"],"/admin/catalog-review":["catalog"],"/admin/suppliers":["catalog"],"/admin/offers":["catalog"],
  "/admin/inquiries":["support"],"/admin/affiliates":["finance"],"/admin/cases":["support"],"/admin/packs":["marketing","catalog"],
  "/admin/settlements":["finance"],"/admin/moadian":["finance"],"/admin/logistics":["logistics"],"/admin/returns":["support"],"/admin/support":["support"],"/admin/careers":["support"],"/admin/content":["content"],"/admin/media":["content","catalog"],
  "/admin/notifications":["marketing","support"],"/admin/customers":["support"],"/admin/orders":["support","logistics","finance"],"/admin/reports":["finance","marketing"],"/admin/mfa":["finance","support","catalog","marketing","content","logistics"]};

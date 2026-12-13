@@ -48,7 +48,7 @@ export type PackDetail = PackSummary & { items: PackItem[]; description_fa: stri
 
 export const storefront = {
   product: (slug: string, token?: string | null) => apiRequest<ProductPage>(`/storefront/products/${encodeURIComponent(slug)}`, { token: token ?? undefined }),
-  brands: () => apiRequest<{ items: { name: string; product_count: number; image_url: string | null }[] }>("/storefront/brands"),
+  brands: () => apiRequest<{ items: { name: string; product_count: number; image_url: string | null; logo_url?: string | null }[] }>("/storefront/brands"),
   packs: (qs = "") => apiRequest<{ items: PackSummary[] }>(`/storefront/packs${qs ? `?${qs}` : ""}`),
   pack: (slug: string) => apiRequest<{ pack: PackDetail }>(`/storefront/packs/${encodeURIComponent(slug)}`),
   compare: (slugs: string[]) => apiRequest<{ items: PackDetail[] }>(`/storefront/pack-compare?slugs=${slugs.map(encodeURIComponent).join(",")}`),
