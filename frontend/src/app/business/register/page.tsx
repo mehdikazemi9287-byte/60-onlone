@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BadgeCheck, ClipboardCheck, FileSignature, LogIn, MailOpen, Send, ShieldCheck, Store } from "lucide-react";
 import { BusinessApplication } from "../BusinessApplication";
 import { ApplicationStatus } from "../ApplicationStatus";
+import { ORG_SUPPORT_PHONE_FA, ORG_SUPPORT_PHONE_TEL } from "@/components/guides/StepGuide";
 
 // /business/register — Stitch 154 (desktop) / 155 (mobile) «ثبت‌نام و احراز هویت سازمان جدید», wave-1 warm palette.
 // The form is the existing public application (POST /api/v1/b2b/applications) — moved here from /business unchanged
@@ -11,15 +12,15 @@ import { ApplicationStatus } from "../ApplicationStatus";
 // representative inside the form, «فعال‌سازی در کمتر از ۵ دقیقه» and the support phone are NOT real yet, so the
 // steps below describe the actual review: application → review and contract by 60Online → panel and invitations.
 export const metadata: Metadata = {
-  title: { absolute: "ثبت‌نام و احراز هویت سازمان جدید | شصت‌آنلاین" },
-  description: "ثبت سازمان، شرکت، اداره یا خیریه در شصت‌آنلاین: مشخصات حقوقی و رابط خرید را ثبت کنید تا پس از بررسی و قرارداد، پنل خرید سازمانی فعال شود.",
+  title: { absolute: "درخواست ثبت سازمان جدید | شصت‌آنلاین" },
+  description: "ثبت سازمان، شرکت، اداره یا خیریه در شصت‌آنلاین: مشخصات حقوقی و رابط خرید را بفرستید؛ پس از بررسی و قرارداد، شصت‌آنلاین سازمان را ثبت و مدیر آن را دعوت می‌کند.",
   alternates: { canonical: "/business/register" },
 };
 
 const STEPS: [typeof Send, string, string][] = [
   [Send, "ثبت مشخصات حقوقی و رابط", "همین فرم؛ بدون نیاز به ورود"],
   [ClipboardCheck, "بررسی کارشناس و قرارداد", "تماس با رابط و دریافت مدارک"],
-  [FileSignature, "فعال‌سازی پنل و دعوت اعضا", "دعوت مدیر، کارپرداز و مالی با موبایل"],
+  [FileSignature, "ثبت سازمان و دعوت اعضا", "ثبت توسط شصت‌آنلاین؛ دعوت مدیر، کارپرداز و مالی با موبایل"],
 ];
 
 export default function BusinessRegisterPage() {
@@ -52,20 +53,20 @@ export default function BusinessRegisterPage() {
           </span>
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-warm-sage px-3 py-1 text-xs font-bold text-petrol"><ShieldCheck className="h-4 w-4" aria-hidden />بررسی و قرارداد توسط شصت‌آنلاین</span>
-            <h1 className="mt-2 text-xl font-black leading-[1.6] text-mm-navy md:text-[28px]">ثبت‌نام و احراز هویت سازمان جدید</h1>
-            <p className="mt-1 text-sm leading-7 text-mm-muted">مشخصات حقوقی مجموعه و رابط خرید را وارد کنید. این فرم حساب، قیمت یا تعهدی نمی‌سازد؛ پس از بررسی با رابط شما تماس می‌گیریم.</p>
+            <h1 className="mt-2 text-xl font-black leading-[1.6] text-mm-navy md:text-[28px]">درخواست ثبت سازمان جدید</h1>
+            <p className="mt-1 text-sm leading-7 text-mm-muted">مشخصات حقوقی مجموعه و رابط خرید را وارد کنید. این فرم حساب، قیمت یا تعهدی نمی‌سازد؛ پس از بررسی با رابط شما تماس می‌گیریم. پشتیبانی سفارش عمده و سازمانی: <a href={ORG_SUPPORT_PHONE_TEL} dir="ltr" className="font-bold text-mm-navy underline underline-offset-2">{ORG_SUPPORT_PHONE_FA}</a></p>
           </div>
         </header>
 
         <h2 className="sr-only">فرم ثبت سازمان و درخواست استعلام</h2>
         <BusinessApplication aside={<>
           <div className="rounded-xl border border-warm-beige bg-white p-5 md:p-6">
-            <h2 className="text-base font-black text-mm-navy">مراحل احراز هویت</h2>
+            <h2 className="text-base font-black text-mm-navy">مراحل بررسی و ثبت سازمان</h2>
             <ol className="mt-4 space-y-4 text-sm">
               {[
                 ["ثبت درخواست", "مشخصات ثبتی، رابط و اقلام مورد نیاز را ثبت می‌کنید."],
-                ["بررسی مدارک و قرارداد", "کارشناس شصت‌آنلاین مدارک (روزنامه‌ی رسمی، معرفی‌نامه) را از رابط می‌گیرد؛ بارگذاری آنلاین به‌زودی."],
-                ["فعال‌سازی پنل", "پس از قرارداد، حساب سازمان باز و اعضا با شماره‌ی موبایل دعوت می‌شوند."],
+                ["بررسی مدارک و قرارداد", "کارشناس شصت‌آنلاین مدارک را از رابط می‌گیرد (فهرست نهایی مدارک: [تعیین مالک])؛ بارگذاری آنلاین مدارک فعال نیست."],
+                ["ثبت سازمان و فعال‌سازی پنل", "پس از قرارداد، مدیر شصت‌آنلاین سازمان را یکی‌یکی در پنل مدیریت ثبت می‌کند و اعضا با شماره‌ی موبایل دعوت می‌شوند (اعتبار دعوت ۱۴ روز)."],
               ].map(([t, d], i) => (
                 <li key={t} className="flex items-start gap-3">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-warm-sand text-xs font-black text-petrol">{["۱", "۲", "۳"][i]}</span>
