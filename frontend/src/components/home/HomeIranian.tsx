@@ -90,19 +90,19 @@ export default function HomeIranian({ initial }: { initial: HomeInitial }) {
             <span className="flex h-16 w-16 items-center justify-center rounded-full ring-2" style={{ background: "#FDF1CF", ["--tw-ring-color" as string]: "#F2C14E" }}><PackageOpen className="h-7 w-7 text-mm-navy" aria-hidden /></span>پک‌ها</Link>
           <Link href="/bulk" className="flex w-[76px] shrink-0 flex-col items-center gap-2 text-center text-xs font-bold text-mm-text">
             <span className="flex h-16 w-16 items-center justify-center rounded-full ring-2" style={{ background: "#FFE9DF", ["--tw-ring-color" as string]: ORANGE }}><Boxes className="h-7 w-7 text-mm-navy" aria-hidden /></span>خرید عمده</Link>
-          <Link href="/products" className="flex w-[76px] shrink-0 flex-col items-center gap-2 text-center text-xs font-bold text-mm-text">
+          <Link href="/search" className="flex w-[76px] shrink-0 flex-col items-center gap-2 text-center text-xs font-bold text-mm-text">
             <span className="flex h-16 w-16 items-center justify-center rounded-full" style={{ background: NAVY }}><LayoutGrid className="h-7 w-7 text-white" aria-hidden /></span>همه</Link>
         </nav>
 
-        <Rail id="deals" tone="deal" title={deals.length >= 4 ? "شگفت‌انگیز شصتی" : "پیشنهادهای امروز"} href="/products?availability=purchasable" items={dealRail} />
+        <Rail id="deals" tone="deal" title={deals.length >= 4 ? "شگفت‌انگیز شصتی" : "پیشنهادهای امروز"} href="/search?availability=purchasable" items={dealRail} />
 
         {(banners.length === 4 || catBanners.length === 4) && <section aria-label="بنرها" className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {banners.length === 4
-            ? banners.map((b) => <Link key={b.id} href={b.link || "/products"} className="overflow-hidden rounded-2xl bg-[#F3F1EC]">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={b.image_url} alt={b.title} className="aspect-[4/3] w-full object-cover" /><span className="block p-3 text-sm font-bold text-mm-text">{b.title}</span></Link>)
+            ? banners.map((b) => <Link key={b.id} href={b.link || "/search"} className="overflow-hidden rounded-2xl bg-[#F3F1EC]">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={b.image_url} alt={b.title} className="aspect-[4/3] w-full object-cover" /><span className="block p-3 text-sm font-bold text-mm-text">{b.title}</span></Link>)
             : catBanners.map(({ c, img }) => <Link key={c.slug} href={`/category/${c.slug}`} className="flex flex-col overflow-hidden rounded-2xl bg-[#F6F4EF]">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={img!} alt={c.name} className="aspect-[4/3] w-full object-contain p-4" /><span className="block p-3 text-sm font-bold text-mm-text">خرید {c.name}</span></Link>)}
         </section>}
 
-        <Rail title="کالاهای منتخب" href="/products" items={picks} />
+        <Rail title="کالاهای منتخب" href="/search" items={picks} />
 
         <section aria-label="پک‌ها و سفارش عمده" className="grid gap-3 md:grid-cols-2">
           <Link href="/pack-builder" className="flex items-center justify-between gap-4 rounded-2xl p-6" style={{ background: "#FDF1CF" }}>
