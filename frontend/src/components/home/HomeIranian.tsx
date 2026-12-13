@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Boxes, Building2, ChevronLeft, ChevronRight, LayoutGrid, PackageOpen } from "lucide-react";
 import type { Product } from "@/lib/types";
+import { normalizeProduct } from "@/lib/api";
 import { cn, toPersianNum } from "@/lib/utils";
 import { categoryIcon } from "@/components/layout/categoryIcon";
 import { HomeProductCard } from "./HomeProductCard";
@@ -58,8 +59,30 @@ function Hero({ slides }: { slides: { title: string; body: string; link: string;
     </section>);
 }
 
+// «پرفروش‌ترین‌ها»: real units sold (backend sort=bestselling counts paid/fulfilling/delivered orders only).
+// Shown only when at least BEST_MIN products have real sales; otherwise the rail stays «کالاهای منتخب».
+const BEST_MIN = 4;
+type BestRows = { items: Parameters<typeof normalizeProduct>[0][]; items_with_sales?: number };
+function useBestsellers(): Product[] {
+  const [best, setBest] = useState<Product[]>([]);
+  useEffect(() => {
+    let off = false;
+    fetch(`${process.env.NEXT_PUBLIC_API_URL ?? ""}/api/v1/storefront/products?group=family&sort=bestselling&page=1&page_size=24`)
+      .then((r) => (r.ok ? (r.json() as Promise<BestRows>) : Promise.reject(new Error(String(r.status)))))
+      .then((r) => {
+        // Sold items come first; keep only those (never pad with unsold items under a «best-selling» title).
+        const sold = r.items.slice(0, Math.max(0, r.items_with_sales ?? 0)).map(normalizeProduct);
+        if (!off) setBest(sold);
+      })
+      .catch(() => {}); // on error the rail simply stays «کالاهای منتخب»
+    return () => { off = true; };
+  }, []);
+  return best;
+}
+
 export default function HomeIranian({ initial }: { initial: HomeInitial }) {
   const d = useHomeData(initial, false);
+  const bestAll = useBestsellers();
   const blocks = (d.content?.blocks ?? []).filter((b) => b.enabled);
   const slides = blocks.filter((b) => b.type === "hero").map((b) => ({ title: b.title, body: b.body, link: b.link, label: b.button_label, image: b.image_url }));
   const cats = useMemo(() => (d.cats ?? []).filter((c) => c.product_count > 0 && !c.parent_id).sort((a, b) => b.product_count - a.product_count), [d.cats]);
@@ -68,6 +91,8 @@ export default function HomeIranian({ initial }: { initial: HomeInitial }) {
   const dealRail = useMemo(() => dedupe(deals.length >= 4 ? deals : buyable, 14), [deals, buyable]);
   const used = useMemo(() => new Set(dealRail.map((p) => p.id)), [dealRail]);
   const picks = useMemo(() => diversify((d.pool ?? []).filter((p) => retail(p) && hasImage(p)), 14, used), [d.pool, used]);
+  const best = useMemo(() => dedupe(bestAll.filter((p) => retail(p) && hasImage(p)), 14), [bestAll]);
+  const showBest = best.length >= BEST_MIN;
   const railCat = cats.find((c) => /دیجیتال|موبایل|digital|mobile/i.test(c.name + c.slug)) ?? cats[0];
   const railItems = useMemo(() => railCat ? dedupe((d.catProducts?.[railCat.slug] ?? []).filter((p) => retail(p) && hasImage(p)), 14) : [], [railCat, d.catProducts]);
   const banners = blocks.filter((b) => b.type === "banner" && b.image_url).slice(0, 4);
@@ -102,7 +127,9 @@ export default function HomeIranian({ initial }: { initial: HomeInitial }) {
             : catBanners.map(({ c, img }) => <Link key={c.slug} href={`/category/${c.slug}`} className="flex flex-col overflow-hidden rounded-2xl bg-[#F6F4EF]">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={img!} alt={c.name} className="aspect-[4/3] w-full object-contain p-4" /><span className="block p-3 text-sm font-bold text-mm-text">خرید {c.name}</span></Link>)}
         </section>}
 
-        <Rail title="کالاهای منتخب" href="/search" items={picks} />
+        {showBest
+          ? <Rail title="پرفروش‌ترین‌ها" href="/search?sort=bestselling" items={best} />
+          : <Rail title="کالاهای منتخب" href="/search" items={picks} />}
 
         <section aria-label="پک‌ها و سفارش عمده" className="grid gap-3 md:grid-cols-2">
           <Link href="/pack-builder" className="flex items-center justify-between gap-4 rounded-2xl p-6" style={{ background: "#FDF1CF" }}>

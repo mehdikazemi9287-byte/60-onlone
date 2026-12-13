@@ -101,7 +101,7 @@ export function SearchCatalog({ categorySlug, initial }: { categorySlug?: string
   const parentHref = current && current.path.length > 1 ? `/category/${current.path[current.path.length - 2].slug}` : categorySlug ? "/category" : null;
   const qs = q ? `?q=${encodeURIComponent(q)}` : "";
   const title = name || (q ? `نتایج «${q}»` : "جستجوی کالا");
-  const sorts: [string, string][] = [["relevance", q ? "مرتبط‌ترین" : "پیشنهادی"], ["newest", "جدیدترین"], ["price_asc", "ارزان‌ترین"], ["price_desc", "گران‌ترین"], ["name", "نام"]];
+  const sorts: [string, string][] = [["relevance", q ? "مرتبط‌ترین" : "پیشنهادی"], ["newest", "جدیدترین"], ["price_asc", "ارزان‌ترین"], ["price_desc", "گران‌ترین"], ["name", "نام"], ["bestselling", "پرفروش‌ترین"]];
   const panelProps = { facets, attrFacets, state: filterState, extra, cats: flat, change, loading };
   const from = (page - 1) * 24 + 1, to = Math.min(total, page * 24);
 
