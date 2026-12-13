@@ -75,6 +75,7 @@ export default function OrgPortalLanding() {
             <div className="flex flex-col gap-1">
               <span className="text-xs font-bold text-[#F2C14E]">امکانات حساب سازمانی</span>
               <h2 className="text-xl font-black md:text-2xl">چرا خرید سازمانی از ۶۰آنلاین؟</h2>
+              <p className="mt-1 text-sm">پشتیبانی خرید سازمانی: <a href="tel:+989120519135" className="font-bold underline" dir="ltr">۰۹۱۲۰۵۱۹۱۳۵</a></p>
             </div>
             <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
               {BENEFITS.map(({ icon: Icon, title, text }) => (
