@@ -1,11 +1,11 @@
 # Exports every Stitch screen (HTML + screenshot) into this branch. Runs on GitHub only.
-# Start: edit docs/design/stitch-2026-12-07/EXPORT-REQUEST.md on a design/stitch-export-* branch (any change).
-# Needs repository secret STITCH_API_KEY. Writes only under docs/design/stitch-2026-12-07/. Never deletes anything.
+# Start: edit docs/design/stitch-2026-12-13/EXPORT-REQUEST.md on a design/stitch-export-* branch (any change).
+# Needs repository secret STITCH_API_KEY. Writes only under docs/design/stitch-2026-12-13/. Never deletes anything.
 name: stitch-export
 on:
   push:
     branches: ["design/stitch-export-*"]
-    paths: ["docs/design/stitch-2026-12-07/EXPORT-REQUEST.md"]
+    paths: ["docs/design/stitch-2026-12-13/EXPORT-REQUEST.md"]
 permissions:
   contents: write
 concurrency: { group: stitch-export, cancel-in-progress: false }
@@ -23,14 +23,14 @@ jobs:
         working-directory: tools/stitch-export
         env:
           STITCH_API_KEY: ${{ secrets.STITCH_API_KEY }}
-          STITCH_PROJECT_ID: "17135184486203120544"
-          STITCH_OUT_DIR: ${{ github.workspace }}/docs/design/stitch-2026-12-07
+          STITCH_PROJECT_ID: "11446405534524922375"
+          STITCH_OUT_DIR: ${{ github.workspace }}/docs/design/stitch-2026-12-13
         run: node export.mjs
       - name: Commit export
         run: |
           git config user.name "stitch-export-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add docs/design/stitch-2026-12-07
+          git add docs/design/stitch-2026-12-13
           git diff --cached --quiet && echo "nothing new" && exit 0
-          git commit -m "stitch: export all screens of project 17135184486203120544 ($(date -u +%F))"
+          git commit -m "stitch: export all screens of project 11446405534524922375 ($(date -u +%F))"
           git push
