@@ -14,7 +14,7 @@ const PERKS: [typeof Tag, string, string, string][] = [
 const PATHS: [typeof Tag, string, string, string][] = [
   [PartyPopper, "ولیمه، عروسی و مهمانی", "برنج، روغن، آجیل و اقلام پذیرایی یک‌جا، با تاریخ مراسم.", "/bulk?buyer=person&occasion=walimah#bulk-form"],
   [HandHeart, "نذری، هیئت و خیریه", "اقلام معیشتی و غذایی به تعداد، به نام هیئت یا مجموعه.", "/bulk?buyer=group&occasion=nazri#bulk-form"],
-  [Gift, "بسته‌ی پرسنل و هدیه‌ی مناسبتی", "سبد آماده‌ی معیشتی یا مناسبتی برای همکاران، به تعداد.", "/bulk?buyer=person&occasion=staff#bulk-form"],
+  [Gift, "بسته‌ی پرسنل و هدیه‌ی مناسبتی", "پک آماده‌ی معیشتی یا مناسبتی برای همکاران، به تعداد.", "/bulk?buyer=person&occasion=staff#bulk-form"],
   [Building2, "خرید شرکتی و اداری", "با حساب سازمانی: قیمت قراردادی، پیش‌فاکتور رسمی و اعتبار سازمان.", "/business"],
 ];
 

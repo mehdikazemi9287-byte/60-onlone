@@ -183,6 +183,6 @@ export function PackBuilderStitch({ draft, onBack, onStep }: { draft: PackDraft;
       </aside>
     </div>
     {!review&&lines.length>0&&<div className="fixed inset-x-4 bottom-20 z-40 flex items-center justify-between gap-3 rounded-2xl border border-[#E9E4DA] bg-white p-3 shadow-lg lg:hidden"><div><b className="text-xs text-[#0A2735]">{toPersianNum(lines.length)} نوع کالا · {validCount?toPersianNum(packCount):"—"} پک</b><p className="mt-1 text-[10px] tabular-nums text-[#5B6B75]">{completePrice&&validCount?formatPrice(totals.totalMinor!):"قیمت نهایی پس از استعلام"}</p></div><button type="button" disabled={!valid||busy} onClick={goReview} className="min-h-11 rounded-lg px-4 text-xs font-bold text-white disabled:opacity-40" style={{background:P.navy}}>بررسی پک</button></div>}
-    {orgOpen && orgBuyer && <PackOrgRequest lines={lines.map((l,key) => ({ key, slug:l.slug, name:l.title, qty:l.quantity*packCount, masterProductId:details[l.slug]?.product.master_product_id ?? null, unit:details[l.slug]?.product.unit ?? null }))} purposeLabel="سبد آماده‌ی سفارشی" onClose={() => setOrgOpen(false)} />}
+    {orgOpen && orgBuyer && <PackOrgRequest lines={lines.map((l,key) => ({ key, slug:l.slug, name:l.title, qty:l.quantity*packCount, masterProductId:details[l.slug]?.product.master_product_id ?? null, unit:details[l.slug]?.product.unit ?? null }))} purposeLabel="پک آماده‌ی سفارشی" onClose={() => setOrgOpen(false)} />}
   </section>;
 }

@@ -123,18 +123,18 @@ def basket_quote(conn, items: list, buyer_ctx: dict | None = None, *, now=None) 
     computed per seller. Items may name `slug` instead of `product_id`. Read-only; no cart writes."""
     from app.services import cashier_service
     if not isinstance(items, list) or not items:
-        raise ValidationError("سبد خالی است")
+        raise ValidationError("پک خالی است")
     resolved = []
     for it in items:
         if not isinstance(it, dict):
-            raise ValidationError("قلم سبد نامعتبر است")
+            raise ValidationError("قلم پک نامعتبر است")
         it = dict(it)
         slug = it.pop("slug", None)
         if slug is not None and it.get("product_id") is None:
             row = conn.execute("SELECT id FROM products WHERE slug=? AND is_active=1", (slug,)).fetchone() \
                 if isinstance(slug, str) else None
             if row is None:
-                raise ValidationError("کالای سبد یافت نشد", details={"slug": slug})
+                raise ValidationError("کالای پک یافت نشد", details={"slug": slug})
             it["product_id"] = int(row["id"])
         resolved.append({k: it.get(k) for k in ("product_id", "offer_id", "quantity") if k in it})
     result = cashier_service.quote(conn, resolved, buyer_ctx, now=now)

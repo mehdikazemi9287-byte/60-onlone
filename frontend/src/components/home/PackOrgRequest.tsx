@@ -31,7 +31,7 @@ export function PackOrgRequest({ lines: initial, purposeLabel, onClose }: { line
   const [lines, setLines] = useState<RfqLine[]>(initial);
   const [orgs, setOrgs] = useState<Org[] | null>(null);
   const [orgId, setOrgId] = useState("");
-  const [title, setTitle] = useState(`سبد آماده‌ی سازمانی — ${purposeLabel}`);
+  const [title, setTitle] = useState(`پک آماده‌ی سازمانی — ${purposeLabel}`);
   const [recipients, setRecipients] = useState("");
   const [budgetToman, setBudgetToman] = useState("");
   const [needed, setNeeded] = useState("");
