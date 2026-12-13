@@ -1,5 +1,6 @@
 "use client";
 // Homepage «الگوی بازار ایرانی ۶۰» (owner instruction 2026-12-13; Stitch project 11446405534524922375).
+// Stitch export: docs/design/stitch-2026-12-13/screens/_5 (desktop), _9 (mobile) on branch design/stitch-export-2026-12-13.
 // Layout follows the familiar Iranian-marketplace pattern; all products, prices, images, categories and brands come
 // from the real storefront API (useHomeData). Nothing is invented: a section with no real data is not rendered.
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -44,10 +45,10 @@ function Hero({ slides }: { slides: { title: string; body: string; link: string;
     <section aria-label="ویترین" className="relative overflow-hidden rounded-2xl text-white" style={{ background: NAVY }}>
       <div className="grid min-h-[220px] md:min-h-[340px] md:grid-cols-2">
         <div className="order-2 flex flex-col justify-center gap-3 p-6 md:order-1 md:p-10">
-          <span className="self-start rounded-full px-3 py-1 text-xs font-bold" style={{ background: "#F2C14E", color: NAVY }}>ویژه‌ی یلدا</span>
-          <p className="text-2xl font-black leading-[1.5] md:text-4xl">{s?.title || "هر چه برای خانه لازم داری، یک‌جا و با قیمت روشن"}</p>
+          <span className="self-start rounded-full px-3 py-1 text-xs font-bold" style={{ background: "#F2C14E", color: NAVY }}>ویژه‌نامه یلدای ۶۰آنلاین</span>
+          <p className="text-2xl font-black leading-[1.5] md:text-4xl">{s?.title || "بازار کامل خانه و دیجیتال با قیمت روشن"}</p>
           {(s?.body || !s) && <p className="max-w-md text-sm leading-7 text-[#C9D6DC] md:text-base">{s?.body || "از کالای دیجیتال و لوازم خانه تا آجیل شب یلدا، از فروشندگان تأییدشده."}</p>}
-          <Link href={s?.link || "#deals"} className="inline-flex min-h-11 items-center self-start rounded-xl px-6 text-sm font-bold text-white" style={{ background: ORANGE }}>{s?.label || "شروع خرید"}</Link>
+          <Link href={s?.link || "#deals"} className="inline-flex min-h-11 items-center self-start rounded-xl px-6 text-sm font-bold text-white" style={{ background: ORANGE }}>{s?.label || "مشاهده پیشنهادها"}</Link>
         </div>
         {s?.image && <div className="order-1 md:order-2">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={s.image} alt="" className="h-48 w-full object-cover md:h-full" /></div>}
       </div>
@@ -76,7 +77,7 @@ export default function HomeIranian({ initial }: { initial: HomeInitial }) {
   return (
     <div dir="rtl" className="bg-white pb-8">
       <div className="py-2 text-center text-xs font-bold text-white md:text-sm" style={{ background: NAVY }}>
-        <Link href="/pack-builder" className="hover:underline">پک‌های یلدا رسید — ببین و انتخاب کن</Link>
+        <Link href="/pack-builder" className="hover:underline">جشنواره یلدا — پیشنهادهای ویژه یلدایی برای خرید خانوار و پک‌های مناسبتی</Link>
       </div>
       <div className={cn(WRAP, "flex flex-col gap-6 pt-4 md:gap-8 md:pt-6")}>
         <Hero slides={slides} />
@@ -109,7 +110,7 @@ export default function HomeIranian({ initial }: { initial: HomeInitial }) {
             <span className="inline-flex min-h-11 shrink-0 items-center rounded-xl px-4 text-sm font-bold text-white" style={{ background: NAVY }}>مشاهده پک‌ها</span>
           </Link>
           <Link href="/bulk" className="flex items-center justify-between gap-4 rounded-2xl p-6 text-white" style={{ background: "#004E72" }}>
-            <span><span className="block text-lg font-black md:text-xl">سفارش عمده و مراسم</span><span className="mt-1 block text-sm text-[#CFE0E8]">عروسی، افطاری، نذری؛ تعداد بالا با قیمت پلکانی</span></span>
+            <span><span className="block text-lg font-black md:text-xl">سفارش عمده و مراسم</span><span className="mt-1 block text-sm text-[#CFE0E8]">عروسی، افطاری، نذری با قیمت عمده</span></span>
             <span className="inline-flex min-h-11 shrink-0 items-center rounded-xl px-4 text-sm font-bold text-white" style={{ background: ORANGE }}>ثبت درخواست</span>
           </Link>
         </section>
