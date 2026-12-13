@@ -75,7 +75,7 @@ function ModeArea() {
 function OrgEntry({ className, onClick }: { className: string; onClick?: () => void }) {
   const access = useModeAccess();
   if (access.loading) return null;
-  const [label, href] = access.org ? ["پنل سازمان", "/org"] : access.staff ? ["مزایای پرسنل", "/benefits"] : ["ورود سازمان‌ها", "/business"];
+  const [label, href] = access.org ? ["پنل سازمان", "/org"] : access.staff ? ["مزایای پرسنل", "/benefits"] : ["ورود سازمان‌ها", "/org"];
   const Icon = access.staff && !access.org ? Gift : Building2;
   return <Link href={href} onClick={onClick} className={className}><Icon className="h-4 w-4" strokeWidth={1.75} />{label}</Link>;
 }
@@ -158,7 +158,7 @@ export function SiteHeader() {
           <span className="mx-2 h-4 w-px bg-line" />
           <div className="flex min-w-0 items-center overflow-hidden">
             {QUICK.map(([label, href, Icon]) => <Link key={href} href={href} aria-current={active(href) ? "page" : undefined} className={navLink(href)}><Icon className={cn("h-4 w-4", href.includes("availability") ? "text-[#FF6D41]" : "text-[#004E72]")} strokeWidth={1.75} />{label}</Link>)}
-            <OrgEntry className={navLink("/business")} />
+            <OrgEntry className={navLink("/org")} />
             <span className="mx-2 hidden h-4 w-px bg-line xl:block" />
             {MORE.map(([label, href]) => <Link key={href} href={href} aria-current={active(href) ? "page" : undefined} className={cn(navLink(href), "hidden xl:flex")}>{label}</Link>)}
           </div>
