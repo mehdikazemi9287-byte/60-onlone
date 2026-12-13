@@ -1094,3 +1094,12 @@ html[data-theme="dark"] :is(.bg-mm-navy, .from-mm-navy) .bg-white { background-c
 .acct-content .internal-page::before { display: none; }
 .acct-content > .internal-page,
 .acct-content > div > .internal-page { padding-top: 0; }
+
+/* Stitch _9 bottom nav (2026-12-13): active tab as an orange pill; base .mobile-bottom-nav rules unchanged. */
+@media (max-width: 767px) {
+  .mobile-bottom-nav.stitch-bottom-nav a[aria-current="page"] { color: #fff; background: #FF6D41; border-radius: 0.75rem; margin: 0 0.15rem; font-weight: 800; }
+  .mobile-bottom-nav.stitch-bottom-nav a[aria-current="page"]::before { display: none; }
+}
+/* Stitch header in dark mode: navy text/outline become light (header surface turns dark via .bg-white rule). */
+html[data-theme="dark"] .site-header :is(.text-\[\#0A2735\], .text-\[\#33434C\]) { color: var(--dash-ink) !important; }
+html[data-theme="dark"] .site-header .border-\[\#0A2735\] { border-color: var(--dash-line-strong) !important; }
