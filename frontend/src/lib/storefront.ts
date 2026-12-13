@@ -57,6 +57,7 @@ export const storefront = {
 export const SALE_BLOCKER_FA: Record<string, string> = {
   no_verified_offer: "قیمت روز این کالا را برایتان استعلام می‌کنیم؛ درخواست را ثبت کنید تا قیمت و زمان تحویل اعلام شود.",
   offer_needs_quote: "قیمت این کالا بر اساس تعداد و شرایط شما اعلام می‌شود؛ درخواست استعلام را ثبت کنید.",
+  inquiry_only: "این کالا استعلامی است؛ قیمت روز و زمان تحویل را برایتان استعلام می‌کنیم. درخواست استعلام قیمت را ثبت کنید.",
   category_not_on_sale: "این کالا به‌زودی در شصت‌آنلاین عرضه می‌شود. فعلاً فروش ما روی آجیل و خشکبار است.",
 };
 export const PRICING_MODE_FA: Record<string, string> = { fixed: "قیمت ثابت", bulk: "قیمت پلکانی عمده", contract: "قیمت قراردادی",

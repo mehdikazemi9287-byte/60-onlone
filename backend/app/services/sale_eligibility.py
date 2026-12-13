@@ -90,6 +90,9 @@ WHERE p.id=? AND p.is_active=1 AND p.base_price_minor>0"""
 def eligible_offer_conn(conn: sqlite3.Connection, product_id: int):
     if not launch_policy.product_allowed(conn, product_id):
         return None
+    from app.services import inquiry_category_policy as inquiry
+    if inquiry.product_inquiry_only(conn, product_id):
+        return None  # inquiry-only category (owner order 2026-12-13): no sale price, no cart/checkout
     override = _test_override_enabled()
     if not sales_enabled() and not override:
         return None
@@ -150,6 +153,8 @@ def unit_price(conn: sqlite3.Connection, offer, quantity: int, channel: str = "r
 
 def require_sale_eligible(conn: sqlite3.Connection, product_id: int):
     launch_policy.require_product(conn, product_id)
+    from app.services import inquiry_category_policy as inquiry
+    inquiry.require_not_inquiry(conn, product_id)
     offer = eligible_offer_conn(conn, product_id)
     if offer is None and not category_policy.product_allowed(conn, product_id):
         raise ConflictError(

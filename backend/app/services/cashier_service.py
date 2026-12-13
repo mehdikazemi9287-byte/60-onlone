@@ -241,6 +241,9 @@ def _ineligible_reasons(conn, o, ctx: dict, quantity: int, now: _dt.datetime) ->
     from app.services import sale_category_policy
     if not sale_category_policy.product_allowed(conn, int(o["product_id"])):
         reasons.append("category_not_on_sale")
+    from app.services import inquiry_category_policy as inquiry
+    if inquiry.product_inquiry_only(conn, int(o["product_id"])):
+        reasons.append("inquiry_only")
     if o["valid_until"] and str(o["valid_until"])[:10] < now.date().isoformat():
         reasons.append("offer_expired")
     if int(o["selling_price_minor"]) <= 0:
