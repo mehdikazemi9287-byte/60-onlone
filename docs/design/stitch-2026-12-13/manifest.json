@@ -1,89 +1,89 @@
 {
   "project_id": "11446405534524922375",
-  "exported_at": "2026-12-13T18:38:02.444Z",
+  "exported_at": "2026-12-13T18:39:10.407Z",
   "screens": [],
   "failures": [
     {
       "n": 1,
-      "id": "node_3207857476455776622",
+      "id": "3207857476455776622",
       "title": "۶۰آنلاین — صفحه اصلی",
       "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
     },
     {
       "n": 2,
-      "id": "node_2225386577296539929",
+      "id": "2225386577296539929",
       "title": "۶۰آنلاین — جزئیات کالا",
       "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
     },
     {
       "n": 3,
-      "id": "node_4955283324160408063",
+      "id": "4955283324160408063",
       "title": "۶۰آنلاین — پیشنهاد صفحه اصلی",
       "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
     },
     {
       "n": 4,
-      "id": "node_16196579363152926884",
+      "id": "16196579363152926884",
       "title": "۶۰آنلاین — نسخه ترکیبی",
       "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
     },
     {
       "n": 5,
-      "id": "node_12166211908138617233",
+      "id": "12166211908138617233",
       "title": "۶۰آنلاین — الگوی بازار ایرانی",
       "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
     },
     {
       "n": 6,
-      "id": "node_12425368683922155968",
+      "id": "12425368683922155968",
       "title": "۶۰آنلاین — سبدهای آماده",
       "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
     },
     {
       "n": 7,
-      "id": "node_16983440889795926432",
+      "id": "16983440889795926432",
       "title": "۶۰آنلاین — سفارش عمده و مراسم",
       "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
     },
     {
       "n": 8,
-      "id": "node_3756833953499796751",
+      "id": "3756833953499796751",
       "title": "۶۰آنلاین — درگاه سازمانی",
       "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
     },
     {
       "n": 9,
-      "id": "node_3923489368410508605",
+      "id": "3923489368410508605",
       "title": "صفحه اول — موبایل",
       "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
     },
     {
       "n": 10,
-      "id": "node_3628424639744393145",
+      "id": "3628424639744393145",
       "title": "پک‌ها — موبایل",
       "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
     },
     {
       "n": 11,
-      "id": "node_6109254350305519111",
+      "id": "6109254350305519111",
       "title": "جزئیات کالا — موبایل",
       "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
     },
     {
       "n": 12,
-      "id": "node_8848674364722737471",
+      "id": "8848674364722737471",
       "title": "سبد خرید — موبایل",
       "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
     },
     {
       "n": 13,
-      "id": "node_9268922458639741004",
+      "id": "9268922458639741004",
       "title": "حساب من — موبایل",
       "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
     },
     {
       "n": 14,
-      "id": "node_9398193765404005993",
+      "id": "9398193765404005993",
       "title": "۶۰آنلاین — سبد خرید و تسویه‌حساب",
       "reason": "Tool Call Failed [get_screen]: Request contains an invalid argument."
     }
