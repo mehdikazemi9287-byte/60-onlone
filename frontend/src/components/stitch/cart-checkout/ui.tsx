@@ -23,10 +23,10 @@ export function SectionCard({
   id?: string;
 }) {
   return (
-    <section id={id} className={cn("rounded-2xl border border-warm-beige bg-white p-4 shadow-[0_1px_8px_rgba(10,39,53,0.04)] md:p-6", className)}>
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-base font-black text-brand-navy md:text-lg">
-          {icon && <span className="flex h-6 w-6 items-center justify-center text-petrol [&_svg]:h-5 [&_svg]:w-5" aria-hidden>{icon}</span>}
+    <section id={id} className={cn("rounded-[18px] border border-[#E4E2DD] bg-white p-4 md:p-6", className)}>
+      <header className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E2DD] pb-4">
+        <h2 className="flex items-center gap-2 text-lg font-bold leading-7 text-[#0A2735]">
+          {icon && <span className="flex h-6 w-6 items-center justify-center text-[#004E72] [&_svg]:h-5 [&_svg]:w-5" aria-hidden>{icon}</span>}
           {title}
         </h2>
         {action}
@@ -62,8 +62,8 @@ export function OptionCard({
   return (
     <Tag
       className={cn(
-        "flex cursor-pointer items-start gap-3 rounded-xl border p-4 text-sm transition-colors",
-        selected ? "border-brand-navy bg-warm-cream ring-1 ring-brand-navy" : "border-warm-beige bg-white hover:border-neutral-300",
+        "flex cursor-pointer items-start gap-3 rounded-[14px] border p-4 text-sm transition-colors duration-150",
+        selected ? "border-2 border-[#0A2735] bg-[#F6F4EF]" : "border-[#E4E2DD] bg-white hover:border-[#004E72]",
         className,
       )}
     >
@@ -100,7 +100,7 @@ export function CheckoutStepper({ step, steps }: { step: number; steps: string[]
   const all = ["سبد خرید", ...steps];
   const current = step + 1;
   return (
-    <ol className="mb-6 flex items-center gap-2 rounded-2xl border border-warm-beige bg-white p-4 md:gap-3 md:p-5" aria-label="مراحل خرید">
+    <ol className="mb-6 flex items-center gap-2 rounded-[18px] border border-[#E4E2DD] bg-white p-4 md:gap-3 md:p-5" aria-label="مراحل خرید">
       {all.map((label, i) => {
         const done = i < current;
         const active = i === current;
@@ -166,16 +166,16 @@ export function StickyActions({
 
 /** Primary CTA — Stitch _14/_12 orange #FF6D41 (brand.coral). */
 export const primaryBtn =
-  "flex items-center justify-center gap-2 rounded-xl bg-brand-coral py-3 text-sm font-bold text-white shadow-sm transition-[filter] hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50";
+  "flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-[#FF6D41] px-6 py-2 text-sm font-semibold leading-5 text-[#0A2735] transition-opacity duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
 /** Secondary outline button. */
 export const secondaryBtn =
-  "flex items-center justify-center gap-2 rounded-xl border border-warm-beige bg-white py-3 text-sm font-bold text-brand-navy transition-colors hover:bg-warm-cream disabled:opacity-50";
+  "flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-[#0A2735] bg-white px-4 py-2 text-sm font-semibold leading-5 text-[#0A2735] transition-colors duration-150 hover:bg-[#F2F1EC] disabled:opacity-50";
 
 /** Product thumbnail: the real image when the product has one, otherwise the item's own emoji (never a stock photo). */
 export function ItemThumb({ src, alt, emoji, size = "md" }: { src?: string | null; alt: string; emoji?: string; size?: "sm" | "md" | "lg" }) {
   const sizes = { sm: "h-12 w-12 text-xl", md: "h-16 w-16 text-2xl", lg: "h-24 w-24 text-3xl md:h-28 md:w-28" } as const;
   return (
-    <div className={cn("flex flex-shrink-0 items-center justify-center overflow-hidden rounded-xl border border-warm-beige bg-white", sizes[size])}>
+    <div className={cn("flex flex-shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-[#E4E2DD] bg-[#F6F4EF]", sizes[size])}>
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={src} alt={alt} className="h-full w-full object-contain p-1.5" />
