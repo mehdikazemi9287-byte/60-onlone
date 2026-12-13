@@ -12,6 +12,7 @@ import { cn, toPersianNum } from "@/lib/utils";
 import { categoryIcon } from "@/components/layout/categoryIcon";
 import { HomeProductCard } from "./HomeProductCard";
 import { BrandTile } from "./BrandTile";
+import { brandLogo } from "@/lib/brand-logos";
 import { useHomeData, diversify, dedupe, hasImage, retail, type HomeInitial } from "./HomeSections";
 
 const WRAP = "mx-auto w-full max-w-[1280px] px-3 md:px-6";
@@ -97,7 +98,8 @@ export default function HomeIranian({ initial }: { initial: HomeInitial }) {
   const railItems = useMemo(() => railCat ? dedupe((d.catProducts?.[railCat.slug] ?? []).filter((p) => retail(p) && hasImage(p)), 14) : [], [railCat, d.catProducts]);
   const banners = blocks.filter((b) => b.type === "banner" && b.image_url).slice(0, 4);
   const catBanners = cats.slice(0, 4).map((c) => ({ c, img: (d.catProducts?.[c.slug] ?? []).find(hasImage)?.image_url ?? c.image_url ?? null })).filter((x) => x.img);
-  const brands = (d.brands ?? []).filter((b) => b.image_url).sort((a, b) => b.product_count - a.product_count).slice(0, 8);
+  // Owner 2026-12-13: homepage brands only with an official logo (static list or admin-approved logo_url).
+  const brands = (d.brands ?? []).filter((b) => brandLogo(b.name) || b.logo_url).sort((a, b) => b.product_count - a.product_count).slice(0, 8);
 
   return (
     <div dir="rtl" className="bg-white pb-8">
@@ -144,9 +146,9 @@ export default function HomeIranian({ initial }: { initial: HomeInitial }) {
 
         {railCat && <Rail title={railCat.name} href={`/category/${railCat.slug}`} items={railItems} />}
 
-        {brands.length >= 4 && <section aria-label="برندها">
+        {brands.length >= 1 && <section aria-label="برندها">
           <h2 className="mb-3 text-lg font-black text-mm-text md:text-xl">برندها و فروشگاه‌های همکار</h2>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">{brands.map((b) => <BrandTile key={b.name} name={b.name} count={b.product_count} imageUrl={b.image_url} />)}</div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">{brands.map((b) => <BrandTile key={b.name} name={b.name} count={b.product_count} imageUrl={b.image_url} logoUrl={b.logo_url} />)}</div>
         </section>}
 
         <Link href="/org" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl px-6 py-4 text-white" style={{ background: NAVY }}>

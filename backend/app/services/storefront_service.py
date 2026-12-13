@@ -562,7 +562,10 @@ def brands(conn) -> list[dict]:
             b = out.setdefault(s.brand, {"name": s.brand, "families": set(), "image_url": None})
             b["families"].add(s.family_id or s.id)
             b["image_url"] = b["image_url"] or (s.images[0] if s.images else None)
-    return sorted(({"name": b["name"], "product_count": len(b["families"]), "image_url": b["image_url"]} for b in out.values()),
+    # Official logo chosen by an admin from approved media (brand_logos); None keeps the current fallback.
+    logos = {r["brand_name"]: r["logo_url"] for r in conn.execute("SELECT brand_name, logo_url FROM brand_logos WHERE logo_url IS NOT NULL")}
+    return sorted(({"name": b["name"], "product_count": len(b["families"]), "image_url": b["image_url"], "logo_url": logos.get(b["name"])}
+                   for b in out.values()),
                   key=lambda b: -b["product_count"])
 
 
