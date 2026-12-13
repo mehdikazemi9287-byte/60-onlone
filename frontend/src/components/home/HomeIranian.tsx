@@ -11,6 +11,7 @@ import { cn, toPersianNum } from "@/lib/utils";
 import { categoryIcon } from "@/components/layout/categoryIcon";
 import { HomeProductCard } from "./HomeProductCard";
 import { BrandTile } from "./BrandTile";
+import { brandLogo } from "@/lib/brand-logos"; // owner 2026-12-13: brands appear only with their official logo
 import { useHomeData, diversify, dedupe, hasImage, retail, type HomeInitial } from "./HomeSections";
 
 const WRAP = "mx-auto w-full max-w-[1280px] px-3 md:px-6";
@@ -74,7 +75,7 @@ export default function HomeIranian({ initial }: { initial: HomeInitial }) {
   const railItems = useMemo(() => railCat ? dedupe((d.catProducts?.[railCat.slug] ?? []).filter((p) => retail(p) && hasImage(p)), 14) : [], [railCat, d.catProducts]);
   const banners = blocks.filter((b) => b.type === "banner" && b.image_url).slice(0, 4);
   const catBanners = cats.slice(0, 4).map((c) => ({ c, img: (d.catProducts?.[c.slug] ?? []).find(hasImage)?.image_url ?? c.image_url ?? null })).filter((x) => x.img);
-  const brands = (d.brands ?? []).filter((b) => b.product_count > 0).sort((a, b) => b.product_count - a.product_count).slice(0, 8);
+  const brands = (d.brands ?? []).filter((b) => b.product_count > 0 && !!brandLogo(b.name)).sort((a, b) => b.product_count - a.product_count).slice(0, 8);
 
   return (
     <div dir="rtl" className="bg-white pb-8">
