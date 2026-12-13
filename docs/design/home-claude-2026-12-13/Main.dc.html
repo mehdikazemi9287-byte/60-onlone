@@ -52,11 +52,11 @@ a{color:#0A2735;text-decoration:none}a:hover{color:#E2552B}
 
 <section style="display: flex; flex-wrap: wrap; gap: 16px">
 <div style="flex: 2 1 520px; min-height: 340px; border-radius: 24px; background: #0A2735; color: #FFFFFF; padding: 40px; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; position: relative; overflow: hidden">
-<div aria-hidden="true" style="position: absolute; left: -60px; top: -60px; width: 320px; height: 320px; border-radius: 50%; background: #FF6D41"></div>
-<div aria-hidden="true" style="position: absolute; left: 150px; top: 120px; width: 150px; height: 150px; border-radius: 50%; background: #F2C14E"></div>
+<div aria-hidden="true" style="position: absolute; left: -80px; top: -80px; width: 260px; height: 260px; border-radius: 50%; background: #FF6D41"></div>
+<div aria-hidden="true" style="position: absolute; left: 100px; top: 150px; width: 110px; height: 110px; border-radius: 50%; background: #F2C14E"></div>
 <span style="align-self: flex-start; background: #F2C14E; color: #0A2735; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px; position: relative">ویژه‌ی یلدا</span>
-<h1 style="margin: 0; font-size: 44px; line-height: 1.3; font-weight: 800; position: relative; max-width: 520px">هر چه برای خانه لازم داری، یک‌جا و با قیمت روشن</h1>
-<p style="margin: 0; font-size: 17px; line-height: 1.8; color: #C9D6DC; position: relative; max-width: 480px">از موبایل و لوازم خانه تا آجیل شب یلدا — از فروشگاه‌های تأییدشده‌ی سراسر کشور.</p>
+<h1 style="margin: 0; font-size: 44px; line-height: 1.3; font-weight: 800; position: relative; max-width: 460px">هر چه برای خانه لازم داری، یک‌جا و با قیمت روشن</h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.8; color: #C9D6DC; position: relative; max-width: 440px">از موبایل و لوازم خانه تا آجیل شب یلدا — از فروشگاه‌های تأییدشده‌ی سراسر کشور.</p>
 <a href="#" style="align-self: flex-start; background: #FF6D41; color: #FFFFFF; font-weight: 700; font-size: 16px; padding: 14px 26px; border-radius: 14px; position: relative">شروع خرید</a>
 </div>
 <div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 16px">
@@ -73,7 +73,7 @@ a{color:#0A2735;text-decoration:none}a:hover{color:#E2552B}
 </div>
 </section>
 
-<section aria-label="مزایا" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; background: #FFFFFF; border-radius: 20px; padding: 20px 24px">
+<section aria-label="مزایا" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; background: #FFFFFF; border-radius: 20px; padding: 20px 24px">
 <sc-for list="{{perks}}" as="p" hint-placeholder-count="4">
 <div style="display: flex; align-items: center; gap: 12px">
 <div aria-hidden="true" style="width: 44px; height: 44px; border-radius: 12px; background: #EAF1F4; display: flex; align-items: center; justify-content: center; color: #004E72; font-weight: 800">✓</div>
@@ -87,7 +87,7 @@ a{color:#0A2735;text-decoration:none}a:hover{color:#E2552B}
 <h2 style="margin: 0; font-size: 24px; font-weight: 800">پیشنهادهای امروز <span style="font-size: 14px; font-weight: 500; color: #F2C14E; margin-right: 10px">تا پایان امروز</span></h2>
 <a href="#" style="color: #FFFFFF; font-size: 14px">مشاهده‌ی همه ←</a>
 </div>
-<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px">
 <sc-for list="{{deals}}" as="d" hint-placeholder-count="6">
 <a href="#" style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
 <div style="aspect-ratio: 1 / 1; border-radius: 12px; background: #F3F1EC; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #7B858B">تصویر کالا</div>
@@ -100,7 +100,7 @@ a{color:#0A2735;text-decoration:none}a:hover{color:#E2552B}
 
 <section style="display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 24px; font-weight: 800">خرید بر اساس دسته</h2><a href="#" style="font-size: 14px">همه‌ی دسته‌ها ←</a></div>
-<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px">
 <sc-for list="{{cats}}" as="c" hint-placeholder-count="8">
 <a href="#" style="background: #FFFFFF; border-radius: 20px; padding: 20px; display: flex; align-items: center; gap: 14px; border: 1px solid #ECE8DF">
 <div aria-hidden="true" style="width: 64px; height: 64px; border-radius: 16px; background: {{c.bg}}; flex-shrink: 0"></div>
@@ -110,7 +110,7 @@ a{color:#0A2735;text-decoration:none}a:hover{color:#E2552B}
 </div>
 </section>
 
-<section style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px">
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px">
 <div style="border-radius: 24px; background: #FFFFFF; border: 2px solid #F2C14E; padding: 32px; display: flex; flex-direction: column; gap: 12px">
 <span style="font-size: 13px; font-weight: 700; color: #7A5A00">سبدهای آماده</span>
 <h2 style="margin: 0; font-size: 26px; font-weight: 800">سبد چیده‌شده بخر، یا سبد خودت را بساز</h2>
@@ -127,7 +127,7 @@ a{color:#0A2735;text-decoration:none}a:hover{color:#E2552B}
 
 <section style="display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 24px; font-weight: 800">پرفروش‌ترین‌ها</h2><a href="#" style="font-size: 14px">مشاهده‌ی همه ←</a></div>
-<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
 <sc-for list="{{best}}" as="b" hint-placeholder-count="5">
 <a href="#" style="background: #FFFFFF; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; border: 1px solid #ECE8DF">
 <div style="aspect-ratio: 4 / 3; border-radius: 12px; background: #F3F1EC; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #7B858B">تصویر کالا</div>
@@ -141,7 +141,7 @@ a{color:#0A2735;text-decoration:none}a:hover{color:#E2552B}
 
 <section style="display: flex; flex-direction: column; gap: 16px">
 <h2 style="margin: 0; font-size: 24px; font-weight: 800">برندها و فروشگاه‌های همکار</h2>
-<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px">
 <sc-for list="{{brands}}" as="r" hint-placeholder-count="6">
 <a href="#" style="height: 88px; background: #FFFFFF; border-radius: 16px; border: 1px solid #ECE8DF; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; color: #5B6870">{{r}}</a>
 </sc-for>
@@ -151,7 +151,7 @@ a{color:#0A2735;text-decoration:none}a:hover{color:#E2552B}
 </main>
 
 <footer style="background: #0A2735; color: #C9D6DC; margin-top: 24px">
-<div style="max-width: 1280px; margin: 0 auto; padding: 40px 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 24px; font-size: 14px; line-height: 2.2">
+<div style="max-width: 1280px; margin: 0 auto; padding: 40px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; font-size: 14px; line-height: 2.2">
 <div><div style="font-weight: 800; font-size: 18px; color: #FFFFFF; margin-bottom: 8px">۶۰آنلاین</div><div>بازار آنلاین کالا برای خانواده‌ها، سازمان‌ها و فروشگاه‌ها.</div></div>
 <div style="display: flex; flex-direction: column"><strong style="color: #FFFFFF">خرید</strong><a href="#" style="color: #C9D6DC">همه‌ی دسته‌ها</a><a href="#" style="color: #C9D6DC">سبدهای آماده</a><a href="#" style="color: #C9D6DC">سفارش عمده و مراسم</a></div>
 <div style="display: flex; flex-direction: column"><strong style="color: #FFFFFF">همکاری با ما</strong><a href="#" style="color: #C9D6DC">استخدام</a><a href="#" style="color: #C9D6DC">فروشنده شوید</a><a href="#" style="color: #C9D6DC">ورود سازمان‌ها</a></div>
