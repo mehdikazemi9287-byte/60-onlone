@@ -53,6 +53,7 @@ from app.services import (
     audit_service,
     cart_service,
     credit_service,
+    discount_code_service,
     fulfillment_service,
     ledger_service,
     loyalty_service,
@@ -221,6 +222,12 @@ def _begin_attempt(
         quote = quote_service.build_quote(
             conn, user_id=user_id, exponent=exponent, redeem_coins=redeem_coins, mode=mode,
         )
+        # A discount code that stopped applying (expired, used up, disabled, cart changed) is never dropped silently:
+        # the customer must see the new total before paying (LESSONS §2), so the checkout is refused instead.
+        applied_code = quote.get("discount_code")
+        if applied_code and applied_code.get("issue"):
+            raise ConflictError(applied_code.get("issue_message") or "کد تخفیف دیگر معتبر نیست",
+                                code=applied_code["issue"], details={"discount_code": applied_code["code"]})
 
         for item in cart["items"]:
             result = conn.execute(
@@ -331,6 +338,9 @@ def _begin_attempt(
         if quote.get("recurring_discount_minor"):
             conn.execute("UPDATE payment_intents SET recurring_run_id = ?, recurring_discount_minor = ? WHERE id = ?",
                          (quote["recurring_run_id"], quote["recurring_discount_minor"], intent_id))
+        if applied_code and int(quote.get("code_discount_minor") or 0) > 0:
+            discount_code_service.reserve(conn, intent_id=intent_id, user_id=user_id, code_id=int(applied_code["id"]),
+                                          amount_minor=int(quote["code_discount_minor"]))
         if welfare_minor > 0:
             spent = welfare_wallet_service.record_spend(
                 conn, membership_id=welfare_membership, cart_lines=lines, idempotency_key=f"intent:{intent_id}",
@@ -452,6 +462,8 @@ def _complete_attempt(
             conn.execute("UPDATE recurring_runs SET status = 'confirmed', order_id = ? WHERE id = ? AND status = 'quoted'",
                          (order_id, intent["recurring_run_id"]))
 
+        used_code = discount_code_service.consume(conn, intent_id=intent_id, order_id=order_id)
+
         for item in payment_service.intent_items(conn, intent_id):
             conn.execute(
                 """
@@ -511,7 +523,9 @@ def _complete_attempt(
             )
         ledger_service.post_transaction(
             conn, reference=f"order:{order_number}",
-            description=f"فروش سفارش {order_number}", entries=entries, currency=intent["currency"],
+            description=(f"فروش سفارش {order_number}" + (
+                f" — کد تخفیف {used_code['code']}: {used_code['discount_minor']}" if used_code else "")),
+            entries=entries, currency=intent["currency"],
         )
 
         conn.execute("UPDATE orders SET status = 'paid' WHERE id = ?", (order_id,))
