@@ -129,7 +129,7 @@ export function CategoryBrowser({ initialTree }: { initialTree?: TaxNode[] }) {
                 )}
 
                 {/* Packs entry (route /packs exists; no invented occasion copy) */}
-                <Link href="/packs" className="flex flex-col gap-3 rounded-xl bg-[#F2C14E] p-4 text-brand-navy hover:opacity-95 sm:flex-row sm:items-center sm:justify-between md:p-5">
+                <Link href="/pack-builder" className="flex flex-col gap-3 rounded-xl bg-[#F2C14E] p-4 text-brand-navy hover:opacity-95 sm:flex-row sm:items-center sm:justify-between md:p-5">
                   <span className="flex items-center gap-3">
                     <Package className="h-7 w-7 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                     <span>
