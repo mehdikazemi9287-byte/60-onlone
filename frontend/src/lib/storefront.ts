@@ -1,7 +1,7 @@
 // Marketplace storefront API (REAL products/offers only; prices only from verified offers).
 import { apiRequest } from "./api";
 
-export type TaxNode = { id: number; slug: string; name_fa: string; level: string; product_count: number; image_url?: string | null; children: TaxNode[] };
+export type TaxNode = { id: number; slug: string; name_fa: string; level: string; product_count: number; image_url?: string | null; cover_image_url?: string | null; children: TaxNode[] };
 export type Facets = { brands: { value: string; count: number }[]; categories: { slug: string; name_fa: string; count: number }[]; availability: { value: string; count: number }[];
   sizes?: { value: string; count: number }[]; price_range?: { min: number; max: number } | null };
 /** Phase 6 typed attribute facet (counts ignore the facet's own filter). Numeric facets carry Latin-digit min/max. */
@@ -39,7 +39,7 @@ export type PackItem = { allowed_channels?:string[]; master_product_id: number; 
   variant_label: string | null; image_url: string | null; quantity: number; required: boolean; weight_g: number | null;
   unit_price_minor: number | null; line_total_minor: number | null; available: boolean;
   alternatives?: { master_product_id: number; title_fa: string; brand_fa: string | null; variant_label: string | null; slug: string | null }[] };
-export type PackSummary = { allowed_channels?:string[]; id: number; slug: string; title_fa: string; kind: string; kind_fa: string; tier: string | null; tier_fa: string | null;
+export type PackSummary = { allowed_channels?:string[]; cover_image_url?: string | null; id: number; slug: string; title_fa: string; kind: string; kind_fa: string; tier: string | null; tier_fa: string | null;
   occasion: string | null; audience: string; audience_fa: string; purpose_fa: string; household_size: number | null; item_count: number;
   unit_count: number; food_weight_g: number | null; brands: string[]; customizable: boolean; substitution_policy: string; min_order_qty: number;
   lead_time_days: number | null; packaging_fa: string | null; availability: "purchasable" | "quote_only"; price_minor: number | null;

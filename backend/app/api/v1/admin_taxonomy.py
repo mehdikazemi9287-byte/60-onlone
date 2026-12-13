@@ -4,10 +4,11 @@ from flask import Blueprint,jsonify,request
 from app.core.deps import get_db,current_user,require_auth
 from app.core.errors import ValidationError,NotFoundError,ConflictError
 from app.api.v1.admin_content import body,text,now,assert_admin
+from app.services.media_ref import public_media_url
 bp=Blueprint('admin_taxonomy',__name__,url_prefix='/api/v1/admin/catalog')
 LEVELS=('department','category','subcategory','product_type')
 def row(c,cid):
- r=c.execute('SELECT id,slug,name_fa,parent_id,sort_order,level,admin_managed,admin_row_version FROM categories WHERE id=?',(cid,)).fetchone()
+ r=c.execute('SELECT id,slug,name_fa,parent_id,sort_order,level,admin_managed,admin_row_version,image_url FROM categories WHERE id=?',(cid,)).fetchone()
  if not r:raise NotFoundError('دسته یافت نشد')
  return dict(r)
 def values(d,level):
@@ -33,7 +34,7 @@ def audit(c,cid,before,after,reason):
 @require_auth('admin')
 def listing():
  with get_db().read_transaction() as c:
-  rows=c.execute("SELECT c.id,c.slug,c.name_fa,c.parent_id,c.sort_order,c.level,c.admin_managed,c.admin_row_version,(SELECT COUNT(*) FROM master_products m WHERE m.category=c.slug AND m.provenance='real') AS master_count FROM categories c ORDER BY c.sort_order,c.id").fetchall()
+  rows=c.execute("SELECT c.id,c.slug,c.name_fa,c.parent_id,c.sort_order,c.level,c.admin_managed,c.admin_row_version,c.image_url,(SELECT COUNT(*) FROM master_products m WHERE m.category=c.slug AND m.provenance='real') AS master_count FROM categories c ORDER BY c.sort_order,c.id").fetchall()
   return jsonify({'items':[dict(r) for r in rows]})
 
 @bp.post('/categories')
@@ -53,14 +54,17 @@ def create():
 @require_auth('admin')
 def edit(cid):
  d=body()
- if set(d)-{'name_fa','parent_id','sort_order','expected_version','reason'}:raise ValidationError('آدرس و سطح دسته از این فرم تغییر نمی‌کند')
+ if set(d)-{'name_fa','parent_id','sort_order','expected_version','reason','image_url'}:raise ValidationError('آدرس و سطح دسته از این فرم تغییر نمی‌کند')
  reason=text(d.get('reason'),500)
  if len(reason)<3:raise ValidationError('دلیل تغییر لازم است')
  with get_db().write_transaction() as c:
   assert_admin(c);old=row(c,cid)
   if type(d.get('expected_version')) is not int or d['expected_version']!=old['admin_row_version']:raise ConflictError('دسته تغییر کرده است؛ آخرین نسخه را دریافت کنید')
   v=values(d,old['level']);parent_check(c,v[1],old['level'],cid)
-  c.execute('UPDATE categories SET name_fa=?,parent_id=?,sort_order=?,admin_managed=1 WHERE id=?',(*v,cid));result=row(c,cid)
+  image=public_media_url(c,d['image_url']) if 'image_url' in d else old['image_url']
+  # The revision trigger ignores image_url, so an image-only change bumps the version explicitly.
+  bump=',admin_row_version=admin_row_version+1' if image!=old['image_url'] else ''
+  c.execute('UPDATE categories SET name_fa=?,parent_id=?,sort_order=?,image_url=?,admin_managed=1'+bump+' WHERE id=?',(*v,image,cid));result=row(c,cid)
   if old!=result:audit(c,cid,old,result,reason)
   return jsonify({'category':result})
 
