@@ -32,7 +32,7 @@ import { QtyStepper } from "@/components/stitch/product/QtyStepper";
 import { SpecPanel } from "@/components/stitch/product/SpecPanel";
 
 const STOCK_FA: Record<Offer["stock_state"], string> = { in_stock: "موجود", out_of_stock: "ناموجود", unknown: "موجودی تأییدنشده" };
-const card = "rounded-2xl border border-warm-beige bg-white";
+const card = "rounded-[18px] border border-[#E4E2DD] bg-white";
 
 function OrgRequestBox({ product }: { product: { name: string; master_product_id?: number | null; image_url?: string | null; sku?: string } }) {
   const [qty, setQty] = useState(1);
@@ -129,7 +129,7 @@ function TierBlock({ tiers, qty, base, vatBps }: { tiers: RetailTier[]; qty: num
   return (
     <section aria-label="قیمت پلکانی" className="rounded-xl border border-warm-beige bg-white p-3">
       <h3 className="mb-2 flex items-center gap-1.5 text-sm font-black text-ink"><Layers className="h-4 w-4 text-cta" aria-hidden="true" />قیمت پلکانی بر اساس تعداد</h3>
-      <ul className="space-y-1.5">
+      <ul className="flex flex-col gap-1">
         {rows.map((t) => {
           const on = qty >= t.min_qty && (t.max_qty == null || qty <= t.max_qty);
           const g = gross(t.unit_price_minor, vatBps);
@@ -214,37 +214,37 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
   const personalPriceNote = unitGross != null ? (d.vat_bps ? "با مالیات بر ارزش افزوده" : undefined) : d.list_price_minor ? "قیمت فهرست تأمین‌کننده" : undefined;
 
   return (
-    <div className={cn("bg-warm-cream", cartBar && "pb-28 lg:pb-0")} dir="rtl">
+    <div className={cn("bg-[#F6F4EF]", cartBar && "pb-28 lg:pb-0")} dir="rtl">
       <div className="container-page py-4 lg:py-6">
-        <nav aria-label="مسیر" className="mb-4 flex flex-wrap items-center gap-1 text-xs text-mm-muted">
-          <Link href="/" className="hover:text-ink">خانه</Link>
+        <nav aria-label="مسیر" className="mb-6 flex flex-wrap items-center gap-2 text-xs leading-5 text-[#304A59]">
+          <Link href="/" className="transition-colors duration-150 hover:text-[#0A2735]">صفحه اصلی</Link>
           {d.breadcrumbs.map((b) => <span key={b.slug} className="flex items-center gap-1"><ChevronLeft className="h-3 w-3" aria-hidden="true" /><Link href={`/category/${b.slug}`} className="hover:text-ink">{b.name_fa}</Link></span>)}
-          <span className="flex min-w-0 items-center gap-1"><ChevronLeft className="h-3 w-3" aria-hidden="true" /><span aria-current="page" className="max-w-[16rem] truncate text-mm-text">{p.title_fa}</span></span>
+          <span className="flex min-w-0 items-center gap-1"><ChevronLeft className="h-3 w-3" aria-hidden="true" /><span aria-current="page" className="max-w-[16rem] truncate font-medium text-[#0A2735]">{p.title_fa}</span></span>
         </nav>
 
 
 
-        <section aria-label="مشخصات و خرید کالا" className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] lg:gap-x-8 lg:gap-y-5 lg:rounded-2xl lg:border lg:border-warm-beige lg:bg-white lg:p-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(320px,3.4fr)] xl:items-start">
+        <section aria-label="مشخصات و خرید کالا" className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] lg:gap-x-8 lg:gap-y-6 lg:rounded-[18px] lg:border lg:border-[#E4E2DD] lg:bg-white lg:p-8 xl:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(300px,3fr)] xl:items-start">
           {/* Stitch _11 mobile order: gallery → info → buy box; _2 desktop: three columns in one card. */}
           <ProductGallery images={p.images} title={p.title_fa} className="lg:col-start-1 lg:row-start-1" />
 
           <div className={cn(card, "min-w-0 space-y-4 p-4 lg:col-start-1 lg:row-start-2 lg:border-0 lg:p-0 xl:col-start-2 xl:row-start-1")}>
             <div className="flex flex-wrap items-center gap-2 text-sm">
-              {p.brand_fa && <span className="font-bold text-mm-blue">{p.brand_fa}</span>}
+              {p.brand_fa && <span className="rounded-[6px] bg-[#F6F4EF] px-2 py-1 text-xs font-medium leading-4 text-[#004E72]">{p.brand_fa}</span>}
               {p.brand_fa && lastCategory && <span aria-hidden="true" className="text-mm-muted">•</span>}
-              {lastCategory && <Link href={`/category/${lastCategory.slug}`} className="rounded-full bg-honey-tint px-3 py-0.5 text-xs font-bold text-ink hover:bg-sun-soft">{lastCategory.name_fa}</Link>}
+              {lastCategory && <Link href={`/category/${lastCategory.slug}`} className="rounded-[6px] bg-[#F6F4EF] px-2 py-1 text-xs font-medium leading-4 text-[#004E72] hover:text-[#0A2735]">{lastCategory.name_fa}</Link>}
               {rating && rating.count > 0 && (
-                <a href="#reviews" className="ms-auto flex items-center gap-1 text-xs font-bold text-mm-text hover:text-ink">
-                  <Star className="h-4 w-4 fill-honey text-honey" aria-hidden="true" />{toPersianNum(rating.average.toFixed(1))}
-                  <span className="font-normal text-mm-muted">({toPersianNum(rating.count)} دیدگاه)</span></a>)}
+                <a href="#reviews" className="ms-auto flex items-center gap-1 rounded-[6px] bg-[#F2C14E] px-2 py-1 text-xs font-medium leading-4 tabular-nums text-[#0A2735]">
+                  <Star className="h-3.5 w-3.5 fill-[#0A2735] text-[#0A2735]" aria-hidden="true" />{toPersianNum(rating.average.toFixed(1))}
+                  <span>({toPersianNum(rating.count)} دیدگاه)</span></a>)}
             </div>
             <div>
-              <h1 className="text-[22px] font-black leading-[1.6] text-mm-text md:text-[26px]">{p.title_fa}</h1>
+              <h1 className="text-balance text-[24px] font-bold leading-[34px] text-[#0A2735]">{p.title_fa}</h1>
               {p.variant_label && <p className="mt-1 text-sm text-mm-muted">{p.variant_label}</p>}
               <p className="mt-2 text-xs text-mm-muted">کد کالا: <span dir="ltr" className="font-bold">{p.sku}</span></p>
             </div>
             {p.description_fa && (
-              <p className="line-clamp-3 text-sm leading-7 text-neutral-700">{p.description_fa}</p>)}
+              <p className="line-clamp-3 text-pretty text-sm leading-[22px] text-[#304A59]">{p.description_fa}</p>)}
             {p.description_fa && <a href="#desc-h" className="-mt-2 inline-block text-xs font-bold text-mm-blue hover:underline">ادامهٔ معرفی کالا</a>}
             {d.variants.length > 1 && (
               <div>
@@ -262,11 +262,11 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
 
             {keySpecs.length > 0 && (
               <div>
-                <h2 className="mb-2 text-sm font-black text-mm-text">ویژگی‌های اصلی</h2>
-                <ul className="space-y-1.5">
+                <h2 className="mb-1 text-[15px] font-semibold leading-6 text-[#0A2735]">ویژگی‌های اصلی</h2>
+                <ul className="flex flex-col gap-1">
                   {keySpecs.map((k, i) => (
-                    <li key={`${k.label}-${i}`} className="flex items-start gap-2 text-sm text-mm-text">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 flex-none text-petrol" aria-hidden="true" />
+                    <li key={`${k.label}-${i}`} className="flex items-start gap-1 text-xs leading-5 text-[#304A59]">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 flex-none text-[#004E72]" aria-hidden="true" />
                       <span className="min-w-0 break-words"><span className="text-mm-muted">{k.label}:</span> <span className="font-bold">{k.value}</span></span>
                     </li>))}
                 </ul>
@@ -276,14 +276,14 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
 
           <aside aria-label="خرید" className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 xl:col-start-3 xl:row-span-1">
             <div className="lg:sticky lg:top-4">
-              <div className="rounded-2xl border border-warm-beige bg-warm-sand/75 p-4 sm:p-5">
+              <div className="rounded-[14px] border border-[#E4E2DD] bg-[#F6F4EF] p-4 sm:p-6">
                 {seller && (
-                  <div className="mb-4 flex items-center gap-3 border-b border-warm-beige pb-4">
-                    <span className="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-petrol text-white"><Store className="h-5 w-5" aria-hidden="true" /></span>
+                  <div className="mb-4 flex items-center gap-3 border-b border-[#E4E2DD] pb-2">
+                    <Store className="h-5 w-5 flex-none text-[#004E72]" aria-hidden="true" />
                     <span className="min-w-0">
-                      <span className="block truncate text-[15px] font-black text-mm-text">{seller.seller}
+                      <span className="block truncate text-sm font-semibold leading-5 text-[#0A2735]">{seller.seller}
                         {seller.provenance === "test" && <span className="mr-2 rounded bg-violet-100 px-1.5 text-[10px] font-bold text-violet-800">TEST</span>}</span>
-                      <span className="block text-xs text-mm-muted">{eligible ? "فروشندهٔ دارای قیمت تأییدشده" : "تأمین‌کنندهٔ این کالا"}{seller.seller_city ? ` · ${seller.seller_city}` : ""}</span>
+                      <span className="block text-xs leading-5 text-[#304A59]">{eligible ? "فروشندهٔ دارای قیمت تأییدشده" : "تأمین‌کنندهٔ این کالا"}{seller.seller_city ? ` · ${seller.seller_city}` : ""}</span>
                     </span>
                   </div>
                 )}
@@ -339,14 +339,14 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
                           {d.cta === "add_to_cart" ? (
                             <div className="hidden space-y-3 lg:block">
                               {hasQtyTiers && eligible && <TierBlock tiers={eligible.tiers.retail} qty={qty} base={unitGross} vatBps={d.vat_bps ?? 0} />}
-                              <div className="flex items-center justify-between gap-3 rounded-xl bg-white p-3">
-                                <span className="text-sm font-bold text-mm-text">تعداد<span className="block text-xs font-normal text-mm-muted">حداقل {toPersianNum(moq)} عدد</span></span>
+                              <div className="flex items-center justify-between gap-3 rounded-[10px] border border-[#E4E2DD] bg-white px-4 py-1">
+                                <span className="text-xs font-medium text-[#304A59]">تعداد<span className="block text-xs font-normal text-mm-muted">حداقل {toPersianNum(moq)} عدد</span></span>
                                 <QtyStepper value={qty} min={moq} max={eligible?.max_order_quantity ?? 999} onChange={setQty} label="تعداد" />
                               </div>
                               {appliedUnit != null && (
                                 <p className="flex items-center justify-between text-sm"><span className="font-bold text-mm-text">جمع برآورد{hasQtyTiers ? " با قیمت پلکانی" : ""}</span><span className="font-black tabular-nums text-ink">{formatPrice(appliedUnit * qty)}</span></p>
                               )}
-                              <button type="button" onClick={add} disabled={busy} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-cta px-5 text-sm font-bold text-white shadow-sm hover:bg-cta-hover disabled:opacity-60">
+                              <button type="button" onClick={add} disabled={busy} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-[#FF6D41] px-6 py-2 text-sm font-semibold leading-5 text-[#0A2735] transition-opacity duration-150 hover:opacity-90 active:scale-[0.99] disabled:opacity-60">
                                 <ShoppingCart className="h-4 w-4" aria-hidden="true" />{busy ? "در حال افزودن…" : "افزودن به سبد خرید"}</button>
                             </div>
                           ) : (
