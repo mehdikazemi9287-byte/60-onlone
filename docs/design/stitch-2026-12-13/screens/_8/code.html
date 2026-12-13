@@ -1,0 +1,356 @@
+<!DOCTYPE html><html lang="fa" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>۶۰آنلاین — درگاه سازمانی</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#0A2735',
+        'on-navy': '#FFFFFF',
+        'orange-cta': '#FF6D41',
+        'on-orange-cta': '#0A2735',
+        'deep-blue': '#004E72',
+        'on-deep-blue': '#FFFFFF',
+        'muted-yellow': '#F2C14E',
+        'on-muted-yellow': '#0A2735',
+        'warm-bg': '#F6F4EF',
+        'on-warm-bg': '#0A2735',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#0A2735',
+        'navy-muted': '#304A59',
+        'warm-border': '#E4E2DD',
+        'warm-tint': '#F2F1EC',
+        'peach-soft': '#FFDBD1',
+        'on-peach-soft': '#0A2735',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Vazirmatn"', 'sans-serif'],
+        'headline': ['"Vazirmatn"', 'sans-serif'],
+        'title': ['"Vazirmatn"', 'sans-serif'],
+        'body': ['"Vazirmatn"', 'sans-serif'],
+        'label': ['"Vazirmatn"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '48px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '38px', fontWeight: '800' }],
+        'headline-lg': ['24px', { lineHeight: '34px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '28px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body id="top" class="min-h-[1024px] bg-warm-bg text-on-warm-bg font-body antialiased flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Single-Row Header -->
+  <header class="sticky top-0 z-30 bg-surface-card border-b border-warm-border">
+    <div class="max-w-[1320px] mx-auto px-page-margin py-gutter-md flex items-center justify-between gap-gutter-lg">
+
+      <a href="../home-iranian-pattern/HomeIranianPattern.html" class="inline-flex items-center gap-gutter-sm shrink-0">
+        <span class="w-9 h-9 rounded bg-navy text-on-navy inline-flex items-center justify-center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="3" width="8" height="8" rx="2" fill="#FF6D41"></rect>
+            <rect x="13" y="3" width="8" height="8" rx="2" fill="#F2C14E"></rect>
+            <rect x="3" y="13" width="18" height="8" rx="2" fill="#FFFFFF"></rect>
+          </svg>
+        </span>
+        <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-navy">۶۰آنلاین</span>
+      </a>
+
+      <div class="flex-1 max-w-2xl">
+        <form role="search" class="flex items-center w-full bg-warm-bg border border-warm-border focus-within:border-navy rounded p-gutter-xs transition-colors duration-state-change">
+          <input type="search" aria-label="جستجو در ۶۰آنلاین" placeholder="جستجو در میان کالاها، برندها و دسته‌بندی‌ها..." class="w-full bg-transparent border-0 focus:ring-0 font-body text-body-md text-navy placeholder:text-navy-muted px-gutter-md py-gutter-xs">
+          <button type="submit" aria-label="اجرای جستجو" class="inline-flex items-center justify-center bg-orange-cta text-on-orange-cta hover:opacity-90 rounded-sm px-gutter-md py-gutter-sm transition-colors duration-state-change shrink-0">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">search</span>
+          </button>
+        </form>
+      </div>
+
+      <div class="flex items-center gap-gutter-md shrink-0">
+        <a href="../home-iranian-pattern/HomeIranianPattern.html" data-design-text-token="label-sm" class="font-label text-label-sm text-deep-blue hover:text-navy transition-colors duration-state-change whitespace-nowrap">بازگشت به فروشگاه</a>
+
+        <button type="button" class="inline-flex items-center justify-center gap-gutter-sm bg-navy text-on-navy hover:bg-deep-blue transition-colors duration-state-change rounded px-gutter-md py-gutter-sm font-label whitespace-nowrap">
+          <span class="material-symbols-outlined text-lg text-on-navy" aria-hidden="true">shopping_bag</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">سبد خرید</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm bg-muted-yellow text-on-muted-yellow px-gutter-sm py-gutter-xs rounded-full tabular-nums">۲</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1320px] w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
+
+    <!-- Breadcrumb -->
+    <nav aria-label="مسیر صفحه" class="flex items-center gap-gutter-sm text-navy-muted">
+      <a href="../home-iranian-pattern/HomeIranianPattern.html" data-design-text-token="body-sm" class="font-body text-body-sm hover:text-navy">صفحه اصلی</a>
+      <span class="material-symbols-outlined text-sm" aria-hidden="true">chevron_left</span>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm text-navy">ورود به درگاه سازمانی</span>
+    </nav>
+
+    <!-- 12-Col Split: Login/Register Card + Corporate Capabilities -->
+    <section aria-label="درگاه سازمانی" class="grid grid-cols-12 gap-gutter-xl items-stretch">
+
+      <!-- Right 6 cols: Auth Card -->
+      <div class="col-span-6 bg-surface-card border border-warm-border rounded-lg p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm bg-muted-yellow text-on-muted-yellow px-gutter-md py-gutter-xs rounded-full">پنل اختصاصی شرکت‌ها و سازمان‌ها</span>
+          </div>
+
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-navy">ورود به درگاه سازمانی ۶۰آنلاین</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-navy-muted">
+            تأمین کالاهای مصرفی، تجهیزات اداری و پک‌های مناسبتی با فاکتور رسمی و تسویه شفاف.
+          </p>
+
+          <!-- Mode Switcher -->
+          <div class="grid grid-cols-2 gap-gutter-xs bg-warm-bg border border-warm-border rounded p-gutter-xs" role="tablist">
+            <button type="button" role="tab" aria-selected="true" data-org-tab="login" class="org-tab bg-navy text-on-navy rounded-sm py-gutter-xs font-label text-label-sm transition-colors duration-state-change">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">ورود سازمان</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-org-tab="register" class="org-tab text-navy-muted hover:text-navy rounded-sm py-gutter-xs font-label text-label-sm transition-colors duration-state-change">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">ثبت‌نام سازمان جدید</span>
+            </button>
+          </div>
+
+          <!-- Login Form -->
+          <form id="org-auth-form" class="flex flex-col gap-gutter-md pt-gutter-xs">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="org-id" data-design-text-token="label-lg" class="font-label text-label-lg text-navy">شناسه ملی سازمان یا کد کاربری</label>
+              <input id="org-id" type="text" placeholder="مثلاً ۱۰۱۰۰۲۳۴۵۶۷" class="bg-warm-bg border border-warm-border focus:border-navy focus:ring-0 rounded px-gutter-md py-gutter-sm font-body text-body-md text-navy placeholder:text-navy-muted tabular-nums">
+            </div>
+
+            <div id="org-name-wrap" class="hidden flex-col gap-gutter-xs">
+              <label for="org-name" data-design-text-token="label-lg" class="font-label text-label-lg text-navy">نام رسمی شرکت یا سازمان</label>
+              <input id="org-name" type="text" placeholder="نام شرکت یا نهاد" class="bg-warm-bg border border-warm-border focus:border-navy focus:ring-0 rounded px-gutter-md py-gutter-sm font-body text-body-md text-navy placeholder:text-navy-muted">
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="org-phone" data-design-text-token="label-lg" class="font-label text-label-lg text-navy">شماره موبایل رابط سازمانی</label>
+              <input id="org-phone" type="tel" placeholder="۰۹۱۲۰۰۰۰۰۰۰" class="bg-warm-bg border border-warm-border focus:border-navy focus:ring-0 rounded px-gutter-md py-gutter-sm font-body text-body-md text-navy placeholder:text-navy-muted tabular-nums">
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <label for="org-pass" data-design-text-token="label-lg" class="font-label text-label-lg text-navy">رمز عبور</label>
+                <a href="#forgot" data-design-text-token="body-sm" class="font-body text-body-sm text-deep-blue hover:text-navy">فراموشی رمز عبور</a>
+              </div>
+              <div class="relative flex items-center">
+                <input id="org-pass" type="password" placeholder="••••••••" class="w-full bg-warm-bg border border-warm-border focus:border-navy focus:ring-0 rounded px-gutter-md py-gutter-sm font-body text-body-md text-navy placeholder:text-navy-muted">
+                <button id="toggle-pass-btn" type="button" aria-label="نمایش رمز عبور" class="absolute left-gutter-md text-navy-muted hover:text-navy">
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+            </div>
+
+            <button id="org-submit-btn" type="submit" class="w-full bg-orange-cta text-on-orange-cta hover:opacity-90 rounded px-gutter-xl py-gutter-sm font-label text-label-lg transition-colors duration-state-change mt-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">ورود به درگاه سازمانی</span>
+            </button>
+
+            <div id="org-feedback" class="hidden bg-warm-bg border border-deep-blue rounded p-gutter-sm flex items-center gap-gutter-xs" role="status">
+              <span class="material-symbols-outlined text-lg text-deep-blue" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-navy">اطلاعات ثبت شد؛ در حال انتقال به پیشخوان سازمانی...</span>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Left 6 cols: Corporate Capabilities -->
+      <div class="col-span-6 bg-navy text-on-navy rounded-lg p-gutter-xl flex flex-col justify-between gap-gutter-xl">
+        <div class="flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted-yellow">ویژگی‌های حساب سازمانی</span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-navy">چرا خرید سازمانی از ۶۰آنلاین؟</h2>
+          </div>
+
+          <div class="flex flex-col gap-gutter-md">
+            <div class="bg-deep-blue rounded-md p-gutter-md flex items-start gap-gutter-md">
+              <span class="material-symbols-outlined text-2xl text-muted-yellow shrink-0" aria-hidden="true">receipt_long</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-deep-blue">صدور فاکتور رسمی مورد تأیید مالیات</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-deep-blue opacity-90">ارائه هم‌زمان نسخه دیجیتال و چاپی همراه با شناسه اقتصادی برای تمام سفارش‌ها.</p>
+              </div>
+            </div>
+
+            <div class="bg-deep-blue rounded-md p-gutter-md flex items-start gap-gutter-md">
+              <span class="material-symbols-outlined text-2xl text-muted-yellow shrink-0" aria-hidden="true">admin_panel_settings</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-deep-blue">مدیریت سطوح دسترسی و تأیید خرید</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-deep-blue opacity-90">تعریف مدیر خرید، ناظر مالی و سقف بودجه مجاز برای هر واحد یا شعبه.</p>
+              </div>
+            </div>
+
+            <div class="bg-deep-blue rounded-md p-gutter-md flex items-start gap-gutter-md">
+              <span class="material-symbols-outlined text-2xl text-muted-yellow shrink-0" aria-hidden="true">card_giftcard</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-deep-blue">تخصیص پک‌های مناسبتی پرسنل</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-deep-blue opacity-90">سفارش یک‌جای پک‌های یلدا، نوروز و هدایای پرسنلی با بسته‌بندی و کارت اختصاصی.</p>
+              </div>
+            </div>
+
+            <div class="bg-deep-blue rounded-md p-gutter-md flex items-start gap-gutter-md">
+              <span class="material-symbols-outlined text-2xl text-muted-yellow shrink-0" aria-hidden="true">analytics</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-deep-blue">گزارش‌گیری و رهگیری متمرکز</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-deep-blue opacity-90">مشاهده سوابق خرید و وضعیت ارسال مرسوله‌های هر شعبه در یک پنل یکپارچه.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-gutter-md border-t border-deep-blue flex items-center justify-between gap-gutter-md">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-navy opacity-85">پشتیبانی اختصاصی واحدهای سازمانی</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-muted-yellow tabular-nums" dir="ltr">۰۲۱ - ۶۰۶۰ ۰۶۰۰</span>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- 4-Column Footer -->
+  <footer class="bg-navy text-on-navy mt-gutter-lg">
+    <div class="max-w-[1320px] mx-auto px-page-margin py-gutter-xl grid grid-cols-12 gap-gutter-xl border-b border-deep-blue">
+      <div class="col-span-4 flex flex-col gap-gutter-sm">
+        <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-navy">۶۰آنلاین</span>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-navy opacity-80 max-w-xs">
+          فروشگاه اینترنتی منظم و آرام برای تأمین کالاهای خانه، دیجیتال و روزمره با قیمت روشن.
+        </p>
+      </div>
+
+      <div class="col-span-2 col-start-6 flex flex-col gap-gutter-sm">
+        <h3 data-design-text-token="title-md" class="font-title text-title-md text-muted-yellow">خرید</h3>
+        <ul class="flex flex-col gap-gutter-xs">
+          <li><a href="#order-guide" data-design-text-token="body-sm" class="font-body text-body-sm text-on-navy opacity-85 hover:opacity-100">راهنمای ثبت سفارش</a></li>
+          <li><a href="#payment-methods" data-design-text-token="body-sm" class="font-body text-body-sm text-on-navy opacity-85 hover:opacity-100">شیوه‌های پرداخت</a></li>
+          <li><a href="#tracking" data-design-text-token="body-sm" class="font-body text-body-sm text-on-navy opacity-85 hover:opacity-100">رهگیری مرسوله</a></li>
+        </ul>
+      </div>
+
+      <div class="col-span-3 flex flex-col gap-gutter-sm">
+        <h3 data-design-text-token="title-md" class="font-title text-title-md text-muted-yellow">همکاری با ما</h3>
+        <ul class="flex flex-col gap-gutter-xs">
+          <li><a href="#careers" data-design-text-token="body-sm" class="font-body text-body-sm text-on-navy opacity-85 hover:opacity-100">استخدام</a></li>
+          <li><a href="#become-seller" data-design-text-token="body-sm" class="font-body text-body-sm text-on-navy opacity-85 hover:opacity-100">فروشنده شوید</a></li>
+        </ul>
+      </div>
+
+      <div class="col-span-2 flex flex-col gap-gutter-sm">
+        <h3 data-design-text-token="title-md" class="font-title text-title-md text-muted-yellow">پشتیبانی</h3>
+        <ul class="flex flex-col gap-gutter-xs">
+          <li><a href="#faq" data-design-text-token="body-sm" class="font-body text-body-sm text-on-navy opacity-85 hover:opacity-100">پرسش‌های متداول</a></li>
+          <li><a href="#contact" data-design-text-token="body-sm" class="font-body text-body-sm text-on-navy opacity-85 hover:opacity-100">تماس با ما</a></li>
+          <li><a href="#privacy" data-design-text-token="body-sm" class="font-body text-body-sm text-on-navy opacity-85 hover:opacity-100">حریم خصوصی</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="max-w-[1320px] mx-auto px-page-margin py-gutter-md flex items-center justify-between">
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-navy opacity-75">© ۱۴۰۵ تمامی حقوق برای ۶۰آنلاین محفوظ است.</span>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted-yellow">پاسخ‌گویی همه‌روزه ۹ تا ۲۱</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll('.org-tab');
+      var nameWrap = document.getElementById('org-name-wrap');
+      var submitSpan = document.querySelector('#org-submit-btn span');
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var mode = tab.getAttribute('data-org-tab');
+          tabs.forEach(function (t) {
+            t.setAttribute('aria-selected', 'false');
+            t.classList.remove('bg-navy', 'text-on-navy');
+            t.classList.add('text-navy-muted');
+          });
+          tab.setAttribute('aria-selected', 'true');
+          tab.classList.add('bg-navy', 'text-on-navy');
+          tab.classList.remove('text-navy-muted');
+
+          if (mode === 'register') {
+            nameWrap.classList.remove('hidden');
+            nameWrap.classList.add('flex');
+            submitSpan.textContent = 'ثبت‌نام سازمان جدید';
+          } else {
+            nameWrap.classList.add('hidden');
+            nameWrap.classList.remove('flex');
+            submitSpan.textContent = 'ورود به درگاه سازمانی';
+          }
+        });
+      });
+
+      var passInput = document.getElementById('org-pass');
+      document.getElementById('toggle-pass-btn').addEventListener('click', function () {
+        passInput.type = passInput.type === 'password' ? 'text' : 'password';
+      });
+
+      document.getElementById('org-auth-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        document.getElementById('org-feedback').classList.remove('hidden');
+      });
+    })();
+  </script>
+
+
+
+</body></html>

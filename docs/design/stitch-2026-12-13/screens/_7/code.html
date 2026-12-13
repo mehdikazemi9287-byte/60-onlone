@@ -1,0 +1,395 @@
+<!DOCTYPE html><html lang="fa" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>۶۰آنلاین — سفارش عمده و مراسم</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#0A2735',
+        'on-navy': '#FFFFFF',
+        'orange-cta': '#FF6D41',
+        'on-orange-cta': '#0A2735',
+        'deep-blue': '#004E72',
+        'on-deep-blue': '#FFFFFF',
+        'muted-yellow': '#F2C14E',
+        'on-muted-yellow': '#0A2735',
+        'warm-bg': '#F6F4EF',
+        'on-warm-bg': '#0A2735',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#0A2735',
+        'navy-muted': '#304A59',
+        'warm-border': '#E4E2DD',
+        'warm-tint': '#F2F1EC',
+        'peach-soft': '#FFDBD1',
+        'on-peach-soft': '#0A2735',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Vazirmatn"', 'sans-serif'],
+        'headline': ['"Vazirmatn"', 'sans-serif'],
+        'title': ['"Vazirmatn"', 'sans-serif'],
+        'body': ['"Vazirmatn"', 'sans-serif'],
+        'label': ['"Vazirmatn"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '48px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '38px', fontWeight: '800' }],
+        'headline-lg': ['24px', { lineHeight: '34px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '28px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body id="top" class="min-h-[1024px] bg-warm-bg text-on-warm-bg font-body antialiased flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Single-Row Header -->
+  <header class="sticky top-0 z-30 bg-surface-card border-b border-warm-border">
+    <div class="max-w-[1320px] mx-auto px-page-margin py-gutter-md flex items-center justify-between gap-gutter-lg">
+
+      <a href="../home-hybrid/HomeHybrid.html" class="inline-flex items-center gap-gutter-sm shrink-0">
+        <span class="w-9 h-9 rounded bg-navy text-on-navy inline-flex items-center justify-center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="3" width="8" height="8" rx="2" fill="#FF6D41"></rect>
+            <rect x="13" y="3" width="8" height="8" rx="2" fill="#F2C14E"></rect>
+            <rect x="3" y="13" width="18" height="8" rx="2" fill="#FFFFFF"></rect>
+          </svg>
+        </span>
+        <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-navy">۶۰آنلاین</span>
+      </a>
+
+      <div class="flex-1 max-w-2xl">
+        <form role="search" class="flex items-center w-full bg-warm-bg border border-warm-border focus-within:border-navy rounded p-gutter-xs transition-colors duration-state-change">
+          <input type="search" aria-label="جستجو در ۶۰آنلاین" placeholder="جستجو در میان کالاها، برندها و دسته‌بندی‌ها..." class="w-full bg-transparent border-0 focus:ring-0 font-body text-body-md text-navy placeholder:text-navy-muted px-gutter-md py-gutter-xs">
+          <button type="submit" aria-label="اجرای جستجو" class="inline-flex items-center justify-center bg-orange-cta text-on-orange-cta hover:opacity-90 rounded-sm px-gutter-md py-gutter-sm transition-colors duration-state-change shrink-0">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">search</span>
+          </button>
+        </form>
+      </div>
+
+      <div class="flex items-center gap-gutter-md shrink-0">
+        <a href="../home-hybrid/HomeHybrid.html#org-portal" data-design-text-token="label-sm" class="font-label text-label-sm text-deep-blue hover:text-navy transition-colors duration-state-change whitespace-nowrap">ورود سازمان‌ها</a>
+
+        <button type="button" class="inline-flex items-center justify-center bg-surface-card text-navy border border-navy hover:bg-warm-tint transition-colors duration-state-change rounded px-gutter-md py-gutter-sm font-label whitespace-nowrap">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">ورود | ثبت‌نام</span>
+        </button>
+
+        <button type="button" class="inline-flex items-center justify-center gap-gutter-sm bg-navy text-on-navy hover:bg-deep-blue transition-colors duration-state-change rounded px-gutter-md py-gutter-sm font-label whitespace-nowrap">
+          <span class="material-symbols-outlined text-lg text-on-navy" aria-hidden="true">shopping_bag</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">سبد خرید</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm bg-muted-yellow text-on-muted-yellow px-gutter-sm py-gutter-xs rounded-full tabular-nums">۲</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1320px] w-full mx-auto px-page-margin py-gutter-lg flex flex-col gap-gutter-xl">
+
+    <!-- Breadcrumb -->
+    <nav aria-label="مسیر صفحه" class="flex items-center gap-gutter-sm text-navy-muted">
+      <a href="../home-hybrid/HomeHybrid.html" data-design-text-token="body-sm" class="font-body text-body-sm hover:text-navy">صفحه اصلی</a>
+      <span class="material-symbols-outlined text-sm" aria-hidden="true">chevron_left</span>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm text-navy">سفارش عمده و مراسم</span>
+    </nav>
+
+    <!-- Hero Banner -->
+    <section aria-label="معرفی سفارش عمده" class="bg-deep-blue text-on-deep-blue rounded-lg p-gutter-xl flex items-center justify-between gap-gutter-xl">
+      <div class="flex flex-col gap-gutter-sm max-w-2xl">
+        <div class="flex items-center">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm bg-muted-yellow text-on-muted-yellow px-gutter-md py-gutter-xs rounded-full">تأمین مستقیم تعداد بالا</span>
+        </div>
+        <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-on-deep-blue text-balance">سفارش عمده و مراسم</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-deep-blue opacity-90 text-pretty">
+          تأمین یکپارچه و بسته‌بندی اختصاصی برای عروسی، افطاری، نذری و رویدادهای بزرگ با قیمت عمده و پیش‌فاکتور رسمی.
+        </p>
+      </div>
+      <div class="bg-navy text-on-navy rounded-md p-gutter-lg flex flex-col gap-gutter-xs shrink-0">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted-yellow">پاسخ‌گویی اختصاصی عمده</span>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-navy tabular-nums" dir="ltr">۰۲۱ - ۶۰۶۰ ۰۶۰۰</span>
+      </div>
+    </section>
+
+    <!-- 12-Col Main Split: Request Form + Ceremony Presets & Process -->
+    <section aria-label="فرم درخواست و بسته‌های نمونه" class="grid grid-cols-12 gap-gutter-xl items-start">
+
+      <!-- Right 7 cols: Request Form -->
+      <div class="col-span-7 bg-surface-card border border-warm-border rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs pb-gutter-sm border-b border-warm-border">
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-navy">ثبت درخواست پیش‌فاکتور</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-navy-muted">نوع مراسم و اقلام مورد نیاز را مشخص کنید تا پیش‌فاکتور دقیق برایتان ارسال شود.</p>
+        </div>
+
+        <form id="bulk-request-form" class="flex flex-col gap-gutter-md">
+          <!-- Ceremony Type Selector -->
+          <div class="flex flex-col gap-gutter-xs">
+            <label data-design-text-token="label-lg" class="font-label text-label-lg text-navy">نوع سفارش یا مراسم</label>
+            <div class="grid grid-cols-4 gap-gutter-sm" role="group" aria-label="انتخاب نوع مراسم">
+              <button type="button" data-ceremony="عروسی و جشن" class="ceremony-pill bg-navy text-on-navy rounded px-gutter-sm py-gutter-sm font-label text-label-sm transition-colors duration-state-change">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">عروسی و جشن</span>
+              </button>
+              <button type="button" data-ceremony="افطاری و نذری" class="ceremony-pill bg-warm-bg text-navy border border-warm-border hover:border-navy rounded px-gutter-sm py-gutter-sm font-label text-label-sm transition-colors duration-state-change">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">افطاری و نذری</span>
+              </button>
+              <button type="button" data-ceremony="همایش و اداری" class="ceremony-pill bg-warm-bg text-navy border border-warm-border hover:border-navy rounded px-gutter-sm py-gutter-sm font-label text-label-sm transition-colors duration-state-change">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">همایش و اداری</span>
+              </button>
+              <button type="button" data-ceremony="خواروبار عمده" class="ceremony-pill bg-warm-bg text-navy border border-warm-border hover:border-navy rounded px-gutter-sm py-gutter-sm font-label text-label-sm transition-colors duration-state-change">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">خواروبار عمده</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Category & Quantity -->
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="bulk-category" data-design-text-token="label-lg" class="font-label text-label-lg text-navy">گروه کالایی</label>
+              <select id="bulk-category" class="bg-warm-bg border border-warm-border focus:border-navy focus:ring-0 rounded px-gutter-md py-gutter-sm font-body text-body-md text-navy">
+                <option value="nuts">آجیل و خشکبار پذیرایی</option>
+                <option value="grocery">برنج، روغن و خواروبار اساسی</option>
+                <option value="packs">پک پذیرایی آماده (دمنوش و شیرینی)</option>
+                <option value="home">ظروف و لوازم پذیرایی</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="bulk-qty" data-design-text-token="label-lg" class="font-label text-label-lg text-navy">تعداد تقریبی (بسته یا کیلوگرم)</label>
+              <input id="bulk-qty" type="text" placeholder="مثلاً ۱۵۰ بسته" class="bg-warm-bg border border-warm-border focus:border-navy focus:ring-0 rounded px-gutter-md py-gutter-sm font-body text-body-md text-navy placeholder:text-navy-muted">
+            </div>
+          </div>
+
+          <!-- Contact & Date -->
+          <div class="grid grid-cols-3 gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="bulk-name" data-design-text-token="label-lg" class="font-label text-label-lg text-navy">نام یا عنوان مجموعه</label>
+              <input id="bulk-name" type="text" placeholder="نام و نام خانوادگی" class="bg-warm-bg border border-warm-border focus:border-navy focus:ring-0 rounded px-gutter-md py-gutter-sm font-body text-body-md text-navy placeholder:text-navy-muted">
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="bulk-phone" data-design-text-token="label-lg" class="font-label text-label-lg text-navy">شماره تماس</label>
+              <input id="bulk-phone" type="tel" placeholder="۰۹۱۲۰۰۰۰۰۰۰" class="bg-warm-bg border border-warm-border focus:border-navy focus:ring-0 rounded px-gutter-md py-gutter-sm font-body text-body-md text-navy placeholder:text-navy-muted tabular-nums">
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="bulk-date" data-design-text-token="label-lg" class="font-label text-label-lg text-navy">تاریخ تحویل</label>
+              <input id="bulk-date" type="text" placeholder="۱۴۰۵/۱۰/۲۰" class="bg-warm-bg border border-warm-border focus:border-navy focus:ring-0 rounded px-gutter-md py-gutter-sm font-body text-body-md text-navy placeholder:text-navy-muted tabular-nums">
+            </div>
+          </div>
+
+          <!-- Notes -->
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="bulk-notes" data-design-text-token="label-lg" class="font-label text-label-lg text-navy">توضیحات تکمیلی (اختیاری)</label>
+            <textarea id="bulk-notes" rows="3" placeholder="نوع بسته‌بندی، شهر مقصد یا اقلام خاص مورد نظر را بنویسید..." class="bg-warm-bg border border-warm-border focus:border-navy focus:ring-0 rounded px-gutter-md py-gutter-sm font-body text-body-md text-navy placeholder:text-navy-muted"></textarea>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-md pt-gutter-xs">
+            <button type="submit" class="bg-orange-cta text-on-orange-cta hover:opacity-90 rounded px-gutter-xl py-gutter-sm font-label text-label-lg transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">ارسال درخواست پیش‌فاکتور</span>
+            </button>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-navy-muted">ارائه فاکتور رسمی در صورت درخواست</span>
+          </div>
+
+          <div id="bulk-success" class="hidden bg-warm-bg border border-deep-blue rounded p-gutter-md flex items-center gap-gutter-sm" role="status">
+            <span class="material-symbols-outlined text-xl text-deep-blue" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-navy">درخواست شما با موفقیت ثبت شد. کارشناسان فروش عمده برای هماهنگی جزئیات با شما تماس می‌گیرند.</span>
+          </div>
+        </form>
+      </div>
+
+      <!-- Left 5 cols: Popular Ceremony Presets + Process Steps -->
+      <div class="col-span-5 flex flex-col gap-gutter-lg">
+
+        <!-- Presets Card -->
+        <div class="bg-surface-card border border-warm-border rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-navy">الگوهای پرکاربرد مراسم</h3>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <button type="button" data-preset-ceremony="عروسی و جشن" data-preset-cat="nuts" class="preset-btn text-right bg-warm-bg border border-warm-border hover:border-deep-blue rounded-md p-gutter-md flex items-center gap-gutter-md transition-colors duration-state-change">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBkcQGTaLZx1nYYySqNEC6MA61mBxmTezxQy57hdLp_V1MGIBYndaE4Z3MGQyore7sZhlk6enKhpOAdJcP7f8Ea3WDmhF0_UfwkQpnuLwR88F7jz_5ZT7kFLRmRk-8lsjRKKQ6rqGhaP2vjgYxBN61vZ_IT_UNnle-tVolvz4nVKps23AQEzIfIg7YA0kbujzWPuVQ-HXAb608PLNncJZbVcr_K_7jCc4y4egnW6h79N0hZ" alt="پک پذیرایی عروسی" class="w-14 h-14 rounded object-cover shrink-0">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-navy">پک پذیرایی عروسی و عقد</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-navy-muted">آجیل چهارمغز، شیرینی خشک و بسته‌بندی اختصاصی</span>
+              </div>
+            </button>
+
+            <button type="button" data-preset-ceremony="افطاری و نذری" data-preset-cat="grocery" class="preset-btn text-right bg-warm-bg border border-warm-border hover:border-deep-blue rounded-md p-gutter-md flex items-center gap-gutter-md transition-colors duration-state-change">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB0JtQQ2RJ8cd8BRKkfTk4BPEHCgF6sqtO7nKPwt4jWjVNWRYopdLP4_l-bm5iW6svCicAo7NFhqlyZtJ6_D7aLtpKkwvAIciZ7699yCy2Fu4JTy_1tgHQ9jtJTR6rRrp5buar_KsC6VQdGeFnMwfcmAzWEqaWRUGl5pKoCvc1cGt_b5Xh-6CKqjYn5ay1mED2MaO9Uwfknqv3sSw-jM5zOwLstlGl8O03g3d96O3NajWfhq2TtRV7LGy_y" alt="بسته افطاری و نذری" class="w-14 h-14 rounded object-cover shrink-0">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-navy">بسته افطاری و نذری</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-navy-muted">خرما، پنیر، گردو، چای و اقلام خواروبار عمده</span>
+              </div>
+            </button>
+
+            <button type="button" data-preset-ceremony="همایش و اداری" data-preset-cat="packs" class="preset-btn text-right bg-warm-bg border border-warm-border hover:border-deep-blue rounded-md p-gutter-md flex items-center gap-gutter-md transition-colors duration-state-change">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCwwC5zXQjmVXeThZFkdiLI9Kv3OBJV3sabu9DSxeF_fxCSF1-Ef-JY9RByeIrrwJktnWdR77tLp6-yYLT9dAmygaJJLeaxQoOhh4KsCsqxsma0mcUFIkcdyZM14ceMEBQRbxUL99MMrZuRnLSvrimYvcot4RG4zAvFVMN7iBzGxooH4Uo9h02NDUZtbG7benYcvt2KBvb7ISqyyutFeYQZde0D1Q5lukVmZiPCXwJbFWlFD9m_eQ" alt="پک همایش و اداری" class="w-14 h-14 rounded object-cover shrink-0">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-navy">پک پذیرایی همایش و اداری</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-navy-muted">خشکبار تواضع، دمنوش و کارت اختصاصی مجموعه</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3-Step Process Card -->
+        <div class="bg-navy text-on-navy rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-muted-yellow">مراحل ثبت و تحویل</h3>
+          <ol class="flex flex-col gap-gutter-sm">
+            <li data-design-text-token="body-sm" class="font-body text-body-sm text-on-navy flex items-center gap-gutter-sm">
+              <span class="w-6 h-6 rounded-full bg-deep-blue text-on-deep-blue inline-flex items-center justify-center font-label text-label-sm shrink-0">۱</span>
+              ثبت نوع مراسم، تعداد و زمان تحویل
+            </li>
+            <li data-design-text-token="body-sm" class="font-body text-body-sm text-on-navy flex items-center gap-gutter-sm">
+              <span class="w-6 h-6 rounded-full bg-deep-blue text-on-deep-blue inline-flex items-center justify-center font-label text-label-sm shrink-0">۲</span>
+              ارسال پیش‌فاکتور شفاف و هماهنگی بسته‌بندی
+            </li>
+            <li data-design-text-token="body-sm" class="font-body text-body-sm text-on-navy flex items-center gap-gutter-sm">
+              <span class="w-6 h-6 rounded-full bg-deep-blue text-on-deep-blue inline-flex items-center justify-center font-label text-label-sm shrink-0">۳</span>
+              آماده‌سازی و ارسال زمان‌بندی‌شده به محل مراسم
+            </li>
+          </ol>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 4-Column Footer -->
+  <footer class="bg-navy text-on-navy mt-gutter-lg">
+    <div class="max-w-[1320px] mx-auto px-page-margin py-gutter-xl grid grid-cols-12 gap-gutter-xl border-b border-deep-blue">
+      <div class="col-span-4 flex flex-col gap-gutter-sm">
+        <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-navy">۶۰آنلاین</span>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-navy opacity-80 max-w-xs">
+          فروشگاه اینترنتی منظم و آرام برای تأمین کالاهای خانه، دیجیتال و روزمره با قیمت روشن.
+        </p>
+      </div>
+
+      <div class="col-span-2 col-start-6 flex flex-col gap-gutter-sm">
+        <h3 data-design-text-token="title-md" class="font-title text-title-md text-muted-yellow">خرید</h3>
+        <ul class="flex flex-col gap-gutter-xs">
+          <li><a href="#order-guide" data-design-text-token="body-sm" class="font-body text-body-sm text-on-navy opacity-85 hover:opacity-100">راهنمای ثبت سفارش</a></li>
+          <li><a href="#payment-methods" data-design-text-token="body-sm" class="font-body text-body-sm text-on-navy opacity-85 hover:opacity-100">شیوه‌های پرداخت</a></li>
+          <li><a href="#tracking" data-design-text-token="body-sm" class="font-body text-body-sm text-on-navy opacity-85 hover:opacity-100">رهگیری مرسوله</a></li>
+        </ul>
+      </div>
+
+      <div class="col-span-3 flex flex-col gap-gutter-sm">
+        <h3 data-design-text-token="title-md" class="font-title text-title-md text-muted-yellow">همکاری با ما</h3>
+        <ul class="flex flex-col gap-gutter-xs">
+          <li><a href="#careers" data-design-text-token="body-sm" class="font-body text-body-sm text-on-navy opacity-85 hover:opacity-100">استخدام</a></li>
+          <li><a href="#become-seller" data-design-text-token="body-sm" class="font-body text-body-sm text-on-navy opacity-85 hover:opacity-100">فروشنده شوید</a></li>
+        </ul>
+      </div>
+
+      <div class="col-span-2 flex flex-col gap-gutter-sm">
+        <h3 data-design-text-token="title-md" class="font-title text-title-md text-muted-yellow">پشتیبانی</h3>
+        <ul class="flex flex-col gap-gutter-xs">
+          <li><a href="#faq" data-design-text-token="body-sm" class="font-body text-body-sm text-on-navy opacity-85 hover:opacity-100">پرسش‌های متداول</a></li>
+          <li><a href="#contact" data-design-text-token="body-sm" class="font-body text-body-sm text-on-navy opacity-85 hover:opacity-100">تماس با ما</a></li>
+          <li><a href="#privacy" data-design-text-token="body-sm" class="font-body text-body-sm text-on-navy opacity-85 hover:opacity-100">حریم خصوصی</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="max-w-[1320px] mx-auto px-page-margin py-gutter-md flex items-center justify-between">
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-navy opacity-75">© ۱۴۰۵ تمامی حقوق برای ۶۰آنلاین محفوظ است.</span>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted-yellow">پاسخ‌گویی همه‌روزه ۹ تا ۲۱</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var pills = document.querySelectorAll('.ceremony-pill');
+      var selectCeremony = function (label) {
+        pills.forEach(function (p) {
+          if (p.getAttribute('data-ceremony') === label) {
+            p.classList.remove('bg-warm-bg', 'text-navy', 'border', 'border-warm-border');
+            p.classList.add('bg-navy', 'text-on-navy');
+          } else {
+            p.classList.remove('bg-navy', 'text-on-navy');
+            p.classList.add('bg-warm-bg', 'text-navy', 'border', 'border-warm-border');
+          }
+        });
+      };
+
+      pills.forEach(function (p) {
+        p.addEventListener('click', function () {
+          selectCeremony(p.getAttribute('data-ceremony'));
+        });
+      });
+
+      var catSelect = document.getElementById('bulk-category');
+      document.querySelectorAll('.preset-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectCeremony(btn.getAttribute('data-preset-ceremony'));
+          catSelect.value = btn.getAttribute('data-preset-cat');
+        });
+      });
+
+      document.getElementById('bulk-request-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        document.getElementById('bulk-success').classList.remove('hidden');
+      });
+    })();
+  </script>
+
+
+
+</body></html>
