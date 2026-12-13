@@ -1,4 +1,4 @@
-"""Discount codes «کد تخفیف» (migration 0097), behind DISCOUNT_CODES_ENABLED (default off).
+"""Discount codes «کد تخفیف» (migration 0099), behind DISCOUNT_CODES_ENABLED (default off).
 
 Proves: flag off = no effect anywhere; discount before VAT (shipping VAT unchanged, never discounted); integer
 floor + cap; min purchase; dates; total and per-user limits; personal-only (never staff/organization carts);

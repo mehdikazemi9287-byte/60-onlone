@@ -1,4 +1,4 @@
-"""Discount codes «کد تخفیف» (migration 0097) — behind DISCOUNT_CODES_ENABLED, default OFF.
+"""Discount codes «کد تخفیف» (migration 0099) — behind DISCOUNT_CODES_ENABLED, default OFF.
 
 Rules (conservative defaults; open owner decisions are listed in docs/reports/discount-codes.md):
   * personal shopping mode only — never in «پرسنل سازمان» / «سازمانی و عمده» carts, so an organization price is
