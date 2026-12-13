@@ -8,7 +8,7 @@ import { addresses as addressesApi, cart as cartApi, checkout as checkoutApi, ne
 import { useAuth } from "@/lib/auth-context";
 import { MODES, useShoppingMode } from "@/lib/shopping-mode";
 import type { Address, Cart, CheckoutQuote, PaymentMethod, SavedAddress } from "@/lib/types";
-import { ArrowLeft, ArrowRight, Building2, CheckCircle2, CreditCard, FileText, Loader2, MapPin, Package, ReceiptText, Repeat, ShieldCheck, Truck, Coins } from "lucide-react";
+import { ArrowLeft, ArrowRight, Building2, CheckCircle2, ChevronLeft, CreditCard, FileText, Loader2, MapPin, Package, ReceiptText, Repeat, ShieldCheck, Truck, Coins } from "lucide-react";
 import { CheckoutStepper, Chip, ItemThumb, OptionCard, SectionCard, StickyActions, TotalsRow, primaryBtn, secondaryBtn } from "@/components/stitch/cart-checkout/ui";
 import { StaffAllocationCard } from "@/components/stitch/cart-checkout/StaffAllocationCard";
 
@@ -310,7 +310,7 @@ function PaymentStep({
           <OptionCard key={opt.id} selected={method === opt.id} className="items-center">
             <input type="radio" name="payment" checked={method === opt.id} onChange={() => onMethod(opt.id)} className="h-4 w-4 accent-[#0A2735]" />
             <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0",
-              method === opt.id ? "bg-petrol text-white" : "bg-white text-neutral-500 border border-warm-beige")}>
+              method === opt.id ? "bg-brand-navy text-white" : "bg-white text-neutral-500 border border-warm-beige")}>
               {opt.icon}
             </div>
             <div className="min-w-0 flex-1">
@@ -697,7 +697,7 @@ export default function CheckoutPage() {
     return (
       <div className="internal-page container-page py-24 text-center">
         <h2 className="text-lg font-bold text-neutral-900 mb-2">برای تسویه‌حساب وارد شوید</h2>
-        <Link href="/login?next=/checkout" className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-cta text-white font-semibold text-sm hover:bg-cta-hover transition-colors mt-2">
+        <Link href="/login?next=/checkout" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-brand-coral text-white font-semibold text-sm hover:brightness-95 transition-[filter] mt-2">
           ورود به حساب کاربری
         </Link>
       </div>
@@ -720,7 +720,7 @@ export default function CheckoutPage() {
     return (
       <div className="internal-page container-page py-24 text-center">
         <h2 className="text-lg font-bold text-neutral-900 mb-2">سبد خرید شما خالی است</h2>
-        <Link href="/search" className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-cta text-white font-semibold text-sm hover:bg-cta-hover transition-colors mt-2">
+        <Link href="/search" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-brand-coral text-white font-semibold text-sm hover:brightness-95 transition-[filter] mt-2">
           مشاهده محصولات
         </Link>
       </div>
@@ -731,16 +731,16 @@ export default function CheckoutPage() {
 
   return (
     <div className="internal-page container-page py-6 md:py-8 max-w-6xl">
-      <nav className="flex items-center gap-2 text-xs text-neutral-400 mb-5" aria-label="مسیر صفحه">
-        <Link href="/" className="hover:text-petrol">خانه</Link>
-        <span>/</span>
-        <Link href="/cart" className="hover:text-petrol">سبد خرید</Link>
-        <span>/</span>
-        <span className="text-neutral-600">پرداخت</span>
+      <nav className="flex items-center gap-1.5 text-xs text-ink-muted mb-5" aria-label="مسیر صفحه">
+        <Link href="/" className="hover:text-brand-navy">صفحه اصلی</Link>
+        <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
+        <Link href="/cart" className="hover:text-brand-navy">سبد خرید</Link>
+        <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
+        <span className="font-bold text-brand-navy" aria-current="page">تسویه‌حساب</span>
       </nav>
 
       <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
-        <h1 className="text-xl font-black text-mm-text md:text-2xl">تکمیل خرید</h1>
+        <h1 className="text-xl font-black text-brand-navy md:text-3xl">تکمیل خرید و تسویه‌حساب</h1>
         <p className="text-xs text-neutral-600 md:text-sm">حالت خرید: <b>{modeLabel}</b> — فقط سبد همین حالت پرداخت می‌شود.</p>
       </div>
       {paymentResult && (
@@ -783,7 +783,7 @@ export default function CheckoutPage() {
         {/* Order summary sidebar (Stitch 24) — server-sourced totals from the same /checkout/quote the
             steps use; nothing is recomputed here. */}
         <aside className="space-y-4 lg:sticky lg:top-24">
-          <SectionCard icon={<ReceiptText />} title="خلاصه سفارش" action={<Chip>{toPersianNum(cart.item_count)} کالا</Chip>}>
+          <SectionCard icon={<ReceiptText />} title="خلاصه سفارش" action={<Chip tone="yellow">{toPersianNum(cart.item_count)} کالا</Chip>}>
             <div className="max-h-72 space-y-3 overflow-y-auto">
               {cart.items.map((item) => (
                 <div key={item.product_id} className="flex items-center gap-3">
@@ -807,8 +807,8 @@ export default function CheckoutPage() {
               <TotalsRow label="هزینهٔ ارسال" value={shippingFree ? "رایگان" : formatPrice(quote.cart.shipping_fee_minor)} tone={shippingFree ? "success" : "default"} />
               <TotalsRow label={`مالیات بر ارزش افزوده (٪${toPersianNum((quote.tax_rate_bps / 100).toFixed(0))})`} value={formatPrice(quote.tax_minor)} />
             </div>
-            <div className="mt-3 flex items-baseline justify-between border-t border-neutral-100 pt-3 font-black text-mm-text">
-              <span>مجموع</span>
+            <div className="mt-3 flex items-baseline justify-between rounded-xl bg-warm-cream px-3 py-3 font-black text-brand-navy">
+              <span>مبلغ قابل پرداخت</span>
               <span className="text-lg tabular-nums">{formatPrice(quote.final_payable_minor)}</span>
             </div>
             <p className="mt-3 flex items-start gap-1.5 text-2xs leading-5 text-neutral-500">
