@@ -34,8 +34,10 @@ const manifest = { project_id: projectId, exported_at: new Date().toISOString(),
 let n = 0;
 for (const item of screens) {
   n += 1;
-  const name = item.name || `projects/${projectId}/screens/${item.id}`;
-  const screenId = name.split("/").pop();
+  // Newer Stitch projects list ids as "node_<digits>"; get_screen wants the bare id.
+  const rawId = String(item.name || item.id || "").split("/").pop().replace(/^node_/, "");
+  const name = `projects/${projectId}/screens/${rawId}`;
+  const screenId = rawId;
   const base = `${String(n).padStart(3, "0")}-${slug(item.title)}`;
   try {
     const s = await client.callTool("get_screen", { projectId, screenId, name });
