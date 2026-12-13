@@ -441,7 +441,7 @@ function ConfirmStep({
   const [useWallet, setUseWallet] = useState(false);
   useEffect(() => { checkoutApi.wallet(token).then(setWalletInfo).catch(() => setWalletInfo(null)); }, [token]);
   // Card gateway or an external credit provider (Tara pattern: the lender funds, we only accept).
-  const [payOptions, setPayOptions] = useState<{ provider: string; kind: string; label: string; note?: string }[]>([]);
+  const [payOptions, setPayOptions] = useState<PayOption[]>([]);
   const [provider, setProvider] = useState<string | null>(null);
   // Card gateway state reported by the server: live (real bank), test (automated test harness), unavailable.
   const [cardMode, setCardMode] = useState<"live" | "test" | "unavailable" | null>(null);
@@ -452,9 +452,10 @@ function ConfirmStep({
   const walletApplied = useWallet && !vandapaySelected && !welfareApplied && !!walletInfo?.available;
   useEffect(() => { if (vandapaySelected) { setUseWelfare(false); setUseWallet(false); } }, [vandapaySelected]);
   useEffect(() => {
-    apiRequest<{ options: { provider: string; kind: string; label: string; note?: string }[]; card_payment_mode?: "live" | "test" | "unavailable" }>("/checkout/payment-options")
+    // Token sent so the server can show the owner's VandaPay test gateway to allowlisted users only.
+    apiRequest<{ options: PayOption[]; card_payment_mode?: "live" | "test" | "unavailable" }>("/checkout/payment-options", { token })
       .then((r) => { setPayOptions(r.options); setCardMode(r.card_payment_mode ?? null); }).catch(() => {});
-  }, []);
+  }, [token]);
   useEffect(() => {
     apiRequest<{ documents: { doc_key: string; version: string; url: string }[] }>("/legal/terms")
       .then((r) => { const d = r.documents.find((x) => x.doc_key === "buyer_terms"); if (d) setTerms(d); })
@@ -668,7 +669,13 @@ function ConfirmStep({
             <OptionCard key={o.provider} selected={(provider ?? payOptions[0].provider) === o.provider}>
               <input type="radio" name="pay-provider" className="mt-1 h-4 w-4 accent-[#0A2735]" checked={(provider ?? payOptions[0].provider) === o.provider}
                 onChange={() => setProvider(o.provider)} />
-              <span className="font-semibold text-mm-text">{o.label}{o.note && <span className="block text-xs font-normal text-neutral-500">{o.note}</span>}</span>
+              <span className="font-semibold text-mm-text">
+                {o.mode === "test" ? o.label.replace(TEST_LABEL_SUFFIX, "") : o.label}
+                {o.mode === "test" && (
+                  <span className="ms-2 inline-block rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-xs font-bold text-sky-900">آزمایشی</span>
+                )}
+                {o.note && <span className="block text-xs font-normal text-neutral-500">{o.note}</span>}
+              </span>
             </OptionCard>
           ))}
         </fieldset>
@@ -711,6 +718,8 @@ function ConfirmStep({
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
+type PayOption = { provider: string; kind: string; label: string; note?: string; mode?: "live" | "test" };
+const TEST_LABEL_SUFFIX = " (آزمایشی)";
 const REFUND_NOTE = "اگر مبلغی از حسابتان کسر شده باشد، به‌صورت خودکار به حسابتان برمی‌گردد.";
 const PAYMENT_FAILURE_MESSAGES: Record<string, string> = {
   payment_failed: `پرداخت انجام نشد یا لغو شد. ${REFUND_NOTE}`,
@@ -719,6 +728,7 @@ const PAYMENT_FAILURE_MESSAGES: Record<string, string> = {
   order_failed: `پرداخت انجام شد ولی ثبت سفارش ممکن نشد؛ مبلغ برگشت داده می‌شود. ${REFUND_NOTE}`,
   unknown_payment: `این پرداخت شناخته نشد. ${REFUND_NOTE}`,
   unknown_gateway: "درگاه پرداخت شناخته نشد.",
+  test_payment_ok: "پرداخت آزمایشی ونداپی موفق بود؛ مبلغ آزمایشی برگشت داده شد و سفارش واقعی ساخته نشد.",
 };
 
 export default function CheckoutPage() {
