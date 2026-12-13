@@ -43,8 +43,8 @@ export function MegaMenu() {
   return (
     <div ref={root} className="relative" onMouseEnter={() => hover(true)} onMouseLeave={() => hover(false)}>
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls="mega-menu"
-        className={cn("flex h-9 flex-shrink-0 items-center gap-2 rounded-lg px-4 text-[13px] font-bold transition",
-          open ? "bg-mm-navy text-white" : "bg-mm-blue text-white hover:bg-mm-navy")}>
+        className={cn("flex h-9 flex-shrink-0 items-center gap-2 rounded-full px-4 text-[13px] font-bold text-white transition",
+          open ? "bg-[#FF6D41]" : "bg-[#0A2735] hover:bg-[#004E72]")}>
         <LayoutGrid className="h-4 w-4" strokeWidth={1.75} />دسته‌بندی کالاها<ChevronDown className={cn("h-3.5 w-3.5 transition", open && "rotate-180")} />
       </button>
       {open && (
