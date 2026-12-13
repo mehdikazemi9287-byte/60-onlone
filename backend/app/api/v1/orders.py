@@ -132,14 +132,17 @@ def _callback_url(settings, provider_name: str | None = None) -> str | None:
 def payment_options():
     """Methods the checkout page may offer. Labels are Persian; order = display order."""
     from flask import current_app
-    from app.adapters.payment.external_credit import PROVIDERS
+    from app.adapters.payment.external_credit import NOTES, PERSONAL_ONLY_PROVIDERS, PROVIDERS
     settings = get_settings()
     card_mode = checkout_service.card_payment_mode(settings.payment_provider)
     opts = [{"provider": settings.payment_provider, "kind": "card", "label": "کارت بانکی (درگاه شتاب)",
              "mode": card_mode}]
     for name in current_app.extensions.get("external_credit_providers", []):
-        opts.append({"provider": name, "kind": "external_credit", "label": PROVIDERS[name][0],
-                     "note": "اعتبار را خود این شرکت می‌دهد؛ شرایط و اقساط با اوست."})
+        opt = {"provider": name, "kind": "external_credit", "label": PROVIDERS[name][0],
+               "note": NOTES.get(name, "اعتبار را خود این شرکت می‌دهد؛ شرایط و اقساط با اوست.")}
+        if name in PERSONAL_ONLY_PROVIDERS:
+            opt["modes"] = ["personal"]
+        opts.append(opt)
     if current_app.extensions.get("vandapay_provider"):
         from app.adapters.payment.vandapay import LABEL as VANDAPAY_LABEL
         opts.append({"provider": current_app.extensions["vandapay_provider"], "kind": "vandapay",

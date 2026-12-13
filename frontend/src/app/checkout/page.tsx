@@ -391,10 +391,15 @@ function ConfirmStep({
   const welfareApplied = useWelfare && !vandapaySelected;
   const walletApplied = useWallet && !vandapaySelected && !welfareApplied && !!walletInfo?.available;
   useEffect(() => { if (vandapaySelected) { setUseWelfare(false); setUseWallet(false); } }, [vandapaySelected]);
+  // Some providers (Injast, Vamipay) are offered for one shopping mode only; the server enforces it too.
+  const [shopMode] = useShoppingMode();
   useEffect(() => {
-    apiRequest<{ options: { provider: string; kind: string; label: string; note?: string }[]; card_payment_mode?: "live" | "test" | "unavailable" }>("/checkout/payment-options")
-      .then((r) => { setPayOptions(r.options); setCardMode(r.card_payment_mode ?? null); }).catch(() => {});
-  }, []);
+    apiRequest<{ options: { provider: string; kind: string; label: string; note?: string; modes?: string[] }[]; card_payment_mode?: "live" | "test" | "unavailable" }>("/checkout/payment-options")
+      .then((r) => {
+        setPayOptions(r.options.filter((o) => !o.modes || o.modes.includes(shopMode)));
+        setCardMode(r.card_payment_mode ?? null);
+      }).catch(() => {});
+  }, [shopMode]);
   useEffect(() => {
     apiRequest<{ documents: { doc_key: string; version: string; url: string }[] }>("/legal/terms")
       .then((r) => { const d = r.documents.find((x) => x.doc_key === "buyer_terms"); if (d) setTerms(d); })
