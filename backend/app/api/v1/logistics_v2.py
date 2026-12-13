@@ -1,6 +1,7 @@
 """Phase 5C logistics API (blueprint ``logistics_v2``).
 
   POST /api/v1/shipping/quote                       public  buyer-facing (no internal cost)
+  POST /api/v1/packs/<slug>/shipping-estimate       public  ready-basket estimate (audit item 7)
   GET  /api/v1/supplier/shipments                   supplier: own shipments
   POST /api/v1/supplier/shipments                   supplier: label for own FO
   POST /api/v1/supplier/shipments/<id>/pickup       supplier: pickup request for own shipment
@@ -14,7 +15,7 @@ from flask import Blueprint, g, jsonify, request
 
 from app.core.deps import get_db, require_auth
 from app.core.errors import NotFoundError, ValidationError
-from app.services import fulfillment_service, shipment_orchestrator, shipping_rate_service
+from app.services import fulfillment_service, pack_shipping_service, shipment_orchestrator, shipping_rate_service
 
 bp = Blueprint("logistics_v2", __name__)
 
@@ -65,6 +66,15 @@ def shipping_quote():
         "selected": shipping_rate_service.public_option(result["selected"]),
         "options": [shipping_rate_service.public_option(o) for o in result["options"]],
     }), 200
+
+
+@bp.route("/api/v1/packs/<slug>/shipping-estimate", methods=["POST"])
+def pack_shipping_estimate(slug: str):
+    data = _body()
+    with get_db().read_transaction() as conn:
+        result = pack_shipping_service.estimate(conn, slug, data.get("destination"), data.get("quantity", 1),
+                                                strategy=data.get("strategy", "cheapest"))
+    return jsonify(result), 200
 
 
 @bp.route("/api/v1/supplier/shipments", methods=["GET"])
