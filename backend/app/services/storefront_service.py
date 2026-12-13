@@ -62,7 +62,7 @@ def _signature(conn) -> tuple:
                   (SELECT COALESCE(MAX(updated_at),'') FROM master_products),
                   (SELECT COUNT(*)||':'||COALESCE(MAX(updated_at),'') FROM product_families),
                   (SELECT COUNT(*)||':'||COALESCE(MAX(updated_at),'') FROM seller_offers),
-                  (SELECT COUNT(*) FROM categories), (SELECT COUNT(*)||':'||COALESCE(MAX(updated_at),'') FROM catalog_publications WHERE is_visible=1), (SELECT COUNT(*) FROM supplier_users)""").fetchone()) + se.allowed_provenance()
+                  (SELECT COUNT(*)||':'||COALESCE(SUM(admin_row_version),0) FROM categories), (SELECT COUNT(*)||':'||COALESCE(MAX(updated_at),'') FROM catalog_publications WHERE is_visible=1), (SELECT COUNT(*) FROM supplier_users)""").fetchone()) + se.allowed_provenance()
 
 
 def _load(conn) -> dict:
@@ -70,7 +70,7 @@ def _load(conn) -> dict:
     with _LOCK:
         if _CACHE.get("sig") == sig:
             return _CACHE["data"]
-    cats = {r["id"]: dict(r) for r in conn.execute("SELECT id, slug, name_fa, parent_id, level, sort_order FROM categories")}
+    cats = {r["id"]: dict(r) for r in conn.execute("SELECT id, slug, name_fa, parent_id, level, sort_order, image_url FROM categories")}
     prov = _prov_sql()
     skus: list[Sku] = []
     for r in conn.execute(f"""
@@ -521,7 +521,9 @@ def taxonomy(conn) -> list[dict]:
             if s.images and cid not in images:
                 images[cid] = s.images[0]
     nodes = {cid: {"id": c["id"], "slug": c["slug"], "name_fa": c["name_fa"], "level": c["level"],
-                   "product_count": len(counts.get(cid, ())), "image_url": images.get(cid), "children": []}
+                   "product_count": len(counts.get(cid, ())), "image_url": images.get(cid),
+                   # Dedicated admin-chosen category image (approved media); None keeps the derived image above.
+                   "cover_image_url": c.get("image_url"), "children": []}
              for cid, c in data["cats"].items() if counts.get(cid)}
     roots = []
     for cid, node in sorted(nodes.items(), key=lambda kv: (data["cats"][kv[0]]["sort_order"], kv[0])):

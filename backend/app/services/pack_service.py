@@ -60,6 +60,8 @@ def _summary(conn, pack, items: list[dict]) -> dict:
         "allowed_channels":sorted(set.intersection(*[set(i["allowed_channels"]) for i in required])) if required else [],
         "price_minor": total, "price_per_person_minor": (total // pack["household_size"]) if total and pack["household_size"] else None,
         "image_url": next((i["image_url"] for i in items if i["image_url"]), None), "provenance": pack["provenance"],
+        # Dedicated pack image chosen by an admin from approved media; None means "use the item image above".
+        "cover_image_url": pack["image_url"] if "image_url" in pack.keys() else None,
     }
 
 
@@ -145,7 +147,7 @@ def quality_gate(conn, pack_id: int) -> None:
 # ── Administration (platform admin) ──
 
 EDITABLE = ("title_fa", "kind", "tier", "occasion", "audience", "purpose_fa", "household_size", "min_order_qty", "lead_time_days",
-            "substitution_policy", "customizable", "packaging_fa", "description_fa", "sort_order")
+            "substitution_policy", "customizable", "packaging_fa", "description_fa", "sort_order", "image_url")
 
 
 def _event(conn, pack_id, actor, action):
@@ -177,6 +179,9 @@ def admin_save(conn, *, actor: int, data: dict, pack_id: int | None = None) -> d
             raise ValidationError(f"مقدار {k} نامعتبر است")
     if "customizable" in fields:
         fields["customizable"] = 1 if fields["customizable"] else 0
+    if "image_url" in fields:
+        from app.services.media_ref import public_media_url
+        fields["image_url"] = public_media_url(conn, fields["image_url"])
     if pack_id is None:
         slug = data.get("slug")
         if not isinstance(slug, str) or not slug.strip() or not all(ch.isalnum() or ch == "-" for ch in slug):

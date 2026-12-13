@@ -13,6 +13,7 @@ import { formatJalaliDateTime } from "@/lib/procurement/jalali";
 import { formatPrice } from "@/lib/utils";
 import { Chip, Drawer, Empty, Notice, cx, n } from "@/components/procurement/ui";
 import s from "@/components/procurement/proc.module.css";
+import { MediaImagePicker } from "./MediaImagePicker";
 
 const faDigits = (v: string) => v.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
 const REQ_STATUS: Record<string, string> = { open: "جدید", reviewing: "در بررسی", answered: "پاسخ داده شد", closed: "بسته" };
@@ -67,7 +68,7 @@ export function AdminPacks() {
 function PackEditor({ token, pack, onClose, onSaved }: { token: string; pack: AdminPack | null; onClose: () => void; onSaved: () => void }) {
   const [f, setF] = useState({ slug: pack?.slug ?? "", title_fa: pack?.title_fa ?? "", kind: pack?.kind ?? "theme", tier: pack?.tier ?? "",
     occasion: pack?.occasion ?? "", audience: pack?.audience ?? "household", purpose_fa: pack?.purpose_fa ?? "", household_size: pack?.household_size ? String(pack.household_size) : "",
-    packaging_fa: pack?.packaging_fa ?? "", substitution_policy: pack?.substitution_policy ?? "same_type" });
+    packaging_fa: pack?.packaging_fa ?? "", substitution_policy: pack?.substitution_policy ?? "same_type", image_url: pack?.cover_image_url ?? "" });
   const [items, setItems] = useState<{ master_product_id: number; title_fa: string; quantity: number; required: boolean }[]>(
     pack?.items.map((i) => ({ master_product_id: i.master_product_id, title_fa: i.title_fa, quantity: i.quantity, required: i.required })) ?? []);
   const [q, setQ] = useState(""), [hits, setHits] = useState<Product[]>([]), [busy, setBusy] = useState(false), [err, setErr] = useState(""), [key] = useState(newIdempotencyKey);
@@ -102,6 +103,7 @@ function PackEditor({ token, pack, onClose, onSaved }: { token: string; pack: Ad
           <label className={s.field}>جایگزینی<select className={s.select} value={f.substitution_policy} onChange={(e) => set("substitution_policy", e.target.value)}>
             <option value="same_type">فقط هم‌نوع</option><option value="same_type_and_size">هم‌نوع و هم‌اندازه</option><option value="ask">با هماهنگی</option><option value="none">بدون جایگزینی</option></select></label>
         </div>
+        <MediaImagePicker label="تصویر اختصاصی سبد آماده (کارت سبد)" value={f.image_url} onChange={(url) => set("image_url", url)} />
         <label className={s.field}>کاربرد<textarea className={s.textarea} rows={2} value={f.purpose_fa} onChange={(e) => set("purpose_fa", e.target.value)} /></label>
         <div>
           <b className={s.small}>اقلام ({n(items.length)})</b>

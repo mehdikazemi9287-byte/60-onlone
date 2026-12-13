@@ -18,12 +18,17 @@ export function packImages(p: PackDetail, good: Set<string> | null, max = 3, use
 
 export function PackCard({ p, good, compare, used }: { p: PackDetail; good: Set<string> | null; compare?: { picked: boolean; onPick: () => void }; used?: Set<string> }) {
   // `used` (shared across a row of cards) keeps the same photo from appearing on two cards.
-  const pics = packImages(p, good, 3, used);
+  // A dedicated pack image (admin-chosen, approved media) replaces the item photo strip; otherwise unchanged.
+  const cover = p.cover_image_url || null;
+  const pics = cover ? [] : packImages(p, good, 3, used);
   const href = `/packs/${p.slug}`;
   return (
     <article className="flex min-w-0 flex-col rounded-2xl border bg-white p-4" style={{ borderColor: UI.line }}>
       <Link href={href} aria-label={p.title_fa} className="flex aspect-[16/9] items-center justify-center gap-2 overflow-hidden rounded-xl p-2" style={{ background: UI.warm }}>
-        {good === null ? <span className="h-full w-full animate-pulse rounded-lg bg-white/70" />
+        {cover ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={cover} alt={p.title_fa} loading="lazy" className="h-full w-full rounded-lg object-cover" />)
+          : good === null ? <span className="h-full w-full animate-pulse rounded-lg bg-white/70" />
           : pics.length ? pics.map((src) => (
             // eslint-disable-next-line @next/next/no-img-element
             <img key={src} src={src} alt="" loading="lazy" className="aspect-square h-full max-w-[32%] rounded-lg bg-white object-contain p-1.5" />))

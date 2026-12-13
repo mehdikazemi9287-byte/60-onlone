@@ -78,7 +78,10 @@ export function CategoryIndex({ initialTree }: { initialTree?: TaxNode[] }) {
                     const Icon = categoryIcon(c.slug, c.name_fa);
                     return <div key={c.slug}>
                       <Link href={`/category/${c.slug}`} className="group mb-3 flex items-center gap-3 rounded-xl bg-mm-bg p-3 hover:bg-honey-tint">
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white text-mm-blue shadow-sm"><Icon className="h-5 w-5" strokeWidth={1.6} /></span>
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white text-mm-blue shadow-sm">{c.cover_image_url
+                          // eslint-disable-next-line @next/next/no-img-element
+                          ? <img src={c.cover_image_url} alt="" loading="lazy" className="h-full w-full object-cover" />
+                          : <Icon className="h-5 w-5" strokeWidth={1.6} />}</span>
                         <span className="flex-1"><b className="block text-sm text-mm-text">{c.name_fa}</b><small className="text-[11px] text-mm-muted">{toPersianNum(c.product_count)} کالا</small></span>
                         <ArrowLeft className="h-4 w-4 text-mm-muted transition group-hover:-translate-x-0.5 group-hover:text-mm-blue" />
                       </Link>
@@ -92,7 +95,10 @@ export function CategoryIndex({ initialTree }: { initialTree?: TaxNode[] }) {
                 </div>
               ) : (
                 <Link href={`/category/${current.slug}`} className="flex flex-col items-center gap-3 rounded-xl bg-mm-bg px-4 py-10 text-center hover:bg-honey-tint">
-                  {(() => { const Icon = categoryIcon(current.slug, current.name_fa); return <span className="flex h-16 w-16 items-center justify-center rounded-xl bg-white text-mm-blue shadow-sm"><Icon className="h-8 w-8" strokeWidth={1.4} /></span>; })()}
+                  {(() => { const Icon = categoryIcon(current.slug, current.name_fa); return <span className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl bg-white text-mm-blue shadow-sm">{current.cover_image_url
+                    // eslint-disable-next-line @next/next/no-img-element
+                    ? <img src={current.cover_image_url} alt="" loading="lazy" className="h-full w-full object-cover" />
+                    : <Icon className="h-8 w-8" strokeWidth={1.4} />}</span>; })()}
                   <b className="text-sm text-mm-text">مشاهدهٔ همهٔ کالاهای {current.name_fa}</b>
                   <small className="text-xs text-mm-muted">{toPersianNum(current.product_count)} کالای واقعی در این دسته</small>
                 </Link>
