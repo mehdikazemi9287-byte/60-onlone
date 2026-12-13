@@ -117,7 +117,7 @@ export function SiteFooter() {
 
       <div className="border-t border-white/10">
         <div className="mx-auto flex w-full max-w-[1360px] items-center justify-between gap-4 px-4 py-4 text-xs text-white/60 md:px-10 md:pl-44">
-          <span>© ۱۴۰۵ شصت‌آنلاین — همه‌ی حقوق محفوظ است.</span>
+          <span>© ۱۴۰۵ شصت‌آنلاین، متعلق به شرکت پشتیبانی و بازرگانی ایرانیان کارنامه آزما نوین (ICAN، سهامی خاص) — همه‌ی حقوق محفوظ است.</span>
           <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 font-bold text-white/80 hover:bg-white/10 hover:text-white"><ArrowUp className="h-4 w-4" aria-hidden />بازگشت به بالا</button>
         </div>
       </div>
