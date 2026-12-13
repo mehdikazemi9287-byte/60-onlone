@@ -1,7 +1,8 @@
 "use client";
 
 // Presentation-only building blocks for /cart and /checkout (Stitch screens 11, 24, 29, 83;
-// 2026-12-08 restyled to the harmonized Stitch 162/163 warm palette: warm-beige borders, petrol brand, orange CTA).
+// 2026-12-08 restyled to the harmonized Stitch 162/163 warm palette; 2026-12-13 aligned to Stitch _14/_12:
+// navy #0A2735 headings/selection, blue #004E72 icons, orange #FF6D41 CTA, yellow #F2C14E count chip).
 // No data, no API calls, no money logic lives here: every number shown through these components is
 // passed in by the page, straight from the server's cart/quote responses.
 
@@ -24,8 +25,8 @@ export function SectionCard({
   return (
     <section id={id} className={cn("rounded-2xl border border-warm-beige bg-white p-4 shadow-[0_1px_8px_rgba(10,39,53,0.04)] md:p-6", className)}>
       <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-base font-black text-ink">
-          {icon && <span className="flex h-6 w-6 items-center justify-center text-cta-hover [&_svg]:h-5 [&_svg]:w-5" aria-hidden>{icon}</span>}
+        <h2 className="flex items-center gap-2 text-base font-black text-brand-navy md:text-lg">
+          {icon && <span className="flex h-6 w-6 items-center justify-center text-petrol [&_svg]:h-5 [&_svg]:w-5" aria-hidden>{icon}</span>}
           {title}
         </h2>
         {action}
@@ -36,11 +37,12 @@ export function SectionCard({
 }
 
 /** Small rounded label used for counts and states («۳ قلم کالا», «پیش‌فرض», «تأیید شده»). */
-export function Chip({ children, tone = "neutral", className, dir }: { children: ReactNode; tone?: "neutral" | "blue" | "honey" | "success" | "ink"; className?: string; dir?: "ltr" | "rtl" }) {
+export function Chip({ children, tone = "neutral", className, dir }: { children: ReactNode; tone?: "neutral" | "blue" | "honey" | "yellow" | "success" | "ink"; className?: string; dir?: "ltr" | "rtl" }) {
   const tones = {
     neutral: "bg-warm-sand text-ink-soft",
     blue: "bg-petrol/10 text-petrol",
     honey: "bg-sun-soft text-[#7A5A10] ring-1 ring-sun/60",
+    yellow: "bg-[#F2C14E] text-brand-navy",
     success: "bg-success-50 text-success-700",
     ink: "bg-ink text-white",
   } as const;
@@ -61,7 +63,7 @@ export function OptionCard({
     <Tag
       className={cn(
         "flex cursor-pointer items-start gap-3 rounded-xl border p-4 text-sm transition-colors",
-        selected ? "border-petrol/50 bg-warm-cream ring-1 ring-petrol/30" : "border-warm-beige bg-white hover:border-neutral-300",
+        selected ? "border-brand-navy bg-warm-cream ring-1 ring-brand-navy" : "border-warm-beige bg-white hover:border-neutral-300",
         className,
       )}
     >
@@ -106,12 +108,12 @@ export function CheckoutStepper({ step, steps }: { step: number; steps: string[]
           <li key={label} className={cn("flex min-w-0 items-center gap-2 md:gap-3", i < all.length - 1 && "flex-1")} aria-current={active ? "step" : undefined}>
             <span className={cn(
               "flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-sm font-black md:h-10 md:w-10",
-              done ? "bg-petrol text-white" : active ? "bg-cta text-white ring-4 ring-cta/20" : "bg-warm-sand text-neutral-400",
+              done ? "bg-brand-navy text-white" : active ? "bg-brand-coral text-white ring-4 ring-brand-coral/20" : "bg-warm-sand text-neutral-400",
             )}>
               {done ? <Check className="h-4 w-4" strokeWidth={3} /> : toPersianNum(i + 1)}
             </span>
             <span className="min-w-0 leading-5">
-              <span className={cn("block text-2xs font-semibold", done ? "text-petrol" : active ? "text-cta-hover" : "text-neutral-400", "max-md:hidden")}>
+              <span className={cn("block text-2xs font-semibold", done ? "text-petrol" : active ? "text-brand-navy" : "text-neutral-400", "max-md:hidden")}>
                 {done ? `مرحله ${toPersianNum(i + 1)} (تکمیل شد)` : active ? "مرحلهٔ جاری" : i === all.length - 1 ? "مرحلهٔ نهایی" : `مرحله ${toPersianNum(i + 1)}`}
               </span>
               {done && i === 0 ? (
@@ -120,7 +122,7 @@ export function CheckoutStepper({ step, steps }: { step: number; steps: string[]
                 <span className={cn("block truncate text-xs font-black md:text-sm", active || done ? "text-mm-text" : "text-neutral-400", !active && "max-sm:hidden")}>{label}</span>
               )}
             </span>
-            {i < all.length - 1 && <span className={cn("h-0.5 min-w-3 flex-1 rounded-full", done ? "bg-petrol" : "bg-warm-beige")} aria-hidden />}
+            {i < all.length - 1 && <span className={cn("h-0.5 min-w-3 flex-1 rounded-full", done ? "bg-brand-navy" : "bg-warm-beige")} aria-hidden />}
           </li>
         );
       })}
@@ -162,12 +164,12 @@ export function StickyActions({
   );
 }
 
-/** Primary CTA — orange in the Stitch 12-07 harmonized cart/checkout (162/163). */
+/** Primary CTA — Stitch _14/_12 orange #FF6D41 (brand.coral). */
 export const primaryBtn =
-  "flex items-center justify-center gap-2 rounded-xl bg-cta py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-cta-hover disabled:cursor-not-allowed disabled:opacity-50";
+  "flex items-center justify-center gap-2 rounded-xl bg-brand-coral py-3 text-sm font-bold text-white shadow-sm transition-[filter] hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50";
 /** Secondary outline button. */
 export const secondaryBtn =
-  "flex items-center justify-center gap-2 rounded-xl border border-warm-beige bg-white py-3 text-sm font-bold text-petrol transition-colors hover:bg-neutral-50 disabled:opacity-50";
+  "flex items-center justify-center gap-2 rounded-xl border border-warm-beige bg-white py-3 text-sm font-bold text-brand-navy transition-colors hover:bg-warm-cream disabled:opacity-50";
 
 /** Product thumbnail: the real image when the product has one, otherwise the item's own emoji (never a stock photo). */
 export function ItemThumb({ src, alt, emoji, size = "md" }: { src?: string | null; alt: string; emoji?: string; size?: "sm" | "md" | "lg" }) {
