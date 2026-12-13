@@ -25,7 +25,7 @@ import { storefront, type PackDetail } from "@/lib/storefront";
 import { toPersianNum } from "@/lib/utils";
 
 type Method = "template" | "budget" | "scratch";
-const STEPS: [string, string][] = [["انتخاب روش ساخت", "سبد آماده، بودجه یا دستی"], ["چیدمان و سفارشی‌سازی", "تغییر اقلام و تعداد"], ["بازبینی و لجستیک", "قیمت، موجودی و ارسال"], ["استعلام و پیش‌فاکتور رسمی", "سبد خرید یا پیش‌فاکتور"]];
+const STEPS: [string, string][] = [["انتخاب روش ساخت", "پک آماده، بودجه یا دستی"], ["چیدمان و سفارشی‌سازی", "تغییر اقلام و تعداد"], ["بازبینی و لجستیک", "قیمت، موجودی و ارسال"], ["استعلام و پیش‌فاکتور رسمی", "سبد خرید یا پیش‌فاکتور"]];
 
 const text = (p: PackDetail) => `${p.title_fa} ${p.purpose_fa} ${p.occasion ?? ""} ${p.kind_fa}`;
 const has = (re: RegExp) => (p: PackDetail) => re.test(text(p));
@@ -49,7 +49,7 @@ const METHODS = [
 ] as const;
 
 export function Steps({ active }: { active: number }) {
-  return <ol aria-label="مراحل ساخت سبد آماده" className={`${card} grid grid-cols-4 gap-1 p-2 md:gap-2 md:p-3`}>
+  return <ol aria-label="مراحل ساخت پک" className={`${card} grid grid-cols-4 gap-1 p-2 md:gap-2 md:p-3`}>
     {STEPS.map(([label, hint], i) => {
       const on = i === active, done = i < active;
       return <li key={label} aria-current={on ? "step" : undefined} className={`flex min-h-12 flex-col items-center gap-1 rounded-lg px-1 py-2 text-center md:flex-row md:gap-3 md:px-3 md:text-right ${on ? "bg-[#F3F6FA]" : ""}`}>

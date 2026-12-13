@@ -22,8 +22,8 @@ Same draft storage keys, `?pack=/?group=/?mode=` handling, pending/saved draft s
 - `npx next lint --file` (6 changed files) = PASS
 - `next build` / browser QA = NOT_RUN (shared CPU, API not reachable from here)
 
-## Remaining wording «سبد آماده» (existing shared components, left untouched)
-`Steps` (imported from PackStudio), `BudgetBuilder`, `PackCustomizeDialog`, `ProcurementServices`.
+## Wording «سبد آماده» → «پک» (follow-up commit, display text only; API payloads untouched)
+Done in `Steps` (PackStudio), `BudgetBuilder`, `PackCustomizeDialog`, `ProcurementServices`; «سبد خرید» kept.
 
 ## Ideas for the owner
 1. Rename «سبد آماده» → «پک» inside BudgetBuilder/CustomizeDialog/Steps too (text only) after approval.
