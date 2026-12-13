@@ -37,7 +37,7 @@ function Rail({ title, href, items, tone = "plain", id }: { title: string; href?
     </section>);
 }
 
-function Hero({ slides }: { slides: { title: string; body: string; link: string; label: string; image: string }[] }) {
+function Hero({ slides, photos = [] }: { slides: { title: string; body: string; link: string; label: string; image: string }[]; photos?: string[] }) {
   const [i, setI] = useState(0);
   useEffect(() => { if (slides.length < 2) return; const t = setInterval(() => setI((x) => (x + 1) % slides.length), 6000); return () => clearInterval(t); }, [slides.length]);
   const s = slides[i] ?? null;
@@ -50,6 +50,7 @@ function Hero({ slides }: { slides: { title: string; body: string; link: string;
           {(s?.body || !s) && <p className="max-w-md text-sm leading-7 text-[#C9D6DC] md:text-base">{s?.body || "از کالای دیجیتال و لوازم خانه تا آجیل شب یلدا، از فروشندگان تأییدشده."}</p>}
           <Link href={s?.link || "#deals"} className="inline-flex min-h-11 items-center self-start rounded-xl px-6 text-sm font-bold text-white" style={{ background: ORANGE }}>{s?.label || "مشاهده پیشنهادها"}</Link>
         </div>
+        {!s?.image && photos.length === 3 && <div aria-hidden className="order-1 grid grid-cols-3 gap-3 bg-white/5 p-4 md:order-2 md:p-8">{photos.map((src) => <span key={src} className="flex items-center justify-center rounded-2xl bg-white p-3">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={src} alt="" className="max-h-40 w-full object-contain md:max-h-56" /></span>)}</div>}
         {s?.image && <div className="order-1 md:order-2">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={s.image} alt="" className="h-48 w-full object-cover md:h-full" /></div>}
       </div>
       {slides.length > 1 && <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5">
@@ -62,17 +63,18 @@ export default function HomeIranian({ initial }: { initial: HomeInitial }) {
   const d = useHomeData(initial, false);
   const blocks = (d.content?.blocks ?? []).filter((b) => b.enabled);
   const slides = blocks.filter((b) => b.type === "hero").map((b) => ({ title: b.title, body: b.body, link: b.link, label: b.button_label, image: b.image_url }));
-  const cats = useMemo(() => (d.cats ?? []).filter((c) => c.product_count > 0 && !c.parent_id).sort((a, b) => b.product_count - a.product_count), [d.cats]);
+  const cats = useMemo(() => (d.cats ?? []).filter((c) => c.product_count > 0).sort((a, b) => b.product_count - a.product_count), [d.cats]);
   const buyable = useMemo(() => (d.buyable ?? []).filter((p) => retail(p) && hasImage(p)), [d.buyable]);
   const deals = useMemo(() => buyable.filter((p) => (p.original_price_minor ?? 0) > (p.price_minor ?? 0)), [buyable]);
-  const dealRail = useMemo(() => dedupe(deals.length >= 4 ? deals : buyable, 14), [deals, buyable]);
+  const pooled = useMemo(() => (d.pool ?? []).filter((p) => retail(p) && hasImage(p)), [d.pool]);
+  const dealRail = useMemo(() => dedupe(deals.length >= 4 ? deals : buyable.length >= 4 ? buyable : pooled, 14), [deals, buyable, pooled]);
   const used = useMemo(() => new Set(dealRail.map((p) => p.id)), [dealRail]);
-  const picks = useMemo(() => diversify((d.pool ?? []).filter((p) => retail(p) && hasImage(p)), 14, used), [d.pool, used]);
+  const picks = useMemo(() => diversify(pooled, 14, used), [pooled, used]);
   const railCat = cats.find((c) => /دیجیتال|موبایل|digital|mobile/i.test(c.name + c.slug)) ?? cats[0];
   const railItems = useMemo(() => railCat ? dedupe((d.catProducts?.[railCat.slug] ?? []).filter((p) => retail(p) && hasImage(p)), 14) : [], [railCat, d.catProducts]);
   const banners = blocks.filter((b) => b.type === "banner" && b.image_url).slice(0, 4);
   const catBanners = cats.slice(0, 4).map((c) => ({ c, img: (d.catProducts?.[c.slug] ?? []).find(hasImage)?.image_url ?? c.image_url ?? null })).filter((x) => x.img);
-  const brands = (d.brands ?? []).filter((b) => b.image_url).sort((a, b) => b.product_count - a.product_count).slice(0, 8);
+  const brands = (d.brands ?? []).filter((b) => b.product_count > 0).sort((a, b) => b.product_count - a.product_count).slice(0, 8);
 
   return (
     <div dir="rtl" className="bg-white pb-8">
@@ -80,7 +82,7 @@ export default function HomeIranian({ initial }: { initial: HomeInitial }) {
         <Link href="/pack-builder" className="hover:underline">جشنواره یلدا — پیشنهادهای ویژه یلدایی برای خرید خانوار و پک‌های مناسبتی</Link>
       </div>
       <div className={cn(WRAP, "flex flex-col gap-6 pt-4 md:gap-8 md:pt-6")}>
-        <Hero slides={slides} />
+        <Hero slides={slides} photos={pooled.slice(0, 3).map((p) => p.image_url!)} />
 
         <nav aria-label="دسترسی سریع" className="-mx-3 flex gap-4 overflow-x-auto px-3 pb-1 md:mx-0 md:justify-between md:px-0">
           {cats.slice(0, 9).map((c) => { const Icon = categoryIcon(c.slug, c.name); return (
