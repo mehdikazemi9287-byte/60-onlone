@@ -260,6 +260,65 @@ function CoinRedeem({
   );
 }
 
+// ── Discount code «کد تخفیف» — rendered only when the server's quote says the feature is on (personal cart).
+//    The client sends only the code; the discount always comes from the re-fetched server quote. ──
+function DiscountCodeField({
+  token, quote, onApplied,
+}: {
+  token: string;
+  quote: CheckoutQuote;
+  onApplied: (coins: number, q: CheckoutQuote) => void;
+}) {
+  const [value, setValue] = useState(quote.discount_code?.code ?? "");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  if (!quote.discount_codes_enabled) return null;
+  const applied = quote.discount_code;
+  const run = async (remove: boolean) => {
+    setBusy(true);
+    setMessage("");
+    try {
+      if (remove) await checkoutApi.removeDiscountCode(token);
+      else await checkoutApi.applyDiscountCode(token, value.trim());
+      const q = await checkoutApi.quote(token, quote.redeem_coins ?? 0);
+      onApplied(quote.redeem_coins ?? 0, q);
+      if (remove) setValue("");
+      setMessage(remove ? "کد تخفیف حذف شد." : "کد تخفیف اعمال شد.");
+    } catch (err) {
+      setMessage(err instanceof ApiError ? err.message : "اعمال کد ممکن نشد؛ دوباره تلاش کنید.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <SectionCard icon={<ReceiptText />} title="کد تخفیف">
+      <div className="space-y-2 text-sm">
+        <div className="flex flex-wrap items-end gap-2">
+          <label className="flex-1 min-w-[10rem]">
+            <span className="block text-xs text-neutral-500">کد تخفیف</span>
+            <input type="text" dir="ltr" autoComplete="off" maxLength={32} value={value}
+              onChange={(e) => setValue(e.target.value)}
+              className="mt-1 block w-full rounded-xl border border-warm-beige bg-warm-cream p-2.5" />
+          </label>
+          <button type="button" disabled={busy || value.trim().length < 3} onClick={() => run(false)}
+            className="rounded-xl bg-ink px-5 py-2.5 font-bold text-white disabled:opacity-60">اعمال</button>
+          {applied && (
+            <button type="button" disabled={busy} onClick={() => run(true)}
+              className="rounded-xl border border-neutral-200 bg-white px-3 py-2.5">حذف</button>
+          )}
+        </div>
+        {applied && !applied.issue && !!quote.code_discount_minor && (
+          <p className="text-success-600">تخفیف کد {applied.code}: −{formatPrice(quote.code_discount_minor)} (پیش از مالیات)</p>
+        )}
+        {applied?.issue && (
+          <p role="alert" className="text-red-600">{applied.issue_message ?? "این کد دیگر معتبر نیست"}؛ برای ادامه آن را حذف کنید.</p>
+        )}
+        {message && <p role="status" className="text-neutral-700">{message}</p>}
+      </div>
+    </SectionCard>
+  );
+}
+
 function PaymentStep({
   quote, method, onMethod, onNext, onBack, token, onCoins, staffMode, cart,
 }: {
@@ -333,6 +392,7 @@ function PaymentStep({
       </SectionCard>
 
       <CoinRedeem token={token} quote={quote} onApplied={onCoins} />
+      <DiscountCodeField token={token} quote={quote} onApplied={onCoins} />
 
       <StickyActions summaryLabel="جمع کل سفارش" summaryValue={formatPrice(quote.final_payable_minor)}>
         <button onClick={onBack} className={cn(secondaryBtn, "flex-1")}>
@@ -552,6 +612,10 @@ function ConfirmStep({
           <TotalsRow tone="success"
             label={`تخفیف ۶۰کوین (${toPersianNum(quote.redeem_coins ?? 0)} کوین، اعمال‌شده در جمع کالاها)`}
             value={`−${formatPrice(quote.redeem_discount_minor)}`} />
+        )}
+        {!!quote.code_discount_minor && (
+          <TotalsRow tone="success" label={`کد تخفیف ${quote.discount_code?.code ?? ""} (اعمال‌شده در جمع کالاها)`}
+            value={`−${formatPrice(quote.code_discount_minor)}`} />
         )}
         {!!quote.recurring_discount_minor && (
           <TotalsRow tone="success" label="تخفیف خرید دوره‌ای (اعمال‌شده در جمع کالاها)" value={`−${formatPrice(quote.recurring_discount_minor)}`} />

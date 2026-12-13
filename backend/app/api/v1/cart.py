@@ -87,3 +87,24 @@ def remove_item(product_id: int):
 @require_auth("customer")
 def clear():
     return jsonify(cart_service.clear_cart(get_db(), user_id=current_user()["id"], mode=shopping_mode.from_request()))
+
+
+# ── Discount code «کد تخفیف» (migration 0097) — 404 discount_codes_disabled while DISCOUNT_CODES_ENABLED is off.
+# Only the code is sent; the amount is always recomputed by /checkout/quote and again inside checkout.
+@bp.post("/discount-code")
+@require_auth("customer")
+def apply_discount_code():
+    from app.core.deps import client_ip
+    from app.services import discount_code_service
+    body = _body()
+    return jsonify(discount_code_service.apply_to_cart(
+        get_db(), user_id=current_user()["id"], raw_code=body.get("code"),
+        mode=shopping_mode.from_request(body), ip_address=client_ip()))
+
+
+@bp.delete("/discount-code")
+@require_auth("customer")
+def remove_discount_code():
+    from app.services import discount_code_service
+    return jsonify(discount_code_service.remove_from_cart(
+        get_db(), user_id=current_user()["id"], mode=shopping_mode.from_request()))

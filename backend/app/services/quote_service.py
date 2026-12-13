@@ -86,7 +86,8 @@ def build_quote(
     Money equation (v6 + 60Coin redemption):
         redeem_discount_minor = min(redeem_coins * 10_000, subtotal_minor,
                                      subtotal_minor * 50%)   (see loyalty_service caps)
-        discounted_subtotal   = subtotal_minor - redeem_discount_minor
+        code_discount_minor   = discount code on what is left (discount_code_service, flag-gated)
+        discounted_subtotal   = subtotal_minor - redeem_discount_minor - recurring - code_discount_minor
         taxable_base_minor    = discounted_subtotal + shipping_fee_minor   (shipping is VAT-chargeable)
         tax_minor             = taxable_base_minor * rate_bps // 10000
         total_minor           = discounted_subtotal + shipping_fee_minor + tax_minor
@@ -140,6 +141,13 @@ def build_quote(
         recurring_discount_minor = min(recurring_discount_minor, gross_subtotal_minor - redeem_discount_minor)
     subtotal_minor = gross_subtotal_minor - redeem_discount_minor - recurring_discount_minor
 
+    # Discount code «کد تخفیف» (migration 0097, DISCOUNT_CODES_ENABLED): personal mode only, on what is left of the
+    # merchandise subtotal after 60Coin / recurring discounts, BEFORE VAT. Shipping is never discounted.
+    from app.services import discount_code_service
+    applied_code = discount_code_service.for_cart(conn, user_id=user_id, mode=mode, base_minor=subtotal_minor, now=now)
+    code_discount_minor = int(applied_code["discount_minor"]) if applied_code else 0
+    subtotal_minor -= code_discount_minor
+
     # ── VAT calculation ────────────────────────────────────────────────────────
     # Taxable base is the (discount-adjusted) merchandise subtotal PLUS shipping
     # (owner decision 11: VAT on shipping is always applied; one integer floor on
@@ -188,6 +196,11 @@ def build_quote(
         "recurring_run_id": recurring_run_id,
         "recurring_discount_minor": recurring_discount_minor,
         "recurring_discount": format_minor(recurring_discount_minor, exponent),
+        # Discount code snapshot (None when the flag is off or no code is applied)
+        "discount_codes_enabled": discount_code_service.enabled() and mode == shopping_mode.PERSONAL,
+        "discount_code": applied_code,
+        "code_discount_minor": code_discount_minor,
+        "code_discount": format_minor(code_discount_minor, exponent),
         # credit / cash split
         "has_organization_credit": False,
         "organization": None,
