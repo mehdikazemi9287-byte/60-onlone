@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CategoryIndex } from "@/components/catalog/CategoryIndex";
+import { CategoryBrowser } from "@/components/stitch/category/CategoryBrowser";
 import { serverTaxonomy, site } from "@/lib/server-catalog";
 export const dynamic = "force-dynamic";
 
@@ -12,5 +12,5 @@ export const metadata: Metadata = {
 export default async function Page() {
   // Server copy of the taxonomy for the first HTML; if the call fails the client fetch still runs.
   const tree = await serverTaxonomy().catch(() => undefined);
-  return <CategoryIndex initialTree={tree} />;
+  return <CategoryBrowser initialTree={tree} />;
 }
