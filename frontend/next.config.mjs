@@ -9,6 +9,8 @@ const nextConfig = { distDir: process.env.REVIEW_DIST_DIR || ".next", experiment
       { source: "/terms", destination: "/help/terms", statusCode: 301 },
       { source: "/privacy", destination: "/help/privacy", statusCode: 301 },
       { source: "/packs", destination: "/pack-builder", statusCode: 301 },
+      // /products has no index page (only /products/[id]); the product listing lives at /search.
+      { source: "/products", destination: "/search", statusCode: 301 },
     ];
   },
   compress: true,

@@ -5,12 +5,13 @@ import { useEffect, useState } from "react";
 import { categories as categoriesApi } from "@/lib/api";
 import type { Category } from "@/lib/types";
 import { useModeAccess } from "@/lib/shopping-mode";
+import { TrustBadges } from "./TrustBadges";
 import { ArrowUp, PackageCheck, ShieldCheck, Smartphone, Truck, Undo2 } from "lucide-react";
 
 // Stitch _5/_9 footer (2026-12-13), visual rewrite of Footer.tsx (kept untouched). Four link columns
 // (۶۰آنلاین / راهنمای خرید / همکاری با ما / پشتیبانی), an app strip and the real-commitments strip.
-// Trust badges (اینماد / اتحادیه / ساماندهی) and Android/iOS store buttons from Stitch are NOT shown: no official
-// badge data and no store app exist in the repo. The app strip offers the real PWA (manifest + install prompt).
+// Trust badges: only the official e-Namad seal, via <TrustBadges/> and only when the owner sets NEXT_PUBLIC_ENAMAD_*
+// (no value → nothing). اتحادیه / ساماندهی and Android/iOS store buttons are NOT shown: no official data/app in the repo. The app strip offers the real PWA (manifest + install prompt).
 // D-2026-11-29-2: one access-dependent organization entry (پنل سازمان / مزایای پرسنل / ورود سازمان‌ها).
 const ABOUT: [string, string][] = [
   ["باشگاه ۶۰کلاب", "/60club"],
@@ -117,6 +118,7 @@ export function SiteFooter() {
 
       <div className="border-t border-white/10">
         <div className="mx-auto flex w-full max-w-[1360px] items-center justify-between gap-4 px-4 py-4 text-xs text-white/60 md:px-10 md:pl-44">
+          <TrustBadges />
           <span>© ۱۴۰۵ شصت‌آنلاین، متعلق به شرکت پشتیبانی و بازرگانی ایرانیان کارنامه آزما نوین (ICAN، سهامی خاص) — همه‌ی حقوق محفوظ است.</span>
           <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 font-bold text-white/80 hover:bg-white/10 hover:text-white"><ArrowUp className="h-4 w-4" aria-hidden />بازگشت به بالا</button>
         </div>

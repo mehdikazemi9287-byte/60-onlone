@@ -399,7 +399,7 @@ def search(conn, *, q=None, category=None, brand=None, availability=None, sort="
            wholesale_viewer: bool = False) -> dict:
     if page < 1 or not 1 <= page_size <= MAX_PAGE_SIZE:
         raise ValidationError("صفحه‌بندی نامعتبر است")
-    if sort not in ("relevance", "newest", "price_asc", "price_desc", "name"):
+    if sort not in ("relevance", "newest", "price_asc", "price_desc", "name", "bestselling"):
         raise ValidationError("مرتب‌سازی نامعتبر است")
     data = _load(conn)
     q_tokens, q_compact = tn.tokens(q), tn.compact(q)
@@ -435,11 +435,13 @@ def search(conn, *, q=None, category=None, brand=None, availability=None, sort="
         g["score"] = max(g["score"], score)
         g["skus"].append(s)
     cards = []
+    sold = sold_quantities(conn) if sort == "bestselling" else None
     all_ids = [s.id for g in groups.values() for s in g["skus"]]
     avail, lists = availability_map(conn, all_ids), list_price_map(conn, all_ids, include_wholesale=wholesale_viewer)
     for g in groups.values():
         c = _card(conn, g["skus"], data["cats"], avail, lists)
         c["_score"], c["_created"] = g["score"], max(s.created for s in g["skus"])
+        c["_sold"] = sum(sold.get(s.id, 0) for s in g["skus"]) if sold is not None else 0
         cards.append(c)
     if availability == "purchasable":
         cards = [c for c in cards if c["purchasable"]]
@@ -465,18 +467,36 @@ def search(conn, *, q=None, category=None, brand=None, availability=None, sort="
         "price_asc": lambda c: (c["price_minor"] is None, c["price_minor"] or 0, c["id"]),
         "price_desc": lambda c: (c["price_minor"] is None, -(c["price_minor"] or 0), c["id"]),
         "name": lambda c: (tn.normalize(c["title_fa"]), c["id"]),
+        # Real units sold (paid/fulfilling/delivered orders only); unsold items follow in merchandising order.
+        "bestselling": lambda c: (-c["_sold"], *(not m for m in merch(c)), -c["id"]),
     }[sort]
     cards.sort(key=key, reverse=(sort == "newest" or (sort == "relevance" and not q_tokens)))
     total = len(cards)
+    # Count of result cards with at least one real sale (no per-item figures are exposed).
+    with_sales = sum(1 for c in cards if c["_sold"] > 0) if sort == "bestselling" else None
     items = cards[(page - 1) * page_size: page * page_size]
     for c in items:
-        c.pop("_score"), c.pop("_created")
+        c.pop("_score"), c.pop("_created"), c.pop("_sold")
     packs = []
     if q_tokens:
         from app.services import pack_service
         packs = pack_service.search(conn, q_tokens)[:4]
     return {"items": items, "packs": packs, "facets": facets, "attribute_facets": attribute_facets, "page": page, "page_size": page_size, "total": total,
-            "total_pages": (total + page_size - 1) // page_size, "query": q or "", "normalized_query": " ".join(q_tokens)}
+            "total_pages": (total + page_size - 1) // page_size, "query": q or "", "normalized_query": " ".join(q_tokens),
+            **({"items_with_sales": with_sales} if with_sales is not None else {})}
+
+
+# Orders that represent a real sale. pending (unpaid), cancelled and refunded are excluded.
+SOLD_ORDER_STATUSES = ("paid", "fulfilling", "delivered")
+
+
+def sold_quantities(conn) -> dict[int, int]:
+    """Units sold per catalogue product id from order line items of paid/fulfilling/delivered orders."""
+    marks = ",".join("?" for _ in SOLD_ORDER_STATUSES)
+    rows = conn.execute(
+        f"""SELECT oi.product_id, SUM(oi.quantity) FROM order_items oi JOIN orders o ON o.id = oi.order_id
+            WHERE o.status IN ({marks}) GROUP BY oi.product_id""", SOLD_ORDER_STATUSES).fetchall()
+    return {int(r[0]): int(r[1] or 0) for r in rows}
 
 
 def _candidates(data: dict, q_tokens: list[str]) -> set:
