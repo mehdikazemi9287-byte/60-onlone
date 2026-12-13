@@ -10,8 +10,8 @@ import BulkOrder from "@/components/bulk/BulkOrder";
 // Not taken from the design: the public list of items with tiered prices (prices are never shown to visitors here;
 // the server prices each line after sign-in), «تخفیف پلکانی تا ۱۸٪», «پاسخ در کمتر از ۲ ساعت» and the phone number.
 export const metadata: Metadata = {
-  title: { absolute: "سفارش عمده برای مراسم و مجموعه‌ها | شصت‌آنلاین" },
-  description: "خرید عمده برای ولیمه، عروسی، نذری، افطاری، هیئت و بسته‌ی پرسنل: فهرست را بنویسید، قیمت را همان لحظه یا پس از استعلام ببینید و با شماره‌ی پیگیری دنبال کنید.",
+  title: { absolute: "خرید عمده برای مراسم و نذری | ۶۰آنلاین" },
+  description: "خرید عمده برای نذری، ولیمه، عروسی، افطاری، هیئت و بسته‌ی پرسنل در ۶۰آنلاین (ایرانیان کارنامه آزما نوین): قیمت همان لحظه یا پس از استعلام، با شماره‌ی پیگیری.",
   alternates: { canonical: "/bulk" },
 };
 
@@ -33,6 +33,14 @@ const STEPS: [string, string][] = [
   ["فهرست بنویسید", "کالا را از فروشگاه انتخاب کنید یا نامش را بنویسید؛ برند دلخواه و تعداد را هم بگویید."],
   ["قیمت را ببینید", "کالاهای قیمت‌دار همان لحظه حساب می‌شوند؛ برای بقیه استعلام می‌گیریم."],
   ["با شماره‌ی پیگیری دنبال کنید", "هر تغییر در پرونده‌تان را در همین سایت می‌بینید."],
+];
+
+
+// Descriptive links to the organizational landing pages (seo-strong 2026-12-13).
+const B2B_LINKS: [string, string][] = [
+  ["تأمین کالای سازمانی", "/business/supply"],
+  ["سبد کالای پرسنل و بن کارمندی", "/business/staff-basket"],
+  ["هدایای مناسبتی سازمانی یلدا و نوروز", "/business/corporate-gifts"],
 ];
 
 export default function BulkPage() {
@@ -87,6 +95,12 @@ export default function BulkPage() {
             </li>
           ))}
         </ol>
+
+        <div className="mt-6"><nav aria-label="راهکارهای خرید سازمانی" className="flex flex-wrap gap-2">
+            {B2B_LINKS.map(([label, href]) => (
+              <Link key={href} href={href} className="inline-flex min-h-11 items-center rounded-full bg-white px-4 text-[13px] font-bold text-mm-navy ring-1 ring-warm-beige hover:ring-petrol/40">{label}</Link>
+            ))}
+          </nav></div>
 
         <div id="bulk-form" className="scroll-mt-32">
           <Suspense fallback={<p className="py-8 text-sm text-mm-muted">در حال آماده‌سازی فرم…</p>}><BulkOrder /></Suspense>

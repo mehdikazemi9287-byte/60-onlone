@@ -47,6 +47,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: site + "/business" },
     { url: site + "/business/register" },
     { url: site + "/business/guide" },
+    // Organizational landing pages and about (seo-strong 2026-12-13)
+    { url: site + "/business/supply" },
+    { url: site + "/business/staff-basket" },
+    { url: site + "/business/corporate-gifts" },
+    { url: site + "/about" },
     { url: site + "/careers" },
     { url: site + "/bulk" },
     { url: site + "/packs/catalogs" },
