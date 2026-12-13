@@ -40,7 +40,9 @@ for (const item of screens) {
   const screenId = rawId;
   const base = `${String(n).padStart(3, "0")}-${slug(item.title)}`;
   try {
-    const s = await client.callTool("get_screen", { projectId, screenId, name });
+    let s;
+    try { s = await client.callTool("get_screen", { name }); }
+    catch (e1) { s = await client.callTool("get_screen", { projectId, screenId: `node_${screenId}` }); }
     const entry = { n, id: screenId, title: s.title || item.title || null, device: s.deviceType || item.deviceType || null,
                     width: s.width || null, height: s.height || null, html: null, png: null, sha256: null };
     if (s.htmlCode?.downloadUrl) {
