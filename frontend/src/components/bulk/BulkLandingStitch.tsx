@@ -37,7 +37,7 @@ const card = "rounded-2xl border border-warm-beige bg-white p-4 shadow-sm md:p-6
 export default function BulkLandingStitch() {
   return (
     <div dir="rtl" className="bg-warm-cream">
-      <div className="container-page max-w-6xl pb-10 pt-4 md:pt-6">
+      <div className="container-page pb-10 pt-4 md:pt-6">
         <nav aria-label="مسیر صفحه" className="flex items-center gap-1 text-xs text-mm-muted">
           <Link href="/" className="hover:text-brand-navy">صفحه اصلی</Link>
           <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
@@ -63,7 +63,7 @@ export default function BulkLandingStitch() {
           </div>
         </section>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-12">
+        <div className="mt-6 grid items-start gap-6 lg:grid-cols-12">
           <section aria-labelledby="bulk-form-title" className={card + " lg:col-span-7"}>
             <h2 id="bulk-form-title" className="text-lg font-black text-brand-navy md:text-xl">ثبت درخواست پیش‌فاکتور</h2>
             <p className="mt-1 text-sm leading-7 text-mm-muted">نوع مراسم، اقلام و تاریخ نیاز را مشخص کنید تا قیمت و پیش‌فاکتور در پرونده‌تان ثبت شود.</p>
@@ -82,7 +82,7 @@ export default function BulkLandingStitch() {
             </div>
           </section>
 
-          <aside className="space-y-6 lg:col-span-5">
+          <aside className="space-y-6 lg:sticky lg:top-40 lg:col-span-5">
             <section aria-labelledby="bulk-presets" className={card}>
               <h2 id="bulk-presets" className="text-base font-black text-brand-navy md:text-lg">الگوهای پرکاربرد مراسم</h2>
               <ul className="mt-4 space-y-3">

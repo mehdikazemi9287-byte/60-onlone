@@ -17,6 +17,7 @@ const ABOUT: [string, string][] = [
   ["باشگاه ۶۰کلاب", "/60club"],
   ["شبکهٔ فروشگاه‌ها", "/stores"],
   ["غرفه‌ها", "/shops"],
+  ["وامبی: مقایسهٔ قیمت", "/vambi"],
   ["پک‌ها", "/pack-builder"],
   ["قوانین و مقررات", "/terms"],
 ];
@@ -73,7 +74,7 @@ export function SiteFooter() {
   return (
     <footer className="mt-10 bg-[#0A2735] text-white md:mt-12">
       <div className="border-b border-white/10 bg-[#004E72]/40">
-        <ul className="mx-auto grid w-full max-w-[1360px] grid-cols-2 gap-x-4 gap-y-5 px-4 py-6 md:px-10 lg:grid-cols-4" aria-label="تعهدهای شصت‌آنلاین">
+        <ul className="mx-auto grid w-full max-w-[1280px] grid-cols-2 gap-x-4 gap-y-5 px-4 py-6 sm:px-6 lg:px-8 lg:grid-cols-4" aria-label="تعهدهای شصت‌آنلاین">
           {TRUST.map(([Icon, t, d, href]) => (
             <li key={t}><Link href={href} className="flex items-center gap-3 rounded-lg p-1 hover:bg-white/5">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-[#F2C14E]"><Icon className="h-5 w-5" aria-hidden /></span>
@@ -82,7 +83,7 @@ export function SiteFooter() {
         </ul>
       </div>
 
-      <div className="mx-auto w-full max-w-[1360px] px-4 py-10 md:px-10 md:py-12">
+      <div className="mx-auto w-full max-w-[1280px] px-4 py-10 sm:px-6 lg:px-8 md:py-12">
         {/* app strip: the real installable web app (PWA); no fake store buttons */}
         <div className="mb-10 flex flex-col gap-3 rounded-2xl bg-[#004E72] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <span className="flex items-center gap-3">
@@ -117,7 +118,7 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="mx-auto flex w-full max-w-[1360px] items-center justify-between gap-4 px-4 py-4 text-xs text-white/60 md:px-10 md:pl-44">
+        <div className="mx-auto flex w-full max-w-[1280px] items-center justify-between gap-4 px-4 py-4 text-xs text-white/60 sm:px-6 lg:px-8 md:pl-44">
           <TrustBadges />
           <span>© ۱۴۰۵ شصت‌آنلاین، متعلق به شرکت پشتیبانی و بازرگانی ایرانیان کارنامه آزما نوین (ICAN، سهامی خاص) — همه‌ی حقوق محفوظ است.</span>
           <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 font-bold text-white/80 hover:bg-white/10 hover:text-white"><ArrowUp className="h-4 w-4" aria-hidden />بازگشت به بالا</button>

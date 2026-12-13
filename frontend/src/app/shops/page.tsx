@@ -2,7 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Store } from "lucide-react";
 import { shops, KIND_LABEL, safeLogo, type Shop } from "@/lib/shops";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { PartnerBrands } from "@/components/catalog/PartnerBrands";
 
 export default function ShopsPage() {
   const [kind, setKind] = useState<string>("");
@@ -20,7 +23,7 @@ export default function ShopsPage() {
   }, [kind]);
 
   return (
-    <div className="internal-page container-page py-6 md:py-8">
+    <div className="internal-page container-page py-6 md:py-8 md:pb-14">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <h1 className="text-xl md:text-2xl font-black text-neutral-900">غرفه‌ها و برندها</h1>
         <Link href="/sell" className="rounded-full bg-ink px-4 py-2 text-sm font-bold text-white">
@@ -37,7 +40,14 @@ export default function ShopsPage() {
       </div>
       {error && <p className="text-red-600">{error}</p>}
       {items === null && !error && <p className="text-neutral-400">در حال بارگذاری…</p>}
-      {items?.length === 0 && <p className="text-neutral-500">هنوز غرفهٔ فعالی در این بخش نیست.</p>}
+      {/* layout-review: a real empty state instead of one grey line on a blank page */}
+      {items?.length === 0 && (
+        <EmptyState icon={Store} title={kind ? "هنوز غرفهٔ فعالی در این بخش نیست" : "غرفه‌ها به‌زودی در این صفحه"}
+          text="هر برند، فروشگاه یا تولیدکننده می‌تواند در شصت‌آنلاین غرفهٔ خودش را بسازد؛ غرفه‌ها پس از بررسی و تأیید، همین‌جا نمایش داده می‌شوند."
+          actions={[{ label: "غرفه‌ات را بساز", href: "/sell", primary: true }, { label: "مشاهدهٔ همهٔ کالاها", href: "/search" }]}>
+          <PartnerBrands />
+        </EmptyState>
+      )}
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items?.map((s) => (
           <li key={s.id}>

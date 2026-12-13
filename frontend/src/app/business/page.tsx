@@ -6,7 +6,6 @@ import {
   MapPinned, PackageCheck, ShieldCheck, Store, Workflow,
 } from "lucide-react";
 import { ApplicationStatus } from "./ApplicationStatus";
-import { OrgLoginCard } from "./OrgLoginCard";
 
 // /business — the site's single «ورود سازمان‌ها» destination (owner instruction 2026-11-30; header/footer link here).
 // 2026-12-08 wave 2: laid out as Stitch 152 (desktop) / 153 (mobile) «ورود سازمان‌ها», warm palette of wave 1.
@@ -39,10 +38,10 @@ const CAN: [typeof Boxes, string, string][] = [
 export default function BusinessPage() {
   return (
     <div dir="rtl" className="bg-warm-cream">
-      <section className="relative overflow-hidden px-4 py-8 md:px-8 md:py-14">
+      <section className="relative overflow-hidden px-4 py-8 sm:px-6 md:py-14 lg:px-8">
         <div aria-hidden className="pointer-events-none absolute -top-16 right-1/4 h-72 w-72 rounded-full bg-warm-peach opacity-70 blur-3xl" />
         <div aria-hidden className="pointer-events-none absolute -bottom-20 left-1/4 h-80 w-80 rounded-full bg-sun-soft opacity-70 blur-3xl" />
-        <div className="relative mx-auto grid w-full max-w-[1060px] grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+        <div className="relative mx-auto grid w-full max-w-[1280px] grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
           {/* Login card (Stitch 152 right column) */}
           <div className="flex flex-col justify-between rounded-2xl border border-warm-beige bg-white p-5 shadow-[0_10px_32px_rgba(17,45,70,0.07)] sm:p-8 lg:col-span-7 lg:p-10">
             <div>
@@ -54,11 +53,21 @@ export default function BusinessPage() {
                   <ShieldCheck className="h-4 w-4" aria-hidden />پنل اختصاصی شرکت‌ها، اداره‌ها و نهادها
                 </span>
               </div>
-              <h1 className="text-2xl font-black leading-[1.6] text-mm-navy md:text-[30px]">ورود به پنل سازمان‌ها</h1>
+              <h1 className="text-2xl font-black leading-[1.6] text-mm-navy md:text-[30px]">خرید سازمانی در شصت‌آنلاین</h1>
               <p className="mt-2 text-sm leading-7 text-mm-muted md:text-[15px]">
                 برای ثبت سفارش عمده، دریافت پیش‌فاکتور رسمی یا مدیریت خرید و مزایای پرسنل، با حساب عضو سازمان وارد شوید.
               </p>
-              <div className="mt-6"><OrgLoginCard /></div>
+              {/* layout-review 2026-12-13: /org is the single sign-in entry for organization members; this page explains,
+                  registers and tracks. OrgLoginCard.tsx is kept unchanged in the repo (not rendered here any more). */}
+              <div className="mt-6 flex flex-col gap-3 rounded-xl border border-warm-beige bg-warm-cream p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-sm font-black text-mm-navy">عضو سازمان طرف قرارداد هستید؟</p>
+                  <p className="mt-1 text-xs leading-6 text-mm-muted">ورود اعضا (مدیر، کارپرداز، مالی) از درگاه سازمانی انجام می‌شود.</p>
+                </div>
+                <Link href="/org" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-navy px-5 text-sm font-bold text-white transition hover:bg-brand-navyLight">
+                  ورود به درگاه سازمانی<ChevronLeft className="h-4 w-4" aria-hidden />
+                </Link>
+              </div>
             </div>
             <div className="mt-7 flex flex-col gap-3 border-t border-warm-beige pt-6 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -100,7 +109,7 @@ export default function BusinessPage() {
         </div>
       </section>
 
-      <div className="mx-auto flex w-full max-w-[1060px] flex-col gap-8 px-4 pb-12 md:px-8">
+      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-8 px-4 pb-12 sm:px-6 lg:px-8">
         <section id="status" className="scroll-mt-40 rounded-2xl border border-warm-beige bg-white p-5 md:p-7" aria-labelledby="org-status">
           <h2 id="org-status" className="flex items-center gap-2 text-base font-black text-mm-navy"><BadgeCheck className="h-5 w-5 text-petrol" aria-hidden />پیگیری وضعیت درخواست ثبت سازمان</h2>
           <ApplicationStatus />
