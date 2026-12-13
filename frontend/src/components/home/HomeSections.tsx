@@ -41,9 +41,9 @@ const CARD = "rounded-xl bg-white ring-1 ring-[#E9EDF2]";
 const BTN = "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-bold transition";
 const PRIMARY = `${BTN} bg-honey text-mm-deep hover:bg-honey-hover`;
 const SECONDARY = `${BTN} border border-mm-navy/25 bg-white text-mm-navy hover:border-mm-navy`;
-const hasImage = (p: Product) => !!p.image_url && !p.image_url.includes("picsum.photos");
-const retail = (p: Product) => !p.org_only && (p.allowed_channels ?? ["retail"]).includes("retail");
-const retailPack = (p: PackDetail) => !p.allowed_channels?.length || p.allowed_channels.includes("retail");
+export const hasImage = (p: Product) => !!p.image_url && !p.image_url.includes("picsum.photos");
+export const retail = (p: Product) => !p.org_only && (p.allowed_channels ?? ["retail"]).includes("retail");
+export const retailPack = (p: PackDetail) => !p.allowed_channels?.length || p.allowed_channels.includes("retail");
 
 // ── Client fallback: the same public endpoints, never with a session token (personal prices only) ──
 async function pub<T>(path: string): Promise<T> {
@@ -54,7 +54,7 @@ async function pub<T>(path: string): Promise<T> {
 type Rows = { items: Parameters<typeof normalizeProduct>[0][] };
 const pubList = (qs: string) => pub<Rows>("/storefront/products?group=family&sort=relevance&" + qs).then((r) => r.items.map(normalizeProduct));
 
-function useHomeData(initial: HomeInitial, preview: boolean): HomeInitial {
+export function useHomeData(initial: HomeInitial, preview: boolean): HomeInitial {
   const [d, setD] = useState<HomeInitial>(initial);
   useEffect(() => {
     let off = false;
@@ -79,7 +79,7 @@ function useHomeData(initial: HomeInitial, preview: boolean): HomeInitial {
 
 const family = (name: string) => name.replace(/[0-9۰-۹]+/g, " ").replace(/(کیلویی|گرمی|گرم|کیلو|عددی|بسته|شماره|لیتری|اینچ)/g, " ").split(/\s+/).filter(Boolean).slice(0, 2).join(" ");
 /** Category round-robin, one product per near-duplicate family and per photo. */
-function diversify(list: Product[], limit: number, skip?: Set<number>): Product[] {
+export function diversify(list: Product[], limit: number, skip?: Set<number>): Product[] {
   const seen = new Set<string>(), groups = new Map<string, Product[]>();
   for (const p of list) {
     if (skip?.has(p.id)) continue;
@@ -95,7 +95,7 @@ function diversify(list: Product[], limit: number, skip?: Set<number>): Product[
   return out;
 }
 /** Unique products by family/photo, in the given order (rails of one category). */
-function dedupe(list: Product[], limit: number, skip?: Set<number>): Product[] {
+export function dedupe(list: Product[], limit: number, skip?: Set<number>): Product[] {
   const seen = new Set<string>(), out: Product[] = [];
   for (const p of list) {
     if (out.length >= limit) break;
