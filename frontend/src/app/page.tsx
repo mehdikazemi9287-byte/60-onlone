@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import FigmaHome from "@/components/home/HomeSections";
+import HomeIranian from "@/components/home/HomeIranian"; // previous homepage (FigmaHome in HomeSections.tsx) kept, not deleted
 import { serverHomeData } from "@/lib/server-home";
 import { toPersianNum } from "@/lib/utils";
 
@@ -25,7 +25,7 @@ export default async function HomePage() {
   const topCats = (initial.cats ?? []).slice().sort((a, b) => b.product_count - a.product_count).slice(0, 10);
   return (
     <>
-      <FigmaHome initial={initial} />
+      <HomeIranian initial={initial} />
       {/* Server-rendered intro: the page's single H1 and plain-text description of the store. */}
       <section className="bg-mm-bg" aria-labelledby="home-h1" dir="rtl">
         <div className="mx-auto w-full max-w-[1360px] px-3 pb-8 md:px-10 md:pb-12">
