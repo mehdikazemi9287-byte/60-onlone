@@ -492,8 +492,10 @@ def _complete_attempt(
         # Invariant: sum(debits) = cash_minor + credit_minor = total_minor
         #            = subtotal_minor + shipping_minor + tax_minor = sum(credits)
         entries = []
-        if card_minor > 0:
-            entries.append(ledger_service.Entry(ledger_service.ACCOUNT_PSP_CLEARING, "debit", card_minor))
+        if card_minor > 0:  # VandaPay has its own clearing account (never mixed with the card PSP's 1010)
+            entries.append(ledger_service.Entry(
+                ledger_service.cash_clearing_account(payment_result.provider if payment_result else None),
+                "debit", card_minor))
         if credit_minor + welfare_minor > 0:  # welfare is owed by the employer, like credit
             entries.append(
                 ledger_service.Entry(ledger_service.ACCOUNT_ORG_RECEIVABLE, "debit", credit_minor + welfare_minor)
@@ -792,6 +794,9 @@ def checkout(
             code="payment_gateway_unavailable", details={"alternative": "purchase_request"},
         )
     provider = get_payment_provider(payment_provider_name)
+    available_to = getattr(provider, "available_to", None)
+    if callable(available_to) and not available_to(user_id):  # VandaPay test gateway: allowlisted users only
+        raise ValidationError("این روش پرداخت فعال نیست", code="payment_provider_unavailable")
     if isinstance(provider, RedirectPaymentProvider):
         try:  # cheap housekeeping so abandoned bank visits never strand stock or credit
             release_abandoned_redirects(db, limit=20)
@@ -1088,6 +1093,21 @@ def complete_redirect_payment(
             f"پرداخت ناموفق بود: {result.failure_reason or 'نامشخص'}", details={"provider": provider.name},
         ), **common)
         return {"ok": False, "reason": "payment_failed", "reference": reference}
+
+    if getattr(provider, "sandbox_only", False):
+        # Owner's test gateway on the live site (test key): the round trip is proven, but test money never
+        # becomes an order or a ledger entry. Give it back, release the holds, record it for the owner.
+        reversed_ok = _guarded_reverse(db, provider, callback)
+        _fail_attempt(db, error=PaymentFailedError(
+            "پرداخت آزمایشی ونداپی موفق بود؛ مبلغ آزمایشی برگشت داده شد و سفارش واقعی ساخته نشد.",
+            code="test_payment_ok", details={"provider": provider.name}), **common)
+        with db.write_transaction() as conn:
+            audit_service.record(
+                conn, action="payment.vandapay_test_ok", entity_type="payment_intent", entity_id=int(intent["id"]),
+                actor_user_id=user_id, metadata={"provider": provider.name, "reversed": reversed_ok,
+                                                 "amount_minor": result.amount_minor},
+                ip_address=ip_address)
+        return {"ok": False, "reason": "test_payment_ok", "reference": reference}
 
     try:
         _status, body, created_fo_ids = _complete_attempt(
