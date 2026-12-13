@@ -757,7 +757,7 @@ export default function CheckoutPage() {
               token={token!} savedId={addressId} onSavedId={setAddressId}
               mobileTotal={formatPrice(quote.final_payable_minor)}
               extra={
-                <SectionCard icon={<Truck />} title="شیوه و هزینهٔ ارسال" action={<Chip>انتخاب زمان تحویل: به‌زودی</Chip>}>
+                <SectionCard icon={<Truck />} title="شیوه و هزینهٔ ارسال" action={<Chip>زمان تحویل: توافقی، پس از ثبت سفارش هماهنگ می‌شود</Chip>}>
                   <OptionCard as="div" selected className="cursor-default items-center">
                     <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-warm-peach text-cta"><Truck className="h-5 w-5" aria-hidden /></span>
                     <span className="min-w-0 flex-1">
