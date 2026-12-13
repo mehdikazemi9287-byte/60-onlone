@@ -56,6 +56,7 @@ export default function BulkLandingStitch() {
               برای ولیمه، عروسی، نذری، افطاری، ختم، هیئت و مسجد، یا بسته‌ی پرسنل، فهرست خریدتان را یک‌جا ثبت کنید و پیش‌فاکتور بگیرید.
               انبار نداریم و هر سفارش مستقیم از تأمین‌کننده‌ی طرف قرارداد تهیه می‌شود.
             </p>
+            <p className="mt-2 text-sm text-white/90">مشاوره‌ی سفارش عمده: <a href="tel:+989120519135" className="font-bold underline" dir="ltr">۰۹۱۲۰۵۱۹۱۳۵</a></p>
             <a href="#bulk-form" className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-xl bg-brand-coral px-6 text-[15px] font-bold text-white transition hover:brightness-95">
               <ClipboardList className="h-5 w-5" aria-hidden />ثبت درخواست پیش‌فاکتور
             </a>
