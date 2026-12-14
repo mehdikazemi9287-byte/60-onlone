@@ -801,6 +801,13 @@ def list_cases(conn, *, organization_id: int | None, actor_user_id: int, q: str 
                       "payment": (po["finance"]["plan"] or {}).get("status"),
                       "settled": bool(po["finance"]["settlement"])} if po else None,
         }
+        if platform:
+            paid = conn.execute(
+                """SELECT o.order_number FROM order_sources src JOIN orders o ON o.id=src.order_id
+                   WHERE src.purchase_request_id=? AND src.organization_id=? AND o.organization_id=src.organization_id
+                   AND src.paid_at IS NOT NULL AND o.status='paid'""", (r["id"], r["organization_id"])).fetchone()
+            if paid:
+                item["paid_order_number"] = paid["order_number"]
         if stage and nxt["key"] != stage and not (stage == "blocked" and blocked):
             continue
         out.append(item)
