@@ -151,7 +151,7 @@ def offers_for(conn, sku_id: int, *, viewer_org_ids: tuple = (), viewer=None) ->
     ids. Wholesale offers/tiers → purchasing members, platform staff, owning supplier. Contract tiers → that
     organization's purchasing members. An offer the viewer may not price keeps only seller/channel/stock_state:
     no price, list price, dates, order limits or exact stock — and it is ordered after the visible offers, so the
-    order itself never says whether a hidden price is lower."""
+    order itself never says whether a hidden price is lower. Inquiry-only categories show no price at all."""
     from app.services import consumer_rights_service as _crs
     from app.services import price_entitlement as pe
     viewer = viewer if viewer is not None else pe.from_org_ids(viewer_org_ids)
@@ -172,6 +172,8 @@ def offers_for(conn, sku_id: int, *, viewer_org_ids: tuple = (), viewer=None) ->
         return []
     rows = [r for r in rows if launch_policy.supplier_allowed(conn, r["supplier_id"])]
     eligible = se.eligible_offer_conn(conn, sku_id)
+    from app.services import inquiry_category_policy as inquiry
+    inquiry_only = inquiry.product_inquiry_only(conn, sku_id)
     # One bounded query per 400 offers instead of one per offer (perf, PR #21); the privacy filters below are unchanged.
     tier_rows: dict = {}
     offer_ids = [row["id"] for row in rows]
@@ -192,11 +194,14 @@ def offers_for(conn, sku_id: int, *, viewer_org_ids: tuple = (), viewer=None) ->
         b2b_hidden = "retail" not in policy.channels(scope) and not b2b_ok
         if b2b_hidden:
             priced = False
+        if inquiry_only:
+            # Inquiry-only category: no price of any kind (retail, wholesale, contract) for any viewer.
+            priced = False
         stock_state = "unknown" if not o["stock_fresh"] else ("in_stock" if o["available"] > 0 else "out_of_stock")
         if o["pricing_mode"] == "out_of_stock":
             stock_state = "out_of_stock"
         tiers = {"retail": [], "organization": []}
-        if not b2b_hidden:
+        if not b2b_hidden and not inquiry_only:
             for t in tier_rows.get(o["id"], []):
                 if t["channel"] not in policy.channels(scope):continue
                 # A contract tier (organization_id set) is shown only to that organization's purchasing members, on ANY channel.
@@ -215,10 +220,10 @@ def offers_for(conn, sku_id: int, *, viewer_org_ids: tuple = (), viewer=None) ->
             "max_order_quantity": None if b2b_hidden else o["max_order_quantity"],
             "lead_time_days": o["lead_time_days"], "valid_until": None if b2b_hidden else o["valid_until"], "tiers": tiers,
             "provenance": o["provenance"], "eligible": bool(eligible and eligible["id"] == o["id"]),
-            "price_hidden": b2b_hidden,
-            "list_price_minor": o["selling_price_minor"] if (not b2b_hidden and o["pricing_mode"] in ("fixed", "bulk") and o["selling_price_minor"] > 0
+            "price_hidden": b2b_hidden or inquiry_only, "inquiry_only": inquiry_only,
+            "list_price_minor": o["selling_price_minor"] if (not b2b_hidden and not inquiry_only and o["pricing_mode"] in ("fixed", "bulk") and o["selling_price_minor"] > 0
                                                              and o["last_price_confirmed_at"]) else None,
-            "list_price_at": None if b2b_hidden else o["last_price_confirmed_at"],
+            "list_price_at": None if (b2b_hidden or inquiry_only) else o["last_price_confirmed_at"],
             # Consumer law: the shown price must include VAT; price_minor stays the net used by checkout.
             "price_incl_vat_minor": _crs.gross(o["selling_price_minor"] if priced else None, vat_bps),
             "vat_bps": vat_bps,
@@ -229,7 +234,17 @@ def offers_for(conn, sku_id: int, *, viewer_org_ids: tuple = (), viewer=None) ->
 
 
 def availability_map(conn, sku_ids) -> dict[int, tuple[str, int | None]]:
-    """Availability of many SKUs in two queries (same eligibility rule as sale_eligibility)."""
+    """Availability of many SKUs in two queries (same eligibility rule as sale_eligibility).
+    Inquiry-only categories (inquiry_category_policy) are never "purchasable" and carry no price: "quote"."""
+    from app.services import inquiry_category_policy as inquiry
+    out = _availability_map(conn, sku_ids)
+    for pid in inquiry.inquiry_product_ids(conn, list(out)):
+        if out[pid][0] != "coming_soon":
+            out[pid] = ("quote", None)
+    return out
+
+
+def _availability_map(conn, sku_ids) -> dict[int, tuple[str, int | None]]:
     ids = list(sku_ids)
     if not ids:
         return {}
@@ -270,7 +285,16 @@ def list_price_map(conn, sku_ids, *, include_wholesale: bool = False) -> dict[in
     retail freshness rule. It is never a sale price: carts and orders use only eligible (live) offers.
     Only RETAIL-channel offers count unless ``include_wholesale`` (a viewer entitled to wholesale prices,
     price_entitlement): an organization-only offer's price is the wholesale price and never public.
-    org_only = every listed offer is on the organization channel (bulk/B2B)."""
+    org_only = every listed offer is on the organization channel (bulk/B2B).
+    Inquiry-only categories (inquiry_category_policy) never get a list price."""
+    from app.services import inquiry_category_policy as inquiry
+    out = _list_price_map(conn, sku_ids, include_wholesale=include_wholesale)
+    for pid in inquiry.inquiry_product_ids(conn, list(out)):
+        out.pop(pid, None)
+    return out
+
+
+def _list_price_map(conn, sku_ids, *, include_wholesale: bool = False) -> dict[int, dict]:
     ids = list(sku_ids)
     scope_sql = policy.offer_sql('so.product_id', 'so.channel') if include_wholesale else policy.offer_sql('so.product_id', 'so.channel', 'retail')
     if launch_policy.category_ids(conn) is not None:
@@ -305,6 +329,9 @@ def list_price_map(conn, sku_ids, *, include_wholesale: bool = False) -> dict[in
 def _availability(conn, sku_id: int) -> tuple[str, int | None]:
     if not scp.product_allowed(conn, sku_id):
         return "coming_soon", None  # LAUNCH V1 category lock: outside SALE_CATEGORY_ALLOWLIST
+    from app.services import inquiry_category_policy as inquiry
+    if inquiry.product_inquiry_only(conn, sku_id):
+        return "quote", None  # inquiry-only category: price on request, never purchasable
     offer = se.eligible_offer_conn(conn, sku_id)
     if offer is not None and offer["id"]:
         return "purchasable", int(offer["selling_price_minor"])
@@ -599,8 +626,10 @@ def product(conn, slug: str, *, viewer_org_ids: tuple = (), viewer=None) -> dict
     elif state == "coming_soon":
         cta, blocker = "coming_soon", "category_not_on_sale"
     else:
+        from app.services import inquiry_category_policy as inquiry
         cta = "request_quote"
-        blocker = "no_verified_offer" if state == "no_offer" else "offer_needs_quote"
+        blocker = ("inquiry_only" if inquiry.product_inquiry_only(conn, s.id)
+                   else "no_verified_offer" if state == "no_offer" else "offer_needs_quote")
     # (live 2026-11-28 sent cta="unavailable" here; unified with the env lock as "coming_soon" — the frontend
     # treats both the same.)
     # Alternatives = same leaf type AND compatible unit (weight↔weight, volume↔volume); everything else nearby is "related".
