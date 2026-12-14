@@ -141,7 +141,7 @@ def build_quote(
         recurring_discount_minor = min(recurring_discount_minor, gross_subtotal_minor - redeem_discount_minor)
     subtotal_minor = gross_subtotal_minor - redeem_discount_minor - recurring_discount_minor
 
-    # Discount code «کد تخفیف» (migration 0097, DISCOUNT_CODES_ENABLED): personal mode only, on what is left of the
+    # Discount code «کد تخفیف» (migration 0099, DISCOUNT_CODES_ENABLED): personal mode only, on what is left of the
     # merchandise subtotal after 60Coin / recurring discounts, BEFORE VAT. Shipping is never discounted.
     from app.services import discount_code_service
     applied_code = discount_code_service.for_cart(conn, user_id=user_id, mode=mode, base_minor=subtotal_minor, now=now)

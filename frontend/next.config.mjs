@@ -26,7 +26,9 @@ const nextConfig = { distDir: process.env.REVIEW_DIST_DIR || ".next", experiment
   async headers() {
     const csp = [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline'",
+      // `next dev` (React Refresh) needs eval; without it local dev/QA pages never hydrate (e2e-purchase 2026-12-13).
+      // Production (`next build` / `next start`, NODE_ENV=production) keeps the strict policy unchanged.
+      process.env.NODE_ENV === "development" ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'" : "script-src 'self' 'unsafe-inline'",
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: https:",
       "font-src 'self' data:",
