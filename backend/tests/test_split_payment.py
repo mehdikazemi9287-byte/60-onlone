@@ -38,6 +38,7 @@ class SplitPaymentBase(AppTestCase):
 
     def setUp(self):
         super().setUp()
+        self.app.config["INQUIRY_ONLY_CATEGORY_SLUGS"] = "off"  # Direct-sale fixture.
         self.product = self.product("laptop-hp-probook-450")
         with self.db.write_transaction() as conn:
             conn.execute(
@@ -613,11 +614,12 @@ class CreditRaceConditionTest(SplitPaymentBase):
         def attempt() -> None:
             barrier.wait()
             try:
-                status, _ = checkout_service.checkout(
-                    self.db, user_id=user_id, user_email=employee["email"],
-                    address=self.DEFAULT_ADDRESS, idempotency_key=uuid.uuid4().hex,
-                    payment_provider_name="mock", mode="staff",  # the employee's staff cart
-                )
+                with self.app.app_context():
+                    status, _ = checkout_service.checkout(
+                        self.db, user_id=user_id, user_email=employee["email"],
+                        address=self.DEFAULT_ADDRESS, idempotency_key=uuid.uuid4().hex,
+                        payment_provider_name="mock", mode="staff",  # the employee's staff cart
+                    )
                 results.append(status)
             except ApiError as exc:
                 results.append(exc)

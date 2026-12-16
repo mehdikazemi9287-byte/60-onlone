@@ -8,7 +8,7 @@ import { addresses as addressesApi, cart as cartApi, checkout as checkoutApi, ne
 import { useAuth } from "@/lib/auth-context";
 import { MODES, useShoppingMode } from "@/lib/shopping-mode";
 import type { Address, Cart, CheckoutQuote, PaymentMethod, SavedAddress } from "@/lib/types";
-import { ArrowLeft, ArrowRight, Building2, CheckCircle2, CreditCard, FileText, Loader2, MapPin, Package, ReceiptText, Repeat, ShieldCheck, Truck, Coins } from "lucide-react";
+import { ArrowLeft, ArrowRight, Building2, CheckCircle2, ChevronLeft, CreditCard, FileText, Loader2, MapPin, Package, ReceiptText, Repeat, ShieldCheck, Truck, Coins } from "lucide-react";
 import { CheckoutStepper, Chip, ItemThumb, OptionCard, SectionCard, StickyActions, TotalsRow, primaryBtn, secondaryBtn } from "@/components/stitch/cart-checkout/ui";
 import { StaffAllocationCard } from "@/components/stitch/cart-checkout/StaffAllocationCard";
 
@@ -260,6 +260,65 @@ function CoinRedeem({
   );
 }
 
+// ── Discount code «کد تخفیف» — rendered only when the server's quote says the feature is on (personal cart).
+//    The client sends only the code; the discount always comes from the re-fetched server quote. ──
+function DiscountCodeField({
+  token, quote, onApplied,
+}: {
+  token: string;
+  quote: CheckoutQuote;
+  onApplied: (coins: number, q: CheckoutQuote) => void;
+}) {
+  const [value, setValue] = useState(quote.discount_code?.code ?? "");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  if (!quote.discount_codes_enabled) return null;
+  const applied = quote.discount_code;
+  const run = async (remove: boolean) => {
+    setBusy(true);
+    setMessage("");
+    try {
+      if (remove) await checkoutApi.removeDiscountCode(token);
+      else await checkoutApi.applyDiscountCode(token, value.trim());
+      const q = await checkoutApi.quote(token, quote.redeem_coins ?? 0);
+      onApplied(quote.redeem_coins ?? 0, q);
+      if (remove) setValue("");
+      setMessage(remove ? "کد تخفیف حذف شد." : "کد تخفیف اعمال شد.");
+    } catch (err) {
+      setMessage(err instanceof ApiError ? err.message : "اعمال کد ممکن نشد؛ دوباره تلاش کنید.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <SectionCard icon={<ReceiptText />} title="کد تخفیف">
+      <div className="space-y-2 text-sm">
+        <div className="flex flex-wrap items-end gap-2">
+          <label className="flex-1 min-w-[10rem]">
+            <span className="block text-xs text-neutral-500">کد تخفیف</span>
+            <input type="text" dir="ltr" autoComplete="off" maxLength={32} value={value}
+              onChange={(e) => setValue(e.target.value)}
+              className="mt-1 block w-full rounded-xl border border-warm-beige bg-warm-cream p-2.5" />
+          </label>
+          <button type="button" disabled={busy || value.trim().length < 3} onClick={() => run(false)}
+            className="rounded-xl bg-ink px-5 py-2.5 font-bold text-white disabled:opacity-60">اعمال</button>
+          {applied && (
+            <button type="button" disabled={busy} onClick={() => run(true)}
+              className="rounded-xl border border-neutral-200 bg-white px-3 py-2.5">حذف</button>
+          )}
+        </div>
+        {applied && !applied.issue && !!quote.code_discount_minor && (
+          <p className="text-success-600">تخفیف کد {applied.code}: −{formatPrice(quote.code_discount_minor)} (پیش از مالیات)</p>
+        )}
+        {applied?.issue && (
+          <p role="alert" className="text-red-600">{applied.issue_message ?? "این کد دیگر معتبر نیست"}؛ برای ادامه آن را حذف کنید.</p>
+        )}
+        {message && <p role="status" className="text-neutral-700">{message}</p>}
+      </div>
+    </SectionCard>
+  );
+}
+
 function PaymentStep({
   quote, method, onMethod, onNext, onBack, token, onCoins, staffMode, cart,
 }: {
@@ -310,7 +369,7 @@ function PaymentStep({
           <OptionCard key={opt.id} selected={method === opt.id} className="items-center">
             <input type="radio" name="payment" checked={method === opt.id} onChange={() => onMethod(opt.id)} className="h-4 w-4 accent-[#0A2735]" />
             <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0",
-              method === opt.id ? "bg-petrol text-white" : "bg-white text-neutral-500 border border-warm-beige")}>
+              method === opt.id ? "bg-brand-navy text-white" : "bg-white text-neutral-500 border border-warm-beige")}>
               {opt.icon}
             </div>
             <div className="min-w-0 flex-1">
@@ -333,6 +392,7 @@ function PaymentStep({
       </SectionCard>
 
       <CoinRedeem token={token} quote={quote} onApplied={onCoins} />
+      <DiscountCodeField token={token} quote={quote} onApplied={onCoins} />
 
       <StickyActions summaryLabel="جمع کل سفارش" summaryValue={formatPrice(quote.final_payable_minor)}>
         <button onClick={onBack} className={cn(secondaryBtn, "flex-1")}>
@@ -381,7 +441,7 @@ function ConfirmStep({
   const [useWallet, setUseWallet] = useState(false);
   useEffect(() => { checkoutApi.wallet(token).then(setWalletInfo).catch(() => setWalletInfo(null)); }, [token]);
   // Card gateway or an external credit provider (Tara pattern: the lender funds, we only accept).
-  const [payOptions, setPayOptions] = useState<{ provider: string; kind: string; label: string; note?: string }[]>([]);
+  const [payOptions, setPayOptions] = useState<PayOption[]>([]);
   const [provider, setProvider] = useState<string | null>(null);
   // Card gateway state reported by the server: live (real bank), test (automated test harness), unavailable.
   const [cardMode, setCardMode] = useState<"live" | "test" | "unavailable" | null>(null);
@@ -392,9 +452,10 @@ function ConfirmStep({
   const walletApplied = useWallet && !vandapaySelected && !welfareApplied && !!walletInfo?.available;
   useEffect(() => { if (vandapaySelected) { setUseWelfare(false); setUseWallet(false); } }, [vandapaySelected]);
   useEffect(() => {
-    apiRequest<{ options: { provider: string; kind: string; label: string; note?: string }[]; card_payment_mode?: "live" | "test" | "unavailable" }>("/checkout/payment-options")
+    // Token sent so the server can show the owner's VandaPay test gateway to allowlisted users only.
+    apiRequest<{ options: PayOption[]; card_payment_mode?: "live" | "test" | "unavailable" }>("/checkout/payment-options", { token })
       .then((r) => { setPayOptions(r.options); setCardMode(r.card_payment_mode ?? null); }).catch(() => {});
-  }, []);
+  }, [token]);
   useEffect(() => {
     apiRequest<{ documents: { doc_key: string; version: string; url: string }[] }>("/legal/terms")
       .then((r) => { const d = r.documents.find((x) => x.doc_key === "buyer_terms"); if (d) setTerms(d); })
@@ -553,6 +614,10 @@ function ConfirmStep({
             label={`تخفیف ۶۰کوین (${toPersianNum(quote.redeem_coins ?? 0)} کوین، اعمال‌شده در جمع کالاها)`}
             value={`−${formatPrice(quote.redeem_discount_minor)}`} />
         )}
+        {!!quote.code_discount_minor && (
+          <TotalsRow tone="success" label={`کد تخفیف ${quote.discount_code?.code ?? ""} (اعمال‌شده در جمع کالاها)`}
+            value={`−${formatPrice(quote.code_discount_minor)}`} />
+        )}
         {!!quote.recurring_discount_minor && (
           <TotalsRow tone="success" label="تخفیف خرید دوره‌ای (اعمال‌شده در جمع کالاها)" value={`−${formatPrice(quote.recurring_discount_minor)}`} />
         )}
@@ -604,7 +669,13 @@ function ConfirmStep({
             <OptionCard key={o.provider} selected={(provider ?? payOptions[0].provider) === o.provider}>
               <input type="radio" name="pay-provider" className="mt-1 h-4 w-4 accent-[#0A2735]" checked={(provider ?? payOptions[0].provider) === o.provider}
                 onChange={() => setProvider(o.provider)} />
-              <span className="font-semibold text-mm-text">{o.label}{o.note && <span className="block text-xs font-normal text-neutral-500">{o.note}</span>}</span>
+              <span className="font-semibold text-mm-text">
+                {o.mode === "test" ? o.label.replace(TEST_LABEL_SUFFIX, "") : o.label}
+                {o.mode === "test" && (
+                  <span className="ms-2 inline-block rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-xs font-bold text-sky-900">آزمایشی</span>
+                )}
+                {o.note && <span className="block text-xs font-normal text-neutral-500">{o.note}</span>}
+              </span>
             </OptionCard>
           ))}
         </fieldset>
@@ -647,6 +718,8 @@ function ConfirmStep({
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
+type PayOption = { provider: string; kind: string; label: string; note?: string; mode?: "live" | "test" };
+const TEST_LABEL_SUFFIX = " (آزمایشی)";
 const REFUND_NOTE = "اگر مبلغی از حسابتان کسر شده باشد، به‌صورت خودکار به حسابتان برمی‌گردد.";
 const PAYMENT_FAILURE_MESSAGES: Record<string, string> = {
   payment_failed: `پرداخت انجام نشد یا لغو شد. ${REFUND_NOTE}`,
@@ -655,6 +728,7 @@ const PAYMENT_FAILURE_MESSAGES: Record<string, string> = {
   order_failed: `پرداخت انجام شد ولی ثبت سفارش ممکن نشد؛ مبلغ برگشت داده می‌شود. ${REFUND_NOTE}`,
   unknown_payment: `این پرداخت شناخته نشد. ${REFUND_NOTE}`,
   unknown_gateway: "درگاه پرداخت شناخته نشد.",
+  test_payment_ok: "پرداخت آزمایشی ونداپی موفق بود؛ مبلغ آزمایشی برگشت داده شد و سفارش واقعی ساخته نشد.",
 };
 
 export default function CheckoutPage() {
@@ -697,7 +771,7 @@ export default function CheckoutPage() {
     return (
       <div className="internal-page container-page py-24 text-center">
         <h2 className="text-lg font-bold text-neutral-900 mb-2">برای تسویه‌حساب وارد شوید</h2>
-        <Link href="/login?next=/checkout" className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-cta text-white font-semibold text-sm hover:bg-cta-hover transition-colors mt-2">
+        <Link href="/login?next=/checkout" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-brand-coral text-white font-semibold text-sm hover:brightness-95 transition-[filter] mt-2">
           ورود به حساب کاربری
         </Link>
       </div>
@@ -720,7 +794,7 @@ export default function CheckoutPage() {
     return (
       <div className="internal-page container-page py-24 text-center">
         <h2 className="text-lg font-bold text-neutral-900 mb-2">سبد خرید شما خالی است</h2>
-        <Link href="/search" className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-cta text-white font-semibold text-sm hover:bg-cta-hover transition-colors mt-2">
+        <Link href="/search" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-brand-coral text-white font-semibold text-sm hover:brightness-95 transition-[filter] mt-2">
           مشاهده محصولات
         </Link>
       </div>
@@ -731,16 +805,16 @@ export default function CheckoutPage() {
 
   return (
     <div className="internal-page container-page py-6 md:py-8 max-w-6xl">
-      <nav className="flex items-center gap-2 text-xs text-neutral-400 mb-5" aria-label="مسیر صفحه">
-        <Link href="/" className="hover:text-petrol">خانه</Link>
-        <span>/</span>
-        <Link href="/cart" className="hover:text-petrol">سبد خرید</Link>
-        <span>/</span>
-        <span className="text-neutral-600">پرداخت</span>
+      <nav className="flex items-center gap-1.5 text-xs text-ink-muted mb-5" aria-label="مسیر صفحه">
+        <Link href="/" className="hover:text-brand-navy">صفحه اصلی</Link>
+        <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
+        <Link href="/cart" className="hover:text-brand-navy">سبد خرید</Link>
+        <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
+        <span className="font-bold text-brand-navy" aria-current="page">تسویه‌حساب</span>
       </nav>
 
       <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
-        <h1 className="text-xl font-black text-mm-text md:text-2xl">تکمیل خرید</h1>
+        <h1 className="text-xl font-black text-brand-navy md:text-3xl">تکمیل خرید و تسویه‌حساب</h1>
         <p className="text-xs text-neutral-600 md:text-sm">حالت خرید: <b>{modeLabel}</b> — فقط سبد همین حالت پرداخت می‌شود.</p>
       </div>
       {paymentResult && (
@@ -757,7 +831,7 @@ export default function CheckoutPage() {
               token={token!} savedId={addressId} onSavedId={setAddressId}
               mobileTotal={formatPrice(quote.final_payable_minor)}
               extra={
-                <SectionCard icon={<Truck />} title="شیوه و هزینهٔ ارسال" action={<Chip>انتخاب زمان تحویل: به‌زودی</Chip>}>
+                <SectionCard icon={<Truck />} title="شیوه و هزینهٔ ارسال" action={<Chip>زمان تحویل: توافقی، پس از ثبت سفارش هماهنگ می‌شود</Chip>}>
                   <OptionCard as="div" selected className="cursor-default items-center">
                     <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-warm-peach text-cta"><Truck className="h-5 w-5" aria-hidden /></span>
                     <span className="min-w-0 flex-1">
@@ -783,7 +857,7 @@ export default function CheckoutPage() {
         {/* Order summary sidebar (Stitch 24) — server-sourced totals from the same /checkout/quote the
             steps use; nothing is recomputed here. */}
         <aside className="space-y-4 lg:sticky lg:top-24">
-          <SectionCard icon={<ReceiptText />} title="خلاصه سفارش" action={<Chip>{toPersianNum(cart.item_count)} کالا</Chip>}>
+          <SectionCard icon={<ReceiptText />} title="خلاصه سفارش" action={<Chip tone="yellow">{toPersianNum(cart.item_count)} کالا</Chip>}>
             <div className="max-h-72 space-y-3 overflow-y-auto">
               {cart.items.map((item) => (
                 <div key={item.product_id} className="flex items-center gap-3">
@@ -807,8 +881,8 @@ export default function CheckoutPage() {
               <TotalsRow label="هزینهٔ ارسال" value={shippingFree ? "رایگان" : formatPrice(quote.cart.shipping_fee_minor)} tone={shippingFree ? "success" : "default"} />
               <TotalsRow label={`مالیات بر ارزش افزوده (٪${toPersianNum((quote.tax_rate_bps / 100).toFixed(0))})`} value={formatPrice(quote.tax_minor)} />
             </div>
-            <div className="mt-3 flex items-baseline justify-between border-t border-neutral-100 pt-3 font-black text-mm-text">
-              <span>مجموع</span>
+            <div className="mt-3 flex items-baseline justify-between rounded-xl bg-warm-cream px-3 py-3 font-black text-brand-navy">
+              <span>مبلغ قابل پرداخت</span>
               <span className="text-lg tabular-nums">{formatPrice(quote.final_payable_minor)}</span>
             </div>
             <p className="mt-3 flex items-start gap-1.5 text-2xs leading-5 text-neutral-500">

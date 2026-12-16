@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ORG_SUPPORT_PHONE_FA, ORG_SUPPORT_PHONE_TEL } from "@/components/guides/StepGuide";
 import {
   ArrowLeft, BadgeCheck, Building2, CircleHelp, ClipboardList, CreditCard, FileCheck2, FileText, Info, LogIn,
   MapPinned, PackageCheck, Scale, ShieldCheck, Store,
@@ -9,7 +10,8 @@ import {
 // Static, server-rendered guide. Deliberately NOT taken from the design (not real or not public):
 // the «۸٪ / ۱۲٪ / ۱۸٪» discount table, «پیش‌فاکتور کمتر از ۲۴ ساعت», «۲ ساعت اداری», the support phone,
 // «حداقل ۲۰ عدد / ۵۰ میلیون», Excel upload of staff addresses and payroll deduction (still «به‌زودی» in the site),
-// and the inline consultation form (registration lives at /business/register).
+// and the inline consultation form. 2026-12-13 guides-accuracy: «پاسخ تا پایان روز کاری بعد» → [تعیین مالک];
+// owner decisions applied (admin-only org onboarding, agreed delivery time, support phone) (registration lives at /business/register).
 // Organization prices are never shown on public pages (D-2026-11-29-2); only how they work is explained.
 export const metadata: Metadata = {
   title: { absolute: "راهنمای خرید سازمانی و عمده | شصت‌آنلاین" },
@@ -20,16 +22,16 @@ export const metadata: Metadata = {
 const TILES: [typeof FileText, string, string, string][] = [
   [FileText, "پیش‌فاکتور رسمی", "با شناسه‌ی ملی و کد اقتصادی سازمان، پیش از پرداخت", "bg-warm-sage text-petrol"],
   [CreditCard, "پرداخت اعتباری", "اعتبار سازمانی و صورت‌حساب دوره‌ای پس از قرارداد", "bg-warm-peach text-cta"],
-  [PackageCheck, "سبد آماده‌ی پرسنل", "سبدهای معیشتی و مناسبتی به تعداد، با برند دلخواه", "bg-sun-soft text-[#8A6414]"],
+  [PackageCheck, "پک آماده‌ی پرسنل", "پک‌های معیشتی و مناسبتی به تعداد", "bg-sun-soft text-[#8A6414]"],
   [MapPinned, "تحویل چندمقصدی", "تقسیم یک سفارش بین چند نشانی و پیگیری هر مقصد", "bg-warm-rose text-mm-navy"],
 ];
 
 const STEPS: [string, string][] = [
-  ["ثبت مشخصات حقوقی", "فرم ثبت سازمان را با شناسه‌ی ملی و اطلاعات رابط خرید پر کنید."],
-  ["بررسی و قرارداد", "کارشناس ما مدارک را می‌گیرد و پس از قرارداد، پنل سازمان و دعوت اعضا فعال می‌شود."],
-  ["انتخاب اقلام و استعلام", "کالا را از فروشگاه انتخاب کنید، فهرست را با فایل اکسل بفرستید یا نام کالای خارج از فهرست را بنویسید."],
-  ["پیش‌فاکتور و تأیید", "اقلام قیمت‌دار همان لحظه حساب می‌شوند؛ پاسخ استعلام بقیه تا پایان روز کاری بعد اعلام می‌شود."],
-  ["پرداخت، تأمین و تحویل", "پرداخت نقدی یا با اعتبار قراردادی؛ سپس تأمین از فروشنده‌ی طرف قرارداد و تحویل با شماره‌ی پیگیری."],
+  ["درخواست ثبت سازمان", `فرم درخواست را با مشخصات حقوقی و رابط خرید بفرستید یا با ${ORG_SUPPORT_PHONE_FA} تماس بگیرید؛ فرم حساب نمی‌سازد.`],
+  ["بررسی، قرارداد و ثبت", "کارشناس ما مدارک را می‌گیرد؛ پس از قرارداد، مدیر شصت‌آنلاین سازمان را در پنل مدیریت ثبت و مدیر سازمان را با موبایل دعوت می‌کند (دعوت ۱۴ روز اعتبار دارد)."],
+  ["ورود و انتخاب اقلام", "عضو دعوت‌شده با همان موبایل وارد می‌شود و دعوت را می‌پذیرد؛ سپس در پنل سازمان کالا را انتخاب، فهرست را با فایل اکسل ثبت یا کالای خارج از فهرست را استعلام می‌کند."],
+  ["پیش‌فاکتور و تأیید", "اقلام قیمت‌دار همان لحظه حساب می‌شوند؛ پیش‌فاکتور رسمی ۷۲ ساعت اعتبار دارد. زمان پاسخ استعلام اقلام بی‌قیمت: [تعیین مالک]."],
+  ["پرداخت، تأمین و تحویل", "پرداخت نقدی یا با اعتبار قراردادی؛ سپس تأمین از فروشنده‌ی طرف قرارداد. زمان تحویل توافقی است و هر مقصد جداگانه پیگیری می‌شود."],
 ];
 
 const PRICE_KINDS: [string, string, string][] = [
@@ -97,7 +99,7 @@ export default function BusinessGuidePage() {
               <h2 id="guide-steps" className="text-lg font-black text-mm-navy md:text-[22px]">فرایند خرید سازمانی در ۵ گام</h2>
               <p className="mt-1 text-sm text-mm-muted">از ثبت درخواست تا تحویل، با شماره‌ی پیگیری برای هر پرونده</p>
             </div>
-            <span className="rounded-full bg-warm-sage px-3 py-1 text-xs font-bold text-petrol">پاسخ استعلام تا پایان روز کاری بعد</span>
+            <a href={ORG_SUPPORT_PHONE_TEL} className="rounded-full bg-warm-sage px-3 py-1 text-xs font-bold text-petrol">پشتیبانی سازمانی: <span dir="ltr">{ORG_SUPPORT_PHONE_FA}</span></a>
           </div>
           <ol className="mt-5 grid gap-3 md:grid-cols-5">
             {STEPS.map(([t, d], i) => (
@@ -131,6 +133,7 @@ export default function BusinessGuidePage() {
           {/* Documents */}
           <section className="rounded-2xl border border-warm-beige bg-white p-5 md:p-7" aria-labelledby="guide-docs">
             <h2 id="guide-docs" className="flex items-center gap-2 text-lg font-black text-mm-navy"><FileCheck2 className="h-5 w-5 text-petrol" aria-hidden />مدارک ثبت‌نام حقوقی</h2>
+            <p className="mt-1 text-xs leading-6 text-mm-muted">فهرست زیر پیشنهادی است و فهرست نهایی مدارک: [تعیین مالک].</p>
             <ul className="mt-4 space-y-3">
               {DOCS.map((d) => (
                 <li key={d} className="flex items-start gap-2 text-sm leading-7 text-mm-text"><BadgeCheck className="mt-1 h-4 w-4 shrink-0 text-petrol" aria-hidden />{d}</li>

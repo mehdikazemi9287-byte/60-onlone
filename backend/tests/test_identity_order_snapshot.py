@@ -9,6 +9,7 @@ class IdentityOrderSnapshotTest(AppTestCase):
     save=identity_tests.ProductIdentityTest.save
 
     def test_existing_order_document_retains_item_snapshot_after_identity_edit(self):
+        self.app.config["INQUIRY_ONLY_CATEGORY_SLUGS"] = "off"  # Direct-sale fixture.
         mid,_,_=self.setup_catalog();supplier=self.create_test_supplier();_,headers=self.new_customer()
         with self.db.write_transaction() as c:
             sku=c.execute('SELECT id FROM products WHERE master_product_id=?',(mid,)).fetchone()['id']

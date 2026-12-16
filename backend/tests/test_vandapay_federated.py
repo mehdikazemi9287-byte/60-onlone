@@ -326,6 +326,19 @@ class VandaPayExclusiveFundingTest(AppTestCase):
         self.assertEqual(self._refund(rid, admin_h, amount_minor=self.total).status_code, 409)
         self.assertEqual(self.fake.intents[self.pid]["refunded_amount"], self.total)
 
+    def test_return_refund_is_booked_against_vandapay_clearing(self):
+        oid, rid, admin_h = self._paid_order_with_return()
+        self.assertEqual(self._refund(rid, admin_h, amount_minor=self.total).status_code, 200)
+        with self.db.read_transaction() as c:
+            rows = c.execute("SELECT a.code, e.direction, e.amount_minor FROM ledger_entries e "
+                             "JOIN ledger_accounts a ON a.id=e.account_id JOIN ledger_transactions t "
+                             "ON t.id=e.transaction_id WHERE t.reference=? ORDER BY a.code",
+                             (f"return-refund:{rid}",)).fetchall()
+        # test key → test clearing 1012 (the sale was debited there); never the card PSP's 1010
+        self.assertEqual([tuple(r) for r in rows], [("1012", "credit", self.total), ("4090", "debit", self.total)])
+        debit, credit = self.trial_balance()
+        self.assertEqual(debit, credit)
+
     def test_manual_refund_blocked_unless_override(self):
         oid, rid, admin_h = self._paid_order_with_return()
         from app.services import commerce_ops_service as ops

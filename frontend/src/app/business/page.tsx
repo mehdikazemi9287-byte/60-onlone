@@ -7,12 +7,13 @@ import {
 } from "lucide-react";
 import { ApplicationStatus } from "./ApplicationStatus";
 import { OrgLoginCard } from "./OrgLoginCard";
+import { ORG_SUPPORT_PHONE_FA, ORG_SUPPORT_PHONE_TEL, StepGuide } from "@/components/guides/StepGuide";
 
 // /business — the site's single «ورود سازمان‌ها» destination (owner instruction 2026-11-30; header/footer link here).
 // 2026-12-08 wave 2: laid out as Stitch 152 (desktop) / 153 (mobile) «ورود سازمان‌ها», warm palette of wave 1.
 // Login card (client island) on the right, benefits on the left; registration moved to /business/register
 // (Stitch 154/155) and the buying guide to /business/guide (Stitch 178/179).
-// Not from the design (no data or not true yet): support phone number and hours, «متصل به سامانه‌ی مودیان»,
+// Not from the design (no data or not true yet): support hours (phone added 2026-12-13 from owner decision), «متصل به سامانه‌ی مودیان»,
 // «احراز هویت در کمتر از ۵ دقیقه», the «شناسه‌ی ملی سازمان» login field. No organization price is shown here.
 export const metadata: Metadata = {
   title: { absolute: "ورود سازمان‌ها و خرید سازمانی | شصت‌آنلاین" },
@@ -71,7 +72,7 @@ export default function BusinessPage() {
             <div className="mt-7 flex flex-col gap-3 border-t border-warm-beige pt-6 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-sm font-black text-mm-navy">سازمان شما هنوز ثبت‌نام نکرده است؟</p>
-                <p className="mt-1 text-xs leading-6 text-mm-muted">مشخصات حقوقی و رابط خرید را ثبت کنید؛ پس از بررسی و قرارداد، پنل سازمان باز می‌شود.</p>
+                <p className="mt-1 text-xs leading-6 text-mm-muted">درخواست ثبت سازمان را بفرستید؛ پس از بررسی و قرارداد، شصت‌آنلاین سازمان را ثبت و مدیر آن را با شماره‌ی موبایل دعوت می‌کند.</p>
               </div>
               <Link href="/business/register" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-cta/40 bg-white px-4 text-sm font-bold text-cta transition hover:bg-cta hover:text-white">
                 ثبت‌نام سازمان جدید<ChevronLeft className="h-4 w-4" aria-hidden />
@@ -113,6 +114,21 @@ export default function BusinessPage() {
           <h2 id="org-status" className="flex items-center gap-2 text-base font-black text-mm-navy"><BadgeCheck className="h-5 w-5 text-petrol" aria-hidden />پیگیری وضعیت درخواست ثبت سازمان</h2>
           <ApplicationStatus />
         </section>
+
+        <StepGuide
+          id="org-steps"
+          title="راهنمای ورود سازمان‌ها، مرحله‌به‌مرحله"
+          intro="سازمان‌ها ثبت‌نام خودکار ندارند: هر سازمان را مدیر شصت‌آنلاین پس از بررسی و قرارداد، یکی‌یکی در پنل مدیریت ثبت می‌کند."
+          steps={[
+            { t: "ارسال درخواست", d: `فرم درخواست ثبت سازمان را بدون نیاز به ورود پر کنید، یا با پشتیبانی سفارش عمده و سازمانی (${ORG_SUPPORT_PHONE_FA}) تماس بگیرید. این فرم حساب، قیمت یا تعهدی نمی‌سازد.`, href: "/business/register", cta: "فرم درخواست ثبت سازمان" },
+            { t: "بررسی و قرارداد", d: "کارشناس شصت‌آنلاین با رابط معرفی‌شده تماس می‌گیرد و مدارک را برای قرارداد دریافت می‌کند (بارگذاری آنلاین مدارک فعال نیست). فهرست نهایی مدارک: [تعیین مالک]." },
+            { t: "ثبت سازمان توسط شصت‌آنلاین", d: "پس از قرارداد، مدیر شصت‌آنلاین سازمان را با شناسه‌ی ملی در پنل مدیریت ثبت می‌کند، سقف اعتبار قراردادی (در صورت وجود) را وارد می‌کند و دست‌کم یک «مدیر سازمان» را با شماره‌ی موبایل دعوت می‌کند." },
+            { t: "پذیرش دعوت‌نامه", d: "فرد دعوت‌شده با همان شماره‌ی موبایل (کد یکبارمصرف یا رمز) وارد می‌شود و دعوت را در «دعوت‌نامه‌های من» می‌پذیرد. هر دعوت ۱۴ روز اعتبار دارد.", href: "/account/invitations", cta: "دعوت‌نامه‌های من" },
+            { t: "ورود به پنل", d: "مدیر، کارپرداز و مالی سازمان از همین صفحه وارد پنل سازمان می‌شوند؛ پرسنل فقط «مزایای پرسنل» را می‌بینند. وضعیت درخواست را هم پس از ورود با همان شماره در بخش پیگیری بالا ببینید." },
+          ]}
+          notes={["قیمت سازمانی و قراردادی هرگز در صفحه‌های عمومی نمایش داده نمی‌شود؛ فقط پس از ورود اعضای مجاز.", "زمان تحویل سفارش‌های سازمانی و عمده توافقی است."]}
+        />
+        <p className="-mt-4 text-sm text-mm-muted">پشتیبانی سفارش عمده و سازمانی: <a href={ORG_SUPPORT_PHONE_TEL} dir="ltr" className="font-bold text-mm-navy underline underline-offset-2">{ORG_SUPPORT_PHONE_FA}</a></p>
 
         <section aria-labelledby="org-can">
           <h2 id="org-can" className="text-lg font-black text-mm-text md:text-[22px]">سازمان‌ها در شصت‌آنلاین چه می‌کنند؟</h2>
