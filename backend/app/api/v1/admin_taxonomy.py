@@ -74,3 +74,31 @@ def brands():
  with get_db().read_transaction() as c:
   rows=c.execute("SELECT brand,COUNT(*) AS master_count FROM master_products WHERE provenance='real' AND status<>'merged' AND brand IS NOT NULL AND trim(brand)<>'' GROUP BY brand ORDER BY brand").fetchall()
   return jsonify({'items':[dict(r) for r in rows],'source':'master_products.brand'})
+
+
+@bp.get('/brand-logos')
+@require_auth('admin')
+def brand_logos():
+ """Real storefront brands (same list as /storefront/brands) with their official logo, if any."""
+ from app.services import storefront_service
+ with get_db().read_transaction() as c:
+  return jsonify({'items':[{'name':b['name'],'product_count':b['product_count'],'image_url':b['image_url'],'logo_url':b['logo_url']} for b in storefront_service.brands(c)],'source':'storefront/brands'})
+
+@bp.put('/brand-logos')
+@require_auth('admin')
+def set_brand_logo():
+ from app.services import storefront_service
+ d=body()
+ if set(d)-{'name','logo_url','reason'}:raise ValidationError('فیلد ناشناخته در لوگوی برند')
+ name=text(d.get('name'),200);reason=text(d.get('reason',''),500)
+ if not name or len(reason)<3:raise ValidationError('نام برند و دلیل تغییر لازم است')
+ with get_db().write_transaction() as c:
+  assert_admin(c)
+  if name not in {b['name'] for b in storefront_service.brands(c)}:raise NotFoundError('این برند در کالاهای واقعی فروشگاه نیست')
+  url=public_media_url(c,d.get('logo_url'))
+  old=c.execute('SELECT logo_url FROM brand_logos WHERE brand_name=?',(name,)).fetchone()
+  before=old['logo_url'] if old else None
+  if old:c.execute('UPDATE brand_logos SET logo_url=?,updated_by=?,updated_at=? WHERE brand_name=?',(url,current_user()['id'],now(),name))
+  else:c.execute('INSERT INTO brand_logos(brand_name,logo_url,updated_by,updated_at) VALUES (?,?,?,?)',(name,url,current_user()['id'],now()))
+  if before!=url:c.execute("INSERT INTO audit_logs(actor_user_id,action,entity_type,entity_id,metadata_json,created_at) VALUES (?,'brand_logo.updated','brand',?,?,?)",(current_user()['id'],name,json.dumps({'before':before,'after':url,'reason':reason},ensure_ascii=False),now()))
+  return jsonify({'brand':{'name':name,'logo_url':url}})

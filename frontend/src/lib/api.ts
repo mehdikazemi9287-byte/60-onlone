@@ -446,6 +446,12 @@ export const checkout = {
   welfare: (token: string) =>
     request<{ available: boolean; allowed_minor: number; remaining_minor: number }>("/checkout/welfare", { token }),
 
+  // Discount code «کد تخفیف»: only the code is sent; the amount always comes back in the next /checkout/quote.
+  applyDiscountCode: (token: string, code: string) =>
+    request<{ code: string; applied: boolean }>("/cart/discount-code", { token, method: "POST", body: JSON.stringify({ code }) }),
+  removeDiscountCode: (token: string) =>
+    request<{ applied: boolean }>("/cart/discount-code", { token, method: "DELETE" }),
+
   // Personal wallet (کیف پول ۶۰آنلاین): balance the checkout may use; personal shopping mode only.
   wallet: (token: string) =>
     request<{ available: boolean; balance_minor: number; currency: string; reason: string | null }>("/checkout/wallet", { token }),

@@ -107,6 +107,11 @@ export interface Cart {
 
 export interface CheckoutQuote {
   recurring_discount_minor?: number;
+  /** Discount code «کد تخفیف» (backend 0097): true only when DISCOUNT_CODES_ENABLED is on and the cart is personal. */
+  discount_codes_enabled?: boolean;
+  /** The applied code and what it is worth now; `issue` set means it no longer applies (checkout will refuse). */
+  discount_code?: { id: number; code: string; discount_minor: number; issue: string | null; issue_message: string | null } | null;
+  code_discount_minor?: number;
   /** 60Coin redemption applied to this quote (server-validated). */
   redeem_coins?: number;
   redeem_discount_minor?: number;

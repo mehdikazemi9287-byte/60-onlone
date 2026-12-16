@@ -223,6 +223,20 @@ class VandaPayEnvTest(unittest.TestCase):
         self.assertIsNone(enabled_from_env(self.BASE, app_env="production"))
         self.assertIsNotNone(enabled_from_env(self.BASE, app_env="production", demo_mode=True))
 
+    def test_owner_test_gateway_on_production(self):
+        ids = {**self.BASE, "VANDAPAY_TEST_USER_IDS": "7, 9"}
+        p = enabled_from_env(ids, app_env="production")
+        self.assertEqual((p.mode, p.sandbox_only, p.test_user_ids), ("test", True, frozenset({7, 9})))
+        self.assertTrue(p.available_to(7))
+        self.assertFalse(p.available_to(8))
+        self.assertFalse(p.available_to(None))
+        staging = enabled_from_env(ids, app_env="staging")  # staging: allowlist, but the full order flow
+        self.assertEqual((staging.sandbox_only, staging.available_to(8)), (False, False))
+        self.assertTrue(enabled_from_env(self.BASE, app_env="staging").available_to(None))
+        self.assertIsNone(enabled_from_env({**ids, "VANDAPAY_TEST_USER_IDS": "7,abc"}, app_env="production"))
+        live = {**ids, "VANDAPAY_SECRET_KEY": "sk_live_x"}
+        self.assertIsNone(enabled_from_env(live, app_env="production"))  # allowlist is for test keys only
+
     def test_https_and_key_prefix_required(self):
         self.assertIsNone(enabled_from_env({**self.BASE, "VANDAPAY_API_BASE": "http://insecure"}, app_env="development"))
         self.assertIsNone(enabled_from_env({**self.BASE, "VANDAPAY_SECRET_KEY": "pk_x"}, app_env="development"))
@@ -265,8 +279,9 @@ class VandaPayCheckoutTest(AppTestCase):
 
     def test_option_listed_only_when_enabled(self):
         opts = self.client.get("/api/v1/checkout/payment-options").get_json()["options"]
-        self.assertIn({"provider": "vandapay", "label": "پرداخت با ونداپی"},
-                      [{"provider": o["provider"], "label": o["label"]} for o in opts])
+        # sk_test_ key → the option is labelled «آزمایشی» and carries mode=test (owner decision 2026-12-13)
+        self.assertIn({"provider": "vandapay", "label": "پرداخت با ونداپی (آزمایشی)", "mode": "test"},
+                      [{"provider": o["provider"], "label": o["label"], "mode": o.get("mode")} for o in opts])
         self.app.extensions["vandapay_provider"] = None
         opts = self.client.get("/api/v1/checkout/payment-options").get_json()["options"]
         self.assertNotIn("vandapay", [o["provider"] for o in opts])
@@ -274,6 +289,82 @@ class VandaPayCheckoutTest(AppTestCase):
                              headers={**self.headers, "Idempotency-Key": "vp-off"})
         self.assertEqual(r.get_json()["error"]["code"], "payment_provider_unavailable")
         self.assertEqual(self._webhook({"id": "evt_x", "type": "webhook.test", "data": {}}).status_code, 404)
+
+    def _me(self):
+        return self.client.get("/api/v1/auth/me", headers=self.headers).get_json()["user"]["id"]
+
+    def _ledger_codes(self, reference_like="order:%"):
+        with self.db.read_transaction() as conn:
+            return {r[0]: r[1] for r in conn.execute(
+                "SELECT a.code, SUM(CASE WHEN e.direction='debit' THEN e.amount_minor ELSE -e.amount_minor END) "
+                "FROM ledger_entries e JOIN ledger_accounts a ON a.id=e.account_id "
+                "JOIN ledger_transactions t ON t.id=e.transaction_id WHERE t.reference LIKE ? GROUP BY a.code",
+                (reference_like,))}
+
+    def test_test_key_payment_is_booked_to_test_clearing_not_card_or_live(self):
+        body, pid = self._start()
+        self.fake.pay(pid)
+        self.client.get("/api/v1/payments/vandapay/callback", query_string={"invoice_id": str(body["payment_intent_id"])})
+        codes = self._ledger_codes()
+        self.assertEqual(codes.get("1012"), body["cash_due_minor"])
+        self.assertNotIn("1010", codes)
+        self.assertNotIn("1011", codes)
+
+    def test_live_key_payment_is_booked_to_vandapay_clearing(self):
+        payment_registry.reset_for_tests()
+        self.fake = FakeVandaPay(mode="live")
+        payment_registry.register(_provider(self.fake, key="sk_live_synthetic"))
+        body, pid = self._start()
+        self.fake.pay(pid)
+        self.client.get("/api/v1/payments/vandapay/callback", query_string={"invoice_id": str(body["payment_intent_id"])})
+        codes = self._ledger_codes()
+        self.assertEqual(codes.get("1011"), body["cash_due_minor"])
+        self.assertNotIn("1010", codes)
+        self.assertNotIn("1012", codes)
+        opts = self.client.get("/api/v1/checkout/payment-options").get_json()["options"]
+        vp = [o for o in opts if o["provider"] == "vandapay"][0]
+        self.assertEqual((vp["label"], vp["mode"]), ("پرداخت با ونداپی", "live"))
+
+    def _register_sandbox(self, user_ids):
+        payment_registry.reset_for_tests()
+        self.fake = FakeVandaPay()
+        payment_registry.register(VandaPayProvider("sk_test_synthetic", webhook_secret=WH_SECRET, api_base=API,
+                                                   transport=self.fake, test_user_ids=frozenset(user_ids),
+                                                   sandbox_only=True))
+
+    def test_allowlisted_test_gateway_is_hidden_and_refused_for_others(self):
+        self._register_sandbox({self._me() + 1000})
+        for headers in ({}, self.headers):
+            opts = self.client.get("/api/v1/checkout/payment-options", headers=headers).get_json()["options"]
+            self.assertNotIn("vandapay", [o["provider"] for o in opts])
+        r = self.client.post("/api/v1/checkout", json={"shipping_address": self.DEFAULT_ADDRESS, "payment_provider": "vandapay"},
+                             headers={**self.headers, "Idempotency-Key": "vp-not-allowed"})
+        self.assertEqual(r.get_json()["error"]["code"], "payment_provider_unavailable")
+        self.assertEqual(self.fake.calls, [])
+
+    def test_sandbox_round_trip_refunds_and_creates_no_order_or_ledger(self):
+        self._register_sandbox({self._me()})
+        opts = self.client.get("/api/v1/checkout/payment-options", headers=self.headers).get_json()["options"]
+        vp = [o for o in opts if o["provider"] == "vandapay"][0]
+        self.assertEqual((vp["label"], vp["mode"]), ("پرداخت با ونداپی (آزمایشی)", "test"))
+        stock_before = self.stock_by_slug("appliance-kettle-2l")
+        body, pid = self._start(key="vp-sandbox")
+        self.fake.pay(pid)
+        r = self.client.get("/api/v1/payments/vandapay/callback", query_string={"invoice_id": str(body["payment_intent_id"])})
+        self.assertIn("reason=test_payment_ok", r.headers["Location"])
+        self.assertEqual(self._orders(), 0)
+        self.assertEqual(self.fake.intents[pid]["status"], "refunded")  # test money given back
+        self.assertEqual(self._ledger_codes("%"), {})
+        self.assertEqual(self.stock_by_slug("appliance-kettle-2l"), stock_before)
+        with self.db.read_transaction() as conn:
+            self.assertEqual(conn.execute("SELECT status FROM payment_intents WHERE id=?",
+                                          (body["payment_intent_id"],)).fetchone()[0], "failed")
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM audit_logs WHERE action='payment.vandapay_test_ok'")
+                             .fetchone()[0], 1)
+        # the webhook for the same payment changes nothing more
+        evt = {"id": "evt_sb", "type": "payment_intent.succeeded", "data": {"id": pid, "order_ref": f"intent:{body['payment_intent_id']}"}}
+        self.assertEqual(self._webhook(evt).status_code, 200)
+        self.assertEqual(self._orders(), 0)
 
     def test_browser_return_happy_path_and_replay(self):
         body, pid = self._start()

@@ -38,6 +38,7 @@ import sqlite3
 from datetime import datetime, timedelta, timezone
 
 from app.adapters.payment.base import GatewayError, PaymentRequest, RedirectPaymentProvider
+from app.adapters.payment.external_credit import PERSONAL_ONLY_PROVIDERS
 from app.adapters.payment.registry import get_payment_provider
 from app.core.db import Database
 from app.services.freshness_service import enforce_freshness_for_checkout
@@ -53,6 +54,7 @@ from app.services import (
     audit_service,
     cart_service,
     credit_service,
+    discount_code_service,
     fulfillment_service,
     ledger_service,
     loyalty_service,
@@ -221,6 +223,12 @@ def _begin_attempt(
         quote = quote_service.build_quote(
             conn, user_id=user_id, exponent=exponent, redeem_coins=redeem_coins, mode=mode,
         )
+        # A discount code that stopped applying (expired, used up, disabled, cart changed) is never dropped silently:
+        # the customer must see the new total before paying (LESSONS §2), so the checkout is refused instead.
+        applied_code = quote.get("discount_code")
+        if applied_code and applied_code.get("issue"):
+            raise ConflictError(applied_code.get("issue_message") or "کد تخفیف دیگر معتبر نیست",
+                                code=applied_code["issue"], details={"discount_code": applied_code["code"]})
 
         for item in cart["items"]:
             result = conn.execute(
@@ -331,6 +339,9 @@ def _begin_attempt(
         if quote.get("recurring_discount_minor"):
             conn.execute("UPDATE payment_intents SET recurring_run_id = ?, recurring_discount_minor = ? WHERE id = ?",
                          (quote["recurring_run_id"], quote["recurring_discount_minor"], intent_id))
+        if applied_code and int(quote.get("code_discount_minor") or 0) > 0:
+            discount_code_service.reserve(conn, intent_id=intent_id, user_id=user_id, code_id=int(applied_code["id"]),
+                                          amount_minor=int(quote["code_discount_minor"]))
         if welfare_minor > 0:
             spent = welfare_wallet_service.record_spend(
                 conn, membership_id=welfare_membership, cart_lines=lines, idempotency_key=f"intent:{intent_id}",
@@ -452,6 +463,8 @@ def _complete_attempt(
             conn.execute("UPDATE recurring_runs SET status = 'confirmed', order_id = ? WHERE id = ? AND status = 'quoted'",
                          (order_id, intent["recurring_run_id"]))
 
+        used_code = discount_code_service.consume(conn, intent_id=intent_id, order_id=order_id)
+
         for item in payment_service.intent_items(conn, intent_id):
             conn.execute(
                 """
@@ -492,8 +505,10 @@ def _complete_attempt(
         # Invariant: sum(debits) = cash_minor + credit_minor = total_minor
         #            = subtotal_minor + shipping_minor + tax_minor = sum(credits)
         entries = []
-        if card_minor > 0:
-            entries.append(ledger_service.Entry(ledger_service.ACCOUNT_PSP_CLEARING, "debit", card_minor))
+        if card_minor > 0:  # VandaPay has its own clearing account (never mixed with the card PSP's 1010)
+            entries.append(ledger_service.Entry(
+                ledger_service.cash_clearing_account(payment_result.provider if payment_result else None),
+                "debit", card_minor))
         if credit_minor + welfare_minor > 0:  # welfare is owed by the employer, like credit
             entries.append(
                 ledger_service.Entry(ledger_service.ACCOUNT_ORG_RECEIVABLE, "debit", credit_minor + welfare_minor)
@@ -511,7 +526,9 @@ def _complete_attempt(
             )
         ledger_service.post_transaction(
             conn, reference=f"order:{order_number}",
-            description=f"فروش سفارش {order_number}", entries=entries, currency=intent["currency"],
+            description=(f"فروش سفارش {order_number}" + (
+                f" — کد تخفیف {used_code['code']}: {used_code['discount_minor']}" if used_code else "")),
+            entries=entries, currency=intent["currency"],
         )
 
         conn.execute("UPDATE orders SET status = 'paid' WHERE id = ?", (order_id,))
@@ -752,6 +769,10 @@ def checkout(
             "کیف پول رفاهی فقط در حالت خرید «پرسنل سازمان» قابل استفاده است.",
             code="welfare_not_in_mode", details={"shopping_mode": mode},
         )
+    if payment_provider_name in PERSONAL_ONLY_PROVIDERS and mode != shopping_mode.PERSONAL:
+        raise ValidationError("این روش پرداخت فقط برای خرید «شخصی» فعال است.",
+                              code="provider_not_in_mode",
+                              details={"shopping_mode": mode, "provider": payment_provider_name})
     funding_source = funding_source_for(payment_provider_name)
     if funding_source == FUNDING_VANDAPAY and use_welfare:
         raise ValidationError(
@@ -792,6 +813,9 @@ def checkout(
             code="payment_gateway_unavailable", details={"alternative": "purchase_request"},
         )
     provider = get_payment_provider(payment_provider_name)
+    available_to = getattr(provider, "available_to", None)
+    if callable(available_to) and not available_to(user_id):  # VandaPay test gateway: allowlisted users only
+        raise ValidationError("این روش پرداخت فعال نیست", code="payment_provider_unavailable")
     if isinstance(provider, RedirectPaymentProvider):
         try:  # cheap housekeeping so abandoned bank visits never strand stock or credit
             release_abandoned_redirects(db, limit=20)
@@ -1088,6 +1112,21 @@ def complete_redirect_payment(
             f"پرداخت ناموفق بود: {result.failure_reason or 'نامشخص'}", details={"provider": provider.name},
         ), **common)
         return {"ok": False, "reason": "payment_failed", "reference": reference}
+
+    if getattr(provider, "sandbox_only", False):
+        # Owner's test gateway on the live site (test key): the round trip is proven, but test money never
+        # becomes an order or a ledger entry. Give it back, release the holds, record it for the owner.
+        reversed_ok = _guarded_reverse(db, provider, callback)
+        _fail_attempt(db, error=PaymentFailedError(
+            "پرداخت آزمایشی ونداپی موفق بود؛ مبلغ آزمایشی برگشت داده شد و سفارش واقعی ساخته نشد.",
+            code="test_payment_ok", details={"provider": provider.name}), **common)
+        with db.write_transaction() as conn:
+            audit_service.record(
+                conn, action="payment.vandapay_test_ok", entity_type="payment_intent", entity_id=int(intent["id"]),
+                actor_user_id=user_id, metadata={"provider": provider.name, "reversed": reversed_ok,
+                                                 "amount_minor": result.amount_minor},
+                ip_address=ip_address)
+        return {"ok": False, "reason": "test_payment_ok", "reference": reference}
 
     try:
         _status, body, created_fo_ids = _complete_attempt(

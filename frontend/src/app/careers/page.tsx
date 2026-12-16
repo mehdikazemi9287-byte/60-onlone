@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Briefcase, Handshake, Megaphone, ShieldCheck } from "lucide-react";
 import { CareersForm } from "@/components/careers/CareersForm";
 import { JOB_CATEGORIES, PARTNER_CATEGORIES } from "@/lib/careers";
+import { StepGuide } from "@/components/guides/StepGuide";
 
 // /careers — «همکاری با ما / استخدام» (2026-12-04). Intro text is server-rendered; the form is a client island that posts
 // to POST /api/v1/careers/applications (migration 0092). No invented openings, salaries, commission rates, counts or
@@ -65,6 +66,22 @@ export default function CareersPage() {
             اگر می‌خواهید مستقیم غرفه بسازید و کالا بفروشید، از <Link href="/sell" className="font-bold text-neutral-900 underline underline-offset-4">ساخت غرفه در شصت‌آنلاین</Link> استفاده کنید؛ برای خرید سازمانی هم <Link href="/business" className="font-bold text-neutral-900 underline underline-offset-4">ثبت سازمان</Link> را ببینید.
           </p>
         </section>
+      </div>
+
+      <div className="mx-auto w-full max-w-[1360px] px-4 pb-8 md:px-10">
+        <StepGuide
+          id="affiliate"
+          title="راهنمای بازاریاب‌ها: همکاری در فروش با لینک اختصاصی"
+          intro="دو راه بازاریابی دارید: «همکاری در فروش» با لینک اختصاصی که بدون قرارداد و فوری فعال می‌شود (مراحل زیر)، یا «بازاریاب پورسانتی» قراردادی که با فرم پایین همین صفحه درخواست می‌دهید و شرایطش در قرارداد مشخص می‌شود."
+          steps={[
+            { t: "ورود و فعال‌سازی", d: "با شماره‌ی همراه وارد شوید، در صفحه‌ی «همکاری در فروش» قوانین را بپذیرید و در صورت تمایل کد دلخواه لاتین (۴ تا ۲۴ حرف و عدد) بگذارید. حساب همکاری فوراً و بدون بررسی فعال می‌شود.", href: "/me/affiliate", cta: "صفحه‌ی همکاری در فروش" },
+            { t: "پخش لینک", d: "لینک اختصاصی خود (نشانی سایت با ?ref=کد شما) را برای مخاطبان بفرستید." },
+            { t: "ثبت خرید", d: "اگر خریدار ظرف ۷ روز از ورود با لینک شما وارد حسابش شود و خرید کند، خرید به نام شما ثبت می‌شود؛ اگر چند لینک زده باشد، آخرین معرف حساب می‌شود. خرید با لینک خودتان کمیسیون ندارد." },
+            { t: "کمیسیون", d: "کمیسیون پس از تحویل کالا ثبت می‌شود و پس از پایان مهلت انصراف و امانت قابل برداشت می‌شود؛ مرجوعی آن را کم یا برگشت می‌زند. درصد کمیسیون پایه: [تعیین مالک]. بعضی غرفه‌ها تا ۲۰٪ کمیسیون اضافه از سهم خودشان می‌دهند." },
+            { t: "واریز", d: "شبا به نام خودتان را با کد ملی ثبت کنید؛ پس از تأیید شبا توسط کارشناس، وقتی موجودی قابل برداشت به حداقل اعلام‌شده در همان صفحه برسد، در دسته‌ی واریز بعدی پرداخت می‌شود. زمان‌بندی دسته‌های واریز: [تعیین مالک]." },
+          ]}
+          notes={["متن رسمی «قوانین همکاری در فروش» هنوز منتشر نشده است: [تعیین مالک]."]}
+        />
       </div>
 
       <div className="mx-auto w-full max-w-[1360px] px-4 pb-12 md:px-10">
