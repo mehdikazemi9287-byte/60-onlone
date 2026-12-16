@@ -1,4 +1,4 @@
-"""Shipping estimate for a published ready basket (سبد آماده) — audit item 7, first missing pack-builder API.
+"""Shipping estimate for a published ready basket (پک آماده) — audit item 7, first missing pack-builder API.
 
 Builds parcels from the pack's items × the requested basket count, each item resolved to the product that has the
 cheapest active offer for its master product, then reuses the public tariff quote. Read-only; nothing is stored.
@@ -16,11 +16,11 @@ MAX_BASKETS = 500
 
 def pack_parcels(conn: sqlite3.Connection, slug: str, baskets: int) -> tuple[dict, list[dict], list[str]]:
     if isinstance(baskets, bool) or not isinstance(baskets, int) or not 1 <= baskets <= MAX_BASKETS:
-        raise ValidationError(f"تعداد سبد باید بین ۱ و {MAX_BASKETS} باشد", code="invalid_quantity")
+        raise ValidationError(f"تعداد پک باید بین ۱ و {MAX_BASKETS} باشد", code="invalid_quantity")
     pack = conn.execute("SELECT id, slug, title_fa FROM packs WHERE slug = ? AND status = 'published'",
                         (slug,)).fetchone()
     if pack is None:
-        raise NotFoundError("سبد آماده یافت نشد", code="pack_not_found")
+        raise NotFoundError("پک آماده یافت نشد", code="pack_not_found")
     parcels: list[dict] = []
     missing: list[str] = []
     rows = conn.execute(

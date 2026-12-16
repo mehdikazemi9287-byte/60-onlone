@@ -13,7 +13,7 @@ import { BRAND_FA, BRAND_FA_WORD, COMPANY_ABBR, LEGAL_NAME } from "@/lib/org-ide
 // Journey 2026-11-30: personal links for everyone + ONE access-dependent entry (پنل سازمان / مزایای پرسنل / ورود سازمان‌ها).
 const LINKS: [string, string][] = [
   ["پیش‌فاکتورها", "/me/proformas"],
-  ["سبد آماده", "/pack-builder"],
+  ["پک آماده", "/pack-builder"],
   ["شبکهٔ فروشگاه‌ها", "/stores"],
   ["در شصت‌آنلاین بفروشید", "/sell"],
   ["همکاری با ما", "/careers"],

@@ -315,13 +315,13 @@ def create_program(conn, *, org: int, actor: int, data: dict) -> dict:
     slugs = data.get("pack_slugs") or []
     ids = [r["id"] for s in slugs if (r := conn.execute("SELECT id FROM packs WHERE slug=? AND status='published'", (s,)).fetchone())]
     if len(ids) != len(slugs):
-        raise ValidationError("فقط سبدهای آماده‌ی منتشرشده قابل انتخاب است")
+        raise ValidationError("فقط پک‌های آماده‌ی منتشرشده قابل انتخاب است")
     if mode == "fixed_pack" and len(ids) != 1:
-        raise ValidationError("برنامه سبد آماده‌ی ثابت دقیقاً یک سبد آماده لازم دارد")
+        raise ValidationError("برنامه پک آماده‌ی ثابت دقیقاً یک پک آماده لازم دارد")
     if mode == "pack_choice" and not 2 <= len(ids) <= 6:
-        raise ValidationError("برنامه انتخاب سبد آماده ۲ تا ۶ سبد آماده لازم دارد")
+        raise ValidationError("برنامه انتخاب پک آماده ۲ تا ۶ پک آماده لازم دارد")
     if mode == "credit" and ids:
-        raise ValidationError("برنامه اعتباری سبد آماده ندارد؛ از تخصیص اعتبار سازمان استفاده می‌شود")
+        raise ValidationError("برنامه اعتباری پک آماده ندارد؛ از تخصیص اعتبار سازمان استفاده می‌شود")
     pid = conn.execute("""INSERT INTO benefit_programs (organization_id, title, mode, pack_ids_json, note, closes_at, created_by_user_id)
                           VALUES (?,?,?,?,?,?,?)""", (org, title.strip(), mode, json.dumps(ids), (data.get("note") or "")[:1000] or None,
                                                        data.get("closes_at"), actor)).lastrowid
@@ -373,12 +373,12 @@ def select(conn, *, user_id: int, program_id: int, pack_slug: str | None) -> dic
     if p["status"] != "open":
         raise ConflictError("مهلت انتخاب این برنامه باز نیست")
     if p["mode"] == "credit":
-        raise ConflictError("برنامه اعتباری انتخاب سبد آماده ندارد")
+        raise ConflictError("برنامه اعتباری انتخاب پک آماده ندارد")
     ids = json.loads(p["pack_ids_json"])
     pack = conn.execute("SELECT id FROM packs WHERE slug=?", (pack_slug,)).fetchone() if pack_slug else None
     pack_id = ids[0] if p["mode"] == "fixed_pack" else (pack["id"] if pack else None)
     if pack_id not in ids:
-        raise ValidationError("سبد آماده‌ی انتخابی در این برنامه نیست")
+        raise ValidationError("پک آماده‌ی انتخابی در این برنامه نیست")
     conn.execute("""INSERT INTO benefit_selections (program_id, user_id, pack_id, status) VALUES (?,?,?,'selected')
                     ON CONFLICT(program_id, user_id) DO UPDATE SET pack_id=excluded.pack_id, status='selected',
                     updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')""", (program_id, user_id, pack_id))

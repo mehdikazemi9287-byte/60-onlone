@@ -165,7 +165,7 @@ function DashboardBody() {
                 { href: "/requests", label: "درخواست‌ها", icon: ClipboardList },
                 { href: "/support", label: "پشتیبانی و تیکت", icon: LifeBuoy },
                 { href: "/benefits", label: "مزایای کارکنان", icon: Gift },
-                { href: "/pack-builder", label: "سبدت رو خودت بچین", icon: Boxes },
+                { href: "/pack-builder", label: "پکت رو خودت بچین", icon: Boxes },
               ].filter((l) => l.href !== "/benefits" || access.staff).map((l) => (
                 <Link key={l.href} href={l.href} className="flex min-h-12 items-center gap-2 rounded-xl bg-warm-cream px-3 text-sm font-bold text-mm-text hover:bg-warm-peach hover:text-petrol">
                   <l.icon className="h-4 w-4 shrink-0 text-petrol" aria-hidden="true" />{l.label}

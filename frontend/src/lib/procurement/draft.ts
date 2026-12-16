@@ -52,7 +52,7 @@ export interface Draft {
 }
 
 export const KIND_LABEL: Record<RequestKind, string> = {
-  general: "خرید عمومی", gift_pack: "سبد آماده‌ی هدیه/مناسبتی", it_equipment: "تجهیزات فناوری", office: "لوازم اداری", event: "رویداد",
+  general: "خرید عمومی", gift_pack: "پک آماده‌ی هدیه/مناسبتی", it_equipment: "تجهیزات فناوری", office: "لوازم اداری", event: "رویداد",
 };
 export const PRIORITY_LABEL: Record<Priority, string> = { low: "کم", normal: "عادی", high: "بالا", urgent: "فوری" };
 export const UNITS = ["عدد", "دستگاه", "بسته", "کارتن", "پک", "جفت", "کیلوگرم", "لیتر", "متر", "سرویس"];

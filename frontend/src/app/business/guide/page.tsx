@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 const TILES: [typeof FileText, string, string, string][] = [
   [FileText, "پیش‌فاکتور رسمی", "با شناسه‌ی ملی و کد اقتصادی سازمان، پیش از پرداخت", "bg-warm-sage text-petrol"],
   [CreditCard, "پرداخت اعتباری", "اعتبار سازمانی و صورت‌حساب دوره‌ای پس از قرارداد", "bg-warm-peach text-cta"],
-  [PackageCheck, "پک آماده‌ی پرسنل", "پک‌های معیشتی و مناسبتی به تعداد", "bg-sun-soft text-[#8A6414]"],
+  [PackageCheck, "پک آماده‌ی پرسنل", "پک‌های معیشتی و مناسبتی به تعداد، با برند دلخواه", "bg-sun-soft text-[#8A6414]"],
   [MapPinned, "تحویل چندمقصدی", "تقسیم یک سفارش بین چند نشانی و پیگیری هر مقصد", "bg-warm-rose text-mm-navy"],
 ];
 
