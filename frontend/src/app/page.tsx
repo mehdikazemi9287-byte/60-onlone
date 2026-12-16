@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import HomeIranian from "@/components/home/HomeIranian"; // previous homepage (FigmaHome in HomeSections.tsx) kept, not deleted
+import HomeStitchExact from "@/components/home/HomeStitchExact"; // Stitch _5/_9 one-to-one (2026-12-13); HomeIranian.tsx and FigmaHome kept, not deleted
 import { serverHomeData } from "@/lib/server-home";
 import { toPersianNum } from "@/lib/utils";
 import { BRAND_FA, LEGAL_NAME, POSITIONING } from "@/lib/org-identity";
@@ -26,7 +26,7 @@ export default async function HomePage() {
   const topCats = (initial.cats ?? []).slice().sort((a, b) => b.product_count - a.product_count).slice(0, 10);
   return (
     <>
-      <HomeIranian initial={initial} />
+      <HomeStitchExact initial={initial} />
       {/* Server-rendered intro: the page's single H1 and plain-text description of the store. */}
       <section className="bg-mm-bg" aria-labelledby="home-h1" dir="rtl">
         <div className="mx-auto w-full max-w-[1360px] px-3 pb-8 md:px-10 md:pb-12">
