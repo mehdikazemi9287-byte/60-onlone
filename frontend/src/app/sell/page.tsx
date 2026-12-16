@@ -57,7 +57,7 @@ export default function SellPage() {
     // A first-time seller sees what they get and what to prepare before being asked to sign in.
     // Figures come from the same sources as the sign-up form below (terms endpoint and FIELDS).
     return (
-      <div className="internal-page container-page max-w-5xl py-6 md:py-10">
+      <div className="internal-page container-page py-6 md:py-10">
         <section className="relative overflow-hidden rounded-2xl bg-gradient-to-l from-mm-blue via-mm-navy to-mm-deep p-6 text-white md:p-10">
           <span aria-hidden className="absolute -left-10 -top-10 h-40 w-40 rounded-full bg-honey/20 blur-2xl" />
           <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-honey ring-1 ring-white/15"><Store className="h-3.5 w-3.5" aria-hidden />فروشندگان و برندها</span>

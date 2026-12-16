@@ -32,8 +32,9 @@ export default function OrgPortalLanding() {
     }`;
 
   return (
-    <div dir="rtl" className="min-h-screen bg-[#F6F4EF] font-[Vazirmatn,sans-serif] text-[#0A2735]">
-      <main className="mx-auto flex w-full max-w-[1320px] flex-col gap-5 px-4 py-6 md:px-8 md:py-10">
+    <div dir="rtl" className="bg-[#F6F4EF] font-[Vazirmatn,sans-serif] text-[#0A2735]">
+      {/* layout-review: no nested <main> (the site layout already has one); same 1280px width as other pages */}
+      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-5 px-4 py-6 sm:px-6 md:py-10 lg:px-8 lg:pb-14">
         <nav aria-label="مسیر صفحه" className="flex items-center gap-1.5 text-sm text-[#0A2735]/70">
           <Link href="/" className="hover:text-[#0A2735]">صفحه اصلی</Link>
           <ChevronLeft className="h-4 w-4" aria-hidden />
@@ -63,6 +64,10 @@ export default function OrgPortalLanding() {
               <p>
                 سازمان شما هنوز حساب ندارد؟{" "}
                 <Link href="/business/register" className="font-bold text-[#FF6D41] hover:underline">ثبت‌نام سازمان جدید</Link>
+                {" · "}
+                <Link href="/business#status" className="font-bold text-[#004E72] hover:underline">پیگیری درخواست ثبت</Link>
+                {" · "}
+                <Link href="/business" className="font-bold text-[#004E72] hover:underline">دربارهٔ خرید سازمانی</Link>
               </p>
               <p>
                 پرسنل سازمان‌ها برای خرید شخصی به این درگاه نیاز ندارند؛{" "}
@@ -94,7 +99,7 @@ export default function OrgPortalLanding() {
             </p>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }
