@@ -1,4 +1,4 @@
-"""Admin: discount codes «کد تخفیف» (migration 0097). Create, list, disable — never delete.
+"""Admin: discount codes «کد تخفیف» (migration 0099). Create, list, disable — never delete.
 
 Uses the same «admin» role as the finance refund queue. Admin routes stay available while
 DISCOUNT_CODES_ENABLED is off so codes can be prepared before the owner turns the feature on;

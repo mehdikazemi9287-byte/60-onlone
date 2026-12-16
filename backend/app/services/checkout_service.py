@@ -38,6 +38,7 @@ import sqlite3
 from datetime import datetime, timedelta, timezone
 
 from app.adapters.payment.base import GatewayError, PaymentRequest, RedirectPaymentProvider
+from app.adapters.payment.external_credit import PERSONAL_ONLY_PROVIDERS
 from app.adapters.payment.registry import get_payment_provider
 from app.core.db import Database
 from app.services.freshness_service import enforce_freshness_for_checkout
@@ -768,6 +769,10 @@ def checkout(
             "کیف پول رفاهی فقط در حالت خرید «پرسنل سازمان» قابل استفاده است.",
             code="welfare_not_in_mode", details={"shopping_mode": mode},
         )
+    if payment_provider_name in PERSONAL_ONLY_PROVIDERS and mode != shopping_mode.PERSONAL:
+        raise ValidationError("این روش پرداخت فقط برای خرید «شخصی» فعال است.",
+                              code="provider_not_in_mode",
+                              details={"shopping_mode": mode, "provider": payment_provider_name})
     funding_source = funding_source_for(payment_provider_name)
     if funding_source == FUNDING_VANDAPAY and use_welfare:
         raise ValidationError(
