@@ -48,6 +48,7 @@ export type PoFinance = {
 export type CaseRow = {
   id: number; organization_id?: number; organization?: string; suppliers?: string[]; request_number: string; title: string; status: string; requester: string | null; owner: string | null; needed_by_date: string | null;
   urgency: string; updated_at: string; created_at?: string; next_action: { key: string; label: string; owner: string | null }; blocked_reason: string | null; rfqs: number; quotes: number;
+  paid_order_number?: string;
   order: null | { po_number: string; status: string; delivered: number; destinations: number; payment: string | null; settled: boolean };
 };
 export type FinanceSummary = {

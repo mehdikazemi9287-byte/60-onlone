@@ -613,6 +613,15 @@ def confirm_fulfillment_orders_from_plan(
 
         created_ids.append(fo_id)
 
+    from app.services.commerce_ops_service import notify
+    for supplier_id in {sid for sid, _ in groups}:
+        recipients = conn.execute(
+            """SELECT user_id FROM supplier_users WHERE supplier_id=? AND status='active'
+               UNION SELECT user_id FROM suppliers s WHERE id=? AND user_id IS NOT NULL
+               AND NOT EXISTS (SELECT 1 FROM supplier_users x WHERE x.supplier_id=s.id AND x.user_id=s.user_id)""",
+            (supplier_id, supplier_id))
+        for recipient in recipients:
+            notify(conn, recipient["user_id"], "order_status", "سفارش تازه برای آماده‌سازی دارید", link="/supplier")
     return created_ids
 
 

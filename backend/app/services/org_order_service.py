@@ -652,6 +652,9 @@ def finalize_paid(conn, *, order_id: int, actor_user_id: int, provider: str, pro
                          metadata={"order_number": order["order_number"], "total_minor": int(order["total_minor"]),
                                    "credit_minor": credit_minor, "cash_minor": cash_minor,
                                    "organization_id": order["organization_id"], "provider": provider})
+    from app.services.commerce_ops_service import notify
+    notify(conn, order["user_id"], "order_status", f"سفارش {order['order_number']} پرداخت شد",
+           link=f"/org?order={order['order_number']}")
     return fo_ids
 
 
@@ -744,8 +747,11 @@ def _lines_from_offers(conn, pr_row, pr_items: list, raw_lines) -> tuple[list[di
                                   details={"purchase_request_item_id": pri, "offer_id": offer_id})
         from app.services.freshness_service import enforce_freshness_for_checkout
         enforce_freshness_for_checkout(conn, offer_id)
+        from app.services import sale_eligibility
         lines.append({"offer": offer, "pr_item_ids": [pri], "quantity": int(item["quantity"]),
-                      "unit_price_minor": int(offer["selling_price_minor"]), "vat_bps": None})
+                      "unit_price_minor": sale_eligibility.unit_price(
+                          conn, offer, int(item["quantity"]), "organization", pr_row["organization_id"]),
+                      "vat_bps": None})
     return lines, 0, None
 
 

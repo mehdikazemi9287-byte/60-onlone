@@ -80,7 +80,7 @@ export default function CaseList({ platform = false }: { platform?: boolean }) {
                     <td data-label="مالک">{r.owner ?? "—"}</td>
                     <td data-label="اقدام بعدی"><b className={s.small}>{r.next_action.label}</b>{r.next_action.owner && <div className={s.small} style={{ color: "var(--muted)" }}>{r.next_action.owner}</div>}</td>
                     <td data-label="موعد">{r.needed_by_date ? <>{formatJalali(r.needed_by_date)} {d != null && !["completed", "cancelled"].includes(r.status) && (d < 0 ? <Chip tone="bad">تأخیر</Chip> : d <= 3 ? <Chip tone="warn">نزدیک</Chip> : null)}</> : "—"}</td>
-                    <td data-label="سفارش" className={s.small}>{r.order ? <>{r.order.po_number} · {PO_STATUS[r.order.status] ?? r.order.status}<br />تحویل {n(r.order.delivered)}/{n(r.order.destinations)} · {r.order.settled ? "تسویه شد" : r.order.payment ? PLAN_STATUS[r.order.payment] : "بدون برنامه پرداخت"}</> : `${n(r.rfqs)} استعلام · ${n(r.quotes)} پیشنهاد`}</td>
+                    <td data-label="سفارش" className={s.small}>{r.paid_order_number && <div>{r.paid_order_number} · پرداخت شد</div>}{r.order ? <>{r.order.po_number} · {PO_STATUS[r.order.status] ?? r.order.status}<br />تحویل {n(r.order.delivered)}/{n(r.order.destinations)} · {r.order.settled ? "تسویه شد" : r.order.payment ? PLAN_STATUS[r.order.payment] : "بدون برنامه پرداخت"}</> : `${n(r.rfqs)} استعلام · ${n(r.quotes)} پیشنهاد`}</td>
                     <td>{platform ? <span className={s.small} style={{ color: "var(--muted)" }}>{r.updated_at?.slice(0, 10)}</span> : <Link className={cx(s.btn, s.sm)} href={`/organization/requests/${r.id}?org=${o.selected}`}>باز کردن <ArrowLeft /></Link>}</td>
                   </tr>
                 );

@@ -167,6 +167,15 @@ class OrgPricePrivacyTest(Phase6Base):
         return body
 
     # ── tests ──
+    def test_cart_tier_is_scoped_to_mode_and_membership(self):
+        for headers, mode, price in ((self.buyer_a, "org", CONTRACT_A), (self.buyer_a, "personal", RETAIL),
+                                     (self.buyer_b, "org", WHOLESALE_TIER)):
+            h = {**headers, "X-Shopping-Mode": mode}
+            response = self.add_to_cart(h, self.a["product_id"], 3)
+            self.assertEqual(response.status_code, 201, response.get_json())
+            cart = self.client.get("/api/v1/cart", headers=h).get_json()
+            self.assertEqual(cart["items"][0]["unit_price_minor"], price)
+
     def test_public_retail_price_stays_public(self):
         body = self.client.get(f"/api/v1/storefront/products/{self.slug_a}").get_json()
         self.assertIn(RETAIL, self.found(body, {RETAIL}))
