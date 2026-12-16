@@ -89,7 +89,7 @@ def clear():
     return jsonify(cart_service.clear_cart(get_db(), user_id=current_user()["id"], mode=shopping_mode.from_request()))
 
 
-# ── Discount code «کد تخفیف» (migration 0097) — 404 discount_codes_disabled while DISCOUNT_CODES_ENABLED is off.
+# ── Discount code «کد تخفیف» (migration 0099) — 404 discount_codes_disabled while DISCOUNT_CODES_ENABLED is off.
 # Only the code is sent; the amount is always recomputed by /checkout/quote and again inside checkout.
 @bp.post("/discount-code")
 @require_auth("customer")

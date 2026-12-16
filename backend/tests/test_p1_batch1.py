@@ -49,6 +49,7 @@ class _Helpers(AppTestCase):
 # ──────────────────────────────────────────────────────────── 1. per-mode carts
 class ShoppingModeCartTest(_Helpers):
     def test_each_mode_has_its_own_cart_and_no_header_is_personal(self):
+        self.app.config["INQUIRY_ONLY_CATEGORY_SLUGS"] = "off"  # Direct-sale fixture.
         org, admin_headers, admin, emp = self.org_fixture()
         auth = {"Authorization": emp["headers"]["Authorization"]}  # no mode header = personal (old client)
         a = self.product(self.PAPER)
@@ -102,6 +103,7 @@ class ShoppingModeCartTest(_Helpers):
         self.assertEqual((r.status_code, r.get_json()["error"]["code"]), (422, "invalid_shopping_mode"))
 
     def test_checkout_takes_only_the_active_mode_cart_and_credit_only_in_staff(self):
+        self.app.config["INQUIRY_ONLY_CATEGORY_SLUGS"] = "off"  # Direct-sale fixture.
         org, admin_headers, admin, emp = self.org_fixture(credit_minor=500_000_000)
         auth = {"Authorization": emp["headers"]["Authorization"]}
         a = self.product(self.PAPER)
