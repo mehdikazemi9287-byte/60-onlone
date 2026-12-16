@@ -536,6 +536,13 @@ def assert_offer_sellable(conn, offer, *, channel: str, check_price: bool = True
     if not sale_category_policy.product_allowed(conn, int(offer["product_id"])):
         raise ConflictError(f"«{title}» فعلاً در فهرست فروش نیست", code="category_not_on_sale",
                             details={"offer_id": offer["id"]})
+    if check_price:
+        # Listed price of an inquiry-only category is not a sale price; an awarded supplier quote
+        # (check_price=False) is the inquiry outcome and stays allowed.
+        from app.services import inquiry_category_policy as inquiry
+        if inquiry.product_inquiry_only(conn, int(offer["product_id"])):
+            raise ConflictError(f"«{title}» استعلامی است؛ از مسیر استعلام قیمت سفارش دهید", code=inquiry.CODE,
+                                details={"offer_id": offer["id"]})
     from app.services import launch_policy
     launch_policy.require_supplier(conn, int(offer["supplier_id"]))
 
@@ -617,7 +624,7 @@ def finalize_paid(conn, *, order_id: int, actor_user_id: int, provider: str, pro
     credit_minor, cash_minor = int(order["credit_minor"]), int(order["cash_minor"])
     entries = []
     if cash_minor > 0:
-        entries.append(ledger_service.Entry(ledger_service.ACCOUNT_PSP_CLEARING, "debit", cash_minor))
+        entries.append(ledger_service.Entry(ledger_service.cash_clearing_account(provider), "debit", cash_minor))
     if credit_minor > 0:
         entries.append(ledger_service.Entry(ledger_service.ACCOUNT_ORG_RECEIVABLE, "debit", credit_minor))
     entries.append(ledger_service.Entry(ledger_service.ACCOUNT_SALES_REVENUE, "credit", int(order["subtotal_minor"])))

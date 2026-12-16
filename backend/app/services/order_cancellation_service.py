@@ -340,7 +340,9 @@ def mark_refund_paid(conn: sqlite3.Connection, *, refund_id: int, actor_user_id:
         conn, reference=f"refund-paid:{refund_id}",
         description=f"پرداخت بازپرداخت سفارش لغوشده {r['order_number']} (مرجع {ref})",
         entries=[ledger_service.Entry(ACCOUNT_CUSTOMER_REFUNDS_PAYABLE, "debit", int(r["amount_minor"])),
-                 ledger_service.Entry(ledger_service.ACCOUNT_PSP_CLEARING, "credit", int(r["amount_minor"]))],
+                 # back out of the clearing account the sale was taken into (1010 card, 1011/1012 VandaPay)
+                 ledger_service.Entry(ledger_service.order_clearing_account(conn, r["order_number"]), "credit",
+                                      int(r["amount_minor"]))],
         currency=r["currency"])
     audit_service.record(conn, action="order_refund.paid", entity_type="order_refund", entity_id=refund_id,
                          actor_user_id=actor_user_id,

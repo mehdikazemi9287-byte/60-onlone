@@ -2,7 +2,7 @@
 
 // Brand tile for the homepage «برندهای شصت‌آنلاین» section (owner request 2026-12-02: brands must show a logo
 // and look better than a single letter in a circle).
-// Visual priority: official logo (lib/brand-logos) → real product photo of the brand (API image_url) → monogram.
+// Visual priority: official logo (lib/brand-logos) → admin-approved official logo (API logo_url) → real product photo (API image_url) → monogram.
 import { useState } from "react";
 import Link from "next/link";
 import { BadgeCheck } from "lucide-react";
@@ -14,8 +14,8 @@ const TONES = ["from-honey-tint to-white text-mm-navy", "from-[#E8F0FB] to-white
   "from-[#F7ECEC] to-white text-[#9B3B3B]", "from-[#EFEAF7] to-white text-[#5B4A8B]", "from-[#EAF4F6] to-white text-[#2D6E7A]"];
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 
-export function BrandTile({ name, count, imageUrl }: { name: string; count: number; imageUrl: string | null }) {
-  const logo = brandLogo(name);
+export function BrandTile({ name, count, imageUrl, logoUrl }: { name: string; count: number; imageUrl: string | null; logoUrl?: string | null }) {
+  const logo = brandLogo(name) ?? (logoUrl ? { src: logoUrl, source: "admin media library" } : null);
   const [broken, setBroken] = useState(false);
   const src = broken ? null : (logo?.src ?? imageUrl);
   return (

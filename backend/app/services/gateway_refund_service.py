@@ -71,6 +71,24 @@ def _provider() -> VandaPayProvider:
     return provider
 
 
+def post_refund_ledger(conn, *, return_id: int, amount_minor: int) -> None:
+    """Book a VandaPay-confirmed return refund: debit 4090 «برگشت از فروش», credit the clearing account the
+    sale was taken into (1011, or 1012 for test money). Idempotent per return (one reference)."""
+    from app.services import ledger_service
+    reference = f"return-refund:{int(return_id)}"
+    if amount_minor <= 0 or conn.execute("SELECT 1 FROM ledger_transactions WHERE reference = ?",
+                                         (reference,)).fetchone():
+        return
+    row = conn.execute("SELECT o.order_number, o.currency FROM order_return_requests r JOIN orders o "
+                       "ON o.id = r.order_id WHERE r.id = ?", (return_id,)).fetchone()
+    ledger_service.post_transaction(
+        conn, reference=reference, description=f"بازپرداخت ونداپی مرجوعی {int(return_id)} سفارش {row['order_number']}",
+        entries=[ledger_service.Entry(ledger_service.ACCOUNT_SALES_RETURNS, "debit", int(amount_minor)),
+                 ledger_service.Entry(ledger_service.order_clearing_account(conn, row["order_number"]), "credit",
+                                      int(amount_minor))],
+        currency=row["currency"])
+
+
 def refund_return(db: Database, *, actor: int, return_id: int, data: dict) -> tuple[int, dict]:
     """Refund a return of a VandaPay-paid order through VandaPay. Returns (http_status, return_view)."""
     from app.services import commerce_ops_service as ops
@@ -117,6 +135,7 @@ def refund_return(db: Database, *, actor: int, return_id: int, data: dict) -> tu
             view = ops.admin_transition(conn, actor=actor, return_id=return_id, action="refund",
                                         data={"amount_minor": amount, "reference": refund_ref, "note": note},
                                         gateway_settled=True)
+            post_refund_ledger(conn, return_id=return_id, amount_minor=amount)
             return 200, dict(view, gateway={"provider": VANDAPAY, "status": "succeeded", "refund_id": res["id"]})
         if status == "pending":
             conn.execute("UPDATE order_return_requests SET refund_amount_minor = ?, refund_reference = ?, "
@@ -185,6 +204,7 @@ def apply_refund_event(db: Database, *, provider: VandaPayProvider, event_type: 
                                        "reference": ret["refund_reference"],
                                        "note": "بازپرداخت ونداپی نهایی شد (وب‌هوک)"},
                                  gateway_settled=True)
+            post_refund_ledger(conn, return_id=int(ret["id"]), amount_minor=int(ret["refund_amount_minor"]))
         return "refund_applied"
 
     if event_type in ("refund.failed", "refund.canceled"):

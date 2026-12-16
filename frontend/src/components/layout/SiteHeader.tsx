@@ -20,7 +20,7 @@ import { DashThemeToggle, useDashTheme } from "@/components/ui/DashTheme";
 // bottom nav. Visual-only rewrite of Header.tsx (kept untouched): cart count, mode switch and the
 // access-dependent organization entry (D-2026-11-29-2) work exactly as before.
 // Links whose own page does not exist go to the nearest real page: «شگفت‌انگیزها» → /search?availability=purchasable,
-// «پرفروش‌ترین‌ها» → /search (merchandising order); there is no discount or best-seller listing in the repo.
+// «پرفروش‌ترین‌ها» → /search?sort=bestselling (backend orders by real units sold in paid/fulfilling/delivered orders).
 // Naming (brief 2026-12-13): «پک‌ها» for ready packs before the customer confirms; «سبد خرید» only for the cart.
 const W = "mx-auto w-full max-w-[1360px] px-4 md:px-10";
 const NAVY = "#0A2735", ORANGE = "#FF6D41";
@@ -54,7 +54,7 @@ function SearchBar({ className, id = "site-search" }: { className?: string; id?:
 /** Desktop nav row (Stitch _5). The organization entry stays access-dependent, as in Header.tsx. */
 const QUICK: [string, string, typeof Flame][] = [
   ["شگفت‌انگیزها", "/search?availability=purchasable", Flame],
-  ["پرفروش‌ترین‌ها", "/search", TrendingUp],
+  ["پرفروش‌ترین‌ها", "/search?sort=bestselling", TrendingUp],
   ["پک‌ها", "/pack-builder", Boxes],
   ["سفارش عمده", "/bulk", PackageSearch],
 ];
@@ -179,7 +179,7 @@ export function SiteHeader() {
           <Link href="/" onClick={close} className="mobile-menu-link"><Home />خانه</Link>
           <Link href="/category" onClick={close} className="mobile-menu-link"><LayoutGrid />همه دسته‌بندی‌ها</Link>
           <Link href="/search?availability=purchasable" onClick={close} className="mobile-menu-link"><Flame />شگفت‌انگیزها</Link>
-          <Link href="/search" onClick={close} className="mobile-menu-link"><TrendingUp />پرفروش‌ترین‌ها</Link>
+          <Link href="/search?sort=bestselling" onClick={close} className="mobile-menu-link"><TrendingUp />پرفروش‌ترین‌ها</Link>
           <Link href="/pack-builder" onClick={close} className="mobile-menu-link"><Boxes />پک‌ها</Link>
           <Link href="/bulk" onClick={close} className="mobile-menu-link"><PackageSearch />سفارش عمده</Link>
           <Link href="/yalda" onClick={close} className="mobile-menu-link"><Moon />یلدا ۱۴۰۵: آجیل و پک‌ها</Link>

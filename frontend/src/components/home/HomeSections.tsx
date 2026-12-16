@@ -29,7 +29,7 @@ import { HomeProductCard, ProductImg } from "./HomeProductCard";
 import { categoryIcon } from "@/components/layout/categoryIcon";
 import { RAIL_CATEGORIES, flatCategories } from "./homeConfig";
 
-export type Brand = { name: string; product_count: number; image_url: string | null };
+export type Brand = { name: string; product_count: number; image_url: string | null; logo_url?: string | null };
 export type HomeInitial = {
   cats: Category[] | null; pool: Product[] | null; buyable: Product[] | null; catProducts: Record<string, Product[]> | null;
   packs: PackDetail[] | null; brands: Brand[] | null; shops: Shop[] | null; content: PageContent | null;
