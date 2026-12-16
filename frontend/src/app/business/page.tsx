@@ -17,7 +17,7 @@ import { ORG_SUPPORT_PHONE_FA, ORG_SUPPORT_PHONE_TEL, StepGuide } from "@/compon
 // «احراز هویت در کمتر از ۵ دقیقه», the «شناسه‌ی ملی سازمان» login field. No organization price is shown here.
 export const metadata: Metadata = {
   title: { absolute: "ورود سازمان‌ها و خرید سازمانی | شصت‌آنلاین" },
-  description: "ورود اعضای سازمان به پنل خرید سازمانی شصت‌آنلاین و ثبت‌نام سازمان جدید: سفارش عمده، سبد آماده‌ی پرسنل، پیش‌فاکتور رسمی و اعتبار سازمانی.",
+  description: "ورود اعضای سازمان به پنل خرید سازمانی ۶۰آنلاین (ایرانیان کارنامه آزما نوین) و ثبت‌نام سازمان جدید: سفارش عمده، سبد پرسنل، پیش‌فاکتور رسمی و اعتبار سازمانی.",
   alternates: { canonical: "/business" },
 };
 
@@ -35,6 +35,14 @@ const CAN: [typeof Boxes, string, string][] = [
   [Gift, "مزایای پرسنل", "طرح‌های رفاهی و اعتبار خرید کارکنان؛ هر عضو در حساب خودش از مزایا استفاده می‌کند."],
   [Workflow, "گردش تأیید خرید", "نقش‌های مدیر، کارپرداز و مالی، سیاست خرید و تأیید پیش از ثبت سفارش."],
   [MapPinned, "تحویل چندمقصدی", "تقسیم یک سفارش بین چند نشانی و پیگیری تحویل و مرجوعی هر مقصد."],
+];
+
+
+// Descriptive links to the organizational landing pages (seo-strong 2026-12-13).
+const B2B_LINKS: [string, string][] = [
+  ["تأمین کالای سازمانی", "/business/supply"],
+  ["سبد کالای پرسنل و بن کارمندی", "/business/staff-basket"],
+  ["هدایای مناسبتی سازمانی یلدا و نوروز", "/business/corporate-gifts"],
 ];
 
 export default function BusinessPage() {
@@ -138,6 +146,11 @@ export default function BusinessPage() {
             </article>
           </div>
         </section>
+        <nav aria-label="راهکارهای خرید سازمانی" className="flex flex-wrap gap-2">
+          {B2B_LINKS.map(([label, href]) => (
+            <Link key={href} href={href} className="inline-flex min-h-11 items-center rounded-full bg-white px-4 text-[13px] font-bold text-mm-navy ring-1 ring-warm-beige hover:ring-petrol/40">{label}</Link>
+          ))}
+        </nav>
       </div>
     </div>
   );

@@ -15,7 +15,7 @@ import {
 // Organization prices are never shown on public pages (D-2026-11-29-2); only how they work is explained.
 export const metadata: Metadata = {
   title: { absolute: "راهنمای خرید سازمانی و عمده | شصت‌آنلاین" },
-  description: "راهنمای خرید سازمانی در شصت‌آنلاین: ثبت سازمان، استعلام و پیش‌فاکتور رسمی، قیمت پلکانی و قراردادی برای اعضای مجاز، اعتبار سازمانی و تحویل چندمقصدی.",
+  description: "راهنمای خرید سازمانی در ۶۰آنلاین (ایرانیان کارنامه آزما نوین): ثبت سازمان، استعلام و پیش‌فاکتور رسمی، قیمت پلکانی و قراردادی برای اعضای مجاز، اعتبار سازمانی و تحویل چندمقصدی.",
   alternates: { canonical: "/business/guide" },
 };
 
