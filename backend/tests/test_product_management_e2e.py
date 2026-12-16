@@ -34,6 +34,7 @@ class ProductManagementTest(AppTestCase):
   event=next(x for x in after['history'] if x['action']=='catalog.management_updated');self.assertEqual(event['metadata']['before']['source_reference'],created['source_reference']);self.assertEqual(event['metadata']['after']['source_reference'],p['source_reference']);self.assertIsNotNone(event['actor_user_id']);self.assertTrue(event['created_at'])
   h=self.client.get(f'/api/v1/admin/catalog/products/{mid}/management/history?page=1',headers=self.headers);self.assertEqual(h.status_code,200);self.assertEqual(h.get_json()['total'],after['history_total'])
  def test_actual_sku_edit_preserves_orders_prices_and_aliases(self):
+  self.app.config["INQUIRY_ONLY_CATEGORY_SLUGS"] = "off"  # Direct-sale fixture.
   mid,_=self.create();sku,_=self.fixture(mid);_,customer=self.new_customer();self.add_to_cart(customer,sku['product_id'],2)
   self.app.config['TEST_SALES_OVERRIDE']=True
   r=self.client.post('/api/v1/checkout',json={'shipping_address':self.DEFAULT_ADDRESS},headers={**customer,'Idempotency-Key':str(uuid.uuid4())});self.assertEqual(r.status_code,201,r.get_json());self.app.config['TEST_SALES_OVERRIDE']=False
@@ -62,6 +63,7 @@ class ProductManagementTest(AppTestCase):
     r=self.client.get(url,headers=self.headers);self.assertIn(r.status_code,(401,403))
    self.assertIn(self.patch(mid,{}).status_code,(401,403))
  def test_channel_intersection_matrix_public_api_cart_and_inactive(self):
+  self.app.config["INQUIRY_ONLY_CATEGORY_SLUGS"] = "off"  # Direct-sale fixture.
   mid,_=self.create();sku,supplier=self.fixture(mid)
   for product_channel in ('retail','organization','both'):
    d=self.read(mid);r=self.patch(mid,self.edit_body(d,supply_channel=product_channel));self.assertEqual(r.status_code,200,r.get_json())

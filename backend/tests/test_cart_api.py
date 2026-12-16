@@ -12,6 +12,9 @@ from tests.base import AppTestCase  # noqa: E402
 class CartTest(AppTestCase):
     def setUp(self):
         super().setUp()
+        # Legacy seeded fixtures include digital products; inquiry-only categories are tested separately
+        # (tests/test_inquiry_category_policy.py).
+        self.app.config["INQUIRY_ONLY_CATEGORY_SLUGS"] = "off"
         self.token, self.headers = self.new_customer()
         self.paper = self.product("office-paper-a4-carton")  # 14,500,000 / stock 120
         self.kettle = self.product("appliance-kettle-2l")    # 11,900,000 / stock 60

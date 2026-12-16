@@ -15,6 +15,9 @@ class CatalogPerformanceTest(AppTestCase):
             self.assertEqual(tx.call_count, 1)          # one transaction for the whole page
             self.assertEqual(one.call_count, len(ids))  # duplicates resolved once, same policy path
             for pid, row in expected.items():
+                if row is None:
+                    self.assertNotIn(pid, actual)
+                    continue
                 self.assertEqual({k: actual[pid][k] for k in row.keys()}, dict(row))
 
     def test_disabled_sales_does_not_query_offers(self):

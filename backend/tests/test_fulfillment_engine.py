@@ -569,6 +569,7 @@ class TestRoutingScenarios(_EngineBase):
 
     # ----- Scenario J: Mixed cart → multiple fulfillment orders ----------------------
     def test_scenario_j_mixed_cart_multiple_fulfillment_orders(self):
+        self.app.config["INQUIRY_ONLY_CATEGORY_SLUGS"] = "off"  # Direct-sale fixture.
         with self.db.write_transaction() as conn:
             # Ensure LOCAL_PREFERRED for mobiles, NATIONAL for office
             self._set_policy(conn, "mobile-samsung-a55",      "LOCAL_PREFERRED")

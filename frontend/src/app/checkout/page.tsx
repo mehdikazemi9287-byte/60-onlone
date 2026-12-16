@@ -260,6 +260,65 @@ function CoinRedeem({
   );
 }
 
+// ── Discount code «کد تخفیف» — rendered only when the server's quote says the feature is on (personal cart).
+//    The client sends only the code; the discount always comes from the re-fetched server quote. ──
+function DiscountCodeField({
+  token, quote, onApplied,
+}: {
+  token: string;
+  quote: CheckoutQuote;
+  onApplied: (coins: number, q: CheckoutQuote) => void;
+}) {
+  const [value, setValue] = useState(quote.discount_code?.code ?? "");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  if (!quote.discount_codes_enabled) return null;
+  const applied = quote.discount_code;
+  const run = async (remove: boolean) => {
+    setBusy(true);
+    setMessage("");
+    try {
+      if (remove) await checkoutApi.removeDiscountCode(token);
+      else await checkoutApi.applyDiscountCode(token, value.trim());
+      const q = await checkoutApi.quote(token, quote.redeem_coins ?? 0);
+      onApplied(quote.redeem_coins ?? 0, q);
+      if (remove) setValue("");
+      setMessage(remove ? "کد تخفیف حذف شد." : "کد تخفیف اعمال شد.");
+    } catch (err) {
+      setMessage(err instanceof ApiError ? err.message : "اعمال کد ممکن نشد؛ دوباره تلاش کنید.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <SectionCard icon={<ReceiptText />} title="کد تخفیف">
+      <div className="space-y-2 text-sm">
+        <div className="flex flex-wrap items-end gap-2">
+          <label className="flex-1 min-w-[10rem]">
+            <span className="block text-xs text-neutral-500">کد تخفیف</span>
+            <input type="text" dir="ltr" autoComplete="off" maxLength={32} value={value}
+              onChange={(e) => setValue(e.target.value)}
+              className="mt-1 block w-full rounded-xl border border-warm-beige bg-warm-cream p-2.5" />
+          </label>
+          <button type="button" disabled={busy || value.trim().length < 3} onClick={() => run(false)}
+            className="rounded-xl bg-ink px-5 py-2.5 font-bold text-white disabled:opacity-60">اعمال</button>
+          {applied && (
+            <button type="button" disabled={busy} onClick={() => run(true)}
+              className="rounded-xl border border-neutral-200 bg-white px-3 py-2.5">حذف</button>
+          )}
+        </div>
+        {applied && !applied.issue && !!quote.code_discount_minor && (
+          <p className="text-success-600">تخفیف کد {applied.code}: −{formatPrice(quote.code_discount_minor)} (پیش از مالیات)</p>
+        )}
+        {applied?.issue && (
+          <p role="alert" className="text-red-600">{applied.issue_message ?? "این کد دیگر معتبر نیست"}؛ برای ادامه آن را حذف کنید.</p>
+        )}
+        {message && <p role="status" className="text-neutral-700">{message}</p>}
+      </div>
+    </SectionCard>
+  );
+}
+
 function PaymentStep({
   quote, method, onMethod, onNext, onBack, token, onCoins, staffMode, cart,
 }: {
@@ -333,6 +392,7 @@ function PaymentStep({
       </SectionCard>
 
       <CoinRedeem token={token} quote={quote} onApplied={onCoins} />
+      <DiscountCodeField token={token} quote={quote} onApplied={onCoins} />
 
       <StickyActions summaryLabel="جمع کل سفارش" summaryValue={formatPrice(quote.final_payable_minor)}>
         <button onClick={onBack} className={cn(secondaryBtn, "flex-1")}>
@@ -381,7 +441,7 @@ function ConfirmStep({
   const [useWallet, setUseWallet] = useState(false);
   useEffect(() => { checkoutApi.wallet(token).then(setWalletInfo).catch(() => setWalletInfo(null)); }, [token]);
   // Card gateway or an external credit provider (Tara pattern: the lender funds, we only accept).
-  const [payOptions, setPayOptions] = useState<{ provider: string; kind: string; label: string; note?: string }[]>([]);
+  const [payOptions, setPayOptions] = useState<PayOption[]>([]);
   const [provider, setProvider] = useState<string | null>(null);
   // Card gateway state reported by the server: live (real bank), test (automated test harness), unavailable.
   const [cardMode, setCardMode] = useState<"live" | "test" | "unavailable" | null>(null);
@@ -394,12 +454,13 @@ function ConfirmStep({
   // Some providers (Injast, Vamipay) are offered for one shopping mode only; the server enforces it too.
   const [shopMode] = useShoppingMode();
   useEffect(() => {
-    apiRequest<{ options: { provider: string; kind: string; label: string; note?: string; modes?: string[] }[]; card_payment_mode?: "live" | "test" | "unavailable" }>("/checkout/payment-options")
+    // Token sent so the server can show the owner's VandaPay test gateway to allowlisted users only.
+    apiRequest<{ options: (PayOption & { modes?: string[] })[]; card_payment_mode?: "live" | "test" | "unavailable" }>("/checkout/payment-options", { token })
       .then((r) => {
         setPayOptions(r.options.filter((o) => !o.modes || o.modes.includes(shopMode)));
         setCardMode(r.card_payment_mode ?? null);
       }).catch(() => {});
-  }, [shopMode]);
+  }, [token, shopMode]);
   useEffect(() => {
     apiRequest<{ documents: { doc_key: string; version: string; url: string }[] }>("/legal/terms")
       .then((r) => { const d = r.documents.find((x) => x.doc_key === "buyer_terms"); if (d) setTerms(d); })
@@ -558,6 +619,10 @@ function ConfirmStep({
             label={`تخفیف ۶۰کوین (${toPersianNum(quote.redeem_coins ?? 0)} کوین، اعمال‌شده در جمع کالاها)`}
             value={`−${formatPrice(quote.redeem_discount_minor)}`} />
         )}
+        {!!quote.code_discount_minor && (
+          <TotalsRow tone="success" label={`کد تخفیف ${quote.discount_code?.code ?? ""} (اعمال‌شده در جمع کالاها)`}
+            value={`−${formatPrice(quote.code_discount_minor)}`} />
+        )}
         {!!quote.recurring_discount_minor && (
           <TotalsRow tone="success" label="تخفیف خرید دوره‌ای (اعمال‌شده در جمع کالاها)" value={`−${formatPrice(quote.recurring_discount_minor)}`} />
         )}
@@ -609,7 +674,13 @@ function ConfirmStep({
             <OptionCard key={o.provider} selected={(provider ?? payOptions[0].provider) === o.provider}>
               <input type="radio" name="pay-provider" className="mt-1 h-4 w-4 accent-[#0A2735]" checked={(provider ?? payOptions[0].provider) === o.provider}
                 onChange={() => setProvider(o.provider)} />
-              <span className="font-semibold text-mm-text">{o.label}{o.note && <span className="block text-xs font-normal text-neutral-500">{o.note}</span>}</span>
+              <span className="font-semibold text-mm-text">
+                {o.mode === "test" ? o.label.replace(TEST_LABEL_SUFFIX, "") : o.label}
+                {o.mode === "test" && (
+                  <span className="ms-2 inline-block rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-xs font-bold text-sky-900">آزمایشی</span>
+                )}
+                {o.note && <span className="block text-xs font-normal text-neutral-500">{o.note}</span>}
+              </span>
             </OptionCard>
           ))}
         </fieldset>
@@ -652,6 +723,8 @@ function ConfirmStep({
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
+type PayOption = { provider: string; kind: string; label: string; note?: string; mode?: "live" | "test" };
+const TEST_LABEL_SUFFIX = " (آزمایشی)";
 const REFUND_NOTE = "اگر مبلغی از حسابتان کسر شده باشد، به‌صورت خودکار به حسابتان برمی‌گردد.";
 const PAYMENT_FAILURE_MESSAGES: Record<string, string> = {
   payment_failed: `پرداخت انجام نشد یا لغو شد. ${REFUND_NOTE}`,
@@ -660,6 +733,7 @@ const PAYMENT_FAILURE_MESSAGES: Record<string, string> = {
   order_failed: `پرداخت انجام شد ولی ثبت سفارش ممکن نشد؛ مبلغ برگشت داده می‌شود. ${REFUND_NOTE}`,
   unknown_payment: `این پرداخت شناخته نشد. ${REFUND_NOTE}`,
   unknown_gateway: "درگاه پرداخت شناخته نشد.",
+  test_payment_ok: "پرداخت آزمایشی ونداپی موفق بود؛ مبلغ آزمایشی برگشت داده شد و سفارش واقعی ساخته نشد.",
 };
 
 export default function CheckoutPage() {
