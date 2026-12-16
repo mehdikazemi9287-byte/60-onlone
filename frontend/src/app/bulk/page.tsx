@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import BulkLandingStitch from "@/components/bulk/BulkLandingStitch";
 
 // /bulk — «سفارش عمده و مراسم»: one door for ولیمه، عروسی، نذری، افطاری، بسته‌ی پرسنل و هر خرید عمده.
@@ -14,6 +15,22 @@ export const metadata: Metadata = {
   alternates: { canonical: "/bulk" },
 };
 
+// Descriptive links to the organizational landing pages (seo-strong 2026-12-13).
+const B2B_LINKS: [string, string][] = [
+  ["تأمین کالای سازمانی", "/business/supply"],
+  ["سبد کالای پرسنل و بن کارمندی", "/business/staff-basket"],
+  ["هدایای مناسبتی سازمانی یلدا و نوروز", "/business/corporate-gifts"],
+];
+
 export default function BulkPage() {
-  return <BulkLandingStitch />;
+  return (
+    <>
+      <BulkLandingStitch />
+      <nav aria-label="راهکارهای خرید سازمانی" dir="rtl" className="container-page flex max-w-5xl flex-wrap gap-2 pb-8">
+        {B2B_LINKS.map(([label, href]) => (
+          <Link key={href} href={href} className="inline-flex min-h-11 items-center rounded-full bg-white px-4 text-[13px] font-bold text-mm-navy ring-1 ring-warm-beige hover:ring-petrol/40">{label}</Link>
+        ))}
+      </nav>
+    </>
+  );
 }
