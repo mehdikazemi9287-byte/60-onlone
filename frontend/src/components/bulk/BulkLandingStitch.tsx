@@ -37,7 +37,7 @@ const card = "rounded-[18px] border border-[#E4E2DD] bg-white p-4 md:p-6";
 export default function BulkLandingStitch() {
   return (
     <div dir="rtl" className="bg-[#F6F4EF]">
-      <div className="container-page max-w-6xl pb-10 pt-4 md:pt-6">
+      <div className="container-page pb-10 pt-4 md:pt-6">
         <nav aria-label="مسیر صفحه" className="flex items-center gap-2 text-xs leading-5 text-[#304A59]">
           <Link href="/" className="hover:text-brand-navy">صفحه اصلی</Link>
           <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
@@ -83,7 +83,7 @@ export default function BulkLandingStitch() {
             </div>
           </section>
 
-          <aside className="flex flex-col gap-6 lg:col-span-5">
+          <aside className="flex flex-col gap-6 lg:sticky lg:top-40 lg:col-span-5">
             <section aria-labelledby="bulk-presets" className={card}>
               <h2 id="bulk-presets" className="text-lg font-bold leading-7 text-[#0A2735]">الگوهای پرکاربرد مراسم</h2>
               <ul className="mt-4 flex flex-col gap-2">

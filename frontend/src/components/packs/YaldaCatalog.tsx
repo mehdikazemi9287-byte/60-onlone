@@ -34,7 +34,7 @@ export default function YaldaCatalog() {
   }, [retry]);
 
   return (
-    <main dir="rtl" className="container-page space-y-6 py-6 md:py-10">
+    <div dir="rtl" className="container-page space-y-6 py-6 md:py-10">
       <header className="relative overflow-hidden rounded-2xl bg-gradient-to-l from-mm-blue via-mm-navy to-mm-deep p-6 text-white md:p-10">
         <span aria-hidden className="absolute -left-12 -top-12 h-48 w-48 rounded-full bg-honey/25 blur-3xl" />
         <span aria-hidden className="absolute bottom-0 left-10 h-24 w-24 rounded-full bg-[#9B3B3B]/30 blur-2xl" />
@@ -90,6 +90,14 @@ export default function YaldaCatalog() {
                   </div>
                 </div>
               </article>))}
+            {/* layout-review: with fewer than 3 published packs the row is filled with real next steps, not blank space */}
+            {items.length < 3 && ([["پک یلدای خودت را بساز", "اقلام و تعداد را خودت انتخاب کن", "/pack-builder"], ["سفارش عمده‌ی یلدا", "برای سازمان، هیئت یا مراسم؛ پیش‌فاکتور بگیر", "/bulk"]] as const).slice(0, 3 - items.length).map(([t, d, href]) => (
+              <Link key={href} href={href} className="flex min-h-56 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-honey-hover/40 bg-honey-tint/40 p-6 text-center transition hover:bg-honey-tint">
+                <Moon className="h-10 w-10 text-honey-hover" aria-hidden />
+                <b className="text-base font-black text-mm-text">{t}</b>
+                <span className="text-sm text-mm-muted">{d}</span>
+                <span className="mt-2 inline-flex items-center gap-1 rounded-lg bg-mm-navy px-3 py-2 text-xs font-bold text-white">شروع<ArrowLeft className="h-3.5 w-3.5" aria-hidden /></span>
+              </Link>))}
           </div>
         )}
       </section>
@@ -105,6 +113,6 @@ export default function YaldaCatalog() {
           </div>
         </section>
       )}
-    </main>
+    </div>
   );
 }

@@ -8,7 +8,8 @@ import { useAuth } from "@/lib/auth-context";
 import type { Cart, CartItem } from "@/lib/types";
 import { MODES, useShoppingMode } from "@/lib/shopping-mode";
 import { ModeSwitch } from "@/components/layout/ModeSwitch";
-import { ChevronLeft, FileText, Minus, Plus, ReceiptText, ShoppingCart, Sparkles, Trash2, X } from "lucide-react";
+import { CartEmptyState } from "@/components/stitch/cart-checkout/CartEmptyState";
+import { ChevronLeft, FileText, Minus, Plus, ReceiptText, Sparkles, Trash2, X } from "lucide-react";
 import { Chip, ItemThumb, SectionCard, StickyActions, TotalsRow, primaryBtn, secondaryBtn } from "@/components/stitch/cart-checkout/ui";
 
 // 2026-12-08 wave 1: warm Stitch 162/163 palette (warm canvas from cart/layout.tsx, orange CTA via cart-checkout/ui.tsx).
@@ -166,15 +167,16 @@ export default function CartPage() {
   };
 
   if (!authLoading && !token) {
+    // layout-review 2026-12-13: helpful guest state (login + where to start), same /login?next=/cart target.
     return (
-      <div className="internal-page container-page py-24 text-center">
-        <h2 className="text-lg font-bold text-neutral-900 mb-2">برای مشاهده سبد خرید وارد شوید</h2>
-        <Link
-          href="/login?next=/cart"
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-brand-coral text-white font-semibold text-sm hover:brightness-95 transition-[filter] mt-2"
-        >
-          ورود به حساب کاربری
-        </Link>
+      <div className="internal-page container-page py-6 md:py-10">
+        <nav className="mb-5 flex items-center gap-1.5 text-xs text-ink-muted" aria-label="مسیر صفحه">
+          <Link href="/" className="hover:text-brand-navy">صفحه اصلی</Link>
+          <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
+          <span className="font-bold text-brand-navy" aria-current="page">سبد خرید</span>
+        </nav>
+        <h1 className="mb-5 text-xl font-black text-brand-navy md:text-3xl">سبد خرید</h1>
+        <CartEmptyState guest />
       </div>
     );
   }
@@ -220,19 +222,7 @@ export default function CartPage() {
           <div className="h-64 rounded-2xl animate-pulse bg-neutral-100" />
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-[18px] border border-[#E4E2DD] bg-white px-4 py-20 text-center">
-          <div className="w-20 h-20 rounded-full bg-warm-peach flex items-center justify-center mx-auto mb-4 text-cta">
-            <ShoppingCart className="w-9 h-9" strokeWidth={1.5} aria-hidden />
-          </div>
-          <h2 className="text-lg font-bold text-neutral-900 mb-2">سبد خرید شما خالی است</h2>
-          <p className="text-sm text-neutral-500 mb-6">محصولات موردعلاقه‌تان را اضافه کنید</p>
-          <Link
-            href="/search"
-            className="inline-flex min-h-11 items-center gap-2 rounded-[10px] bg-[#FF6D41] px-6 py-2 text-sm font-semibold text-[#0A2735] transition-opacity duration-150 hover:opacity-90"
-          >
-            مشاهده محصولات
-          </Link>
-        </div>
+        <CartEmptyState guest={false} />
       ) : (
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3 lg:gap-8">
           {/* Items */}

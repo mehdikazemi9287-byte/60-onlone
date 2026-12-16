@@ -64,7 +64,7 @@ export function CategoryBrowser({ initialTree }: { initialTree?: TaxNode[] }) {
         ) : (
           <div className="grid grid-cols-[92px_1fr] gap-3 md:grid-cols-12 md:gap-6">
             {/* Right rail: main categories */}
-            <ul aria-label="فهرست دسته‌های اصلی" className="sticky top-24 flex flex-col gap-1 self-start md:col-span-4 md:rounded-[18px] md:border md:border-[#E4E2DD] md:bg-white md:p-2 lg:col-span-3">
+            <ul aria-label="فهرست دسته‌های اصلی" className="sticky top-24 md:top-40 flex flex-col gap-1 self-start md:col-span-4 md:rounded-[18px] md:border md:border-[#E4E2DD] md:bg-white md:p-2 lg:col-span-3">
               {tree.map((n, i) => {
                 const Icon = categoryIcon(n.slug, n.name_fa);
                 const on = i === active;
@@ -98,7 +98,7 @@ export function CategoryBrowser({ initialTree }: { initialTree?: TaxNode[] }) {
                 {current.children.length ? (
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     {current.children.map((c) => (
-                      <div key={c.slug} className="flex flex-col gap-2 rounded-[14px] border border-[#E4E2DD] bg-[#F6F4EF] p-4 transition-colors duration-150 hover:border-[#0A2735]">
+                      <div key={c.slug} className="flex h-full flex-col gap-2 rounded-[14px] border border-[#E4E2DD] bg-[#F6F4EF] p-4 transition-colors duration-150 hover:border-[#0A2735]">
                         <Link href={`/category/${c.slug}`} className="flex items-center gap-4">
                           <NodeThumb node={c} size="h-16 w-16 md:h-20 md:w-20" />
                           <span className="flex min-w-0 flex-col gap-1">
@@ -108,13 +108,18 @@ export function CategoryBrowser({ initialTree }: { initialTree?: TaxNode[] }) {
                         </Link>
                         {c.children.length > 0 && (
                           <ul className="flex flex-wrap gap-1.5 border-t border-warm-beige pt-2" aria-label={`زیرشاخه‌های ${c.name_fa}`}>
-                            {c.children.map((s) => (
+                            {/* layout-review: at most 6 chips + «بیشتر» so cards in a row stay similar in height */}
+                            {c.children.slice(0, 6).map((s) => (
                               <li key={s.slug}>
                                 <Link href={`/category/${s.slug}`} className="inline-flex min-h-8 items-center gap-1 rounded-full bg-white px-2.5 text-[11px] text-brand-navy ring-1 ring-warm-beige hover:ring-brand-navy">
                                   {s.name_fa}<span className="tabular-nums text-mm-muted">{toPersianNum(s.product_count)}</span>
                                 </Link>
                               </li>
                             ))}
+                            {c.children.length > 6 && (
+                              <li><Link href={`/category/${c.slug}`} className="inline-flex min-h-8 items-center gap-1 rounded-full px-2.5 text-[11px] font-bold text-[#004E72] hover:underline">
+                                {toPersianNum(c.children.length - 6)} زیرشاخهٔ دیگر<ChevronLeft className="h-3 w-3" aria-hidden="true" /></Link></li>
+                            )}
                           </ul>
                         )}
                       </div>
