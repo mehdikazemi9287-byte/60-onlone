@@ -14,7 +14,7 @@ function NodeThumb({ node, size }: { node: TaxNode; size: string }) {
   const [failed, setFailed] = useState(false);
   const Icon = categoryIcon(node.slug, node.name_fa);
   return (
-    <span className={cn("flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-1 ring-1 ring-warm-beige", size)}>
+    <span className={cn("flex shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-white p-1", size)}>
       {node.image_url && !failed
         // eslint-disable-next-line @next/next/no-img-element
         ? <img src={node.image_url} alt={node.name_fa} loading="lazy" onError={() => setFailed(true)} className="h-full w-full object-contain" />
@@ -30,25 +30,25 @@ export function CategoryBrowser({ initialTree }: { initialTree?: TaxNode[] }) {
   const current = tree?.[active];
 
   return (
-    <div className="bg-warm-cream pb-12" dir="rtl">
-      <div className="container-page space-y-5 py-5 md:space-y-6 md:py-8">
+    <div className="bg-[#F6F4EF] pb-12" dir="rtl">
+      <div className="container-page flex flex-col gap-6 py-6">
         {/* Breadcrumb + title */}
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
-            <nav aria-label="مسیر" className="mb-2 flex items-center gap-1 text-xs text-mm-muted">
-              <Link href="/" className="hover:text-brand-navyLight">صفحه اصلی</Link>
+            <nav aria-label="مسیر" className="mb-1 flex items-center gap-1 text-xs leading-5 text-[#304A59]">
+              <Link href="/" className="hover:text-[#0A2735]">صفحه اصلی</Link>
               <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="font-bold text-brand-navy">دسته‌بندی کالاها</span>
+              <span className="text-[#0A2735]">دسته‌بندی کالاها</span>
             </nav>
-            <h1 className="text-2xl font-black text-brand-navy md:text-3xl">دسته‌بندی کالاها</h1>
+            <h1 className="text-[28px] font-extrabold leading-[38px] text-[#0A2735] md:text-[36px] md:leading-[48px]">دسته‌بندی کالاها</h1>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {tree && tree.length > 0 && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-mm-muted ring-1 ring-warm-beige">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E4E2DD] bg-white px-4 py-1 text-xs leading-5 tabular-nums text-[#304A59]">
                 <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />{toPersianNum(tree.length)} دسته‌بندی اصلی
               </span>
             )}
-            <Link href="/search" className="inline-flex min-h-9 items-center gap-1 rounded-full bg-brand-navy px-3.5 text-xs font-bold text-white hover:bg-brand-navyLight">
+            <Link href="/search" className="inline-flex min-h-9 items-center gap-1 rounded-full border border-[#E4E2DD] bg-white px-4 text-xs font-medium text-[#004E72] hover:border-[#0A2735]">
               همهٔ کالاها<ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
@@ -62,20 +62,20 @@ export function CategoryBrowser({ initialTree }: { initialTree?: TaxNode[] }) {
         ) : !tree.length ? (
           <div className="rounded-xl border border-warm-beige bg-white p-8 text-center text-mm-muted">هنوز دسته‌ای با کالای واقعی ثبت نشده است.</div>
         ) : (
-          <div className="grid grid-cols-[92px_1fr] gap-3 md:grid-cols-[17rem_1fr] md:gap-6">
+          <div className="grid grid-cols-[92px_1fr] gap-3 md:grid-cols-12 md:gap-6">
             {/* Right rail: main categories */}
-            <ul aria-label="فهرست دسته‌های اصلی" className="sticky top-24 md:top-40 space-y-1.5 self-start md:rounded-xl md:border md:border-warm-beige md:bg-white md:p-2.5 md:shadow-sm">
+            <ul aria-label="فهرست دسته‌های اصلی" className="sticky top-24 md:top-40 flex flex-col gap-1 self-start md:col-span-4 md:rounded-[18px] md:border md:border-[#E4E2DD] md:bg-white md:p-2 lg:col-span-3">
               {tree.map((n, i) => {
                 const Icon = categoryIcon(n.slug, n.name_fa);
                 const on = i === active;
                 return (
                   <li key={n.slug}>
                     <button type="button" onClick={() => setActive(i)} aria-pressed={on}
-                      className={cn("flex w-full flex-col items-center gap-1.5 rounded-xl px-1.5 py-3 text-center text-[11px] leading-5 transition md:min-h-12 md:flex-row md:gap-3 md:rounded-lg md:px-3 md:py-2 md:text-right md:text-sm",
-                        on ? "bg-brand-navy font-bold text-white shadow-sm" : "bg-white text-brand-navy ring-1 ring-warm-beige hover:bg-warm-peach md:ring-0")}>
-                      <Icon className={cn("h-5 w-5 shrink-0", on ? "text-[#F2C14E]" : "text-brand-navyLight")} strokeWidth={1.6} aria-hidden="true" />
+                      className={cn("flex w-full flex-col items-center gap-1.5 rounded-[10px] px-1.5 py-3 text-center text-[11px] leading-5 transition-colors duration-150 md:min-h-11 md:flex-row md:gap-2 md:px-4 md:py-2 md:text-right md:text-[15px] md:font-semibold md:leading-6",
+                        on ? "border-r-4 border-[#FF6D41] bg-[#F6F4EF] text-[#0A2735]" : "bg-white text-[#304A59] ring-1 ring-[#E4E2DD] hover:bg-[#F6F4EF] hover:text-[#0A2735] md:ring-0")}>
+                      <Icon className={cn("h-5 w-5 shrink-0", on ? "text-[#FF6D41]" : "text-[#304A59]")} strokeWidth={1.6} aria-hidden="true" />
                       <span className="md:flex-1">{n.name_fa}</span>
-                      <span className={cn("hidden rounded-full px-2 text-[11px] tabular-nums md:inline", on ? "bg-white/15 text-white" : "bg-warm-cream text-mm-muted")}>{toPersianNum(n.product_count)}</span>
+                      <span className="hidden text-xs font-medium tabular-nums text-[#304A59] md:inline">{toPersianNum(n.product_count)}</span>
                     </button>
                   </li>
                 );
@@ -84,26 +84,26 @@ export function CategoryBrowser({ initialTree }: { initialTree?: TaxNode[] }) {
 
             {/* Left panel: sub-categories of the active one */}
             {current && (
-              <section aria-labelledby="active-cat-title" className="min-w-0 space-y-5 rounded-xl border border-warm-beige bg-white p-4 shadow-sm md:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-3">
+              <section aria-labelledby="active-cat-title" className="flex min-w-0 flex-col gap-6 rounded-[18px] border border-[#E4E2DD] bg-white p-4 md:col-span-8 md:p-6 lg:col-span-9">
+                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E4E2DD] pb-4">
                   <div>
-                    <h2 id="active-cat-title" className="text-lg font-black text-brand-navy md:text-xl">{current.name_fa}</h2>
-                    <p className="mt-0.5 text-xs text-mm-muted">{toPersianNum(current.product_count)} کالا در این دسته</p>
+                    <h2 id="active-cat-title" className="text-2xl font-bold leading-[34px] text-[#0A2735]">{current.name_fa}</h2>
+                    <p className="mt-1 text-xs leading-5 text-[#304A59]">{toPersianNum(current.product_count)} کالا در این دسته</p>
                   </div>
-                  <Link href={`/category/${current.slug}`} className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-brand-navy px-3.5 text-xs font-bold text-brand-navy hover:bg-brand-navy hover:text-white">
+                  <Link href={`/category/${current.slug}`} className="inline-flex min-h-10 items-center gap-1 rounded-[10px] border border-[#E4E2DD] bg-[#F6F4EF] px-4 py-2 text-xs font-medium text-[#004E72] transition-colors duration-150 hover:bg-[#F2F1EC]">
                     مشاهده همه کالاهای این دسته<ChevronLeft className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 </div>
 
                 {current.children.length ? (
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     {current.children.map((c) => (
-                      <div key={c.slug} className="flex h-full flex-col gap-2 rounded-xl border border-warm-beige bg-warm-cream p-3 transition hover:border-brand-navy">
-                        <Link href={`/category/${c.slug}`} className="flex items-center gap-3">
+                      <div key={c.slug} className="flex h-full flex-col gap-2 rounded-[14px] border border-[#E4E2DD] bg-[#F6F4EF] p-4 transition-colors duration-150 hover:border-[#0A2735]">
+                        <Link href={`/category/${c.slug}`} className="flex items-center gap-4">
                           <NodeThumb node={c} size="h-16 w-16 md:h-20 md:w-20" />
                           <span className="flex min-w-0 flex-col gap-1">
-                            <b className="line-clamp-2 text-sm text-brand-navy">{c.name_fa}</b>
-                            <small className="text-xs tabular-nums text-mm-muted">{toPersianNum(c.product_count)} کالا</small>
+                            <b className="line-clamp-2 text-[15px] font-semibold leading-6 text-[#0A2735]">{c.name_fa}</b>
+                            <small className="text-xs leading-5 tabular-nums text-[#304A59]">{toPersianNum(c.product_count)} کالا</small>
                           </span>
                         </Link>
                         {c.children.length > 0 && (
@@ -134,7 +134,7 @@ export function CategoryBrowser({ initialTree }: { initialTree?: TaxNode[] }) {
                 )}
 
                 {/* Packs entry (route /packs exists; no invented occasion copy) */}
-                <Link href="/pack-builder" className="flex flex-col gap-3 rounded-xl bg-[#F2C14E] p-4 text-brand-navy hover:opacity-95 sm:flex-row sm:items-center sm:justify-between md:p-5">
+                <Link href="/pack-builder" className="flex flex-col gap-3 rounded-[14px] bg-[#F2C14E] p-4 text-[#0A2735] hover:opacity-95 sm:flex-row sm:items-center sm:justify-between md:p-6">
                   <span className="flex items-center gap-3">
                     <Package className="h-7 w-7 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                     <span>
@@ -142,7 +142,7 @@ export function CategoryBrowser({ initialTree }: { initialTree?: TaxNode[] }) {
                       <small className="text-xs md:text-sm">پک‌های آماده را ببینید، یا پک خودتان را بسازید</small>
                     </span>
                   </span>
-                  <span className="inline-flex w-fit items-center gap-1 rounded-lg bg-brand-navy px-3.5 py-2 text-xs font-bold text-white">
+                  <span className="inline-flex w-fit items-center gap-1 rounded-[10px] bg-[#0A2735] px-4 py-2 text-xs font-semibold text-white">
                     مشاهده پک‌ها<ChevronLeft className="h-4 w-4" aria-hidden="true" />
                   </span>
                 </Link>

@@ -24,8 +24,8 @@ export function ProductGallery({ images: source, title, className }: { images: s
 
   return (
     <section ref={ref} aria-label="تصاویر" className={cn("min-w-0", className)}>
-      <div className="relative -mx-4 flex aspect-square items-center justify-center overflow-hidden bg-white sm:mx-0 sm:rounded-2xl sm:border sm:border-neutral-200 lg:aspect-[4/3.4]">
-        {current ? <img src={current} alt={title} className="h-full w-full object-contain p-6 lg:p-10"
+      <div className="relative -mx-4 flex aspect-square items-center justify-center overflow-hidden bg-[#F6F4EF] sm:mx-0 sm:rounded-[14px] sm:border sm:border-[#E4E2DD]">
+        {current ? <img src={current} alt={title} className="h-full w-full object-contain p-6"
             onError={(e) => dropImage(e.currentTarget.src)} onLoad={check} />
           : <span className="flex flex-col items-center gap-2 text-sm text-neutral-400"><ImageOff className="h-12 w-12" />تصویر معتبر ثبت نشده است</span>}
         {images.length > 1 && (
@@ -44,11 +44,11 @@ export function ProductGallery({ images: source, title, className }: { images: s
               </button>
             ))}
           </div>
-          <div className="mt-3 hidden grid-cols-4 gap-3 lg:grid">
+          <div className="mt-4 hidden grid-cols-4 gap-2 lg:grid">
             {images.slice(0, 8).map((u, i) => (
               <button key={u} type="button" onClick={() => setImg(i)} aria-label={`تصویر ${toPersianNum(i + 1)}`}
-                className={cn("aspect-[4/3] overflow-hidden rounded-xl border bg-white", i === img ? "border-2 border-ink" : "border-neutral-200 hover:border-neutral-400")}>
-                <img src={u} alt="" className="h-full w-full object-contain p-2" onError={(e) => dropImage(e.currentTarget.src)} onLoad={check} />
+                className={cn("aspect-square overflow-hidden rounded-[10px] bg-[#F6F4EF] p-1 transition-colors duration-150", i === img ? "border-2 border-[#0A2735]" : "border border-[#E4E2DD] hover:border-[#004E72]")}>
+                <img src={u} alt="" className="h-full w-full object-contain" onError={(e) => dropImage(e.currentTarget.src)} onLoad={check} />
               </button>
             ))}
           </div>
