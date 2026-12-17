@@ -7,6 +7,8 @@ import { AuthProvider } from "@/lib/auth-context";
 import { PwaClient } from "@/components/pwa/PwaClient";
 import { RefCapture } from "@/components/affiliate/RefCapture";
 import { GSC_VERIFICATION } from "@/lib/seo";
+import { organizationJsonLd } from "@/lib/org-identity";
+import { ChunkReloadGuard } from "@/components/system/ChunkReloadGuard";
 
 // Self-hosted (SIL OFL, rastikerdar/vazirmatn v33.0.3): Google Fonts is unreliable from Iran and blocks builds offline.
 const vazirmatn = localFont({
@@ -25,7 +27,7 @@ export const metadata: Metadata = {
     template: "%s | شصت‌آنلاین",
   },
   description:
-    "60Online بازار جامع ایرانی برای کالای دیجیتال، لوازم خانگی، سوپرمارکت، اداری و تحریر، سلامت و زیبایی و خرید سازمانی — با بخش «سبدت رو خودت بچین» و باشگاه 60Club.",
+    "60Online بازار جامع ایرانی برای کالای دیجیتال، لوازم خانگی، سوپرمارکت، اداری و تحریر، سلامت و زیبایی و خرید سازمانی — با بخش «پکت رو خودت بچین» و باشگاه 60Club.",
   keywords: ["خرید اینترنتی", "کالای دیجیتال", "لوازم خانگی", "سوپرمارکت", "خرید سازمانی", "60Online"],
   authors: [{ name: "60Online" }],
   manifest: "/manifest.webmanifest",
@@ -68,7 +70,8 @@ export default function RootLayout({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@graph": [
-                { "@type": "Organization", "@id": "https://60online.ir/#org", name: "شصت‌آنلاین", alternateName: "60Online", url: "https://60online.ir", logo: "https://60online.ir/brand/icon-512.png" },
+                // Organization/OnlineStore with legal name and both brand names (owner 2026-12-13): lib/org-identity.ts
+                organizationJsonLd(),
                 { "@type": "WebSite", "@id": "https://60online.ir/#website", url: "https://60online.ir", name: "شصت‌آنلاین", inLanguage: "fa-IR", publisher: { "@id": "https://60online.ir/#org" }, potentialAction: { "@type": "SearchAction", target: "https://60online.ir/search?q={search_term_string}", "query-input": "required name=search_term_string" } }
               ]
             }).replace(/</g, "\\u003c"),
@@ -81,6 +84,7 @@ export default function RootLayout({
           <PwaClient />
           <RefCapture />
         </AuthProvider>
+        <ChunkReloadGuard />
       </body>
     </html>
   );

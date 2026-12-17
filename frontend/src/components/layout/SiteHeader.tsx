@@ -20,9 +20,10 @@ import { DashThemeToggle, useDashTheme } from "@/components/ui/DashTheme";
 // bottom nav. Visual-only rewrite of Header.tsx (kept untouched): cart count, mode switch and the
 // access-dependent organization entry (D-2026-11-29-2) work exactly as before.
 // Links whose own page does not exist go to the nearest real page: «شگفت‌انگیزها» → /search?availability=purchasable,
-// «پرفروش‌ترین‌ها» → /search (merchandising order); there is no discount or best-seller listing in the repo.
+// «پرفروش‌ترین‌ها» → /search?sort=bestselling (backend orders by real units sold in paid/fulfilling/delivered orders).
 // Naming (brief 2026-12-13): «پک‌ها» for ready packs before the customer confirms; «سبد خرید» only for the cart.
-const W = "mx-auto w-full max-w-[1360px] px-4 md:px-10";
+// layout-review 2026-12-13: one content width for header, pages and footer (Stitch _5 max-w-[1280px]; same gutters as .container-page).
+const W = "mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8";
 const NAVY = "#0A2735", ORANGE = "#FF6D41";
 
 function Logo({ compact = false }: { compact?: boolean }) {
@@ -54,11 +55,12 @@ function SearchBar({ className, id = "site-search" }: { className?: string; id?:
 /** Desktop nav row (Stitch _5). The organization entry stays access-dependent, as in Header.tsx. */
 const QUICK: [string, string, typeof Flame][] = [
   ["شگفت‌انگیزها", "/search?availability=purchasable", Flame],
-  ["پرفروش‌ترین‌ها", "/search", TrendingUp],
+  ["پرفروش‌ترین‌ها", "/search?sort=bestselling", TrendingUp],
   ["پک‌ها", "/pack-builder", Boxes],
   ["سفارش عمده", "/bulk", PackageSearch],
 ];
-const MORE: [string, string][] = [["غرفه‌ها", "/shops"], ["شبکهٔ فروشگاه‌ها", "/stores"], ["۶۰کلاب", "/60club"], ["وامبی: مقایسهٔ قیمت", "/vambi"]];
+/** Secondary links: shown in the mobile drawer and footer only (layout-review 2026-12-13). */
+export const MORE: [string, string][] = [["غرفه‌ها", "/shops"], ["شبکهٔ فروشگاه‌ها", "/stores"], ["۶۰کلاب", "/60club"], ["وامبی: مقایسهٔ قیمت", "/vambi"]];
 
 /** Strip start: the mode switch + ONE entry for entitled members, otherwise nothing (the nav row carries «ورود سازمان‌ها»). */
 function ModeArea() {
@@ -66,8 +68,8 @@ function ModeArea() {
   if (access.modes.length > 1) return (
     <div className="flex items-center gap-2">
       <span className="text-white/70">حالت خرید:</span><ModeSwitch tone="dark" />
-      {access.org ? <Link href="/org" className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-white/80 hover:text-white"><Building2 className="h-4 w-4 text-[#F2C14E]" />پنل سازمان</Link>
-        : access.staff && <Link href="/benefits" className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-white/80 hover:text-white"><Gift className="h-4 w-4 text-[#F2C14E]" />مزایای پرسنل</Link>}
+      {access.org ? <Link href="/org" className="lg:hidden inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-white/80 hover:text-white"><Building2 className="h-4 w-4 text-[#F2C14E]" />پنل سازمان</Link>
+        : access.staff && <Link href="/benefits" className="lg:hidden inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-white/80 hover:text-white"><Gift className="h-4 w-4 text-[#F2C14E]" />مزایای پرسنل</Link>}
     </div>);
   return <div />;
 }
@@ -159,11 +161,10 @@ export function SiteHeader() {
           <div className="flex min-w-0 items-center overflow-hidden">
             {QUICK.map(([label, href, Icon]) => <Link key={href} href={href} aria-current={active(href) ? "page" : undefined} className={navLink(href)}><Icon className={cn("h-4 w-4", href.includes("availability") ? "text-[#FF6D41]" : "text-[#004E72]")} strokeWidth={1.75} />{label}</Link>)}
             <OrgEntry className={navLink("/org")} />
-            <span className="mx-2 hidden h-4 w-px bg-line xl:block" />
-            {MORE.map(([label, href]) => <Link key={href} href={href} aria-current={active(href) ? "page" : undefined} className={cn(navLink(href), "hidden xl:flex")}>{label}</Link>)}
+            {/* layout-review: MORE links (غرفه‌ها، شبکه، ۶۰کلاب، وامبی) are no longer repeated here — Stitch _5 has five quick links;
+                they stay in the mobile drawer and the footer (MORE is kept for reference, routes unchanged). */}
           </div>
           <div className="mr-auto flex shrink-0 items-center gap-2">
-            <Link href="/sell" className="hidden shrink-0 whitespace-nowrap px-2 text-[13px] font-medium text-mm-muted hover:text-[#0A2735] 2xl:inline">در شصت‌آنلاین بفروشید</Link>
             <Link href="/assistant" className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#F2C14E] px-3 py-1.5 text-[13px] font-bold text-[#0A2735] hover:bg-[#FEF9E7]"><Sparkles className="h-4 w-4 text-[#D4A43A]" strokeWidth={1.75} />60AI</Link>
           </div>
         </div>
@@ -179,7 +180,7 @@ export function SiteHeader() {
           <Link href="/" onClick={close} className="mobile-menu-link"><Home />خانه</Link>
           <Link href="/category" onClick={close} className="mobile-menu-link"><LayoutGrid />همه دسته‌بندی‌ها</Link>
           <Link href="/search?availability=purchasable" onClick={close} className="mobile-menu-link"><Flame />شگفت‌انگیزها</Link>
-          <Link href="/search" onClick={close} className="mobile-menu-link"><TrendingUp />پرفروش‌ترین‌ها</Link>
+          <Link href="/search?sort=bestselling" onClick={close} className="mobile-menu-link"><TrendingUp />پرفروش‌ترین‌ها</Link>
           <Link href="/pack-builder" onClick={close} className="mobile-menu-link"><Boxes />پک‌ها</Link>
           <Link href="/bulk" onClick={close} className="mobile-menu-link"><PackageSearch />سفارش عمده</Link>
           <Link href="/yalda" onClick={close} className="mobile-menu-link"><Moon />یلدا ۱۴۰۵: آجیل و پک‌ها</Link>

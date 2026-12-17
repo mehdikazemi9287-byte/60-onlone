@@ -28,6 +28,14 @@ ACCOUNT_ORG_RECEIVABLE = "1020"
 ACCOUNT_VAT_PAYABLE = "2010"
 ACCOUNT_SALES_REVENUE = "4010"
 ACCOUNT_SHIPPING_REVENUE = "4020"
+# VandaPay (owner decision 2026-12-13): the site's books never mix with VandaPay's. Money VandaPay owes the
+# site sits in its own clearing account (not the card PSP's 1010), so settlement reconciliation with VandaPay
+# is separate; test-key money (sk_test_) goes to a separate test account and never touches the real one.
+ACCOUNT_VANDAPAY_CLEARING = "1011"
+ACCOUNT_VANDAPAY_TEST_CLEARING = "1012"
+# Contra-revenue for gateway refunds of returned goods (VAT/shipping split left to finance; see report).
+ACCOUNT_SALES_RETURNS = "4090"
+CASH_CLEARING_ACCOUNTS = (ACCOUNT_PSP_CLEARING, ACCOUNT_VANDAPAY_CLEARING, ACCOUNT_VANDAPAY_TEST_CLEARING)
 
 DEFAULT_ACCOUNTS: tuple[tuple[str, str, str], ...] = (
     (ACCOUNT_PSP_CLEARING, "حساب واسط درگاه پرداخت", "asset"),
@@ -37,6 +45,12 @@ DEFAULT_ACCOUNTS: tuple[tuple[str, str, str], ...] = (
     (ACCOUNT_SHIPPING_REVENUE, "درآمد حمل و نقل", "revenue"),
     # Migration 0085: card/gateway money owed back to customers for cancelled orders.
     ("2060", "بازپرداختنی به مشتریان (لغو سفارش)", "liability"),
+    # Migration 0095: personal wallet (کیف پول ۶۰آنلاین) — customers' own prepaid balance, and withdrawals pending.
+    ("2070", "کیف پول مشتریان (موجودی شخصی)", "liability"),
+    ("2071", "برداشت از کیف پول در انتظار پرداخت", "liability"),
+    (ACCOUNT_VANDAPAY_CLEARING, "حساب واسط ونداپی (مطالبات از ونداپی)", "asset"),
+    (ACCOUNT_VANDAPAY_TEST_CLEARING, "حساب واسط ونداپی — آزمایشی (پول آزمایشی)", "asset"),
+    (ACCOUNT_SALES_RETURNS, "برگشت از فروش (مرجوعی)", "revenue"),
 )
 
 DEBIT_POSITIVE_TYPES = {"asset", "expense"}
@@ -55,6 +69,34 @@ def ensure_accounts(conn: sqlite3.Connection) -> None:
             "INSERT OR IGNORE INTO ledger_accounts (code, name_fa, type) VALUES (?,?,?)",
             (code, name_fa, type_),
         )
+
+
+def cash_clearing_account(provider_name: str | None) -> str:
+    """Debit account for the cash leg captured through ``provider_name``.
+
+    VandaPay gets its own clearing account (test-key money its own test account); every other gateway
+    keeps the card PSP clearing account 1010, unchanged.
+    """
+    if provider_name != "vandapay":
+        return ACCOUNT_PSP_CLEARING
+    from app.adapters.payment.registry import get_payment_provider
+    try:
+        provider = get_payment_provider("vandapay")
+    except KeyError:
+        return ACCOUNT_VANDAPAY_CLEARING
+    return ACCOUNT_VANDAPAY_TEST_CLEARING if getattr(provider, "mode", "live") == "test" \
+        else ACCOUNT_VANDAPAY_CLEARING
+
+
+def order_clearing_account(conn, order_number: str) -> str:
+    """The cash clearing account the sale of ``order_number`` was debited to (1010 if none recorded)."""
+    marks = ",".join("?" * len(CASH_CLEARING_ACCOUNTS))
+    row = conn.execute(
+        f"""SELECT a.code FROM ledger_entries e JOIN ledger_transactions t ON t.id = e.transaction_id
+            JOIN ledger_accounts a ON a.id = e.account_id
+            WHERE t.reference = ? AND e.direction = 'debit' AND a.code IN ({marks}) ORDER BY e.id LIMIT 1""",
+        (f"order:{order_number}", *CASH_CLEARING_ACCOUNTS)).fetchone()
+    return str(row["code"]) if row else ACCOUNT_PSP_CLEARING
 
 
 def _account_id(conn: sqlite3.Connection, code: str) -> int:

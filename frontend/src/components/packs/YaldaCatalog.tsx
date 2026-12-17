@@ -34,19 +34,19 @@ export default function YaldaCatalog() {
   }, [retry]);
 
   return (
-    <main dir="rtl" className="container-page space-y-6 py-6 md:py-10">
+    <div dir="rtl" className="container-page space-y-6 py-6 md:py-10">
       <header className="relative overflow-hidden rounded-2xl bg-gradient-to-l from-mm-blue via-mm-navy to-mm-deep p-6 text-white md:p-10">
         <span aria-hidden className="absolute -left-12 -top-12 h-48 w-48 rounded-full bg-honey/25 blur-3xl" />
         <span aria-hidden className="absolute bottom-0 left-10 h-24 w-24 rounded-full bg-[#9B3B3B]/30 blur-2xl" />
         <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-honey ring-1 ring-white/15">
           <Moon className="h-3.5 w-3.5" aria-hidden />شصت‌آنلاین · شب یلدا ۱۴۰۵</p>
-        <h1 className="mb-3 text-2xl font-black leading-tight md:text-4xl">آجیل و سبدهای آماده‌ی یلدا</h1>
+        <h1 className="mb-3 text-2xl font-black leading-tight md:text-4xl">آجیل و پک‌های آماده‌ی یلدا</h1>
         <p className="mb-6 max-w-2xl text-sm leading-7 text-white/80 md:text-base">
-          ترکیب و تعداد اقلام هر سبد آماده را بررسی کنید. قیمت، موجودی و زمان آماده‌سازی هر سبد آماده از اطلاعات ثبت‌شدهٔ تأمین‌کننده نمایش داده می‌شود.</p>
+          ترکیب و تعداد اقلام هر پک آماده را بررسی کنید. قیمت، موجودی و زمان آماده‌سازی هر پک آماده از اطلاعات ثبت‌شدهٔ تأمین‌کننده نمایش داده می‌شود.</p>
         <nav className="flex flex-wrap gap-3" aria-label="میان‌برهای یلدا">
           <Link className="inline-flex items-center gap-2 rounded-xl bg-honey px-5 py-3 font-black text-mm-navy transition hover:bg-honey-hover" href={`/category/${NUTS_CATEGORY}`}>
             <ShoppingBag className="h-4 w-4" aria-hidden />مشاهدهٔ آجیل و خشکبار</Link>
-          <Link className="rounded-xl px-5 py-3 font-bold text-white ring-1 ring-white/30 transition hover:bg-white/10" href="/pack-builder">سبدت رو خودت بچین</Link>
+          <Link className="rounded-xl px-5 py-3 font-bold text-white ring-1 ring-white/30 transition hover:bg-white/10" href="/pack-builder">پکت رو خودت بچین</Link>
           {access.org
             ? <Link className="inline-flex items-center gap-2 rounded-xl px-5 py-3 font-bold text-white ring-1 ring-white/30 transition hover:bg-white/10" href="/org"><Building2 className="h-4 w-4" aria-hidden />پنل سفارش سازمانی</Link>
             : <Link className="inline-flex items-center gap-2 rounded-xl px-5 py-3 font-bold text-white ring-1 ring-white/30 transition hover:bg-white/10" href="/business"><Building2 className="h-4 w-4" aria-hidden />ورود سازمان‌ها</Link>}
@@ -56,18 +56,18 @@ export default function YaldaCatalog() {
       <section aria-labelledby="yalda-packs" className="rounded-2xl bg-white p-4 ring-1 ring-[#E9EDF2] md:p-6">
         <div className="mb-4 flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-mm-navy text-honey"><Package className="h-5 w-5" aria-hidden /></span>
-          <h2 id="yalda-packs" className="text-lg font-black text-mm-text md:text-xl">سبدهای آماده‌ی یلدا</h2>
+          <h2 id="yalda-packs" className="text-lg font-black text-mm-text md:text-xl">پک‌های آماده‌ی یلدا</h2>
         </div>
         {error ? (
           <p role="alert" className="flex items-center gap-3 text-sm text-red-700">{error}
             <button onClick={() => setRetry((n) => n + 1)} className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 font-bold text-mm-blue ring-1 ring-mm-blue/30"><RefreshCw className="h-3.5 w-3.5" aria-hidden />تلاش مجدد</button></p>
         ) : items === null ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="در حال دریافت سبدهای آماده‌ی منتشرشده">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="در حال دریافت پک‌های آماده‌ی منتشرشده">
             {Array.from({ length: 3 }, (_, i) => <span key={i} className="h-56 animate-pulse rounded-2xl bg-black/5" />)}</div>
         ) : items.length === 0 ? (
           <div className="rounded-xl bg-honey-tint/60 p-5 text-sm leading-7 text-mm-text">
-            <b className="block">سبدهای آماده‌ی یلدا در حال آماده‌سازی هستند</b>
-            پس از ثبت و تأیید ترکیب و اطلاعات تأمین، سبدهای آماده‌ی منتشرشده در همین صفحه نمایش داده می‌شوند.</div>
+            <b className="block">پک‌های آماده‌ی یلدا در حال آماده‌سازی هستند</b>
+            پس از ثبت و تأیید ترکیب و اطلاعات تأمین، پک‌های آماده‌ی منتشرشده در همین صفحه نمایش داده می‌شوند.</div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((p) => (
@@ -82,7 +82,7 @@ export default function YaldaCatalog() {
                 <div className="flex flex-1 flex-col gap-2 p-4">
                   <h3 className="text-base font-black text-mm-text">{p.title_fa}</h3>
                   {p.purpose_fa && <p className="line-clamp-2 text-sm leading-6 text-mm-muted">{p.purpose_fa}</p>}
-                  <p className="text-xs text-mm-muted">حداقل سفارش {toPersianNum(p.min_order_qty)} سبد آماده</p>
+                  <p className="text-xs text-mm-muted">حداقل سفارش {toPersianNum(p.min_order_qty)} پک آماده</p>
                   <div className="mt-auto flex items-center justify-between gap-2 border-t border-[#EEF0F3] pt-3">
                     <b className="text-sm text-mm-text">{p.price_minor != null ? formatPrice(p.price_minor) : "قیمت پس از تأیید تأمین"}</b>
                     <Link href={"/packs/" + encodeURIComponent(p.slug)} className="inline-flex items-center gap-1 rounded-lg bg-mm-navy px-3 py-2 text-xs font-bold text-white transition hover:bg-mm-deep">
@@ -90,6 +90,14 @@ export default function YaldaCatalog() {
                   </div>
                 </div>
               </article>))}
+            {/* layout-review: with fewer than 3 published packs the row is filled with real next steps, not blank space */}
+            {items.length < 3 && ([["پک یلدای خودت را بساز", "اقلام و تعداد را خودت انتخاب کن", "/pack-builder"], ["سفارش عمده‌ی یلدا", "برای سازمان، هیئت یا مراسم؛ پیش‌فاکتور بگیر", "/bulk"]] as const).slice(0, 3 - items.length).map(([t, d, href]) => (
+              <Link key={href} href={href} className="flex min-h-56 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-honey-hover/40 bg-honey-tint/40 p-6 text-center transition hover:bg-honey-tint">
+                <Moon className="h-10 w-10 text-honey-hover" aria-hidden />
+                <b className="text-base font-black text-mm-text">{t}</b>
+                <span className="text-sm text-mm-muted">{d}</span>
+                <span className="mt-2 inline-flex items-center gap-1 rounded-lg bg-mm-navy px-3 py-2 text-xs font-bold text-white">شروع<ArrowLeft className="h-3.5 w-3.5" aria-hidden /></span>
+              </Link>))}
           </div>
         )}
       </section>
@@ -105,6 +113,6 @@ export default function YaldaCatalog() {
           </div>
         </section>
       )}
-    </main>
+    </div>
   );
 }

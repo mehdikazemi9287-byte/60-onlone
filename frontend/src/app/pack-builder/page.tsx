@@ -6,7 +6,7 @@ export const metadata = { title: "پک‌های یلدا و خانوار و پک
 export default function Page() {
   return (
     <div className="bg-[#F9F9F9]">
-      <div className="mx-auto w-full max-w-[1360px] px-4 py-6 sm:px-6 md:py-8 lg:px-8" dir="rtl">
+      <div className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-6 md:py-8 lg:px-8" dir="rtl">
         <Suspense><PacksPage /></Suspense>
       </div>
     </div>

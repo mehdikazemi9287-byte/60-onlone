@@ -62,7 +62,7 @@ def _signature(conn) -> tuple:
                   (SELECT COALESCE(MAX(updated_at),'') FROM master_products),
                   (SELECT COUNT(*)||':'||COALESCE(MAX(updated_at),'') FROM product_families),
                   (SELECT COUNT(*)||':'||COALESCE(MAX(updated_at),'') FROM seller_offers),
-                  (SELECT COUNT(*) FROM categories), (SELECT COUNT(*)||':'||COALESCE(MAX(updated_at),'') FROM catalog_publications WHERE is_visible=1), (SELECT COUNT(*) FROM supplier_users)""").fetchone()) + se.allowed_provenance()
+                  (SELECT COUNT(*)||':'||COALESCE(SUM(admin_row_version),0) FROM categories), (SELECT COUNT(*)||':'||COALESCE(MAX(updated_at),'') FROM catalog_publications WHERE is_visible=1), (SELECT COUNT(*) FROM supplier_users)""").fetchone()) + se.allowed_provenance()
 
 
 def _load(conn) -> dict:
@@ -70,7 +70,7 @@ def _load(conn) -> dict:
     with _LOCK:
         if _CACHE.get("sig") == sig:
             return _CACHE["data"]
-    cats = {r["id"]: dict(r) for r in conn.execute("SELECT id, slug, name_fa, parent_id, level, sort_order FROM categories")}
+    cats = {r["id"]: dict(r) for r in conn.execute("SELECT id, slug, name_fa, parent_id, level, sort_order, image_url FROM categories")}
     prov = _prov_sql()
     skus: list[Sku] = []
     for r in conn.execute(f"""
@@ -151,7 +151,7 @@ def offers_for(conn, sku_id: int, *, viewer_org_ids: tuple = (), viewer=None) ->
     ids. Wholesale offers/tiers → purchasing members, platform staff, owning supplier. Contract tiers → that
     organization's purchasing members. An offer the viewer may not price keeps only seller/channel/stock_state:
     no price, list price, dates, order limits or exact stock — and it is ordered after the visible offers, so the
-    order itself never says whether a hidden price is lower."""
+    order itself never says whether a hidden price is lower. Inquiry-only categories show no price at all."""
     from app.services import consumer_rights_service as _crs
     from app.services import price_entitlement as pe
     viewer = viewer if viewer is not None else pe.from_org_ids(viewer_org_ids)
@@ -172,6 +172,8 @@ def offers_for(conn, sku_id: int, *, viewer_org_ids: tuple = (), viewer=None) ->
         return []
     rows = [r for r in rows if launch_policy.supplier_allowed(conn, r["supplier_id"])]
     eligible = se.eligible_offer_conn(conn, sku_id)
+    from app.services import inquiry_category_policy as inquiry
+    inquiry_only = inquiry.product_inquiry_only(conn, sku_id)
     # One bounded query per 400 offers instead of one per offer (perf, PR #21); the privacy filters below are unchanged.
     tier_rows: dict = {}
     offer_ids = [row["id"] for row in rows]
@@ -192,11 +194,14 @@ def offers_for(conn, sku_id: int, *, viewer_org_ids: tuple = (), viewer=None) ->
         b2b_hidden = "retail" not in policy.channels(scope) and not b2b_ok
         if b2b_hidden:
             priced = False
+        if inquiry_only:
+            # Inquiry-only category: no price of any kind (retail, wholesale, contract) for any viewer.
+            priced = False
         stock_state = "unknown" if not o["stock_fresh"] else ("in_stock" if o["available"] > 0 else "out_of_stock")
         if o["pricing_mode"] == "out_of_stock":
             stock_state = "out_of_stock"
         tiers = {"retail": [], "organization": []}
-        if not b2b_hidden:
+        if not b2b_hidden and not inquiry_only:
             for t in tier_rows.get(o["id"], []):
                 if t["channel"] not in policy.channels(scope):continue
                 # A contract tier (organization_id set) is shown only to that organization's purchasing members, on ANY channel.
@@ -215,10 +220,10 @@ def offers_for(conn, sku_id: int, *, viewer_org_ids: tuple = (), viewer=None) ->
             "max_order_quantity": None if b2b_hidden else o["max_order_quantity"],
             "lead_time_days": o["lead_time_days"], "valid_until": None if b2b_hidden else o["valid_until"], "tiers": tiers,
             "provenance": o["provenance"], "eligible": bool(eligible and eligible["id"] == o["id"]),
-            "price_hidden": b2b_hidden,
-            "list_price_minor": o["selling_price_minor"] if (not b2b_hidden and o["pricing_mode"] in ("fixed", "bulk") and o["selling_price_minor"] > 0
+            "price_hidden": b2b_hidden or inquiry_only, "inquiry_only": inquiry_only,
+            "list_price_minor": o["selling_price_minor"] if (not b2b_hidden and not inquiry_only and o["pricing_mode"] in ("fixed", "bulk") and o["selling_price_minor"] > 0
                                                              and o["last_price_confirmed_at"]) else None,
-            "list_price_at": None if b2b_hidden else o["last_price_confirmed_at"],
+            "list_price_at": None if (b2b_hidden or inquiry_only) else o["last_price_confirmed_at"],
             # Consumer law: the shown price must include VAT; price_minor stays the net used by checkout.
             "price_incl_vat_minor": _crs.gross(o["selling_price_minor"] if priced else None, vat_bps),
             "vat_bps": vat_bps,
@@ -229,7 +234,17 @@ def offers_for(conn, sku_id: int, *, viewer_org_ids: tuple = (), viewer=None) ->
 
 
 def availability_map(conn, sku_ids) -> dict[int, tuple[str, int | None]]:
-    """Availability of many SKUs in two queries (same eligibility rule as sale_eligibility)."""
+    """Availability of many SKUs in two queries (same eligibility rule as sale_eligibility).
+    Inquiry-only categories (inquiry_category_policy) are never "purchasable" and carry no price: "quote"."""
+    from app.services import inquiry_category_policy as inquiry
+    out = _availability_map(conn, sku_ids)
+    for pid in inquiry.inquiry_product_ids(conn, list(out)):
+        if out[pid][0] != "coming_soon":
+            out[pid] = ("quote", None)
+    return out
+
+
+def _availability_map(conn, sku_ids) -> dict[int, tuple[str, int | None]]:
     ids = list(sku_ids)
     if not ids:
         return {}
@@ -270,7 +285,16 @@ def list_price_map(conn, sku_ids, *, include_wholesale: bool = False) -> dict[in
     retail freshness rule. It is never a sale price: carts and orders use only eligible (live) offers.
     Only RETAIL-channel offers count unless ``include_wholesale`` (a viewer entitled to wholesale prices,
     price_entitlement): an organization-only offer's price is the wholesale price and never public.
-    org_only = every listed offer is on the organization channel (bulk/B2B)."""
+    org_only = every listed offer is on the organization channel (bulk/B2B).
+    Inquiry-only categories (inquiry_category_policy) never get a list price."""
+    from app.services import inquiry_category_policy as inquiry
+    out = _list_price_map(conn, sku_ids, include_wholesale=include_wholesale)
+    for pid in inquiry.inquiry_product_ids(conn, list(out)):
+        out.pop(pid, None)
+    return out
+
+
+def _list_price_map(conn, sku_ids, *, include_wholesale: bool = False) -> dict[int, dict]:
     ids = list(sku_ids)
     scope_sql = policy.offer_sql('so.product_id', 'so.channel') if include_wholesale else policy.offer_sql('so.product_id', 'so.channel', 'retail')
     if launch_policy.category_ids(conn) is not None:
@@ -305,6 +329,9 @@ def list_price_map(conn, sku_ids, *, include_wholesale: bool = False) -> dict[in
 def _availability(conn, sku_id: int) -> tuple[str, int | None]:
     if not scp.product_allowed(conn, sku_id):
         return "coming_soon", None  # LAUNCH V1 category lock: outside SALE_CATEGORY_ALLOWLIST
+    from app.services import inquiry_category_policy as inquiry
+    if inquiry.product_inquiry_only(conn, sku_id):
+        return "quote", None  # inquiry-only category: price on request, never purchasable
     offer = se.eligible_offer_conn(conn, sku_id)
     if offer is not None and offer["id"]:
         return "purchasable", int(offer["selling_price_minor"])
@@ -399,7 +426,7 @@ def search(conn, *, q=None, category=None, brand=None, availability=None, sort="
            wholesale_viewer: bool = False) -> dict:
     if page < 1 or not 1 <= page_size <= MAX_PAGE_SIZE:
         raise ValidationError("صفحه‌بندی نامعتبر است")
-    if sort not in ("relevance", "newest", "price_asc", "price_desc", "name"):
+    if sort not in ("relevance", "newest", "price_asc", "price_desc", "name", "bestselling"):
         raise ValidationError("مرتب‌سازی نامعتبر است")
     data = _load(conn)
     q_tokens, q_compact = tn.tokens(q), tn.compact(q)
@@ -435,11 +462,13 @@ def search(conn, *, q=None, category=None, brand=None, availability=None, sort="
         g["score"] = max(g["score"], score)
         g["skus"].append(s)
     cards = []
+    sold = sold_quantities(conn) if sort == "bestselling" else None
     all_ids = [s.id for g in groups.values() for s in g["skus"]]
     avail, lists = availability_map(conn, all_ids), list_price_map(conn, all_ids, include_wholesale=wholesale_viewer)
     for g in groups.values():
         c = _card(conn, g["skus"], data["cats"], avail, lists)
         c["_score"], c["_created"] = g["score"], max(s.created for s in g["skus"])
+        c["_sold"] = sum(sold.get(s.id, 0) for s in g["skus"]) if sold is not None else 0
         cards.append(c)
     if availability == "purchasable":
         cards = [c for c in cards if c["purchasable"]]
@@ -465,18 +494,36 @@ def search(conn, *, q=None, category=None, brand=None, availability=None, sort="
         "price_asc": lambda c: (c["price_minor"] is None, c["price_minor"] or 0, c["id"]),
         "price_desc": lambda c: (c["price_minor"] is None, -(c["price_minor"] or 0), c["id"]),
         "name": lambda c: (tn.normalize(c["title_fa"]), c["id"]),
+        # Real units sold (paid/fulfilling/delivered orders only); unsold items follow in merchandising order.
+        "bestselling": lambda c: (-c["_sold"], *(not m for m in merch(c)), -c["id"]),
     }[sort]
     cards.sort(key=key, reverse=(sort == "newest" or (sort == "relevance" and not q_tokens)))
     total = len(cards)
+    # Count of result cards with at least one real sale (no per-item figures are exposed).
+    with_sales = sum(1 for c in cards if c["_sold"] > 0) if sort == "bestselling" else None
     items = cards[(page - 1) * page_size: page * page_size]
     for c in items:
-        c.pop("_score"), c.pop("_created")
+        c.pop("_score"), c.pop("_created"), c.pop("_sold")
     packs = []
     if q_tokens:
         from app.services import pack_service
         packs = pack_service.search(conn, q_tokens)[:4]
     return {"items": items, "packs": packs, "facets": facets, "attribute_facets": attribute_facets, "page": page, "page_size": page_size, "total": total,
-            "total_pages": (total + page_size - 1) // page_size, "query": q or "", "normalized_query": " ".join(q_tokens)}
+            "total_pages": (total + page_size - 1) // page_size, "query": q or "", "normalized_query": " ".join(q_tokens),
+            **({"items_with_sales": with_sales} if with_sales is not None else {})}
+
+
+# Orders that represent a real sale. pending (unpaid), cancelled and refunded are excluded.
+SOLD_ORDER_STATUSES = ("paid", "fulfilling", "delivered")
+
+
+def sold_quantities(conn) -> dict[int, int]:
+    """Units sold per catalogue product id from order line items of paid/fulfilling/delivered orders."""
+    marks = ",".join("?" for _ in SOLD_ORDER_STATUSES)
+    rows = conn.execute(
+        f"""SELECT oi.product_id, SUM(oi.quantity) FROM order_items oi JOIN orders o ON o.id = oi.order_id
+            WHERE o.status IN ({marks}) GROUP BY oi.product_id""", SOLD_ORDER_STATUSES).fetchall()
+    return {int(r[0]): int(r[1] or 0) for r in rows}
 
 
 def _candidates(data: dict, q_tokens: list[str]) -> set:
@@ -521,7 +568,9 @@ def taxonomy(conn) -> list[dict]:
             if s.images and cid not in images:
                 images[cid] = s.images[0]
     nodes = {cid: {"id": c["id"], "slug": c["slug"], "name_fa": c["name_fa"], "level": c["level"],
-                   "product_count": len(counts.get(cid, ())), "image_url": images.get(cid), "children": []}
+                   "product_count": len(counts.get(cid, ())), "image_url": images.get(cid),
+                   # Dedicated admin-chosen category image (approved media); None keeps the derived image above.
+                   "cover_image_url": c.get("image_url"), "children": []}
              for cid, c in data["cats"].items() if counts.get(cid)}
     roots = []
     for cid, node in sorted(nodes.items(), key=lambda kv: (data["cats"][kv[0]]["sort_order"], kv[0])):
@@ -540,7 +589,10 @@ def brands(conn) -> list[dict]:
             b = out.setdefault(s.brand, {"name": s.brand, "families": set(), "image_url": None})
             b["families"].add(s.family_id or s.id)
             b["image_url"] = b["image_url"] or (s.images[0] if s.images else None)
-    return sorted(({"name": b["name"], "product_count": len(b["families"]), "image_url": b["image_url"]} for b in out.values()),
+    # Official logo chosen by an admin from approved media (brand_logos); None keeps the current fallback.
+    logos = {r["brand_name"]: r["logo_url"] for r in conn.execute("SELECT brand_name, logo_url FROM brand_logos WHERE logo_url IS NOT NULL")}
+    return sorted(({"name": b["name"], "product_count": len(b["families"]), "image_url": b["image_url"], "logo_url": logos.get(b["name"])}
+                   for b in out.values()),
                   key=lambda b: -b["product_count"])
 
 
@@ -574,8 +626,10 @@ def product(conn, slug: str, *, viewer_org_ids: tuple = (), viewer=None) -> dict
     elif state == "coming_soon":
         cta, blocker = "coming_soon", "category_not_on_sale"
     else:
+        from app.services import inquiry_category_policy as inquiry
         cta = "request_quote"
-        blocker = "no_verified_offer" if state == "no_offer" else "offer_needs_quote"
+        blocker = ("inquiry_only" if inquiry.product_inquiry_only(conn, s.id)
+                   else "no_verified_offer" if state == "no_offer" else "offer_needs_quote")
     # (live 2026-11-28 sent cta="unavailable" here; unified with the env lock as "coming_soon" — the frontend
     # treats both the same.)
     # Alternatives = same leaf type AND compatible unit (weight↔weight, volume↔volume); everything else nearby is "related".

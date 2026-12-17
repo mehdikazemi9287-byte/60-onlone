@@ -101,7 +101,7 @@ export function SearchCatalog({ categorySlug, initial }: { categorySlug?: string
   const parentHref = current && current.path.length > 1 ? `/category/${current.path[current.path.length - 2].slug}` : categorySlug ? "/category" : null;
   const qs = q ? `?q=${encodeURIComponent(q)}` : "";
   const title = name || (q ? `نتایج «${q}»` : "جستجوی کالا");
-  const sorts: [string, string][] = [["relevance", q ? "مرتبط‌ترین" : "پیشنهادی"], ["newest", "جدیدترین"], ["price_asc", "ارزان‌ترین"], ["price_desc", "گران‌ترین"], ["name", "نام"]];
+  const sorts: [string, string][] = [["relevance", q ? "مرتبط‌ترین" : "پیشنهادی"], ["newest", "جدیدترین"], ["price_asc", "ارزان‌ترین"], ["price_desc", "گران‌ترین"], ["name", "نام"], ["bestselling", "پرفروش‌ترین"]];
   const panelProps = { facets, attrFacets, state: filterState, extra, cats: flat, change, loading };
   const from = (page - 1) * 24 + 1, to = Math.min(total, page * 24);
 
@@ -218,8 +218,8 @@ export function SearchCatalog({ categorySlug, initial }: { categorySlug?: string
             )}
 
             {!loading && packs.length > 0 && (
-              <section aria-label="سبدهای آماده‌ی مرتبط">
-                <h2 className="mb-3 text-lg font-black text-mm-text">سبدهای آماده‌ای که این کالا را دارند</h2>
+              <section aria-label="پک‌های آماده‌ی مرتبط">
+                <h2 className="mb-3 text-lg font-black text-mm-text">پک‌های آماده‌ای که این کالا را دارند</h2>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{packs.map((p) => (
                   <Link key={p.slug} href={`/packs/${p.slug}`} className="rounded-xl border border-line bg-white p-4 shadow-sm hover:border-mm-blue">
                     <span className="text-[11px] font-bold text-mm-muted">{p.kind_fa}{p.tier_fa ? ` · ${p.tier_fa}` : ""}</span>

@@ -50,7 +50,9 @@ def provider_or_none() -> VandaPayProvider | None:
         p = get_payment_provider(VANDAPAY)
     except KeyError:
         return None
-    return p if isinstance(p, VandaPayProvider) else None
+    if not isinstance(p, VandaPayProvider) or p.sandbox_only:  # test key on the live site: never org money
+        return None
+    return p
 
 
 def _attempt_no(conn, order_id: int) -> int:

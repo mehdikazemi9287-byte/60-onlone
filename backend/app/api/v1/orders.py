@@ -67,6 +67,8 @@ def checkout():
         callback_url=_callback_url(settings, provider_name),
         use_welfare=body.get("use_welfare") is True,
         mode=shopping_mode.from_request(body),
+        use_wallet=body.get("use_wallet") is True,
+        wallet_max_minor=body.get("wallet_amount_minor") if body.get("use_wallet") is True else None,
     )
     if status == 202:  # pay on the bank page first; the order is created on return
         return jsonify(payload), status
@@ -130,20 +132,46 @@ def _callback_url(settings, provider_name: str | None = None) -> str | None:
 def payment_options():
     """Methods the checkout page may offer. Labels are Persian; order = display order."""
     from flask import current_app
-    from app.adapters.payment.external_credit import PROVIDERS
+    from app.adapters.payment.external_credit import NOTES, PERSONAL_ONLY_PROVIDERS, PROVIDERS
     settings = get_settings()
     card_mode = checkout_service.card_payment_mode(settings.payment_provider)
     opts = [{"provider": settings.payment_provider, "kind": "card", "label": "کارت بانکی (درگاه شتاب)",
              "mode": card_mode}]
     for name in current_app.extensions.get("external_credit_providers", []):
-        opts.append({"provider": name, "kind": "external_credit", "label": PROVIDERS[name][0],
-                     "note": "اعتبار را خود این شرکت می‌دهد؛ شرایط و اقساط با اوست."})
+        opt = {"provider": name, "kind": "external_credit", "label": PROVIDERS[name][0],
+               "note": NOTES.get(name, "اعتبار را خود این شرکت می‌دهد؛ شرایط و اقساط با اوست.")}
+        if name in PERSONAL_ONLY_PROVIDERS:
+            opt["modes"] = ["personal"]
+        opts.append(opt)
     if current_app.extensions.get("vandapay_provider"):
+        from app.adapters.payment.registry import get_payment_provider
         from app.adapters.payment.vandapay import LABEL as VANDAPAY_LABEL
-        opts.append({"provider": current_app.extensions["vandapay_provider"], "kind": "vandapay",
-                     "label": VANDAPAY_LABEL,
-                     "note": "پرداخت در صفحهٔ ونداپی با اعتبار سازمانی، کارت هدیه، اعتبار باشگاه یا کارت بانکی."})
+        vp = get_payment_provider(current_app.extensions["vandapay_provider"])
+        if vp.available_to(_optional_user_id()):
+            test = vp.mode == "test"
+            note = "پرداخت در صفحهٔ ونداپی با اعتبار سازمانی، کارت هدیه، اعتبار باشگاه یا کارت بانکی."
+            if vp.sandbox_only:
+                note = "درگاه آزمایشی ونداپی: هیچ پول واقعی جابه‌جا نمی‌شود و سفارشی ساخته نمی‌شود."
+            elif test:
+                note += " (حالت آزمایشی: پول واقعی جابه‌جا نمی‌شود.)"
+            opts.append({"provider": vp.name, "kind": "vandapay",
+                         "label": VANDAPAY_LABEL + (" (آزمایشی)" if test else ""),
+                         "mode": vp.mode, "note": note})
     return jsonify({"options": opts, "card_payment_mode": card_mode})
+
+
+def _optional_user_id() -> int | None:
+    """Signed-in user of a public request, or None (no/invalid token is never an error here)."""
+    from flask import g
+    from app.core.deps import authenticate_request
+    from app.core.errors import ApiError
+    if not request.headers.get("Authorization"):
+        return None
+    try:
+        authenticate_request()
+    except ApiError:
+        return None
+    return int(g.current_user["id"])
 
 
 def _extra_providers(app) -> list[str]:

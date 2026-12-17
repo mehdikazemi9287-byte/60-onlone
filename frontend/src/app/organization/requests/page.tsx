@@ -1,5 +1,6 @@
 "use client";
 
+import { unitLabel } from "@/lib/procurement/unit-label";
 import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { apiRequest, newIdempotencyKey, ApiError } from "@/lib/api";
@@ -132,7 +133,7 @@ export default function OrganizationRequests() {
         <h2>پیگیری درخواست</h2><p role="status">شماره پیگیری: <b dir="ltr">{receipt.request_number}</b> — {statusLabels[receipt.status] ?? receipt.status}</p>
         <h3>{receipt.title}</h3>
         <p>{receipt.status === "draft" ? "پیش‌نویس ذخیره شد. اقلام و مقصدها را بازبینی و سپس برای بررسی ارسال کنید." : receipt.status === "submitted" ? "درخواست ارسال شد؛ منتظر بررسی مسئول سازمان بمانید." : "وضعیت درخواست را از همین صفحه پیگیری کنید."}</p>
-        {receipt.items?.map((i, n) => <p key={n}>{i.free_text_description ?? `کالای مرجع ${i.master_product_id}`} — {i.quantity} {i.unit}</p>)}
+        {receipt.items?.map((i, n) => <p key={n}>{i.free_text_description ?? `کالای مرجع ${i.master_product_id}`} — {i.quantity} {unitLabel(i.unit)}</p>)}
         {receipt.destinations?.map((d, n) => <div key={n}><strong>{d.label || `مقصد ${n + 1}`}</strong><p>{d.province}، {d.city}، {d.address}</p><p>{d.allocations.map(a => `قلم ${a.item_index + 1}: ${a.quantity}`).join(" / ")}</p></div>)}
         <div className={styles.actions}>{receipt.status === "draft" && <Button className={styles.primary} disabled={busy} onClick={() => act(receipt.id, "submit")}>ارسال برای بررسی</Button>}{["draft", "submitted"].includes(receipt.status) && <Button variant="outline" disabled={busy} onClick={() => act(receipt.id, "cancel")}>لغو درخواست</Button>}<Button variant="outline" disabled={busy} onClick={() => { setReceipt(null); setTitle(""); setItems([item()]); setDestinations([destination(1)]); setNeeded(""); setBudget(""); }}>درخواست جدید</Button></div>
         <p>ثبت و ارسال درخواست، سفارش قطعی، رزرو موجودی یا پرداخت ایجاد نمی‌کند.</p>

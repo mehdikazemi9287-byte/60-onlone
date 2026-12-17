@@ -8,7 +8,8 @@ import { useAuth } from "@/lib/auth-context";
 import type { Cart, CartItem } from "@/lib/types";
 import { MODES, useShoppingMode } from "@/lib/shopping-mode";
 import { ModeSwitch } from "@/components/layout/ModeSwitch";
-import { ChevronLeft, FileText, Minus, Plus, ReceiptText, ShoppingCart, Sparkles, Trash2, X } from "lucide-react";
+import { CartEmptyState } from "@/components/stitch/cart-checkout/CartEmptyState";
+import { ChevronLeft, FileText, Minus, Plus, ReceiptText, Sparkles, Trash2, X } from "lucide-react";
 import { Chip, ItemThumb, SectionCard, StickyActions, TotalsRow, primaryBtn, secondaryBtn } from "@/components/stitch/cart-checkout/ui";
 
 // 2026-12-08 wave 1: warm Stitch 162/163 palette (warm canvas from cart/layout.tsx, orange CTA via cart-checkout/ui.tsx).
@@ -39,7 +40,7 @@ function CartRow({
         <div className="flex items-start gap-2">
           <Link
             href={item.slug ? `/products/${item.slug}` : "#"}
-            className="line-clamp-2 flex-1 text-sm font-black leading-6 text-brand-navy transition-colors hover:text-petrol md:text-base"
+            className="line-clamp-2 flex-1 text-[15px] font-semibold leading-6 text-[#0A2735] transition-colors hover:text-[#004E72]"
           >
             {item.title_fa}
           </Link>
@@ -54,8 +55,8 @@ function CartRow({
             <X className="h-4 w-4" />
           </button>
         </div>
-        <p className="mt-1 text-xs text-neutral-500">
-          قیمت واحد: <span className="font-bold tabular-nums text-neutral-800">{formatPrice(item.unit_price_minor)}</span>
+        <p className="mt-1 text-xs leading-5 text-[#304A59]">
+          قیمت واحد: <span className="font-medium tabular-nums text-[#0A2735]">{formatPrice(item.unit_price_minor)}</span>
         </p>
         {overStock && (
           <p className="mt-1 text-2xs text-danger-600">
@@ -65,12 +66,12 @@ function CartRow({
 
         <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-3">
           {/* Qty */}
-          <div className="flex items-center gap-1 rounded-xl border border-warm-beige bg-warm-cream p-1">
+          <div className="flex items-center gap-2 rounded-[10px] border border-[#E4E2DD] bg-white p-1">
             <button
               disabled={busy || item.quantity >= available}
               onClick={() => onQtyChange(item.product_id, item.quantity + 1)}
               aria-label="افزایش تعداد"
-              className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-brand-navy shadow-sm hover:bg-warm-sand disabled:opacity-30"
+              className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#F6F4EF] text-[#0A2735] hover:bg-[#F2F1EC] disabled:opacity-30"
             >
               <Plus className="h-3.5 w-3.5" />
             </button>
@@ -79,7 +80,7 @@ function CartRow({
               disabled={busy}
               onClick={() => onQtyChange(item.product_id, item.quantity - 1)}
               aria-label={item.quantity === 1 ? "حذف از سبد" : "کاهش تعداد"}
-              className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-brand-navy shadow-sm hover:bg-warm-sand disabled:opacity-40"
+              className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#F6F4EF] text-[#0A2735] hover:bg-[#F2F1EC] disabled:opacity-40"
             >
               {item.quantity === 1 ? <Trash2 className="h-3.5 w-3.5 text-danger-500" /> : <Minus className="h-3.5 w-3.5" />}
             </button>
@@ -87,8 +88,8 @@ function CartRow({
 
           {/* Line total */}
           <div className="text-left">
-            <p className="text-2xs text-neutral-500">مجموع ردیف</p>
-            <p className="text-base font-black tabular-nums text-brand-navy md:text-lg">{formatPrice(item.line_total_minor)}</p>
+            <p className="text-2xs text-[#304A59]">مجموع ردیف</p>
+            <p className="text-lg font-bold leading-7 tabular-nums text-[#0A2735]">{formatPrice(item.line_total_minor)}</p>
           </div>
         </div>
       </div>
@@ -166,15 +167,16 @@ export default function CartPage() {
   };
 
   if (!authLoading && !token) {
+    // layout-review 2026-12-13: helpful guest state (login + where to start), same /login?next=/cart target.
     return (
-      <div className="internal-page container-page py-24 text-center">
-        <h2 className="text-lg font-bold text-neutral-900 mb-2">برای مشاهده سبد خرید وارد شوید</h2>
-        <Link
-          href="/login?next=/cart"
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-brand-coral text-white font-semibold text-sm hover:brightness-95 transition-[filter] mt-2"
-        >
-          ورود به حساب کاربری
-        </Link>
+      <div className="internal-page container-page py-6 md:py-10">
+        <nav className="mb-5 flex items-center gap-1.5 text-xs text-ink-muted" aria-label="مسیر صفحه">
+          <Link href="/" className="hover:text-brand-navy">صفحه اصلی</Link>
+          <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
+          <span className="font-bold text-brand-navy" aria-current="page">سبد خرید</span>
+        </nav>
+        <h1 className="mb-5 text-xl font-black text-brand-navy md:text-3xl">سبد خرید</h1>
+        <CartEmptyState guest />
       </div>
     );
   }
@@ -186,21 +188,21 @@ export default function CartPage() {
   return (
     <div className="internal-page container-page py-6 md:py-8">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-1.5 text-xs text-ink-muted mb-5" aria-label="مسیر صفحه">
+      <nav className="mb-6 flex items-center gap-2 text-xs leading-5 text-[#304A59]" aria-label="مسیر صفحه">
         <Link href="/" className="hover:text-brand-navy">صفحه اصلی</Link>
         <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
-        <span className="font-bold text-brand-navy" aria-current="page">سبد خرید</span>
+        <span className="font-medium text-[#0A2735]" aria-current="page">سبد خرید</span>
       </nav>
 
       {/* Title row (Stitch 11): «سبد خرید شما» + count chip, clear-cart link; mode switch beside it. */}
       <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-xl font-black text-brand-navy md:text-3xl">سبد خرید شما <span className="text-sm font-bold text-neutral-500 md:text-base">— {modeLabel}</span></h1>
+          <h1 className="text-[28px] font-extrabold leading-[38px] text-[#0A2735] md:text-[36px] md:leading-[48px]">سبد خرید شما <span className="text-sm font-bold text-neutral-500 md:text-base">— {modeLabel}</span></h1>
           {cart && items.length > 0 && <Chip tone="yellow" className="text-xs">{toPersianNum(cart.item_count)} کالا در سبد</Chip>}
         </div>
         <ModeSwitch tone="light" />
       </div>
-      <p className="mb-4 text-xs leading-6 text-neutral-500">هر حالت خرید سبد جداگانه دارد؛ با تغییر حالت، سبد همان حالت نمایش داده می‌شود و چیزی پاک نمی‌شود.</p>
+      <p className="mb-6 text-xs leading-5 text-[#304A59]">هر حالت خرید سبد جداگانه دارد؛ با تغییر حالت، سبد همان حالت نمایش داده می‌شود و چیزی پاک نمی‌شود.</p>
       {modeBlocked && (
         <div role="status" className="mb-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
           {cart?.mode_access?.reason ?? "این حالت خرید برای حساب شما فعال نیست."} می‌توانید کالاها را از این سبد حذف کنید، اما پرداخت آن ممکن نیست.
@@ -220,21 +222,9 @@ export default function CartPage() {
           <div className="h-64 rounded-2xl animate-pulse bg-neutral-100" />
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-2xl border border-warm-beige bg-white px-4 py-20 text-center">
-          <div className="w-20 h-20 rounded-full bg-warm-peach flex items-center justify-center mx-auto mb-4 text-cta">
-            <ShoppingCart className="w-9 h-9" strokeWidth={1.5} aria-hidden />
-          </div>
-          <h2 className="text-lg font-bold text-neutral-900 mb-2">سبد خرید شما خالی است</h2>
-          <p className="text-sm text-neutral-500 mb-6">محصولات موردعلاقه‌تان را اضافه کنید</p>
-          <Link
-            href="/search"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-brand-coral text-white font-semibold text-sm hover:brightness-95 transition-[filter]"
-          >
-            مشاهده محصولات
-          </Link>
-        </div>
+        <CartEmptyState guest={false} />
       ) : (
-        <div className="grid grid-cols-1 items-start lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3 lg:gap-8">
           {/* Items */}
           <div className="lg:col-span-2 space-y-3">
             <SectionCard
@@ -249,7 +239,7 @@ export default function CartPage() {
                 </button>
               }
             >
-            <div className="divide-y divide-warm-beige">
+            <div className="divide-y divide-[#E4E2DD]">
             {items.map((item) => (
               <CartRow
                 key={item.product_id}
@@ -283,7 +273,7 @@ export default function CartPage() {
                 <p className="text-2xs text-neutral-400">مالیات در مرحله تسویه‌حساب محاسبه می‌شود</p>
               </div>
               {cart.total_minor !== undefined && (
-                <div className="mt-4 rounded-xl bg-warm-cream p-3 max-md:hidden">
+                <div className="mt-4 rounded-[10px] bg-[#F6F4EF] p-4 max-md:hidden">
                   <TotalsRow label={<span className="font-bold text-brand-navy">جمع سبد پیش از مالیات</span>} value={formatPrice(cart.total_minor)} strong />
                 </div>
               )}

@@ -38,6 +38,7 @@ import sqlite3
 from datetime import datetime, timedelta, timezone
 
 from app.adapters.payment.base import GatewayError, PaymentRequest, RedirectPaymentProvider
+from app.adapters.payment.external_credit import PERSONAL_ONLY_PROVIDERS
 from app.adapters.payment.registry import get_payment_provider
 from app.core.db import Database
 from app.services.freshness_service import enforce_freshness_for_checkout
@@ -53,6 +54,7 @@ from app.services import (
     audit_service,
     cart_service,
     credit_service,
+    discount_code_service,
     fulfillment_service,
     ledger_service,
     loyalty_service,
@@ -60,6 +62,7 @@ from app.services import (
     payment_service,
     quote_service,
     shopping_mode,
+    wallet_service,
     welfare_wallet_service,
 )
 from app.services.integration_event_service import fan_out_business_event
@@ -166,6 +169,7 @@ def _begin_attempt(
     db: Database, *, user_id: int, cleaned_address: dict, idempotency_key: str,
     payload_hash: str, exponent: int, ip_address: str | None, redeem_coins: int = 0, use_welfare: bool = False,
     funding_source: str = FUNDING_INTERNAL, mode: str = shopping_mode.PERSONAL,
+    use_wallet: bool = False, wallet_max_minor: int | None = None,
 ) -> tuple[int, dict] | tuple[None, tuple[int, dict]]:
     """Reserve everything and commit. Returns (intent_id, quote) or a replayed response."""
     with db.write_transaction() as conn:
@@ -219,6 +223,12 @@ def _begin_attempt(
         quote = quote_service.build_quote(
             conn, user_id=user_id, exponent=exponent, redeem_coins=redeem_coins, mode=mode,
         )
+        # A discount code that stopped applying (expired, used up, disabled, cart changed) is never dropped silently:
+        # the customer must see the new total before paying (LESSONS §2), so the checkout is refused instead.
+        applied_code = quote.get("discount_code")
+        if applied_code and applied_code.get("issue"):
+            raise ConflictError(applied_code.get("issue_message") or "کد تخفیف دیگر معتبر نیست",
+                                code=applied_code["issue"], details={"discount_code": applied_code["code"]})
 
         for item in cart["items"]:
             result = conn.execute(
@@ -302,6 +312,25 @@ def _begin_attempt(
         quote["welfare_minor"] = welfare_minor
         quote["card_due_minor"] = int(quote["cash_due_minor"]) - welfare_minor
 
+        # ── Personal wallet (کیف پول ۶۰آنلاین, migration 0095) ───────────────────
+        # The customer's OWN money, personal mode only, never combined with organization credit or welfare
+        # (checked in checkout()). Taken from what the card would pay; the rest still goes to the card.
+        wallet_minor = 0
+        if use_wallet:
+            if (funding_source != FUNDING_INTERNAL or mode != shopping_mode.PERSONAL
+                    or int(quote["credit_to_use_minor"]) != 0 or welfare_minor != 0):
+                raise ValidationError("کیف پول شخصی را نمی‌توان با اعتبار سازمانی یا کیف پول رفاهی ترکیب کرد",
+                                      code="wallet_funding_conflict")
+            available = wallet_service.balance(conn, user_id)
+            wallet_minor = min(available, int(quote["card_due_minor"]))
+            if wallet_max_minor is not None:
+                wallet_minor = min(wallet_minor, wallet_max_minor)
+            if wallet_minor <= 0:
+                raise ConflictError("موجودی کیف پول کافی نیست", code="wallet_insufficient_balance",
+                                    details={"balance_minor": available})
+        quote["wallet_minor"] = wallet_minor
+        quote["card_due_minor"] = int(quote["card_due_minor"]) - wallet_minor
+
         intent_id = payment_service.create_intent(
             conn, user_id=user_id, idempotency_key=idempotency_key, request_hash=payload_hash,
             quote=quote, address=cleaned_address, lines=lines,
@@ -310,6 +339,9 @@ def _begin_attempt(
         if quote.get("recurring_discount_minor"):
             conn.execute("UPDATE payment_intents SET recurring_run_id = ?, recurring_discount_minor = ? WHERE id = ?",
                          (quote["recurring_run_id"], quote["recurring_discount_minor"], intent_id))
+        if applied_code and int(quote.get("code_discount_minor") or 0) > 0:
+            discount_code_service.reserve(conn, intent_id=intent_id, user_id=user_id, code_id=int(applied_code["id"]),
+                                          amount_minor=int(quote["code_discount_minor"]))
         if welfare_minor > 0:
             spent = welfare_wallet_service.record_spend(
                 conn, membership_id=welfare_membership, cart_lines=lines, idempotency_key=f"intent:{intent_id}",
@@ -318,6 +350,10 @@ def _begin_attempt(
                 raise ConflictError("موجودی کیف پول رفاهی تغییر کرد؛ دوباره تلاش کنید", code="welfare_changed")
             conn.execute("UPDATE payment_intents SET welfare_minor = ?, welfare_membership_id = ? WHERE id = ?",
                          (welfare_minor, welfare_membership, intent_id))
+        if wallet_minor > 0:
+            # Serialised by this write transaction: the balance read above and this debit cannot interleave.
+            wallet_service.hold_for_intent(conn, user_id=user_id, intent_id=intent_id, amount_minor=wallet_minor)
+            conn.execute("UPDATE payment_intents SET wallet_minor = ? WHERE id = ?", (wallet_minor, intent_id))
 
         # Persist the plan so _fail_attempt and _complete_attempt can use it
         conn.execute(
@@ -382,7 +418,8 @@ def _complete_attempt(
         credit_minor       = int(intent["credit_minor"])
         cash_minor         = int(intent["cash_minor"])
         welfare_minor      = int(dict(intent).get("welfare_minor") or 0)
-        card_minor         = cash_minor - welfare_minor
+        wallet_minor       = int(dict(intent).get("wallet_minor") or 0)
+        card_minor         = cash_minor - welfare_minor - wallet_minor
         # ── Tax snapshot (calculated during build_quote, persisted in intent) ──
         # We use the persisted snapshot — NEVER recalculate — so the tax amount
         # collected always equals the tax amount recorded in the order and ledger.
@@ -416,11 +453,17 @@ def _complete_attempt(
         conn.execute("UPDATE orders SET shopping_mode = ? WHERE id = ?", (intent_mode, order_id))
         if welfare_minor:
             conn.execute("UPDATE orders SET welfare_minor = ? WHERE id = ?", (welfare_minor, order_id))
+        if wallet_minor:
+            if wallet_service.held_for_intent(conn, intent_id) != wallet_minor:
+                raise ConflictError("مبلغ کیف پول این پرداخت با رزرو آن نمی‌خواند", code="wallet_hold_mismatch")
+            conn.execute("UPDATE orders SET wallet_minor = ? WHERE id = ?", (wallet_minor, order_id))
         recurring_discount = int(dict(intent).get("recurring_discount_minor") or 0)
         if recurring_discount:
             conn.execute("UPDATE orders SET recurring_discount_minor = ? WHERE id = ?", (recurring_discount, order_id))
             conn.execute("UPDATE recurring_runs SET status = 'confirmed', order_id = ? WHERE id = ? AND status = 'quoted'",
                          (order_id, intent["recurring_run_id"]))
+
+        used_code = discount_code_service.consume(conn, intent_id=intent_id, order_id=order_id)
 
         for item in payment_service.intent_items(conn, intent_id):
             conn.execute(
@@ -462,12 +505,16 @@ def _complete_attempt(
         # Invariant: sum(debits) = cash_minor + credit_minor = total_minor
         #            = subtotal_minor + shipping_minor + tax_minor = sum(credits)
         entries = []
-        if card_minor > 0:
-            entries.append(ledger_service.Entry(ledger_service.ACCOUNT_PSP_CLEARING, "debit", card_minor))
+        if card_minor > 0:  # VandaPay has its own clearing account (never mixed with the card PSP's 1010)
+            entries.append(ledger_service.Entry(
+                ledger_service.cash_clearing_account(payment_result.provider if payment_result else None),
+                "debit", card_minor))
         if credit_minor + welfare_minor > 0:  # welfare is owed by the employer, like credit
             entries.append(
                 ledger_service.Entry(ledger_service.ACCOUNT_ORG_RECEIVABLE, "debit", credit_minor + welfare_minor)
             )
+        if wallet_minor > 0:  # the customer's own prepaid balance: 60Online owes them less
+            entries.append(ledger_service.Entry(wallet_service.ACCOUNT_WALLET, "debit", wallet_minor))
         entries.append(ledger_service.Entry(ledger_service.ACCOUNT_SALES_REVENUE, "credit", subtotal_minor))
         if shipping_minor > 0:
             entries.append(
@@ -479,13 +526,16 @@ def _complete_attempt(
             )
         ledger_service.post_transaction(
             conn, reference=f"order:{order_number}",
-            description=f"فروش سفارش {order_number}", entries=entries, currency=intent["currency"],
+            description=(f"فروش سفارش {order_number}" + (
+                f" — کد تخفیف {used_code['code']}: {used_code['discount_minor']}" if used_code else "")),
+            entries=entries, currency=intent["currency"],
         )
 
         conn.execute("UPDATE orders SET status = 'paid' WHERE id = ?", (order_id,))
         payment_service.transition(
             conn, intent_id, "captured", order_id=order_id,
-            provider=payment_result.provider if payment_result else "credit_only",
+            provider=payment_result.provider if payment_result else (
+                "wallet" if wallet_minor and not credit_minor and not welfare_minor else "credit_only"),
             provider_ref=payment_result.provider_ref if payment_result else f"credit:{intent['reference']}",
         )
 
@@ -642,6 +692,7 @@ def _fail_attempt(
             conn, payment_intent_id=intent_id, actor_user_id=user_id, reason="پرداخت ناموفق"
         )
         welfare_wallet_service.reverse_spend(conn, idempotency_key=f"intent:{intent_id}")
+        wallet_service.release_for_intent(conn, intent_id=intent_id)
         payment_service.restore_stock(conn, intent_id)
         payment_service.transition(conn, intent_id, "failed", failure_reason=error.message[:500])
         audit_service.record(
@@ -694,6 +745,8 @@ def checkout(
     callback_url: str | None = None,
     use_welfare: bool = False,
     mode: str = shopping_mode.PERSONAL,
+    use_wallet: bool = False,
+    wallet_max_minor: int | None = None,
 ) -> tuple[int, dict]:
     """Returns (http_status, response_body).
 
@@ -716,6 +769,10 @@ def checkout(
             "کیف پول رفاهی فقط در حالت خرید «پرسنل سازمان» قابل استفاده است.",
             code="welfare_not_in_mode", details={"shopping_mode": mode},
         )
+    if payment_provider_name in PERSONAL_ONLY_PROVIDERS and mode != shopping_mode.PERSONAL:
+        raise ValidationError("این روش پرداخت فقط برای خرید «شخصی» فعال است.",
+                              code="provider_not_in_mode",
+                              details={"shopping_mode": mode, "provider": payment_provider_name})
     funding_source = funding_source_for(payment_provider_name)
     if funding_source == FUNDING_VANDAPAY and use_welfare:
         raise ValidationError(
@@ -725,10 +782,24 @@ def checkout(
             details={"funding_source": funding_source, "use_welfare": True},
         )
 
+    if use_wallet:
+        if wallet_max_minor is not None and (isinstance(wallet_max_minor, bool) or not isinstance(wallet_max_minor, int)
+                                             or wallet_max_minor <= 0):
+            raise ValidationError("مبلغ کیف پول باید عدد صحیح مثبت باشد", code="wallet_amount_invalid")
+        if mode != shopping_mode.PERSONAL:
+            raise ValidationError("کیف پول شخصی فقط در حالت خرید «شخصی» قابل استفاده است.",
+                                  code="wallet_not_in_mode", details={"shopping_mode": mode})
+        if funding_source == FUNDING_VANDAPAY or use_welfare:
+            raise ValidationError("کیف پول شخصی را نمی‌توان با ونداپی یا کیف پول رفاهی در یک سفارش ترکیب کرد.",
+                                  code="wallet_funding_conflict")
+    else:
+        wallet_max_minor = None
+
     cleaned_address = validate_address(address)
     payload_hash = _request_hash({
         "address": cleaned_address, "method": payment_method, "redeem_coins": redeem_coins,
         **({"use_welfare": True} if use_welfare else {}),
+        **({"use_wallet": True, "wallet_max_minor": wallet_max_minor} if use_wallet else {}),
         # Personal keeps the pre-0084 hash so an in-flight key from before the upgrade still replays.
         **({"shopping_mode": mode} if mode != shopping_mode.PERSONAL else {}),
     })
@@ -742,6 +813,9 @@ def checkout(
             code="payment_gateway_unavailable", details={"alternative": "purchase_request"},
         )
     provider = get_payment_provider(payment_provider_name)
+    available_to = getattr(provider, "available_to", None)
+    if callable(available_to) and not available_to(user_id):  # VandaPay test gateway: allowlisted users only
+        raise ValidationError("این روش پرداخت فعال نیست", code="payment_provider_unavailable")
     if isinstance(provider, RedirectPaymentProvider):
         try:  # cheap housekeeping so abandoned bank visits never strand stock or credit
             release_abandoned_redirects(db, limit=20)
@@ -753,6 +827,7 @@ def checkout(
         db, user_id=user_id, cleaned_address=cleaned_address, idempotency_key=idempotency_key,
         payload_hash=payload_hash, exponent=exponent, ip_address=ip_address,
         redeem_coins=redeem_coins, use_welfare=bool(use_welfare), funding_source=funding_source, mode=mode,
+        use_wallet=bool(use_wallet), wallet_max_minor=wallet_max_minor,
     )
     if intent_id is None:
         return quote_or_replay  # replayed a completed attempt
@@ -804,8 +879,10 @@ def checkout(
     # ---- phase two (committed) -------------------------------------------
     status, body, created_fo_ids = _complete_attempt(
         db, intent_id=intent_id, user_id=user_id, payment_result=payment_result,
-        payment_method="split" if ((quote["credit_to_use_minor"] or quote["welfare_minor"]) and cash_minor)
-        else ("credit" if quote["credit_to_use_minor"] else ("welfare" if quote["welfare_minor"] else payment_method)),
+        payment_method="split" if ((quote["credit_to_use_minor"] or quote["welfare_minor"] or quote["wallet_minor"])
+                                   and cash_minor)
+        else ("credit" if quote["credit_to_use_minor"] else ("welfare" if quote["welfare_minor"] else (
+            "wallet" if quote["wallet_minor"] else payment_method))),
         idempotency_key=idempotency_key, payload_hash=payload_hash,
         exponent=exponent, ip_address=ip_address,
     )
@@ -1015,7 +1092,9 @@ def complete_redirect_payment(
 
     try:
         result = provider.verify(
-            callback, expected_amount_minor=int(intent["cash_minor"]) - int(dict(intent).get("welfare_minor") or 0), currency=intent["currency"],
+            callback, currency=intent["currency"],
+            expected_amount_minor=(int(intent["cash_minor"]) - int(dict(intent).get("welfare_minor") or 0)
+                                   - int(dict(intent).get("wallet_minor") or 0)),
         )
     except GatewayError as exc:
         # The bank never got our confirmation, so it returns the money by itself. Keep the
@@ -1034,10 +1113,26 @@ def complete_redirect_payment(
         ), **common)
         return {"ok": False, "reason": "payment_failed", "reference": reference}
 
+    if getattr(provider, "sandbox_only", False):
+        # Owner's test gateway on the live site (test key): the round trip is proven, but test money never
+        # becomes an order or a ledger entry. Give it back, release the holds, record it for the owner.
+        reversed_ok = _guarded_reverse(db, provider, callback)
+        _fail_attempt(db, error=PaymentFailedError(
+            "پرداخت آزمایشی ونداپی موفق بود؛ مبلغ آزمایشی برگشت داده شد و سفارش واقعی ساخته نشد.",
+            code="test_payment_ok", details={"provider": provider.name}), **common)
+        with db.write_transaction() as conn:
+            audit_service.record(
+                conn, action="payment.vandapay_test_ok", entity_type="payment_intent", entity_id=int(intent["id"]),
+                actor_user_id=user_id, metadata={"provider": provider.name, "reversed": reversed_ok,
+                                                 "amount_minor": result.amount_minor},
+                ip_address=ip_address)
+        return {"ok": False, "reason": "test_payment_ok", "reference": reference}
+
     try:
         _status, body, created_fo_ids = _complete_attempt(
             db, payment_result=result, exponent=exponent,
-            payment_method="split" if (int(intent["credit_minor"]) or int(dict(intent).get("welfare_minor") or 0)) else "card", **common,
+            payment_method="split" if (int(intent["credit_minor"]) or int(dict(intent).get("welfare_minor") or 0)
+                                       or int(dict(intent).get("wallet_minor") or 0)) else "card", **common,
         )
     except Exception as exc:  # the order could not be created: the money must not stay with us
         log.exception("order creation failed after verified payment, intent %s", intent["id"])

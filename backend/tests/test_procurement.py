@@ -1307,6 +1307,7 @@ class TestScenario16Phase2CreditSplit(AppTestCase):
 
     def test_30m_order_20m_credit_10m_psp(self):
         """30M subtotal, 20M credit, PSP covers remainder (incl. VAT): exact integers, no double-charge."""
+        self.app.config["INQUIRY_ONLY_CATEGORY_SLUGS"] = "off"  # Direct-sale fixture.
         PRICE  = 30_000_000
         TAX    = PRICE * 1000 // 10000   # 3,000,000 at STANDARD 10% (v6)
         TOTAL  = PRICE + TAX             # 33,000,000 (VAT-inclusive, free shipping)

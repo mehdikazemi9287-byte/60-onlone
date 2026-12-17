@@ -6,6 +6,9 @@ import NetworkMap, { type MapBubble, type MapPoint } from "@/components/network/
 import { TruncatedNote } from "@/components/network/BranchList";
 import { network, type CoverageResponse, type NetworkBranch, type PublicChain, type Sector } from "@/lib/network";
 import { toPersianNum } from "@/lib/utils";
+import { MapPin } from "lucide-react";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { PartnerBrands } from "@/components/catalog/PartnerBrands";
 
 const chip = (on: boolean) =>
   `rounded-full px-3 py-1 text-sm font-bold ${on ? "bg-[#102B7A] text-white" : "bg-white ring-1 ring-neutral-300 text-neutral-700"}`;
@@ -108,6 +111,15 @@ export default function NetworkPage() {
       <section className="mb-8" aria-labelledby="provinces-h">
         <h2 id="provinces-h" className="mb-3 text-lg font-black">استان‌ها</h2>
         {!provinceRows && !error && <p className="text-neutral-400">در حال بارگذاری…</p>}
+        {/* layout-review: with no contracted branch at all, a helpful empty state replaces 31 rows of «بدون شعبه»
+            (each province page /network/[province] is still reachable by URL and sitemap). */}
+        {provinceRows && total === 0 ? (
+          <EmptyState icon={MapPin} title="شبکهٔ فروشگاه‌های طرف قرارداد در حال شکل‌گیری است"
+            text="شعبه‌های زنجیره‌هایی که با شصت‌آنلاین قرارداد فعال دارند، پس از ثبت و تأیید روی نقشه و در فهرست استان‌ها نمایش داده می‌شوند. اگر فروشگاه یا زنجیره دارید، به شبکه بپیوندید."
+            actions={[{ label: "ثبت فروشگاه / زنجیره", href: "/sell", primary: true }, { label: "تماس با ما", href: "/contact" }]}>
+            <PartnerBrands />
+          </EmptyState>
+        ) : (
         <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {provinceRows?.map((p) => (
             <li key={p.slug}>
@@ -119,8 +131,10 @@ export default function NetworkPage() {
             </li>
           ))}
         </ul>
+        )}
       </section>
 
+      {!(provinceRows && total === 0 && chains?.length === 0) && (
       <section aria-labelledby="chains-h">
         <h2 id="chains-h" className="mb-3 text-lg font-black">زنجیره‌های طرف قرارداد</h2>
         {chains === null && !error && <p className="text-neutral-400">در حال بارگذاری…</p>}
@@ -135,6 +149,7 @@ export default function NetworkPage() {
           ))}
         </ul>
       </section>
+      )}
     </div>
   );
 }

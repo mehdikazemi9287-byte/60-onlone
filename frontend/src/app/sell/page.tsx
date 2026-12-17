@@ -57,7 +57,7 @@ export default function SellPage() {
     // A first-time seller sees what they get and what to prepare before being asked to sign in.
     // Figures come from the same sources as the sign-up form below (terms endpoint and FIELDS).
     return (
-      <div className="internal-page container-page max-w-5xl py-6 md:py-10">
+      <div className="internal-page container-page py-6 md:py-10">
         <section className="relative overflow-hidden rounded-2xl bg-gradient-to-l from-mm-blue via-mm-navy to-mm-deep p-6 text-white md:p-10">
           <span aria-hidden className="absolute -left-10 -top-10 h-40 w-40 rounded-full bg-honey/20 blur-2xl" />
           <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-honey ring-1 ring-white/15"><Store className="h-3.5 w-3.5" aria-hidden />فروشندگان و برندها</span>
@@ -71,8 +71,8 @@ export default function SellPage() {
         <ul className="-mt-px grid gap-3 py-5 sm:grid-cols-3">
           {[
             { icon: BadgeCheck, t: "ساخت غرفه رایگان", d: "هزینهٔ ثبت ندارد" },
-            { icon: Percent, t: "کارمزد فقط از فروش", d: "غرفه‌دار ۹٪، فروش سازمانی ۵٪" },
-            { icon: Wallet, t: "تسویه", d: `${holdDays.toLocaleString("fa-IR")} روز بعد از تحویل سفارش` },
+            { icon: Percent, t: "کارمزد فقط از فروش", d: "پیش‌فرض: غرفه‌دار ۹٪، برند رسمی ۱۲٪، شریک ۶٪؛ فروش سازمانی ۵٪ (تأیید نرخ‌ها: [تعیین مالک])" },
+            { icon: Wallet, t: "تسویه", d: `قابل تسویه ${holdDays.toLocaleString("fa-IR")} روز بعد از تحویل سفارش؛ زمان واریز: [تعیین مالک]` },
           ].map(({ icon: Icon, t, d }) => (
             <li key={t} className="flex items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-[#E9EDF2]">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-honey-tint text-mm-navy"><Icon className="h-5 w-5" aria-hidden /></span>
@@ -81,10 +81,13 @@ export default function SellPage() {
         </ul>
         <div className="grid gap-4 md:grid-cols-2">
           <section className="rounded-2xl bg-white p-5 ring-1 ring-[#E9EDF2]" aria-labelledby="sell-steps">
-            <h2 id="sell-steps" className="mb-4 text-lg font-black text-mm-text">مراحل</h2>
+            <h2 id="sell-steps" className="mb-4 text-lg font-black text-mm-text">راهنمای ورود فروشنده‌ها، مرحله‌به‌مرحله</h2>
             <ol className="space-y-3">
-              {["ورود یا ثبت‌نام با شمارهٔ همراه", "فرم غرفه: نوع فروشنده (غرفه‌دار، برند رسمی یا شریک)، مشخصات و آدرس غرفه",
-                "بررسی درخواست توسط شصت‌آنلاین", "بعد از تأیید: ثبت کالا، قیمت و موجودی از پنل فروشنده"].map((s, i) => (
+              {["ورود یا ثبت‌نام با شمارهٔ همراه (حسابی که عضو فعال یک سازمان است نمی‌تواند هم‌زمان غرفه‌دار باشد)",
+                "فرم غرفه: نوع فروشنده (غرفه‌دار، برند رسمی یا شریک)، مشخصات، آدرس غرفه و پذیرش قوانین؛ هر حساب فقط یک غرفه",
+                "بررسی درخواست و تأیید یا رد توسط کارشناس شصت‌آنلاین (مدت بررسی: [تعیین مالک])",
+                "بعد از تأیید: ثبت کالا، قیمت و موجودی در «مدیریت کالاها و قیمت‌ها»؛ قیمت و موجودی پس از هر تأیید ۲۴ ساعت معتبر است و باید دوباره تأیید شود",
+                "پذیرش و ارسال سفارش‌ها از پنل؛ سهم شما پس از تحویل در امانت می‌ماند و بعد از دورهٔ امانت قابل تسویه می‌شود (شبا لازم است)"].map((s, i) => (
                 <li key={s} className="flex items-start gap-3 text-sm leading-6 text-mm-text">
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mm-navy text-xs font-black text-white">{(i + 1).toLocaleString("fa-IR")}</span>{s}</li>))}
             </ol>
@@ -96,6 +99,11 @@ export default function SellPage() {
             </ul>
           </section>
         </div>
+        <p className="mt-4 rounded-2xl bg-white p-4 text-sm leading-7 text-mm-muted ring-1 ring-[#E9EDF2]">
+          <b className="text-mm-text">تأمین‌کنندهٔ طرف قرارداد هستید؟</b> حساب تأمین‌کننده را مدیر شصت‌آنلاین پس از قرارداد می‌سازد و دسترسی حساب کاربری شما را به آن وصل می‌کند؛ سپس وارد{" "}
+          <Link href="/supplier" className="font-bold text-mm-navy underline">پورتال تأمین‌کننده</Link> شوید. برای درخواست همکاری،{" "}
+          <Link href="/careers#partner" className="font-bold text-mm-navy underline">فرم همکاری تجاری</Link> را پر کنید.
+        </p>
       </div>
     );
   }
@@ -147,8 +155,8 @@ export default function SellPage() {
       <h1 className="text-xl md:text-2xl font-black text-neutral-900">ساخت غرفه</h1>
       <ul className="grid gap-2 rounded-2xl bg-neutral-50 p-4 text-sm text-neutral-700 sm:grid-cols-3">
         <li><b>رایگان</b> — ساخت غرفه هزینه ندارد</li>
-        <li><b>کارمزد فقط از فروش</b> — غرفه‌دار ۹٪، فروش سازمانی ۵٪</li>
-        <li><b>تسویه</b> — {holdDays.toLocaleString("fa-IR")} روز بعد از تحویل</li>
+        <li><b>کارمزد فقط از فروش</b> — پیش‌فرض: غرفه‌دار ۹٪، برند رسمی ۱۲٪، شریک ۶٪؛ فروش سازمانی ۵٪</li>
+        <li><b>تسویه</b> — قابل تسویه {holdDays.toLocaleString("fa-IR")} روز بعد از تحویل</li>
       </ul>
       <label className="block text-sm font-bold">نوع فروشنده
         <select className="mt-1 w-full rounded-xl border p-2" value={form.seller_kind}

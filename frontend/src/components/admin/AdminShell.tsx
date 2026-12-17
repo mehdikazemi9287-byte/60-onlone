@@ -7,17 +7,17 @@ import { useAuth } from "@/lib/auth-context";
 import { mfa as mfaApi, type AdminAccess } from "@/lib/api";
 import { AdminMfa } from "./AdminMfa";
 import { AdminAccessContext } from "@/lib/admin-access";
-import { Menu, X, ArrowUpLeft, LayoutDashboard, Package, Truck, Users, Building2, ClipboardList, Boxes, Wallet, FileText, Image, Bell, ShieldCheck, BarChart3, Settings2, History, Receipt, MessageSquareText, LifeBuoy, Handshake } from "lucide-react";
+import { Menu, X, ArrowUpLeft, LayoutDashboard, Package, Truck, Users, Building2, ClipboardList, Boxes, Wallet, FileText, Image, Bell, ShieldCheck, BarChart3, Settings2, History, Receipt, MessageSquareText, LifeBuoy, Handshake, TicketPercent } from "lucide-react";
 import s from "./admin.module.css";
 import { DashThemeToggle, useDashTheme } from "@/components/ui/DashTheme";
 export const adminNavigation = [
  {label:"پیشخوان",href:"/admin",icon:LayoutDashboard}, {label:"کاتالوگ و کالاها",href:"/admin/catalog",icon:Package},
- {label:"دسته‌بندی‌ها و برندها",href:"/admin/taxonomy",icon:Boxes},
+ {label:"دسته‌بندی‌ها و برندها",href:"/admin/taxonomy",icon:Boxes}, {label:"لوگوی برندها",href:"/admin/brand-logos",icon:Image},
  {label:"کیفیت و انتشار کاتالوگ",href:"/admin/catalog-review",icon:ShieldCheck}, {label:"تأمین‌کنندگان و Offerها",href:"/admin/suppliers",icon:Truck},
  {label:"بررسی Offer و تاریخچه قیمت",href:"/admin/offers",icon:Truck},
  {label:"صف سفارش عمده و استعلام‌ها",href:"/admin/bulk",icon:ClipboardList}, {label:"استعلام مشتریان",href:"/admin/inquiries",icon:Users}, {label:"حساب‌های سازمانی و فروشگاهی",href:"/admin/b2b",icon:Building2}, {label:"تسویه همکاران فروش",href:"/admin/affiliates",icon:Users}, {label:"سازمان‌ها و قراردادها",href:"/admin/organizations",icon:Building2}, {label:"شبکهٔ فروشگاه‌ها",href:"/admin/network",icon:Building2},
- {label:"خرید سازمانی و پرونده‌ها",href:"/admin/cases",icon:ClipboardList}, {label:"مدیریت سبدهای آماده",href:"/admin/packs",icon:Boxes},
- {label:"مالی و تسویه",href:"/admin/settlements",icon:Wallet}, {label:"صورتحساب مودیان",href:"/admin/moadian",icon:Receipt}, {label:"لجستیک و ارسال",href:"/admin/logistics",icon:Truck}, {label:"مرجوعی‌ها",href:"/admin/returns",icon:Package}, {label:"نظرات مشتریان",href:"/admin/reviews",icon:MessageSquareText}, {label:"تیکت‌های پشتیبانی",href:"/admin/support",icon:LifeBuoy}, {label:"همکاری و استخدام",href:"/admin/careers",icon:Handshake},
+ {label:"خرید سازمانی و پرونده‌ها",href:"/admin/cases",icon:ClipboardList}, {label:"مدیریت پک‌های آماده",href:"/admin/packs",icon:Boxes},
+ {label:"مالی و تسویه",href:"/admin/settlements",icon:Wallet}, {label:"صورتحساب مودیان",href:"/admin/moadian",icon:Receipt}, {label:"لجستیک و ارسال",href:"/admin/logistics",icon:Truck}, {label:"مرجوعی‌ها",href:"/admin/returns",icon:Package}, {label:"نظرات مشتریان",href:"/admin/reviews",icon:MessageSquareText}, {label:"تیکت‌های پشتیبانی",href:"/admin/support",icon:LifeBuoy}, {label:"همکاری و استخدام",href:"/admin/careers",icon:Handshake}, {label:"کدهای تخفیف",href:"/admin/discount-codes",icon:TicketPercent},
  {label:"محتوا و ویرایش بصری",href:"/admin/content",icon:FileText}, {label:"کتابخانه رسانه",href:"/admin/media",icon:Image},
  {label:"اعلان‌ها و پیام‌ها",href:"/admin/notifications",icon:Bell}, {label:"دسترسی‌ها و سیاست‌ها",href:"/admin/access",icon:ShieldCheck},
  {label:"مشتریان شخصی",href:"/admin/customers",icon:Users}, {label:"سفارش‌های شخصی",href:"/admin/orders",icon:Package}, {label:"کاربران پلتفرم",href:"/admin/users",icon:Users},
@@ -26,7 +26,7 @@ export const adminNavigation = [
 // Which staff roles see each section (super-admin sees all). Mirrors backend app/core/staff_access.py;
 // the backend is authoritative and still answers 403 for anything outside a role.
 const SECTION_ROLES:Record<string,string[]>={"/admin":["finance","support","catalog","marketing","content","logistics"],
- "/admin/catalog":["catalog"],"/admin/taxonomy":["catalog"],"/admin/catalog-review":["catalog"],"/admin/suppliers":["catalog"],"/admin/offers":["catalog"],
+ "/admin/catalog":["catalog"],"/admin/taxonomy":["catalog"],"/admin/brand-logos":["catalog"],"/admin/catalog-review":["catalog"],"/admin/suppliers":["catalog"],"/admin/offers":["catalog"],
  "/admin/inquiries":["support"],"/admin/affiliates":["finance"],"/admin/cases":["support"],"/admin/packs":["marketing","catalog"],
  "/admin/settlements":["finance"],"/admin/moadian":["finance"],"/admin/logistics":["logistics"],"/admin/returns":["support"],"/admin/support":["support"],"/admin/careers":["support"],"/admin/content":["content"],"/admin/media":["content","catalog"],
  "/admin/notifications":["marketing","support"],"/admin/customers":["support"],"/admin/orders":["support","logistics","finance"],"/admin/reports":["finance","marketing"],"/admin/mfa":["finance","support","catalog","marketing","content","logistics"]};

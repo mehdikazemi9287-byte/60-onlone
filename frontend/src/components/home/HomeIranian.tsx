@@ -7,10 +7,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Boxes, Building2, ChevronLeft, ChevronRight, LayoutGrid, PackageOpen } from "lucide-react";
 import type { Product } from "@/lib/types";
+import { normalizeProduct } from "@/lib/api";
 import { cn, toPersianNum } from "@/lib/utils";
 import { categoryIcon } from "@/components/layout/categoryIcon";
 import { HomeProductCard } from "./HomeProductCard";
 import { BrandTile } from "./BrandTile";
+import { brandLogo } from "@/lib/brand-logos";
 import { useHomeData, diversify, dedupe, hasImage, retail, type HomeInitial } from "./HomeSections";
 
 const WRAP = "mx-auto w-full max-w-[1280px] px-3 md:px-6";
@@ -59,8 +61,30 @@ function Hero({ slides, photos = [] }: { slides: { title: string; body: string; 
     </section>);
 }
 
+// «پرفروش‌ترین‌ها»: real units sold (backend sort=bestselling counts paid/fulfilling/delivered orders only).
+// Shown only when at least BEST_MIN products have real sales; otherwise the rail stays «کالاهای منتخب».
+const BEST_MIN = 4;
+type BestRows = { items: Parameters<typeof normalizeProduct>[0][]; items_with_sales?: number };
+function useBestsellers(): Product[] {
+  const [best, setBest] = useState<Product[]>([]);
+  useEffect(() => {
+    let off = false;
+    fetch(`${process.env.NEXT_PUBLIC_API_URL ?? ""}/api/v1/storefront/products?group=family&sort=bestselling&page=1&page_size=24`)
+      .then((r) => (r.ok ? (r.json() as Promise<BestRows>) : Promise.reject(new Error(String(r.status)))))
+      .then((r) => {
+        // Sold items come first; keep only those (never pad with unsold items under a «best-selling» title).
+        const sold = r.items.slice(0, Math.max(0, r.items_with_sales ?? 0)).map(normalizeProduct);
+        if (!off) setBest(sold);
+      })
+      .catch(() => {}); // on error the rail simply stays «کالاهای منتخب»
+    return () => { off = true; };
+  }, []);
+  return best;
+}
+
 export default function HomeIranian({ initial }: { initial: HomeInitial }) {
   const d = useHomeData(initial, false);
+  const bestAll = useBestsellers();
   const blocks = (d.content?.blocks ?? []).filter((b) => b.enabled);
   const slides = blocks.filter((b) => b.type === "hero").map((b) => ({ title: b.title, body: b.body, link: b.link, label: b.button_label, image: b.image_url }));
   const cats = useMemo(() => (d.cats ?? []).filter((c) => c.product_count > 0).sort((a, b) => b.product_count - a.product_count), [d.cats]);
@@ -70,11 +94,14 @@ export default function HomeIranian({ initial }: { initial: HomeInitial }) {
   const dealRail = useMemo(() => dedupe(deals.length >= 4 ? deals : buyable.length >= 4 ? buyable : pooled, 14), [deals, buyable, pooled]);
   const used = useMemo(() => new Set(dealRail.map((p) => p.id)), [dealRail]);
   const picks = useMemo(() => diversify(pooled, 14, used), [pooled, used]);
+  const best = useMemo(() => dedupe(bestAll.filter((p) => retail(p) && hasImage(p)), 14), [bestAll]);
+  const showBest = best.length >= BEST_MIN;
   const railCat = cats.find((c) => /دیجیتال|موبایل|digital|mobile/i.test(c.name + c.slug)) ?? cats[0];
   const railItems = useMemo(() => railCat ? dedupe((d.catProducts?.[railCat.slug] ?? []).filter((p) => retail(p) && hasImage(p)), 14) : [], [railCat, d.catProducts]);
   const banners = blocks.filter((b) => b.type === "banner" && b.image_url).slice(0, 4);
   const catBanners = cats.slice(0, 4).map((c) => ({ c, img: (d.catProducts?.[c.slug] ?? []).find(hasImage)?.image_url ?? c.image_url ?? null })).filter((x) => x.img);
-  const brands = (d.brands ?? []).filter((b) => b.product_count > 0).sort((a, b) => b.product_count - a.product_count).slice(0, 8);
+  // Owner 2026-12-13: homepage brands only with an official logo (static list or admin-approved logo_url).
+  const brands = (d.brands ?? []).filter((b) => brandLogo(b.name) || b.logo_url).sort((a, b) => b.product_count - a.product_count).slice(0, 8);
 
   return (
     <div dir="rtl" className="bg-white pb-8">
@@ -104,7 +131,9 @@ export default function HomeIranian({ initial }: { initial: HomeInitial }) {
             : catBanners.map(({ c, img }) => <Link key={c.slug} href={`/category/${c.slug}`} className="flex flex-col overflow-hidden rounded-2xl bg-[#F6F4EF]">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={img!} alt={c.name} className="aspect-[4/3] w-full object-contain p-4" /><span className="block p-3 text-sm font-bold text-mm-text">خرید {c.name}</span></Link>)}
         </section>}
 
-        <Rail title="کالاهای منتخب" href="/search" items={picks} />
+        {showBest
+          ? <Rail title="پرفروش‌ترین‌ها" href="/search?sort=bestselling" items={best} />
+          : <Rail title="کالاهای منتخب" href="/search" items={picks} />}
 
         <section aria-label="پک‌ها و سفارش عمده" className="grid gap-3 md:grid-cols-2">
           <Link href="/pack-builder" className="flex items-center justify-between gap-4 rounded-2xl p-6" style={{ background: "#FDF1CF" }}>
@@ -119,9 +148,9 @@ export default function HomeIranian({ initial }: { initial: HomeInitial }) {
 
         {railCat && <Rail title={railCat.name} href={`/category/${railCat.slug}`} items={railItems} />}
 
-        {brands.length >= 4 && <section aria-label="برندها">
+        {brands.length >= 1 && <section aria-label="برندها">
           <h2 className="mb-3 text-lg font-black text-mm-text md:text-xl">برندها و فروشگاه‌های همکار</h2>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">{brands.map((b) => <BrandTile key={b.name} name={b.name} count={b.product_count} imageUrl={b.image_url} />)}</div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">{brands.map((b) => <BrandTile key={b.name} name={b.name} count={b.product_count} imageUrl={b.image_url} logoUrl={b.logo_url} />)}</div>
         </section>}
 
         <Link href="/org" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl px-6 py-4 text-white" style={{ background: NAVY }}>

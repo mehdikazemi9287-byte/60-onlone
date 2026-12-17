@@ -13,6 +13,7 @@ import { formatJalaliDateTime } from "@/lib/procurement/jalali";
 import { formatPrice } from "@/lib/utils";
 import { Chip, Drawer, Empty, Notice, cx, n } from "@/components/procurement/ui";
 import s from "@/components/procurement/proc.module.css";
+import { MediaImagePicker } from "./MediaImagePicker";
 
 const faDigits = (v: string) => v.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
 const REQ_STATUS: Record<string, string> = { open: "جدید", reviewing: "در بررسی", answered: "پاسخ داده شد", closed: "بسته" };
@@ -39,17 +40,17 @@ export function AdminPacks() {
   const [edit, setEdit] = useState<AdminPack | "new" | null>(null), [flash, setFlash] = useState("");
   if (gate) return <div className={s.root}>{gate}</div>;
   const act = async (p: AdminPack, action: string) => {
-    try { await apiRequest(`/admin/packs/${p.id}/${action}`, { token: token!, method: "POST" }); setFlash("وضعیت سبد آماده به‌روز شد."); load(); }
+    try { await apiRequest(`/admin/packs/${p.id}/${action}`, { token: token!, method: "POST" }); setFlash("وضعیت پک آماده به‌روز شد."); load(); }
     catch (e) { setFlash(e instanceof Error ? e.message : "ناموفق"); }
   };
   return (
     <div className={s.root}>
-      <header className={s.head}><div className={s.headRow}><div><div className={s.eyebrow}>مدیریت پلتفرم</div><h1 className={s.title}>مدیریت سبدهای آماده</h1>
+      <header className={s.head}><div className={s.headRow}><div><div className={s.eyebrow}>مدیریت پلتفرم</div><h1 className={s.title}>مدیریت پک‌های آماده</h1>
         <div className={s.meta}><span>فقط کالای واقعی و قابل نمایش؛ انتشار با کنترل تنوع ترکیب</span></div></div>
-        <button className={cx(s.btn, s.primary)} onClick={() => setEdit("new")}><Plus /> سبد آماده‌ی جدید</button></div></header>
+        <button className={cx(s.btn, s.primary)} onClick={() => setEdit("new")}><Plus /> پک آماده‌ی جدید</button></div></header>
       {flash && <Notice tone="info" icon={<CheckCircle2 />}>{flash}</Notice>}
       <div className={s.tableWrap}><table className={cx(s.table, s.cards)}>
-        <thead><tr><th>سبد آماده</th><th>نوع</th><th>اقلام</th><th>وضعیت</th><th /></tr></thead>
+        <thead><tr><th>پک آماده</th><th>نوع</th><th>اقلام</th><th>وضعیت</th><th /></tr></thead>
         <tbody>{d!.items.map((p) => (
           <tr key={p.id}><td className={s.full}><b>{p.title_fa}</b><div className={s.small} style={{ color: "var(--muted)" }}>{p.slug}</div></td>
             <td data-label="نوع">{KIND[p.kind]}{p.tier_fa ? ` · ${p.tier_fa}` : ""}</td><td data-label="اقلام">{n(p.item_count)}</td>
@@ -59,7 +60,7 @@ export function AdminPacks() {
               {p.status === "published" && <button className={cx(s.btn, s.sm)} onClick={() => act(p, "unpublish")}>توقف انتشار</button>}
               {p.status !== "archived" && <button className={cx(s.btn, s.sm, s.danger)} onClick={() => act(p, "archive")}>بایگانی</button>}</div></td></tr>))}</tbody>
       </table></div>
-      {edit && token && <PackEditor token={token} pack={edit === "new" ? null : edit} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); setFlash("سبد آماده ذخیره شد."); load(); }} />}
+      {edit && token && <PackEditor token={token} pack={edit === "new" ? null : edit} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); setFlash("پک آماده ذخیره شد."); load(); }} />}
     </div>
   );
 }
@@ -67,7 +68,7 @@ export function AdminPacks() {
 function PackEditor({ token, pack, onClose, onSaved }: { token: string; pack: AdminPack | null; onClose: () => void; onSaved: () => void }) {
   const [f, setF] = useState({ slug: pack?.slug ?? "", title_fa: pack?.title_fa ?? "", kind: pack?.kind ?? "theme", tier: pack?.tier ?? "",
     occasion: pack?.occasion ?? "", audience: pack?.audience ?? "household", purpose_fa: pack?.purpose_fa ?? "", household_size: pack?.household_size ? String(pack.household_size) : "",
-    packaging_fa: pack?.packaging_fa ?? "", substitution_policy: pack?.substitution_policy ?? "same_type" });
+    packaging_fa: pack?.packaging_fa ?? "", substitution_policy: pack?.substitution_policy ?? "same_type", image_url: pack?.cover_image_url ?? "" });
   const [items, setItems] = useState<{ master_product_id: number; title_fa: string; quantity: number; required: boolean }[]>(
     pack?.items.map((i) => ({ master_product_id: i.master_product_id, title_fa: i.title_fa, quantity: i.quantity, required: i.required })) ?? []);
   const [q, setQ] = useState(""), [hits, setHits] = useState<Product[]>([]), [busy, setBusy] = useState(false), [err, setErr] = useState(""), [key] = useState(newIdempotencyKey);
@@ -88,7 +89,7 @@ function PackEditor({ token, pack, onClose, onSaved }: { token: string; pack: Ad
     catch (e) { setErr(e instanceof Error ? e.message : "ذخیره ناموفق بود"); } finally { setBusy(false); }
   };
   return (
-    <Drawer open title={pack ? `ویرایش ${pack.title_fa}` : "سبد آماده‌ی جدید"} onClose={onClose} footer={<button className={cx(s.btn, s.primary)} disabled={busy} onClick={save}>{busy ? "در حال ذخیره…" : "ذخیره"}</button>}>
+    <Drawer open title={pack ? `ویرایش ${pack.title_fa}` : "پک آماده‌ی جدید"} onClose={onClose} footer={<button className={cx(s.btn, s.primary)} disabled={busy} onClick={save}>{busy ? "در حال ذخیره…" : "ذخیره"}</button>}>
       <div className={s.stack}>
         <div className={s.grid2}>
           {!pack && <label className={s.field}>شناسه نشانی (لاتین)<input className={s.input} dir="ltr" value={f.slug} onChange={(e) => set("slug", e.target.value)} /></label>}
@@ -102,6 +103,7 @@ function PackEditor({ token, pack, onClose, onSaved }: { token: string; pack: Ad
           <label className={s.field}>جایگزینی<select className={s.select} value={f.substitution_policy} onChange={(e) => set("substitution_policy", e.target.value)}>
             <option value="same_type">فقط هم‌نوع</option><option value="same_type_and_size">هم‌نوع و هم‌اندازه</option><option value="ask">با هماهنگی</option><option value="none">بدون جایگزینی</option></select></label>
         </div>
+        <MediaImagePicker label="تصویر اختصاصی پک آماده (کارت سبد)" value={f.image_url} onChange={(url) => set("image_url", url)} />
         <label className={s.field}>کاربرد<textarea className={s.textarea} rows={2} value={f.purpose_fa} onChange={(e) => set("purpose_fa", e.target.value)} /></label>
         <div>
           <b className={s.small}>اقلام ({n(items.length)})</b>
@@ -149,7 +151,7 @@ export function AdminCatalogReview() {
         <button className={cx(s.btn)} onClick={rebuild}><RefreshCcw /> بازسازی ساختار (خانواده/دسته/SKU)</button></div></header>
       {flash && <Notice tone="info" icon={<CheckCircle2 />}>{flash}</Notice>}
       {m && <div className={s.kpis}>{[["SKU واقعی نمایش", m.storefront_skus.real_visible], ["خانواده محصول", m.variants.families], ["قیمت تأییدشده", m.priced_skus],
-        ["موجودی تأییدشده", m.in_stock_skus], ["قابل خرید", m.purchasable_skus], ["برند", m.brands], ["عمق دسته", m.categories.depth], ["سبد آماده‌ی منتشرشده", m.packs.published]].map(([k, v]) => (
+        ["موجودی تأییدشده", m.in_stock_skus], ["قابل خرید", m.purchasable_skus], ["برند", m.brands], ["عمق دسته", m.categories.depth], ["پک آماده‌ی منتشرشده", m.packs.published]].map(([k, v]) => (
         <div key={k as string} className={s.kpi}><small>{k as string}</small><strong className={s.num} style={{ fontSize: 20 }}>{n(v as number)}</strong></div>))}</div>}
       <div className={s.tabs}>{[["hidden", "نمایش‌داده‌نشده"], ["visible", "در حال نمایش"], ["all", "همه"]].map(([k, l]) => (
         <button key={k} className={cx(s.tab, filter === k && s.tabOn)} onClick={() => setFilter(k)}>{l}</button>))}</div>

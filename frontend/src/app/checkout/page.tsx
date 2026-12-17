@@ -260,6 +260,65 @@ function CoinRedeem({
   );
 }
 
+// ── Discount code «کد تخفیف» — rendered only when the server's quote says the feature is on (personal cart).
+//    The client sends only the code; the discount always comes from the re-fetched server quote. ──
+function DiscountCodeField({
+  token, quote, onApplied,
+}: {
+  token: string;
+  quote: CheckoutQuote;
+  onApplied: (coins: number, q: CheckoutQuote) => void;
+}) {
+  const [value, setValue] = useState(quote.discount_code?.code ?? "");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  if (!quote.discount_codes_enabled) return null;
+  const applied = quote.discount_code;
+  const run = async (remove: boolean) => {
+    setBusy(true);
+    setMessage("");
+    try {
+      if (remove) await checkoutApi.removeDiscountCode(token);
+      else await checkoutApi.applyDiscountCode(token, value.trim());
+      const q = await checkoutApi.quote(token, quote.redeem_coins ?? 0);
+      onApplied(quote.redeem_coins ?? 0, q);
+      if (remove) setValue("");
+      setMessage(remove ? "کد تخفیف حذف شد." : "کد تخفیف اعمال شد.");
+    } catch (err) {
+      setMessage(err instanceof ApiError ? err.message : "اعمال کد ممکن نشد؛ دوباره تلاش کنید.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <SectionCard icon={<ReceiptText />} title="کد تخفیف">
+      <div className="space-y-2 text-sm">
+        <div className="flex flex-wrap items-end gap-2">
+          <label className="flex-1 min-w-[10rem]">
+            <span className="block text-xs text-neutral-500">کد تخفیف</span>
+            <input type="text" dir="ltr" autoComplete="off" maxLength={32} value={value}
+              onChange={(e) => setValue(e.target.value)}
+              className="mt-1 block w-full rounded-xl border border-warm-beige bg-warm-cream p-2.5" />
+          </label>
+          <button type="button" disabled={busy || value.trim().length < 3} onClick={() => run(false)}
+            className="rounded-xl bg-ink px-5 py-2.5 font-bold text-white disabled:opacity-60">اعمال</button>
+          {applied && (
+            <button type="button" disabled={busy} onClick={() => run(true)}
+              className="rounded-xl border border-neutral-200 bg-white px-3 py-2.5">حذف</button>
+          )}
+        </div>
+        {applied && !applied.issue && !!quote.code_discount_minor && (
+          <p className="text-success-600">تخفیف کد {applied.code}: −{formatPrice(quote.code_discount_minor)} (پیش از مالیات)</p>
+        )}
+        {applied?.issue && (
+          <p role="alert" className="text-red-600">{applied.issue_message ?? "این کد دیگر معتبر نیست"}؛ برای ادامه آن را حذف کنید.</p>
+        )}
+        {message && <p role="status" className="text-neutral-700">{message}</p>}
+      </div>
+    </SectionCard>
+  );
+}
+
 function PaymentStep({
   quote, method, onMethod, onNext, onBack, token, onCoins, staffMode, cart,
 }: {
@@ -333,6 +392,7 @@ function PaymentStep({
       </SectionCard>
 
       <CoinRedeem token={token} quote={quote} onApplied={onCoins} />
+      <DiscountCodeField token={token} quote={quote} onApplied={onCoins} />
 
       <StickyActions summaryLabel="جمع کل سفارش" summaryValue={formatPrice(quote.final_payable_minor)}>
         <button onClick={onBack} className={cn(secondaryBtn, "flex-1")}>
@@ -375,8 +435,13 @@ function ConfirmStep({
   const [welfare, setWelfare] = useState<{ available: boolean; allowed_minor: number } | null>(null);
   const [useWelfare, setUseWelfare] = useState(false);
   useEffect(() => { checkoutApi.welfare(token).then(setWelfare).catch(() => setWelfare(null)); }, [token]);
+  // Personal wallet (کیف پول ۶۰آنلاین, D-2026-12-08-2): opt-in; personal mode only; never with welfare or VandaPay.
+  // The server takes min(balance, card share) and recomputes everything; this is only the preview.
+  const [walletInfo, setWalletInfo] = useState<{ available: boolean; balance_minor: number } | null>(null);
+  const [useWallet, setUseWallet] = useState(false);
+  useEffect(() => { checkoutApi.wallet(token).then(setWalletInfo).catch(() => setWalletInfo(null)); }, [token]);
   // Card gateway or an external credit provider (Tara pattern: the lender funds, we only accept).
-  const [payOptions, setPayOptions] = useState<{ provider: string; kind: string; label: string; note?: string }[]>([]);
+  const [payOptions, setPayOptions] = useState<PayOption[]>([]);
   const [provider, setProvider] = useState<string | null>(null);
   // Card gateway state reported by the server: live (real bank), test (automated test harness), unavailable.
   const [cardMode, setCardMode] = useState<"live" | "test" | "unavailable" | null>(null);
@@ -384,11 +449,18 @@ function ConfirmStep({
   // welfare wallet cannot be combined with it — the server refuses use_welfare=true with VandaPay (422).
   const vandapaySelected = payOptions.some((o) => o.provider === provider && o.kind === "vandapay");
   const welfareApplied = useWelfare && !vandapaySelected;
-  useEffect(() => { if (vandapaySelected) setUseWelfare(false); }, [vandapaySelected]);
+  const walletApplied = useWallet && !vandapaySelected && !welfareApplied && !!walletInfo?.available;
+  useEffect(() => { if (vandapaySelected) { setUseWelfare(false); setUseWallet(false); } }, [vandapaySelected]);
+  // Some providers (Injast, Vamipay) are offered for one shopping mode only; the server enforces it too.
+  const [shopMode] = useShoppingMode();
   useEffect(() => {
-    apiRequest<{ options: { provider: string; kind: string; label: string; note?: string }[]; card_payment_mode?: "live" | "test" | "unavailable" }>("/checkout/payment-options")
-      .then((r) => { setPayOptions(r.options); setCardMode(r.card_payment_mode ?? null); }).catch(() => {});
-  }, []);
+    // Token sent so the server can show the owner's VandaPay test gateway to allowlisted users only.
+    apiRequest<{ options: (PayOption & { modes?: string[] })[]; card_payment_mode?: "live" | "test" | "unavailable" }>("/checkout/payment-options", { token })
+      .then((r) => {
+        setPayOptions(r.options.filter((o) => !o.modes || o.modes.includes(shopMode)));
+        setCardMode(r.card_payment_mode ?? null);
+      }).catch(() => {});
+  }, [token, shopMode]);
   useEffect(() => {
     apiRequest<{ documents: { doc_key: string; version: string; url: string }[] }>("/legal/terms")
       .then((r) => { const d = r.documents.find((x) => x.doc_key === "buyer_terms"); if (d) setTerms(d); })
@@ -427,7 +499,7 @@ function ConfirmStep({
       const external = payOptions.find((o) => o.provider === provider && o.kind !== "card");
       let proforma: string | undefined;
       try { proforma = new URLSearchParams(window.location.search).get("proforma") ?? undefined; } catch {}
-      const placed = await checkoutApi.place(token, idempotencyKey, address, method, terms?.version, external?.provider, welfareApplied, proforma, redeemCoins, addressId ?? undefined);
+      const placed = await checkoutApi.place(token, idempotencyKey, address, method, terms?.version, external?.provider, welfareApplied, proforma, redeemCoins, addressId ?? undefined, walletApplied);
       if (placed.payment_redirect) {
         // Pay on the bank page; the bank sends the customer back to the order or here with the result.
         setRedirecting(true);
@@ -479,7 +551,9 @@ function ConfirmStep({
     );
   }
 
-  const payable = welfareApplied && welfare ? Math.max(0, quote.cash_due_minor - welfare.allowed_minor) : quote.cash_due_minor;
+  const afterWelfare = welfareApplied && welfare ? Math.max(0, quote.cash_due_minor - welfare.allowed_minor) : quote.cash_due_minor;
+  const walletShare = walletApplied && walletInfo ? Math.min(walletInfo.balance_minor, afterWelfare) : 0;
+  const payable = afterWelfare - walletShare;
 
   return (
     <div className="space-y-5">
@@ -545,6 +619,10 @@ function ConfirmStep({
             label={`تخفیف ۶۰کوین (${toPersianNum(quote.redeem_coins ?? 0)} کوین، اعمال‌شده در جمع کالاها)`}
             value={`−${formatPrice(quote.redeem_discount_minor)}`} />
         )}
+        {!!quote.code_discount_minor && (
+          <TotalsRow tone="success" label={`کد تخفیف ${quote.discount_code?.code ?? ""} (اعمال‌شده در جمع کالاها)`}
+            value={`−${formatPrice(quote.code_discount_minor)}`} />
+        )}
         {!!quote.recurring_discount_minor && (
           <TotalsRow tone="success" label="تخفیف خرید دوره‌ای (اعمال‌شده در جمع کالاها)" value={`−${formatPrice(quote.recurring_discount_minor)}`} />
         )}
@@ -563,6 +641,19 @@ function ConfirmStep({
             </span>
           </label>
         )}
+        {walletInfo?.available && (
+          <label className={`flex items-start gap-2 rounded-lg p-2 ${vandapaySelected || welfareApplied ? "bg-neutral-50 text-neutral-500" : "bg-warm-cream text-mm-text"}`}>
+            <input type="checkbox" className="mt-1" checked={walletApplied} disabled={vandapaySelected || welfareApplied}
+              onChange={(e) => setUseWallet(e.target.checked)} data-testid="use-wallet" />
+            <span>
+              پرداخت از کیف پول ۶۰آنلاین (موجودی {formatPrice(walletInfo.balance_minor)}). هر مقدار که موجودی کافی نباشد، با کارت پرداخت می‌شود.
+              {(vandapaySelected || welfareApplied) && (
+                <span className="block text-xs">کیف پول شخصی با ونداپی یا کیف پول رفاهی در یک سفارش ترکیب نمی‌شود.</span>
+              )}
+            </span>
+          </label>
+        )}
+        {walletShare > 0 && <TotalsRow tone="success" label="از کیف پول ۶۰آنلاین" value={`−${formatPrice(walletShare)}`} />}
         {method !== "card" && quote.credit_to_use_minor > 0 && (
           <TotalsRow tone="success" label="اعتبار سازمانی" value={`−${formatPrice(quote.credit_to_use_minor)}`} />
         )}
@@ -583,7 +674,13 @@ function ConfirmStep({
             <OptionCard key={o.provider} selected={(provider ?? payOptions[0].provider) === o.provider}>
               <input type="radio" name="pay-provider" className="mt-1 h-4 w-4 accent-[#0A2735]" checked={(provider ?? payOptions[0].provider) === o.provider}
                 onChange={() => setProvider(o.provider)} />
-              <span className="font-semibold text-mm-text">{o.label}{o.note && <span className="block text-xs font-normal text-neutral-500">{o.note}</span>}</span>
+              <span className="font-semibold text-mm-text">
+                {o.mode === "test" ? o.label.replace(TEST_LABEL_SUFFIX, "") : o.label}
+                {o.mode === "test" && (
+                  <span className="ms-2 inline-block rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-xs font-bold text-sky-900">آزمایشی</span>
+                )}
+                {o.note && <span className="block text-xs font-normal text-neutral-500">{o.note}</span>}
+              </span>
             </OptionCard>
           ))}
         </fieldset>
@@ -626,6 +723,8 @@ function ConfirmStep({
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
+type PayOption = { provider: string; kind: string; label: string; note?: string; mode?: "live" | "test" };
+const TEST_LABEL_SUFFIX = " (آزمایشی)";
 const REFUND_NOTE = "اگر مبلغی از حسابتان کسر شده باشد، به‌صورت خودکار به حسابتان برمی‌گردد.";
 const PAYMENT_FAILURE_MESSAGES: Record<string, string> = {
   payment_failed: `پرداخت انجام نشد یا لغو شد. ${REFUND_NOTE}`,
@@ -634,6 +733,7 @@ const PAYMENT_FAILURE_MESSAGES: Record<string, string> = {
   order_failed: `پرداخت انجام شد ولی ثبت سفارش ممکن نشد؛ مبلغ برگشت داده می‌شود. ${REFUND_NOTE}`,
   unknown_payment: `این پرداخت شناخته نشد. ${REFUND_NOTE}`,
   unknown_gateway: "درگاه پرداخت شناخته نشد.",
+  test_payment_ok: "پرداخت آزمایشی ونداپی موفق بود؛ مبلغ آزمایشی برگشت داده شد و سفارش واقعی ساخته نشد.",
 };
 
 export default function CheckoutPage() {
@@ -736,7 +836,7 @@ export default function CheckoutPage() {
               token={token!} savedId={addressId} onSavedId={setAddressId}
               mobileTotal={formatPrice(quote.final_payable_minor)}
               extra={
-                <SectionCard icon={<Truck />} title="شیوه و هزینهٔ ارسال" action={<Chip>انتخاب زمان تحویل: به‌زودی</Chip>}>
+                <SectionCard icon={<Truck />} title="شیوه و هزینهٔ ارسال" action={<Chip>زمان تحویل: توافقی، پس از ثبت سفارش هماهنگ می‌شود</Chip>}>
                   <OptionCard as="div" selected className="cursor-default items-center">
                     <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-warm-peach text-cta"><Truck className="h-5 w-5" aria-hidden /></span>
                     <span className="min-w-0 flex-1">

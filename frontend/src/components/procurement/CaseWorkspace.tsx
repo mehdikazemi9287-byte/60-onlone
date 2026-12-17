@@ -5,6 +5,7 @@
 // fulfillment, receipt/return and closure. Every action calls an existing
 // backend endpoint; permissions come from the server's workspace projection.
 
+import { unitLabel } from "@/lib/procurement/unit-label";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -279,7 +280,7 @@ function ItemsCard({ ws }: { ws: Workspace }) {
               return (
                 <tr key={i.id}>
                   <td className={s.full}><div className={s.prod}><span className={s.thumb}>{i.image_url ? <img src={i.image_url} alt="" /> : <Package />}</span><div><b>{i.name}</b><small>{i.master_product_id ? `کالای کاتالوگ${i.sku ? ` · ${i.sku}` : ""}` : "شرح آزاد"}{i.brand ? ` · ${i.brand}` : ""}</small></div></div></td>
-                  <td data-label="تعداد" className={s.num}>{n(i.quantity)} {i.unit}</td>
+                  <td data-label="تعداد" className={s.num}>{n(i.quantity)} {unitLabel(i.unit)}</td>
                   <td data-label="مشخصات هدف">{i.target_specification || <span className={s.muted}>—</span>}</td>
                   <td data-label="جایگزین">{i.acceptable_alternative || <span className={s.muted}>—</span>}</td>
                   <td data-label="قیمت هدف" className={s.num}>{i.target_unit_price_minor ? money(i.target_unit_price_minor, cur) : <span className={s.muted}>—</span>}</td>
@@ -483,7 +484,7 @@ function OrdersCard({ ws, busy, awardedQuoteId, onCreate, onPo, onDelivery, onRe
                     {po.items.map((it, k) => (
                       <tr key={it.id}>
                         <td className={s.full}><b>{ws.items[k]?.name ?? it.free_text_description ?? `ردیف ${k + 1}`}</b></td>
-                        <td data-label="تعداد" className={s.num}>{n(it.quantity)} {it.unit}</td>
+                        <td data-label="تعداد" className={s.num}>{n(it.quantity)} {unitLabel(it.unit)}</td>
                         <td data-label="قیمت واحد" className={s.num}>{money(it.unit_price_minor_snapshot, cur)}</td>
                         <td data-label="جمع" className={s.num}>{money(it.total_minor_snapshot, cur)}</td>
                       </tr>
@@ -857,5 +858,5 @@ function OrderAllocationDrawer({qid,org,token,busy,onClose,onCreate}:{qid:number
  useEffect(()=>{let active=true;setData(null);setError('');apiRequest<AllocationPreview>(`/orgs/${org}/procurement/purchase-orders/allocation-preview?supplier_quote_id=${qid}`,{token}).then(d=>{if(!active)return;setData(d);setValues(Object.fromEntries((d.suggested??[]).map(a=>[`${a.purchase_request_item_id}:${a.destination_index}`,String(a.quantity)])))}).catch(e=>{if(active)setError(e.message)});return()=>{active=false}},[qid,org,token]);
  const rows=data?.requirements.flatMap(r=>r.destinations.map(d=>{const v=normalizedDigits(values[`${r.purchase_request_item_id}:${d.destination_index}`]??'');const quantity=v===''?0:/^\d+$/.test(v)?Number(v):NaN;return {purchase_request_item_id:r.purchase_request_item_id,destination_index:d.destination_index,quantity,available:d.available}}))??[];
  const valid=!!data&&rows.every(a=>Number.isSafeInteger(a.quantity)&&a.quantity>=0&&a.quantity<=a.available)&&data.requirements.every(r=>!r.destinations.length||rows.filter(a=>a.purchase_request_item_id===r.purchase_request_item_id).reduce((sum,a)=>sum+a.quantity,0)===r.quantity);
- return <Drawer open title="تخصیص مقصد و صدور سفارش" onClose={onClose} footer={<><button className={s.btn} disabled={busy} onClick={onClose}>انصراف</button><button className={cx(s.btn,s.primary)} disabled={busy||!valid} onClick={()=>void onCreate({supplier_quote_id:qid,destination_allocations:rows.filter(a=>a.quantity>0).map(({available,...a})=>a)})}>صدور سفارش با این تخصیص</button></>}><div className={s.stack}><p>مبلغ و مالیات از پیشنهاد منتخب کپی می‌شوند؛ فقط سهم مقصدهای تأییدشده را مشخص کنید. خالی یعنی به این مقصد ارسال نمی‌شود.</p>{error&&<Notice tone="bad">{error}</Notice>}{!data&&!error&&<p role="status">در حال دریافت سهم باقی‌مانده مقصدها…</p>}{data?.requirements.map(r=><fieldset key={r.purchase_request_item_id} disabled={busy}><legend>{r.title} · مقدار این سفارش: {n(r.quantity)} {r.unit??'واحد ثبت نشده'}</legend>{r.destinations.length?r.destinations.map(d=><label className={s.field} key={d.destination_index}>سهم {d.city} برای {r.title}<input className={s.input} type="text" inputMode="numeric" value={values[`${r.purchase_request_item_id}:${d.destination_index}`]??''} disabled={d.available===0} onChange={e=>setValues(v=>({...v,[`${r.purchase_request_item_id}:${d.destination_index}`]:e.target.value}))}/><span className={s.hint}>حداکثر باقی‌مانده مصوب: {n(d.available)}</span></label>):<p>این درخواست مقصد تفکیک‌شده ندارد.</p>}</fieldset>)}{data&&!valid&&<Notice tone="warn">جمع سهم شهرها باید برابر مقدار هر قلم در همین پیشنهاد و در سقف باقی‌مانده مصوب باشد.</Notice>}</div></Drawer>;
+ return <Drawer open title="تخصیص مقصد و صدور سفارش" onClose={onClose} footer={<><button className={s.btn} disabled={busy} onClick={onClose}>انصراف</button><button className={cx(s.btn,s.primary)} disabled={busy||!valid} onClick={()=>void onCreate({supplier_quote_id:qid,destination_allocations:rows.filter(a=>a.quantity>0).map(({available,...a})=>a)})}>صدور سفارش با این تخصیص</button></>}><div className={s.stack}><p>مبلغ و مالیات از پیشنهاد منتخب کپی می‌شوند؛ فقط سهم مقصدهای تأییدشده را مشخص کنید. خالی یعنی به این مقصد ارسال نمی‌شود.</p>{error&&<Notice tone="bad">{error}</Notice>}{!data&&!error&&<p role="status">در حال دریافت سهم باقی‌مانده مقصدها…</p>}{data?.requirements.map(r=><fieldset key={r.purchase_request_item_id} disabled={busy}><legend>{r.title} · مقدار این سفارش: {n(r.quantity)} {unitLabel(r.unit) ?? 'واحد ثبت نشده'}</legend>{r.destinations.length?r.destinations.map(d=><label className={s.field} key={d.destination_index}>سهم {d.city} برای {r.title}<input className={s.input} type="text" inputMode="numeric" value={values[`${r.purchase_request_item_id}:${d.destination_index}`]??''} disabled={d.available===0} onChange={e=>setValues(v=>({...v,[`${r.purchase_request_item_id}:${d.destination_index}`]:e.target.value}))}/><span className={s.hint}>حداکثر باقی‌مانده مصوب: {n(d.available)}</span></label>):<p>این درخواست مقصد تفکیک‌شده ندارد.</p>}</fieldset>)}{data&&!valid&&<Notice tone="warn">جمع سهم شهرها باید برابر مقدار هر قلم در همین پیشنهاد و در سقف باقی‌مانده مصوب باشد.</Notice>}</div></Drawer>;
 }

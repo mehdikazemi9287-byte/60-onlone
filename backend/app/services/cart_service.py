@@ -74,6 +74,14 @@ def _check_quantity(offer, quantity: int) -> None:
         raise ValidationError(f"حداکثر سفارش این کالا {offer['max_order_quantity']} عدد است")
 
 
+def _cart_price(conn, offer, quantity, user_id, mode):
+    if mode == shopping_mode.ORG:
+        membership = shopping_mode.access(conn, user_id, mode)
+        if membership["allowed"]:
+            return sale_eligibility.unit_price(conn, offer, quantity, "organization", membership["organization_id"])
+    return sale_eligibility.unit_price(conn, offer, quantity)
+
+
 def add_item(db: Database, *, user_id: int, product_id: int, quantity: int,
              mode: str = shopping_mode.PERSONAL) -> dict:
     if not isinstance(quantity, int) or isinstance(quantity, bool) or quantity < 1:
@@ -98,7 +106,7 @@ def add_item(db: Database, *, user_id: int, product_id: int, quantity: int,
             DO UPDATE SET quantity = excluded.quantity, unit_price_minor = excluded.unit_price_minor,
                           offer_id = excluded.offer_id
             """,
-            (cart_id, product_id, new_quantity, sale_eligibility.unit_price(conn, offer, new_quantity), offer["id"] or None),
+            (cart_id, product_id, new_quantity, _cart_price(conn, offer, new_quantity, user_id, mode), offer["id"] or None),
         )
         conn.execute("UPDATE carts SET updated_at = datetime('now') WHERE id = ?", (cart_id,))
     return get_cart(db, user_id=user_id, mode=mode)
@@ -130,7 +138,7 @@ def set_item_quantity(db: Database, *, user_id: int, product_id: int, quantity: 
             _check_quantity(offer, quantity)
             updated = conn.execute(
                 "UPDATE cart_items SET quantity = ?, unit_price_minor = ?, offer_id = ? WHERE cart_id = ? AND product_id = ?",
-                (quantity, sale_eligibility.unit_price(conn, offer, quantity), offer["id"] or None, cart_id, product_id),
+                (quantity, _cart_price(conn, offer, quantity, user_id, mode), offer["id"] or None, cart_id, product_id),
             )
             if updated.rowcount == 0:
                 raise NotFoundError("این کالا در سبد شما نیست", code="cart_item_not_found")
@@ -185,7 +193,7 @@ def read_cart(conn: sqlite3.Connection, user_id: int, exponent: int = 0,
     subtotal = 0
     for r in rows:
         offer = sale_eligibility.require_sale_eligible(conn, int(r["product_id"]))
-        price = sale_eligibility.unit_price(conn, offer, int(r["quantity"]))
+        price = _cart_price(conn, offer, int(r["quantity"]), user_id, mode)
         if price != int(r["unit_price_minor"]):
             # Re-price to the currently confirmed offer/tier; the cart never keeps a stale price.
             conn.execute("UPDATE cart_items SET unit_price_minor=?, offer_id=? WHERE cart_id=? AND product_id=?",
@@ -257,7 +265,7 @@ def add_pack(db: Database, *, user_id: int, slug: str, count: int, idempotency_k
     at checkout per offer, so pack and single sales compete for the same units."""
     from app.services import pack_service
     if not isinstance(count, int) or isinstance(count, bool) or not 1 <= count <= 1000:
-        raise ValidationError("تعداد سبد آماده نامعتبر است")
+        raise ValidationError("تعداد پک آماده نامعتبر است")
     # Personal keeps the pre-0084 hash so replays of keys stored before the upgrade still match.
     request_hash = f"{slug}:{count}" if mode == shopping_mode.PERSONAL else f"{slug}:{count}:{mode}"
     with db.write_transaction() as conn:  # BEGIN IMMEDIATE: key check, all lines and key store are one unit
@@ -284,12 +292,12 @@ def add_pack_lines(conn: sqlite3.Connection, *, user_id: int, slug: str, count: 
     ``add_pack``; used by add_pack and by the staff group order «move my share to my cart». Returns cart id."""
     from app.services import pack_service
     if not isinstance(count, int) or isinstance(count, bool) or not 1 <= count <= 1000:
-        raise ValidationError("تعداد سبد آماده نامعتبر است")
+        raise ValidationError("تعداد پک آماده نامعتبر است")
     pack = pack_service.detail(conn, slug)
     if count < pack["min_order_qty"]:
-        raise ValidationError(f"حداقل سفارش این سبد آماده {pack['min_order_qty']} عدد است")
+        raise ValidationError(f"حداقل سفارش این پک آماده {pack['min_order_qty']} عدد است")
     if pack["availability"] != "purchasable":
-        raise ConflictError("این سبد آماده هنوز قیمت و موجودی تأییدشده برای همه اقلام ندارد؛ از مسیر استعلام استفاده کنید",
+        raise ConflictError("این پک آماده هنوز قیمت و موجودی تأییدشده برای همه اقلام ندارد؛ از مسیر استعلام استفاده کنید",
                             code="pack_not_sellable")
     shopping_mode.require(conn, user_id, mode)
     cart_id = get_or_create_active_cart_id(conn, user_id, mode)
@@ -304,5 +312,5 @@ def add_pack_lines(conn: sqlite3.Connection, *, user_id: int, slug: str, count: 
         conn.execute("""INSERT INTO cart_items (cart_id, product_id, quantity, unit_price_minor, offer_id) VALUES (?,?,?,?,?)
                         ON CONFLICT (cart_id, product_id) DO UPDATE SET quantity=excluded.quantity,
                         unit_price_minor=excluded.unit_price_minor, offer_id=excluded.offer_id""",
-                     (cart_id, it["sku_id"], qty, sale_eligibility.unit_price(conn, offer, qty), offer["id"] or None))
+                     (cart_id, it["sku_id"], qty, _cart_price(conn, offer, qty, user_id, mode), offer["id"] or None))
     return cart_id
