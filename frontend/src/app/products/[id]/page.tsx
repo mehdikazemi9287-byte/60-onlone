@@ -72,7 +72,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, "\\u003c") }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb).replace(/</g, "\\u003c") }} />
       <ProductDetail key={p.slug} initial={d} rating={rated ? { average: rated.summary.average!, count: rated.summary.count } : null}
-        reviews={reviewProductId ? <ProductReviews slug={p.slug} productId={reviewProductId} initial={reviews} /> : null} />
+        reviews={reviewProductId ? <ProductReviews key={p.slug} slug={p.slug} productId={reviewProductId} initial={reviews} /> : null} />
     </>
   );
 }
