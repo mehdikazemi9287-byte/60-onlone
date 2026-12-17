@@ -34,6 +34,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Legal/contact pages: the canonical URL only (/terms and /privacy 301 to /help/*), once published.
     safe(Promise.all(LEGAL_PAGES.map(async (p) => ((await published(p.cmsSlug)) ? p.canonical : null))), [], "legal"),
   ]);
+  // Province pages only when they hold contracted branches (empty ones stay thin and are not listed).
+  const provinces: string[] = await safe(
+    fetch(`${process.env.BACKEND_INTERNAL_URL || "http://127.0.0.1:8000"}/api/v1/network/coverage`, { cache: "no-store", signal: AbortSignal.timeout(8000) })
+      .then((r) => (r.ok ? r.json() : { provinces: [] }))
+      .then((d: { provinces?: { slug: string; branches: number }[] }) => (d.provinces ?? []).filter((p) => p.branches > 0).map((p) => p.slug)),
+    [], "provinces");
   const extra = [...new Set([...help, ...legal].filter((u): u is string => Boolean(u)))];
   return [
     { url: site + "/" },
@@ -61,6 +67,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: site + "/shipping-calculator" },
     ...shops.flatMap((s) => (s.slug ? [{ url: site + "/shops/" + encodeURIComponent(s.slug) }] : [])),
     ...packs.map((p) => ({ url: site + "/packs/" + encodeURIComponent(p.slug) })),
+    ...provinces.map((slug) => ({ url: site + "/network/" + encodeURIComponent(slug) })),
     ...extra.map((u) => ({ url: site + u })),
     // "coming_soon" products are noindex on their page (outside the launch sale categories): not listed.
     ...products.filter((p) => p.availability !== "coming_soon").map((p) => ({
