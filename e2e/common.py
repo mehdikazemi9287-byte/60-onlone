@@ -52,7 +52,7 @@ def db():
 
 
 def browser(p, mobile=True):
-    b = p.chromium.launch(executable_path="/opt/pw-browsers/chromium", args=["--headless=new"],
+    b = p.chromium.launch(executable_path=os.environ.get("E2E_CHROMIUM_PATH", "/opt/pw-browsers/chromium"), args=["--headless=new"],
                           ignore_default_args=["--headless=old"])
     vp = {"width": 390, "height": 844} if mobile else {"width": 1280, "height": 800}
     ctx = b.new_context(viewport=vp, locale="fa-IR", is_mobile=mobile, has_touch=mobile)
