@@ -164,3 +164,9 @@ def listing_details():
             ),
         )
     return {"saved": True}
+
+
+@admin.after_request
+def private(response):
+    response.headers["Cache-Control"] = "private, no-store"
+    return response

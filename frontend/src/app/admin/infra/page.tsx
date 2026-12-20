@@ -50,5 +50,27 @@ export default function Infra(){
  <Editor path="values" title="ثبت یا ویرایش مشخصه کالا"><Field name="master" label="شناسه کالای مرجع"/><Field name="code" label="کد"/><Field name="value" label="مقدار"/></Editor>
  <Editor path="values" title="ورود گروهی"><label>CSV یا XLSX با ستون‌های master,code,value <input required type="file" name="file" accept=".csv,.xlsx"/></label></Editor>
  <Editor path="listing" title="مشخصات عرضه عمومی"><Field name="product" label="شناسه کالا"/><Field name="color" label="رنگ"/><Field name="seller_type" label="نوع فروشنده"/><Field name="fast" type="checkbox" label="تحویل سریع"/><Field name="list_minor" label="قیمت فهرست عمومی به واحد خرد"/></Editor>
+ <Leads/>
  </main>
+}
+
+function Leads(){
+ const {token}=useAuth();
+ const [items,setItems]=useState<{id:number;name:string;status:string}[]>([]);
+ const [detail,setDetail]=useState("");
+ async function load(id?:number){
+  try{
+   if(id){
+    const data=await apiRequest<{lead:Record<string,string>;history:Record<string,string>[]}>("/admin/infra/leads/"+id,{token});
+    setDetail(JSON.stringify(data,null,2));
+   }else setItems((await apiRequest<{items:typeof items}>("/admin/infra/leads",{token})).items);
+  }catch(e){setDetail((e as Error).message)}
+ }
+ return <section className="grid gap-3"><button onClick={()=>load()}>نمایش و به‌روزرسانی سرنخ‌ها</button>
+ {items.map(i=><button key={i.id} onClick={()=>load(i.id)}>{i.id} — {i.name} — {i.status}</button>)}
+ <pre className="whitespace-pre-wrap">{detail}</pre>
+ <Editor path="follow" title="ثبت پیگیری"><Field name="lead" label="شناسه سرنخ"/><Field name="owner" label="شناسه مدیر مسئول"/>
+ <select name="status" aria-label="وضعیت"><option value="new">جدید</option><option value="contact">در تماس</option><option value="quoted">پیش‌فاکتور شد</option><option value="closed">بسته شد</option><option value="rejected">رد شد</option></select>
+ <Field name="note" label="یادداشت داخلی" optional/></Editor>
+ <Editor path="convert" title="تبدیل به سازمان احرازشده"><Field name="lead" label="شناسه سرنخ"/><Field name="organization" label="نام سازمان"/><Field name="national_id" label="شناسه ملی"/><label><input type="checkbox" required name="verified"/> احراز هویت سازمان را تأیید می‌کنم</label></Editor></section>
 }
