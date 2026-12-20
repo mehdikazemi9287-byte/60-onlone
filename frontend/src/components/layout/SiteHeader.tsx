@@ -134,7 +134,7 @@ export function SiteHeader() {
     <header className="site-header sticky top-0 z-50 bg-white shadow-[0_1px_8px_rgba(10,39,53,0.06)]">
       {/* (2) main row */}
       <div className={W}>
-        <div className="flex h-16 items-center gap-3 md:h-20 md:gap-8">
+        <div className={cn("flex h-16 items-center gap-3 md:h-20", /^\/(search$|category\/|products\/)/.test(pathname) ? "md:gap-1 lg:gap-8" : "md:gap-8")}>
           <button onClick={() => setMobileOpen(true)} className="header-action -mr-2 lg:hidden" aria-label="باز کردن منوی اصلی" aria-expanded={mobileOpen}><Menu className="h-[22px] w-[22px]" strokeWidth={1.75} /></button>
           <Logo />
           <SearchBar className="hidden max-w-2xl md:block" />
