@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth-context";
 import type { Cart, CartItem } from "@/lib/types";
 import { MODES, useShoppingMode } from "@/lib/shopping-mode";
 import { ModeSwitch } from "@/components/layout/ModeSwitch";
+import { GuestBasket } from "./GuestBasket";
 import { CartEmptyState } from "@/components/stitch/cart-checkout/CartEmptyState";
 import { ChevronLeft, FileText, Minus, Plus, ReceiptText, Sparkles, Trash2, X } from "lucide-react";
 import { Chip, ItemThumb, SectionCard, StickyActions, TotalsRow, primaryBtn, secondaryBtn } from "@/components/stitch/cart-checkout/ui";
@@ -176,7 +177,7 @@ export default function CartPage() {
           <span className="font-bold text-brand-navy" aria-current="page">سبد خرید</span>
         </nav>
         <h1 className="mb-5 text-xl font-black text-brand-navy md:text-3xl">سبد خرید</h1>
-        <CartEmptyState guest />
+        <GuestBasket />
       </div>
     );
   }
@@ -203,6 +204,7 @@ export default function CartPage() {
         <ModeSwitch tone="light" />
       </div>
       <p className="mb-6 text-xs leading-5 text-[#304A59]">هر حالت خرید سبد جداگانه دارد؛ با تغییر حالت، سبد همان حالت نمایش داده می‌شود و چیزی پاک نمی‌شود.</p>
+      {token && mode === "personal" && <GuestBasket token={token} onMerged={setCart} />}
       {modeBlocked && (
         <div role="status" className="mb-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
           {cart?.mode_access?.reason ?? "این حالت خرید برای حساب شما فعال نیست."} می‌توانید کالاها را از این سبد حذف کنید، اما پرداخت آن ممکن نیست.
