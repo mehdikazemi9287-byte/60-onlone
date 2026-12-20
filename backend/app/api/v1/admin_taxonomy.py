@@ -43,7 +43,7 @@ def create():
  d=body()
  if set(d)-{'slug','name_fa','parent_id','sort_order','level','reason'}:raise ValidationError('فیلد ناشناخته در دسته')
  slug=text(d.get('slug'),120);level=d.get('level');v=values(d,level);reason=text(d.get('reason'),500)
- if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*',slug) or len(reason)<3:raise ValidationError('آدرس و دلیل ایجاد لازم است')
+ if not re.fullmatch(r'[a-z0-9آ-ی۰-۹]+(?:-[a-z0-9آ-ی۰-۹]+)*',slug) or len(reason)<3:raise ValidationError('آدرس و دلیل ایجاد لازم است')
  with get_db().write_transaction() as c:
   assert_admin(c);parent_check(c,v[1],level)
   if c.execute('SELECT 1 FROM categories WHERE slug=?',(slug,)).fetchone():raise ConflictError('این آدرس قبلاً ثبت شده است')

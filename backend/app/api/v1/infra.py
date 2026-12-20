@@ -1,0 +1,277 @@
+import json, re
+from collections import Counter
+from pathlib import Path
+from flask import Blueprint, request, render_template_string
+from app.core.deps import get_db, get_settings
+from app.core.errors import NotFoundError, ValidationError
+from app.services import catalog_service, otp_service
+
+bp = Blueprint("infra", __name__, url_prefix="/api/v1/catalog/infra")
+
+
+def seed_categories(c):
+    """Explicit offline seed only. Caller owns transaction."""
+
+    def visit(nodes, parent=None, depth=0, prefix="infra"):
+        for order, (name, children) in enumerate(nodes.items(), 1):
+            slug = prefix + "-" + re.sub(r"[^\w]+", "-", name).strip("-")
+            row = c.execute(
+                "SELECT id FROM categories WHERE COALESCE(parent_id,0)=? AND (name_fa=? OR slug=?) ORDER BY id LIMIT 1",
+                (parent or 0, name, slug),
+            ).fetchone()
+            cid = (
+                row["id"]
+                if row
+                else c.execute(
+                    "INSERT INTO categories(name_fa,slug,parent_id,sort_order,level,seed_source,admin_managed) VALUES(?,?,?,?,?,'infra20261220',1)",
+                    (
+                        name,
+                        slug,
+                        parent,
+                        order,
+                        ("department", "category", "subcategory")[depth],
+                    ),
+                ).lastrowid
+            )
+            visit(children, cid, depth + 1, slug)
+
+    visit(
+        json.loads((Path(__file__).parents[2] / "services/infra_tree.json").read_text())
+    )
+
+
+def visible():
+    return catalog_service.search_products(
+        get_db(), exponent=get_settings().currency_exponent, _all_visible=True
+    )["items"]
+
+
+def publications():
+    """Menu counts never need offer, inventory or price resolution."""
+    from app.services import launch_policy
+
+    with get_db().read_transaction() as c:
+        scope = launch_policy.visible_product_ids(c)
+        rows = c.execute(
+            """SELECT p.id,c.slug AS category_slug FROM products p
+          JOIN categories c ON c.id=p.category_id
+          LEFT JOIN master_products m ON m.id=p.master_product_id
+          WHERE p.is_active=1 AND (m.id IS NULL OR m.status='active')
+          UNION ALL SELECT -cp.master_product_id,cp.category_slug
+          FROM catalog_publications cp JOIN master_products m ON m.id=cp.master_product_id
+          WHERE cp.is_visible=1 AND m.status='active' AND NOT EXISTS
+          (SELECT 1 FROM products p WHERE p.master_product_id=m.id AND p.is_active=1)"""
+        )
+        return [r for r in rows if scope is None or r["id"] in scope]
+
+
+@bp.after_request
+def no_cache(response):
+    response.headers["Cache-Control"] = "private, no-store"
+    return response
+
+
+def tree(items):
+    counts = Counter(p["category_slug"] for p in items)
+    nodes = {
+        r["id"]: dict(r, children=[])
+        for r in get_db().query(
+            "SELECT id,parent_id,name_fa,slug,sort_order FROM categories ORDER BY sort_order,id"
+        )
+    }
+    roots = []
+    for n in nodes.values():
+        (
+            nodes[n["parent_id"]]["children"] if n["parent_id"] in nodes else roots
+        ).append(n)
+
+    def count(n):
+        total = counts[n["slug"]] + sum(count(child) for child in n["children"])
+        n.update(product_count=total, status="active" if total else "coming_soon")
+        return total
+
+    for root in roots:
+        count(root)
+    return roots, nodes
+
+
+def find(nodes, slug):
+    for node in nodes.values():
+        if node["slug"] == slug and "status" in node:
+            return node
+    raise NotFoundError("دسته یافت نشد")
+
+
+@bp.get("/menu")
+def menu():
+    return {"items": tree(publications())[0]}
+
+
+@bp.route("/category/<slug>", methods=["GET", "POST"])
+def category(slug):
+    n = find(tree(publications())[1], slug)
+    if n["product_count"]:
+        return n
+    headers = {"X-Robots-Tag": "noindex", "Cache-Control": "no-store"}
+    if request.method == "POST":
+        phone = otp_service.normalize_phone(request.form.get("phone"))
+        with get_db().write_transaction() as c:
+            c.execute(
+                "INSERT INTO category_alerts(category_id,phone) VALUES(?,?) ON CONFLICT(category_id,phone) DO NOTHING",
+                (n["id"], phone),
+            )
+        return "درخواست ثبت شد", 200, headers
+    return (
+        render_template_string(
+            """<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="robots" content="noindex"><title>{{name}}</title><h1>{{name}} — به‌زودی</h1><form method="post"><label>موبایل <input type="tel" name="phone" required></label><button>خبرم کن</button></form></html>""",
+            name=n["name_fa"],
+        ),
+        200,
+        headers,
+    )
+
+
+@bp.get("/category/<slug>/children")
+def children(slug):
+    return {"items": find(tree(publications())[1], slug)["children"]}
+
+
+def descendants(node):
+    yield node["slug"]
+    for child in node["children"]:
+        yield from descendants(child)
+
+
+@bp.get("/products")
+def products():
+    from flask import g
+    from app.api.v1.infra_admin import number
+    from app.services import catalog_schema_service as cs
+
+    args = request.args
+    page = number(args.get("page", 1))
+    size = number(args.get("page_size", 24))
+    sort = args.get("sort", "relevance")
+    if (
+        size > 48
+        or sort
+        not in (
+            "relevance",
+            "newest",
+            "best_selling",
+            "price_asc",
+            "price_desc",
+            "discount",
+        )
+        or (sort == "discount" and getattr(g, "price_hidden", False))
+    ):
+        raise ValidationError("ترتیب یا اندازه صفحه نامعتبر")
+    low = number(args.get("min_price", 0), 0)
+    high = number(args.get("max_price", 999999999999999), 0)
+    items = visible()
+    nodes = tree(items)[1]
+    ids = {n["slug"]: n["id"] for n in nodes.values()}
+    allowed = (
+        set(descendants(find(nodes, args["category"])))
+        if args.get("category")
+        else set(ids)
+    )
+    q = args.get("q", "").strip().casefold()
+    keys = {"brand", "color", "fast", "in_stock", "seller_type"}
+    wanted = {
+        k: set(args.getlist(k)) for k in args if k in keys or k.startswith("attr.")
+    }
+    facets = {}
+    matches = []
+    schemas = {}
+    with get_db().read_transaction() as c:
+        extra = {
+            r["product_id"]: dict(r)
+            for r in c.execute("SELECT * FROM public_listing_details")
+        }
+        sold = {
+            r["product_id"]: r["qty"]
+            for r in c.execute(
+                "SELECT i.product_id,SUM(i.quantity) AS qty FROM order_items i JOIN orders o ON o.id=i.order_id WHERE o.status IN ('paid','fulfilling','delivered') GROUP BY i.product_id"
+            )
+        }
+        dates = {
+            r["id"]: str(r["created_at"])
+            for r in c.execute(
+                "SELECT id,created_at FROM products UNION ALL SELECT -master_product_id,created_at FROM catalog_publications"
+            )
+        }
+        for p in items:
+            pid = p["id"]
+            price = p["price_minor"]
+            title = p["title_fa"].casefold()
+            brand = p["brand_fa"] or ""
+            if p["category_slug"] not in allowed or q not in (
+                title + " " + brand.casefold()
+            ):
+                continue
+            if ("min_price" in args or "max_price" in args) and (
+                price is None or not low <= price <= high
+            ):
+                continue
+            detail = extra.get(pid, {})
+            fields = {
+                "brand": brand,
+                "color": detail.get("color"),
+                "seller_type": detail.get("seller_type"),
+                "in_stock": int(p["in_stock"]),
+                "fast": detail.get("fast"),
+            }
+            cid = ids[p["category_slug"]]
+            if cid not in schemas:
+                schemas[cid] = {
+                    a["code"] for a in cs.effective_schema(c, cid) if a["is_filterable"]
+                }
+            if schemas[cid] and p["master_product_id"]:
+                for k, v in cs.get_values(c, p["master_product_id"]).items():
+                    if k in schemas[cid]:
+                        fields["attr." + k] = v
+            values = {
+                k: {
+                    str(x).lower() if isinstance(x, bool) else str(x)
+                    for x in (v if isinstance(v, list) else [v])
+                }
+                for k, v in fields.items()
+                if v is not None and v != ""
+            }
+            if any(not values.get(k, set()).intersection(v) for k, v in wanted.items()):
+                continue
+            for k, v in values.items():
+                facets.setdefault(k, Counter()).update(v)
+            base = detail.get("list_minor", 0)
+            discount = max(0, 1 - price / base) if base and price is not None else 0
+            rank = {
+                "relevance": (
+                    title == q,
+                    title.startswith(q),
+                    title.count(q) if q else 0,
+                ),
+                "newest": dates.get(pid, ""),
+                "best_selling": sold.get(pid, 0),
+                "price_asc": (price is not None, -(price or 0)),
+                "price_desc": (price is not None, price or 0),
+                "discount": discount,
+            }[sort]
+            matches.append((rank, pid, p))
+    matches.sort(reverse=True)
+    return {
+        "items": [x[2] for x in matches[(page - 1) * size : page * size]],
+        "facets": facets,
+        "total": len(matches),
+        "page": page,
+        "page_size": size,
+        "total_pages": (len(matches) + size - 1) // size,
+    }
+
+
+@bp.get("/status/<slug>")
+def status(slug):
+    node = find(tree(publications())[1], slug)
+    return {k: node[k] for k in ("slug", "name_fa", "product_count", "status")}, {
+        "Cache-Control": "no-store"
+    }
