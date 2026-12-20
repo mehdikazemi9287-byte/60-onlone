@@ -181,10 +181,12 @@ def create_app(
     from app.api.v1.infra import bp as infra_bp
     from app.api.v1.infra_admin import admin as infra_admin
     from app.api.v1.infra_leads import leads
+    from app.api.v1.infra_buying import buying
     for blueprint in (
         infra_bp,
         infra_admin,
         leads,
+        buying,
         health_api.bp,
         auth_api.bp,
         catalog_api.bp,

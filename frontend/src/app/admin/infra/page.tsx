@@ -51,6 +51,9 @@ export default function Infra(){
  <Editor path="values" title="ورود گروهی"><label>CSV یا XLSX با ستون‌های master,code,value <input required type="file" name="file" accept=".csv,.xlsx"/></label></Editor>
  <Editor path="listing" title="مشخصات عرضه عمومی"><Field name="product" label="شناسه کالا"/><Field name="color" label="رنگ"/><Field name="seller_type" label="نوع فروشنده"/><Field name="fast" type="checkbox" label="تحویل سریع"/><Field name="list_minor" label="قیمت فهرست عمومی به واحد خرد"/></Editor>
  <Leads/>
+ <Editor path="levels" title="تعریف سطح"><Field name="name" label="نام سطح"/></Editor>
+ <Editor path="prices" title="ثبت قیمت سازمانی"><Field name="product" label="شناسه کالا"/><Field name="level" label="سطح"/><Field name="amount_minor" label="قیمت به واحد خرد"/></Editor>
+ <Editor path="access" title="ثبت دسترسی"><Field name="organization" label="شناسه سازمان"/><Field name="level" label="سطح"/><Field name="membership" label="شناسه عضویت کارمند، برای کل سازمان خالی بگذارید" optional/><Field name="enabled" type="checkbox" label="فعال"/></Editor>
  </main>
 }
 
