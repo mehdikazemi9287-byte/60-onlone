@@ -154,7 +154,7 @@ class Infra(AppTestCase):
             self.post("prices", level=n, product=1, amount_minor=7712340 + n)
             self.post("access", organization=1, level=n, enabled="on")
         url = "/api/v1/buying/1/1/1"
-        for headers, status in [({}, 401), (h, 403)]:
+        for headers, status in [({}, 403), (h, 403)]:
             r = self.client.get(url, headers=headers)
             assert (
                 r.status_code == status

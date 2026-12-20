@@ -25,6 +25,7 @@ const B2B_LINKS: [string, string][] = [
 export default function BulkPage() {
   return (
     <>
+      <Link href="/bulk/request" className="block bg-mm-navy py-3 text-center font-bold text-white">ثبت درخواست خرید عمده و مراسم ←</Link>
       <BulkLandingStitch />
       <nav aria-label="راهکارهای خرید سازمانی" dir="rtl" className="container-page flex max-w-5xl flex-wrap gap-2 pb-8">
         {B2B_LINKS.map(([label, href]) => (

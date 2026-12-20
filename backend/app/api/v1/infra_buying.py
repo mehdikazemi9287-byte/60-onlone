@@ -2,7 +2,7 @@ from flask import Blueprint, request
 from app.api.v1.infra_admin import admin, number, required, private
 from app.api.v1.admin_content import assert_admin, body
 from app.core.deps import current_user, get_db, require_auth
-from app.core.errors import ValidationError
+from app.core.errors import ValidationError, PermissionError_, AuthenticationError
 from app.services import buying_levels
 
 buying = Blueprint("buying", __name__, url_prefix="/api/v1/buying")
@@ -90,3 +90,83 @@ def place():
             ),
             request.headers.get("Idempotency-Key", "")
         )
+
+
+@buying.errorhandler(AuthenticationError)
+@buying.errorhandler(PermissionError_)
+def denied(_error):
+    return PermissionError_(buying_levels.DENIED).to_dict(), 403
+
+
+@buying.before_request
+def check_identifiers():
+    if any(
+        isinstance(v, int) and not 0 < v < 2**63
+        for v in (request.view_args or {}).values()
+    ):
+        raise PermissionError_(buying_levels.DENIED)
+
+
+@buying.get("/me")
+@require_auth()
+def me():
+    with get_db().read_transaction() as c:
+        return buying_levels.memberships(c, current_user()["id"])
+
+
+@buying.get("/<int:oid>/<int:level>/products")
+@require_auth()
+def products(oid, level):
+    with get_db().read_transaction() as c:
+        return buying_levels.listing(
+            c,
+            current_user()["id"],
+            oid,
+            level,
+            request.args.get("q", "").strip()[:150],
+            request.args.get("category", ""),
+            number(request.args.get("page", 1)),
+        )
+
+
+@buying.get("/<int:oid>/orders")
+@require_auth()
+def orders(oid):
+    with get_db().read_transaction() as c:
+        return buying_levels.history(
+            c, current_user()["id"], oid, number(request.args.get("page", 1))
+        )
+
+
+@admin.get("/lead-options")
+@require_auth("admin")
+def lead_options():
+    with get_db().read_transaction() as c:
+        assert_admin(c)
+
+        def rows(sql, args=()):
+            return [dict(r) for r in c.execute(sql, args)]
+
+        term = request.args.get("q", "").strip()[:120]
+        needle = (
+            "%" + term.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%"
+        )
+        return {
+            "owners": rows(
+                "SELECT id,full_name AS name FROM users WHERE role='admin' AND is_active=1 ORDER BY full_name"
+            ),
+            "levels": rows("SELECT id,name FROM buying_levels ORDER BY name"),
+            "organizations": rows(
+                "SELECT id,legal_name AS name FROM organizations WHERE status='active' ORDER BY legal_name"
+            ),
+            "members": rows(
+                """SELECT m.id,m.organization_id,u.full_name AS name FROM organization_memberships m
+            JOIN users u ON u.id=m.user_id JOIN organizations o ON o.id=m.organization_id
+            WHERE m.role='employee' AND m.status='active' AND u.is_active=1 AND o.status='active' ORDER BY u.full_name"""
+            ),
+            "products": rows(
+                """SELECT id,title_fa AS name,sku FROM products WHERE is_active=1 AND
+            (LOWER(title_fa) LIKE LOWER(?) ESCAPE '!' OR LOWER(sku) LIKE LOWER(?) ESCAPE '!') ORDER BY id LIMIT 50""",
+                (needle, needle),
+            ),
+        }

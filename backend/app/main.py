@@ -155,6 +155,11 @@ def create_app(
 
     @app.after_request
     def _private_cache_control(response):
+        if request.path.startswith(("/api/v1/buying/", "/api/v1/admin/infra/", "/api/v1/event-leads")):
+            response.headers["Cache-Control"]="private, no-store"
+            response.headers["Pragma"]="no-cache"
+            response.vary.add("Authorization")
+            return response
         if request.headers.get("Authorization") or request.path.startswith("/api/v1/admin/"):
             response.headers["Cache-Control"]="no-store"
             response.headers["Pragma"]="no-cache"
