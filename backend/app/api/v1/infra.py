@@ -109,3 +109,136 @@ def category(slug):
 @bp.get("/category/<slug>/children")
 def children(slug):
     return {"items": find(tree(visible())[1], slug)["children"]}
+
+
+def descendants(node):
+    yield node["slug"]
+    for child in node["children"]:
+        yield from descendants(child)
+
+
+@bp.get("/products")
+def products():
+    from flask import g
+    from app.api.v1.infra_admin import number
+    from app.services import catalog_schema_service as cs
+
+    args = request.args
+    page = number(args.get("page", 1))
+    size = number(args.get("page_size", 24))
+    sort = args.get("sort", "relevance")
+    if (
+        size > 48
+        or sort
+        not in (
+            "relevance",
+            "newest",
+            "best_selling",
+            "price_asc",
+            "price_desc",
+            "discount",
+        )
+        or (sort == "discount" and getattr(g, "price_hidden", False))
+    ):
+        raise ValidationError("ترتیب یا اندازه صفحه نامعتبر")
+    low = number(args.get("min_price", 0), 0)
+    high = number(args.get("max_price", 999999999999999), 0)
+    items = visible()
+    nodes = tree(items)[1]
+    ids = {n["slug"]: n["id"] for n in nodes.values()}
+    allowed = (
+        set(descendants(find(nodes, args["category"])))
+        if args.get("category")
+        else set(ids)
+    )
+    q = args.get("q", "").strip().casefold()
+    keys = {"brand", "color", "fast", "in_stock", "seller_type"}
+    wanted = {
+        k: set(args.getlist(k)) for k in args if k in keys or k.startswith("attr.")
+    }
+    facets = {}
+    matches = []
+    schemas = {}
+    with get_db().read_transaction() as c:
+        extra = {
+            r["product_id"]: dict(r)
+            for r in c.execute("SELECT * FROM public_listing_details")
+        }
+        sold = {
+            r["product_id"]: r["qty"]
+            for r in c.execute(
+                "SELECT i.product_id,SUM(i.quantity) AS qty FROM order_items i JOIN orders o ON o.id=i.order_id WHERE o.status IN ('paid','fulfilling','delivered') GROUP BY i.product_id"
+            )
+        }
+        dates = {
+            r["id"]: str(r["created_at"])
+            for r in c.execute(
+                "SELECT id,created_at FROM products UNION ALL SELECT -master_product_id,created_at FROM catalog_publications"
+            )
+        }
+        for p in items:
+            pid = p["id"]
+            price = p["price_minor"]
+            title = p["title_fa"].casefold()
+            brand = p["brand_fa"] or ""
+            if p["category_slug"] not in allowed or q not in (
+                title + " " + brand.casefold()
+            ):
+                continue
+            if ("min_price" in args or "max_price" in args) and (
+                price is None or not low <= price <= high
+            ):
+                continue
+            detail = extra.get(pid, {})
+            fields = {
+                "brand": brand,
+                "color": detail.get("color"),
+                "seller_type": detail.get("seller_type"),
+                "in_stock": int(p["in_stock"]),
+                "fast": detail.get("fast"),
+            }
+            cid = ids[p["category_slug"]]
+            if cid not in schemas:
+                schemas[cid] = {
+                    a["code"] for a in cs.effective_schema(c, cid) if a["is_filterable"]
+                }
+            if schemas[cid] and p["master_product_id"]:
+                for k, v in cs.get_values(c, p["master_product_id"]).items():
+                    if k in schemas[cid]:
+                        fields["attr." + k] = v
+            values = {
+                k: {
+                    str(x).lower() if isinstance(x, bool) else str(x)
+                    for x in (v if isinstance(v, list) else [v])
+                }
+                for k, v in fields.items()
+                if v is not None and v != ""
+            }
+            if any(not values.get(k, set()).intersection(v) for k, v in wanted.items()):
+                continue
+            for k, v in values.items():
+                facets.setdefault(k, Counter()).update(v)
+            base = detail.get("list_minor", 0)
+            discount = max(0, 1 - price / base) if base and price is not None else 0
+            rank = {
+                "relevance": (
+                    title == q,
+                    title.startswith(q),
+                    title.count(q) if q else 0,
+                ),
+                "newest": dates.get(pid, ""),
+                "best_selling": sold.get(pid, 0),
+                "price_asc": (price is not None, -(price or 0)),
+                "price_desc": (price is not None, price or 0),
+                "discount": discount,
+            }[sort]
+            matches.append((rank, pid, p))
+    matches.sort(reverse=True)
+    return {
+        "items": [x[2] for x in matches[(page - 1) * size : page * size]],
+        "facets": facets,
+        "total": len(matches),
+        "page": page,
+        "page_size": size,
+        "total_pages": (len(matches) + size - 1) // size,
+    }

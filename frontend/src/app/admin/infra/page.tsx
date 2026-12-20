@@ -49,5 +49,6 @@ export default function Infra(){
  </Editor>
  <Editor path="values" title="ثبت یا ویرایش مشخصه کالا"><Field name="master" label="شناسه کالای مرجع"/><Field name="code" label="کد"/><Field name="value" label="مقدار"/></Editor>
  <Editor path="values" title="ورود گروهی"><label>CSV یا XLSX با ستون‌های master,code,value <input required type="file" name="file" accept=".csv,.xlsx"/></label></Editor>
+ <Editor path="listing" title="مشخصات عرضه عمومی"><Field name="product" label="شناسه کالا"/><Field name="color" label="رنگ"/><Field name="seller_type" label="نوع فروشنده"/><Field name="fast" type="checkbox" label="تحویل سریع"/><Field name="list_minor" label="قیمت فهرست عمومی به واحد خرد"/></Editor>
  </main>
 }

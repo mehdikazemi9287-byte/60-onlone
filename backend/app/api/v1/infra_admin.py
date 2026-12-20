@@ -144,3 +144,23 @@ def values():
                 ),
             )
     return {"saved": len(batch)}
+
+
+@admin.post("/listing")
+@require_auth("admin")
+def listing_details():
+    d = body()
+    with get_db().write_transaction() as c:
+        assert_admin(c)
+        c.execute(
+            """INSERT INTO public_listing_details(product_id,color,seller_type,fast,list_minor) VALUES(?,?,?,?,?)
+        ON CONFLICT(product_id) DO UPDATE SET color=excluded.color,seller_type=excluded.seller_type,fast=excluded.fast,list_minor=excluded.list_minor""",
+            (
+                number(d.get("product")),
+                required(d, "color"),
+                required(d, "seller_type"),
+                int(d.get("fast") == "on"),
+                number(d.get("list_minor"), 0),
+            ),
+        )
+    return {"saved": True}
