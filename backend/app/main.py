@@ -327,6 +327,8 @@ def create_app(
             bank_return = (request.method == "POST" and request.path.startswith("/api/v1/payments/")
                            and (request.path.endswith("/callback") or request.path.endswith("/wallet-callback"))
                            and ct.startswith("application/x-www-form-urlencoded"))
+            if request.endpoint == "infra.category" and request.mimetype == "application/x-www-form-urlencoded":
+                return None
             if not ct.startswith("application/json") and not upload and not bank_return:
                 return (
                     jsonify(
@@ -352,6 +354,8 @@ def create_app(
         limit = _IMPORT_SIZE_LIMIT if "/import" in request.path else (
             _DOCUMENT_SIZE_LIMIT if request.path.endswith("/documents") else
             _MEDIA_SIZE_LIMIT if request.path == "/api/v1/admin/media" else _DEFAULT_SIZE_LIMIT)
+        if request.endpoint == "infra_admin.values":
+            limit = _MEDIA_SIZE_LIMIT
         limit = min(limit, settings.max_request_bytes)
         # Per-request cap for bodies read as a stream (no/false Content-Length): Flask 3.1 raises 413.
         request.max_content_length = limit

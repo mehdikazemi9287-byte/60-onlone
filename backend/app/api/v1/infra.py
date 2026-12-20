@@ -46,6 +46,31 @@ def visible():
     )["items"]
 
 
+def publications():
+    """Menu counts never need offer, inventory or price resolution."""
+    from app.services import launch_policy
+
+    with get_db().read_transaction() as c:
+        scope = launch_policy.visible_product_ids(c)
+        rows = c.execute(
+            """SELECT p.id,c.slug AS category_slug FROM products p
+          JOIN categories c ON c.id=p.category_id
+          LEFT JOIN master_products m ON m.id=p.master_product_id
+          WHERE p.is_active=1 AND (m.id IS NULL OR m.status='active')
+          UNION ALL SELECT -cp.master_product_id,cp.category_slug
+          FROM catalog_publications cp JOIN master_products m ON m.id=cp.master_product_id
+          WHERE cp.is_visible=1 AND m.status='active' AND NOT EXISTS
+          (SELECT 1 FROM products p WHERE p.master_product_id=m.id AND p.is_active=1)"""
+        )
+        return [r for r in rows if scope is None or r["id"] in scope]
+
+
+@bp.after_request
+def no_cache(response):
+    response.headers["Cache-Control"] = "private, no-store"
+    return response
+
+
 def tree(items):
     counts = Counter(p["category_slug"] for p in items)
     nodes = {
@@ -79,12 +104,12 @@ def find(nodes, slug):
 
 @bp.get("/menu")
 def menu():
-    return {"items": tree(visible())[0]}
+    return {"items": tree(publications())[0]}
 
 
 @bp.route("/category/<slug>", methods=["GET", "POST"])
 def category(slug):
-    n = find(tree(visible())[1], slug)
+    n = find(tree(publications())[1], slug)
     if n["product_count"]:
         return n
     headers = {"X-Robots-Tag": "noindex", "Cache-Control": "no-store"}
@@ -108,7 +133,7 @@ def category(slug):
 
 @bp.get("/category/<slug>/children")
 def children(slug):
-    return {"items": find(tree(visible())[1], slug)["children"]}
+    return {"items": find(tree(publications())[1], slug)["children"]}
 
 
 def descendants(node):
@@ -241,4 +266,12 @@ def products():
         "page": page,
         "page_size": size,
         "total_pages": (len(matches) + size - 1) // size,
+    }
+
+
+@bp.get("/status/<slug>")
+def status(slug):
+    node = find(tree(publications())[1], slug)
+    return {k: node[k] for k in ("slug", "name_fa", "product_count", "status")}, {
+        "Cache-Control": "no-store"
     }

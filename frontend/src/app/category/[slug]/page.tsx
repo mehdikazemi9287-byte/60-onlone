@@ -1,17 +1,19 @@
+import { availability } from "./availability";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SearchCatalog } from "@/components/stitch/search/SearchCatalog";
 import { CatalogLoading } from "@/components/catalog/CatalogLoading";
-import { serverCategories, serverCategoryFirstPage, serverTaxonomy, site } from "@/lib/server-catalog";
+import { serverCategoryFirstPage, serverTaxonomy, site } from "@/lib/server-catalog";
 export const dynamic = "force-dynamic";
 
 const fa = (n: number) => n.toLocaleString("fa-IR");
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const c = (await serverCategories()).find((c) => c.slug === slug);
+  const c = await availability(slug);
   if (!c) return { title: "دسته یافت نشد", robots: { index: false } };
+  if (!c.product_count) return { title: c.name_fa + " — به‌زودی", robots: { index: false } };
   const canonical = site + "/category/" + encodeURIComponent(c.slug);
   // Real name + real count only (taxonomy API); short enough for a search snippet.
   const description = `خرید ${c.name_fa} در شصت‌آنلاین — ${fa(c.product_count)} کالا با قیمت فقط از پیشنهادهای تأییدشدهٔ فروشندگان.`;
@@ -25,8 +27,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const cat = (await serverCategories()).find((c) => c.slug === slug);
+  const cat = await availability(slug);
   if (!cat) notFound();
+  if (cat.status === "coming_soon") {
+    return <section className="container-page py-8">
+      <h1>{cat.name_fa} — به‌زودی</h1>
+      <form method="post" action={(process.env.NEXT_PUBLIC_API_URL ?? "") + "/api/v1/catalog/infra/category/" + encodeURIComponent(cat.slug)}>
+        <label>موبایل <input required name="phone" type="tel" autoComplete="tel" /></label>
+        <button type="submit">خبرم کن</button>
+      </form>
+    </section>;
+  }
   // First page server-side (anonymous = retail view) so product names/links are in the first HTML. If the
   // listing call fails, the page still renders and the client fetches as before.
   const [tree, first] = await Promise.all([serverTaxonomy(), serverCategoryFirstPage(slug).catch(() => null)]);

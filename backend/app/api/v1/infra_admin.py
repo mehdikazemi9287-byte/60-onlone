@@ -1,5 +1,5 @@
 import base64, csv, io, re, zipfile
-from flask import Blueprint, request
+from flask import Blueprint
 from app.api.v1.admin_content import assert_admin, body, text
 from app.core.deps import get_db, require_auth
 from app.core.errors import ValidationError, ConflictError
@@ -170,3 +170,24 @@ def listing_details():
 def private(response):
     response.headers["Cache-Control"] = "private, no-store"
     return response
+
+
+@admin.get("/values/<int:mid>")
+@require_auth("admin")
+def product_fields(mid):
+    with get_db().read_transaction() as c:
+        assert_admin(c)
+        cid = cs.category_of_master(c, mid)
+        fields = cs.effective_schema(c, cid) if cid else []
+        tiles = {
+            r["attribute_id"]: dict(r)
+            for r in c.execute("SELECT * FROM attribute_tiles")
+        }
+        return {
+            "fields": [
+                {**a, **tiles.get(a["attribute_id"], {})}
+                for a in fields
+                if a["data_type"] in ("text", "boolean", "enum", "number")
+            ],
+            "values": cs.get_values(c, mid),
+        }
