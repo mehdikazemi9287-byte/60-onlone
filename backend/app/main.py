@@ -178,7 +178,9 @@ def create_app(
         rate_limiter = NoOpRateLimiter()
     app.extensions["rate_limiter"] = rate_limiter
 
+    from app.api.v1.infra import bp as infra_bp
     for blueprint in (
+        infra_bp,
         health_api.bp,
         auth_api.bp,
         catalog_api.bp,
