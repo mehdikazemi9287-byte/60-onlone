@@ -1,0 +1,15 @@
+.notice {
+  position: fixed;
+  inset: 1rem 1rem auto;
+  z-index: 9999;
+  background: white;
+  color: #222;
+  padding: 1rem;
+  text-align: center;
+  visibility: hidden;
+  animation: reveal 0s 8s forwards;
+}
+
+@keyframes reveal {
+  to { visibility: visible; }
+}

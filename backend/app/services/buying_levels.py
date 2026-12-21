@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 from app.services.catalog_service import _image_url
 
-# One live authorization relation for quotes, discovery, order reads and placement.
+# One live authorization relation for quotes, discovery and placement.
 ACCESS = """SELECT o.id AS oid, o.legal_name AS organization_name,
  m.role AS member_role,l.id AS lid,l.name AS level_name
  FROM users u JOIN organization_memberships m ON m.user_id=u.id
@@ -36,9 +36,30 @@ def permitted(c, uid, oid=None, level=None):
     return rows
 
 
+# History depends on active membership, independently of today's buying grants.
+MEMBERS = """SELECT o.id AS oid, o.legal_name AS organization_name,
+ m.role AS member_role, u.id AS viewer
+ FROM users u JOIN organization_memberships m ON m.user_id=u.id
+ JOIN organizations o ON o.id=m.organization_id
+ WHERE u.id=? AND u.is_active=1 AND m.status='active' AND o.status='active'
+ AND m.role IN ('organization_admin','procurement_agent','employee')"""
+VISIBLE = """b.organization_id=x.oid AND
+ (x.member_role!='employee' OR b.user_id=x.viewer)"""
+
+
 def memberships(c, uid):
     orgs = {}
-    for r in permitted(c, uid):
+    rows = c.execute(
+        f"""{ACCESS}
+        UNION ALL
+        SELECT x.oid,x.organization_name,x.member_role,NULL,NULL FROM ({MEMBERS}) x
+        WHERE EXISTS (SELECT 1 FROM buying_orders b WHERE {VISIBLE})
+        ORDER BY oid,lid""",
+        (uid, uid),
+    ).fetchall()
+    if not rows:
+        raise PermissionError_(DENIED)
+    for r in rows:
         org = orgs.setdefault(
             r["oid"],
             {
@@ -48,7 +69,8 @@ def memberships(c, uid):
                 "levels": [],
             },
         )
-        org["levels"].append({"id": r["lid"], "name": r["level_name"]})
+        if r["lid"] is not None:
+            org["levels"].append({"id": r["lid"], "name": r["level_name"]})
     return {"items": list(orgs.values())}
 
 
@@ -108,12 +130,12 @@ def listing(c, uid, oid, level, q, category, page):
 
 
 def history(c, uid, oid, page):
-    permitted(c, uid, oid)
-    base = f""" FROM buying_orders b JOIN ({ACCESS}) x
-    ON x.oid=b.organization_id AND x.lid=b.level_id
+    if not c.execute(MEMBERS + " AND o.id=?", (uid, oid)).fetchone():
+        raise PermissionError_(DENIED)
+    base = f""" FROM buying_orders b JOIN ({MEMBERS}) x ON {VISIBLE}
     JOIN products p ON p.id=b.product_id
-    WHERE b.organization_id=? AND (x.member_role!='employee' OR b.user_id=?)"""
-    args = (uid, oid, uid)
+    WHERE b.organization_id=?"""
+    args = (uid, oid)
     total = c.execute("SELECT COUNT(*)" + base, args).fetchone()[0]
     rows = c.execute(
         """SELECT b.id,b.created_at,b.level_name,b.quantity,b.amount_minor,p.title_fa,p.currency"""
