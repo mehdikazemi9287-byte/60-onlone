@@ -6,7 +6,8 @@ import type { Params } from "@/components/catalog/phaseC/contracts";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { site } from "@/lib/server-catalog";
-export const dynamic = "force-dynamic";
+// Render per request. Only anonymous data loaders share results.
+export const revalidate = 0;
 
 const fa = (n: number) => n.toLocaleString("fa-IR");
 

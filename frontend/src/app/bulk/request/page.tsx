@@ -1,4 +1,5 @@
 "use client";
+import { HydrationNotice } from "@/components/HydrationNotice";
 import { useState, type FormEvent } from "react";
 import { apiRequest } from "@/lib/api";
 import s from "../../org/portal.module.css";
@@ -40,6 +41,7 @@ export default function Request() {
   }
   return (
     <section className="px-4 py-10">
+      <HydrationNotice />
       <div className={s.frame} style={{ maxWidth: 820 }}>
         <div className={s.banner}>
           <h1>درخواست خرید عمده و مراسم</h1>

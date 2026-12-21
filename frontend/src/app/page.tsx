@@ -8,7 +8,8 @@ import { BRAND_FA, LEGAL_NAME } from "@/lib/org-identity";
 // Homepage (Stitch 65/66, rebuilt 2026-11-30 on the owner's instruction). Server component: real catalog data is
 // fetched here (no session → personal prices only) so product names, prices and links are in the first HTML for
 // search engines; the client component takes over for the cart, mode and photo-quality gate.
-export const dynamic = "force-dynamic";
+// Render per request. Only anonymous data loaders share results.
+export const revalidate = 0;
 
 const TITLE = "شصت‌آنلاین | فروشگاه اینترنتی خرید روزانه‌ی خانه";
 const DESCRIPTION = "خرید اینترنتی کالاهای مصرفی خانه از فروشندگان و غرفه‌های تأییدشده در شصت‌آنلاین؛ قیمت تأییدشده‌ی فروشنده و باشگاه مشتریان ۶۰کلاب.";
