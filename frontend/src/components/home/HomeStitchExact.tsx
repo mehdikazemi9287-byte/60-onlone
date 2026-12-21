@@ -11,6 +11,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { LayoutGrid as Apps, ChevronLeft, ChevronRight, Building2 as Building, Flame, Package, ShoppingBasket, Sparkles, TrendingUp } from "lucide-react";
 import type { Product } from "@/lib/types";
+import { AddRetail } from "./AddRetail";
 import { normalizeProduct } from "@/lib/api";
 import { cn, formatPrice, toPersianNum } from "@/lib/utils";
 import { categoryIcon } from "@/components/layout/categoryIcon";
@@ -27,7 +28,7 @@ const norm = (s: string) => s.replace(/[‌\s]+/g, " ").replace(/ي/g, "ی").rep
 function Card({ p, deal = false, className }: { p: Product; deal?: boolean; className?: string }) {
   const price = p.purchasable && p.price_minor ? p.price_minor : null;
   const old = price && p.original_price_minor && p.original_price_minor > price ? p.original_price_minor : null;
-  const pct = old && price ? Math.round((1 - price / old) * 100) : 0;
+  const pct = old && price ? Math.round((1 - price / old) * 10000) / 100 : 0;
   return (
     <article className={cn("flex flex-col justify-between gap-1 rounded-st bg-white p-2 text-st-navy", !deal && "border border-st-border", className)}>
       <Link href={`/products/${p.slug}`} className="flex flex-col gap-1">
@@ -45,12 +46,13 @@ function Card({ p, deal = false, className }: { p: Product; deal?: boolean; clas
         {price
           ? <span className={cn("text-st-label-lg tabular-nums text-st-navy", deal && "text-left")}>{p.price_from ? "از " : ""}{formatPrice(price)}</span>
           : <Link href={`/requests/new?slug=${encodeURIComponent(p.slug)}&quantity=1`} className="text-st-label-sm text-st-blue hover:text-st-navy">قیمت پس از استعلام</Link>}
+      {price && <AddRetail product={p} />}
       </div>
     </article>);
 }
 
 // ── horizontal track: desktop shows `cols` cards like the Stitch grid, extra cards scroll; mobile w-36 cards ──
-function Track({ items, cols, deal = false, arrows = false }: { items: Product[]; cols: 6 | 7; deal?: boolean; arrows?: boolean }) {
+export function Track({ items, cols, deal = false, arrows = false }: { items: Product[]; cols: 6 | 7; deal?: boolean; arrows?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const move = (dir: 1 | -1) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth, behavior: "smooth" });
   const basis = cols === 7 ? "md:w-[calc((100%-48px)/7)]" : "md:w-[calc((100%-40px)/6)]";
@@ -66,7 +68,7 @@ function Track({ items, cols, deal = false, arrows = false }: { items: Product[]
     </div>);
 }
 
-function BoxRail({ id, title, icon, href, items, cols }: { id: string; title: string; icon?: ReactNode; href: string; items: Product[]; cols: 6 | 7 }) {
+export function BoxRail({ id, title, icon, href, items, cols }: { id: string; title: string; icon?: ReactNode; href: string; items: Product[]; cols: 6 | 7 }) {
   if (items.length < 4) return null;
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="flex flex-col gap-4 rounded-st-lg border border-st-border bg-white p-4">
@@ -79,11 +81,11 @@ function BoxRail({ id, title, icon, href, items, cols }: { id: string; title: st
 }
 
 type Slide = { title: string; body: string; link: string; label: string; image: string };
-function Hero({ slides }: { slides: Slide[] }) {
+export function Hero({ slides }: { slides: Slide[] }) {
   const [i, setI] = useState(0);
   useEffect(() => { if (slides.length < 2) return; const t = setInterval(() => setI((x) => (x + 1) % slides.length), 6000); return () => clearInterval(t); }, [slides.length]);
   const s = slides[i];
-  const title = s?.title || "بازار کامل خانه و دیجیتال با قیمت روشن";
+  const title = s?.title || "بازار آنلاین کالاهای روزانه‌ی خانه";
   const img = s?.image || `${IMG}/hero.webp`;
   return (
     <section aria-label="اسلایدر اصلی" className="relative flex flex-col overflow-hidden rounded-st-lg bg-st-navy text-white md:grid md:min-h-[340px] md:grid-cols-12 md:items-stretch">
@@ -92,7 +94,7 @@ function Hero({ slides }: { slides: Slide[] }) {
         <img src={img} alt={s?.image ? s.title : ""} className="absolute inset-0 h-full w-full object-cover" />
       </div>
       <div className="flex flex-col justify-center gap-2 p-4 pb-8 md:order-1 md:col-span-6 md:gap-4 md:p-8">
-        <div className="flex items-center"><span className="rounded-full bg-st-yellow px-2 py-1 text-st-label-sm text-st-navy md:px-4">ویژه‌نامه یلدای ۶۰آنلاین</span></div>
+        <div className="flex items-center"><span className="rounded-full bg-st-yellow px-2 py-1 text-st-label-sm text-st-navy md:px-4">خرید روزانه از ۶۰آنلاین</span></div>
         <p className="text-balance text-st-display-m text-white md:text-st-display">{title}</p>
         {s?.body && <p className="max-w-md text-st-body text-white/80">{s.body}</p>}
         <div><Link href={s?.link || "#amazing-deals"} className="inline-flex items-center justify-center rounded-st bg-st-orange px-6 py-2 text-st-label-lg text-st-navy hover:opacity-90 md:px-8">{s?.label || "مشاهده پیشنهادها"}</Link></div>

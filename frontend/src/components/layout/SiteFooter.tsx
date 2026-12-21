@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { categories as categoriesApi } from "@/lib/api";
 import type { Category } from "@/lib/types";
-import { useModeAccess } from "@/lib/shopping-mode";
+import { DashThemeToggle, useDashTheme } from "@/components/ui/DashTheme";
 import { TrustBadges } from "./TrustBadges";
 import { ArrowUp, PackageCheck, ShieldCheck, Smartphone, Truck, Undo2 } from "lucide-react";
 
@@ -12,13 +12,12 @@ import { ArrowUp, PackageCheck, ShieldCheck, Smartphone, Truck, Undo2 } from "lu
 // (۶۰آنلاین / راهنمای خرید / همکاری با ما / پشتیبانی), an app strip and the real-commitments strip.
 // Trust badges: only the official e-Namad seal, via <TrustBadges/> and only when the owner sets NEXT_PUBLIC_ENAMAD_*
 // (no value → nothing). اتحادیه / ساماندهی and Android/iOS store buttons are NOT shown: no official data/app in the repo. The app strip offers the real PWA (manifest + install prompt).
-// D-2026-11-29-2: one access-dependent organization entry (پنل سازمان / مزایای پرسنل / ورود سازمان‌ها).
 const ABOUT: [string, string][] = [
   ["باشگاه ۶۰کلاب", "/60club"],
   ["شبکهٔ فروشگاه‌ها", "/stores"],
   ["غرفه‌ها", "/shops"],
   ["وامبی: مقایسهٔ قیمت", "/vambi"],
-  ["پک‌ها", "/pack-builder"],
+  ["60AI · دستیار خرید", "/assistant"],
   ["قوانین و مقررات", "/terms"],
 ];
 const GUIDE: [string, string][] = [
@@ -60,14 +59,12 @@ function Col({ title, items }: { title: string; items: [string, string][] }) {
 }
 
 export function SiteFooter() {
-  const access = useModeAccess();
-  const work = [...WORK];
-  if (!access.loading) work.push(access.org ? ["پنل سازمان", "/org"] : access.staff ? ["مزایای پرسنل", "/benefits"] : ["ورود سازمان‌ها", "/business"]);
+  const [theme, toggleTheme] = useDashTheme();
   const [cats, setCats] = useState<[string, string][]>([]);
   useEffect(() => {
     let cancelled = false;
     categoriesApi.list()
-      .then((items: Category[]) => !cancelled && setCats(items.filter(i => i.product_count > 0).sort((a, b) => b.product_count - a.product_count).slice(0, 6).map((i): [string, string] => [i.name, `/category/${i.slug}`])))
+      .then((items: Category[]) => !cancelled && setCats(items.filter(i => i.product_count >= 20).sort((a, b) => b.product_count - a.product_count).slice(0, 6).map((i): [string, string] => [i.name, `/category/${i.slug}`])))
       .catch(() => {});
     return () => { cancelled = true; };
   }, []);
@@ -90,6 +87,7 @@ export function SiteFooter() {
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white p-1"><Image src="/brand/60online-app-icon.png" alt="" width={512} height={512} className="h-full w-auto" /></span>
             <span><b className="block text-base font-black">اپلیکیشن ۶۰آنلاین</b><span className="mt-0.5 block text-xs leading-5 text-white/75">نسخهٔ وب‌اپ: در مرورگر گوشی گزینهٔ «افزودن به صفحهٔ اصلی» را بزنید.</span></span>
           </span>
+          <div className="flex items-center gap-3"><DashThemeToggle theme={theme} onToggle={toggleTheme}/><span id="install-home" /></div>
           <span className="inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-white px-4 text-sm font-bold text-[#0A2735] sm:self-auto"><Smartphone className="h-4 w-4" aria-hidden />اندروید و iOS، بدون دانلود</span>
         </div>
 
@@ -107,7 +105,7 @@ export function SiteFooter() {
           </div>
           <Col title="۶۰آنلاین" items={ABOUT} />
           <Col title="راهنمای خرید" items={GUIDE} />
-          <Col title="همکاری با ما" items={work} />
+          <Col title="همکاری با ما" items={WORK} />
           <Col title="پشتیبانی" items={SUPPORT} />
         </div>
 

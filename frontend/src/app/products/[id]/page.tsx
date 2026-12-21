@@ -1,3 +1,5 @@
+import ProductLoading from "./ProductLoading";
+import {cache,Suspense} from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 // 2026-12-13: Stitch _2/_11 layout; ./ProductDetail.tsx is kept as the previous version.
@@ -6,12 +8,22 @@ import { metaDescription, serverStorefrontProduct, site } from "@/lib/server-cat
 import { serverProductReviews } from "@/lib/reviews";
 import { ProductReviews } from "@/components/stitch/reviews/ProductReviews";
 export const dynamic = "force-dynamic";
+const publicDetail=cache(async (slug:string)=>{
+  const data=await serverStorefrontProduct(slug);
+  if(!data)return null;
+  const offers=data.offers.filter(o=>o.allowed_channels?.includes("retail")).map(o=>({...o,tiers:{retail:o.tiers.retail,organization:[]},list_price_at:null,list_price_minor:null}));
+  const priced=offers.some(o=>o.eligible&&o.price_confirmed&&o.price_minor!=null&&o.price_minor>0);
+  const related=(rows:typeof data.related)=>rows.filter(p=>p.image_url&&!p.org_only&&p.allowed_channels?.includes("retail"));
+  return {...data,offers,related:related(data.related),alternatives:related(data.alternatives),variants:data.variants.filter(v=>v.allowed_channels?.includes("retail")),list_price_at:null,list_price_minor:null,
+    price_minor:priced?data.price_minor:null,price_incl_vat_minor:priced?data.price_incl_vat_minor:null,
+    cta:!priced&&data.cta==="add_to_cart"?"request_quote" as const:data.cta};
+});
 function ogImage(p: { images?: unknown; image_url?: unknown }): string | null {
   const first = Array.isArray(p.images) ? p.images.find((x) => typeof x === "string") : typeof p.image_url === "string" ? p.image_url : null;
   return typeof first === "string" && first ? (first.startsWith("http") ? first : site + first) : null;
 }
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const d = await serverStorefrontProduct((await params).id);
+  const d = await publicDetail((await params).id);
   if (!d) return { title: "کالا یافت نشد", robots: { index: false } };
   const p = d.product;
   return {
@@ -27,8 +39,11 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   };
 }
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
-  const d = await serverStorefrontProduct((await params).id);
+  const d = await publicDetail((await params).id);
   if (!d) notFound();
+  return <Suspense fallback={<ProductLoading/>}><ProductBody d={d}/></Suspense>
+}
+async function ProductBody({d}:{d:NonNullable<Awaited<ReturnType<typeof publicDetail>>>}){
   const p = d.product;
   // Approved customer reviews only (Stitch 78). products.rating_x10 is an internal admin score and is never used.
   const reviewProductId = typeof p.sku_id === "number" && p.sku_id > 0 ? p.sku_id : null;
@@ -46,7 +61,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   // Offers/price only when a verified offer exists; never an estimated price in structured data.
   const additionalProperty = d.seo?.product_jsonld?.additionalProperty
     ?? (d.spec_groups ?? []).flatMap((g) => g.items.map((i) => ({ "@type": "PropertyValue" as const, name: i.label_fa, value: i.value_fa })));
-  const priced = d.offers.filter((o) => o.price_minor != null);
+  const priced = d.offers.filter((o) => o.price_confirmed && o.price_minor != null && o.price_minor > 0);
   const structured = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -72,7 +87,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, "\\u003c") }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb).replace(/</g, "\\u003c") }} />
       <ProductDetail key={p.slug} initial={d} rating={rated ? { average: rated.summary.average!, count: rated.summary.count } : null}
-        reviews={reviewProductId ? <ProductReviews key={p.slug} slug={p.slug} productId={reviewProductId} initial={reviews} /> : null} />
+        reviews={rated && rated.items.length && reviewProductId ? <ProductReviews key={p.slug} slug={p.slug} productId={reviewProductId} initial={reviews} /> : null} />
     </>
   );
 }

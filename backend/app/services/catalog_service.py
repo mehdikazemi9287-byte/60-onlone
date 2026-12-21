@@ -124,6 +124,7 @@ def search_products(
     page_size: int = DEFAULT_PAGE_SIZE,
     sort: str = "newest",
     exact_stock: bool = False,
+    _all_visible: bool = False,
 ) -> dict:
     if page < 1:
         raise ValidationError("page باید بزرگتر از صفر باشد")
@@ -207,6 +208,8 @@ def search_products(
         items.sort(key=lambda x: (x["rating"] is not None, x["rating"] or 0, x["id"]), reverse=True)
     else:
         items.sort(key=lambda x: x["id"], reverse=True)
+    if _all_visible:
+        return {"items": items}
     total = len(items)
     offset = (page - 1) * page_size
     items = items[offset : offset + page_size]

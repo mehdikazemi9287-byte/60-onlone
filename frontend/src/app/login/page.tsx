@@ -37,7 +37,7 @@ function LoginPageInner() {
     <AuthShell
       title="ورود یا ثبت‌نام در شصت‌آنلاین"
       subtitle="خرید شخصی روزمره بدون نیاز به تأییدیه یا کد دعوت"
-      orgNote
+      showSwitch={false}
       footer={
         <>
           <p>

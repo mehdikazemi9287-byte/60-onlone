@@ -1,3 +1,8 @@
-// Signed-out visitors see the Stitch _8 portal landing; signed-in users get the unchanged PanelShell.
-import OrgGate from "@/components/stitch/org/OrgGate";
-export default function Layout({children}:{children:React.ReactNode}){return <OrgGate>{children}</OrgGate>}
+import type { ReactNode } from "react";
+export default function Layout({ children }: { children: ReactNode }) {
+  return (
+    <div dir="rtl" className="container-page py-8 md:py-14">
+      {children}
+    </div>
+  );
+}
