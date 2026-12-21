@@ -1,4 +1,5 @@
 "use client";
+import { HydrationNotice } from "@/components/HydrationNotice";
 import { useEffect, useState, useRef, type FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -90,9 +91,8 @@ export default function Portal() {
   const { user, token, loading } = useAuth();
   return (
     <div className={s.frame}>
-      {loading ? (
-        <p role="status">در حال بررسی ورود…</p>
-      ) : token && user ? (
+      <HydrationNotice />
+      {!loading && token && user ? (
         <Account key={user.id} token={token} />
       ) : (
         <div className={s.gate}>
@@ -158,7 +158,11 @@ function Account({ token }: { token: string }) {
           </label>
         </div>
       )}
-      <Workspace key={org.id} token={token} org={org} />
+      {org.levels.length ? (
+        <Workspace key={org.id} token={token} org={org} />
+      ) : (
+        <History key={org.id} token={token} oid={org.id} />
+      )}
     </>
   );
 }

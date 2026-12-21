@@ -1,3 +1,4 @@
+import { publicCache } from "@/lib/public-cache";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -27,13 +28,18 @@ import s from "./catalog.module.css";
 const format = (v: number) => v.toLocaleString("fa-IR");
 const origin = process.env.BACKEND_INTERNAL_URL || "http://127.0.0.1:8000";
 const root = "/catalog/infra";
-async function get<T>(path: string): Promise<T> {
+
+const cached = publicCache<unknown>(256);
+async function read<T>(path: string): Promise<T> {
   const res = await fetch(origin + "/api/v1" + path, {
     cache: "no-store",
     signal: AbortSignal.timeout(9000),
   });
   if (!res.ok) throw Error("دریافت اطلاعات فروشگاه ناموفق بود");
-  return res.json();
+  const data = await res.json();
+  if (!Array.isArray(path.endsWith("/schema") ? data?.attributes : data?.items))
+    throw new Error("Incomplete public catalog response");
+  return data;
 }
 function trail(items: Node[], slug: string): Node[] {
   for (const n of items) {
@@ -122,6 +128,11 @@ export async function Catalog({
   slug?: string;
   input: Params;
 }) {
+  // Never retain searches or filter combinations in the shared cache.
+  const share = Boolean(slug) && Object.keys(input).length === 0;
+  function get<T>(path: string): Promise<T> {
+    return share ? cached(path, () => read<T>(path)) as Promise<T> : read<T>(path);
+  }
   const p = query(input);
   if (slug) p.delete("category");
   const category = slug || p.get("category") || "";

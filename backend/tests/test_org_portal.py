@@ -75,7 +75,8 @@ class Portal(AppTestCase):
         ]:
             self.c.execute("SAVEPOINT scenario")
             self.c.execute(change)
-            for path in ["me", "1/1/products", "1/orders", "1/1/1"]:
+            self.check("1/orders", self.employee, 403 if "inactive" in change else 200)
+            for path in ["me", "1/1/products", "1/1/1"]:
                 self.check(path, self.employee, 403)
             self.c.execute("ROLLBACK TO scenario")
             self.c.execute("RELEASE scenario")
@@ -114,7 +115,23 @@ class Portal(AppTestCase):
         assert self.check("1/orders", self.employee)["total"] == 1
         assert self.check("1/orders", self.manager)["total"] == 3
         self.c.execute("UPDATE buying_access SET enabled=0 WHERE level_id=2")
-        assert self.check("1/orders", self.manager)["total"] == 2
+        assert self.check("1/orders", self.manager)["total"] == 3
+        self.c.execute("UPDATE buying_access SET enabled=0 WHERE organization_id=1")
+        self.c.execute("UPDATE buying_prices SET amount_minor=99999")
+        assert self.check("me", self.employee)["items"][0]["levels"] == []
+        own = self.check("1/orders", self.employee)
+        assert own["total"] == 1 and own["items"][0]["amount_minor"] == 70001
+        assert self.check("1/orders", self.manager)["total"] == 3
+        self.check("2/orders", self.manager, 403)
+        other = self.new_customer()[1]
+        self.check("1/orders", other, 403)
+        self.c.execute(
+            "INSERT INTO organization_memberships(user_id,organization_id,role) "
+            "VALUES(3,1,'employee')"
+        )
+        assert self.check("1/orders", other)["total"] == 0
+        self.c.execute("UPDATE organization_memberships SET role='organization_admin' WHERE user_id=3")
+        assert self.check("1/orders", other)["total"] == 3
         for path in ["1/2/products", "1/2/1"]:
             self.check(path, self.manager, 403)
 

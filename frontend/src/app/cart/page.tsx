@@ -1,4 +1,5 @@
 "use client";
+import { HydrationNotice } from "@/components/HydrationNotice";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -171,6 +172,7 @@ export default function CartPage() {
     // layout-review 2026-12-13: helpful guest state (login + where to start), same /login?next=/cart target.
     return (
       <div className="internal-page container-page py-6 md:py-10">
+        <HydrationNotice />
         <nav className="mb-5 flex items-center gap-1.5 text-xs text-ink-muted" aria-label="مسیر صفحه">
           <Link href="/" className="hover:text-brand-navy">صفحه اصلی</Link>
           <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
@@ -188,6 +190,7 @@ export default function CartPage() {
 
   return (
     <div className="internal-page container-page py-6 md:py-8">
+      <HydrationNotice />
       {/* Breadcrumb */}
       <nav className="mb-6 flex items-center gap-2 text-xs leading-5 text-[#304A59]" aria-label="مسیر صفحه">
         <Link href="/" className="hover:text-brand-navy">صفحه اصلی</Link>

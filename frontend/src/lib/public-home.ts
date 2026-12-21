@@ -1,4 +1,5 @@
 import "server-only";
+import { publicCache } from "./public-cache";
 import { flatCategories } from "@/components/home/homeConfig";
 import type { TaxNode } from "./storefront";
 import type { Product } from "./types";
@@ -6,14 +7,25 @@ import type { ContentBlock } from "./content-types";
 import { brandLogo } from "./brand-logos";
 
 const origin = process.env.BACKEND_INTERNAL_URL || "http://127.0.0.1:8000";
+const cached = publicCache<unknown>(32);
 async function read<T>(path: string): Promise<T | null> {
   try {
-    const res = await fetch(origin + "/api/v1/" + path, {
-      cache: "no-store",
-      signal: AbortSignal.timeout(6000),
-    });
-    return res.ok ? await res.json() : null;
+    return await cached(path, async () => {
+      const res = await fetch(origin + "/api/v1/" + path, {
+        cache: "no-store",
+        signal: AbortSignal.timeout(6000),
+      });
+      const cms = path === "content/pages/homepage";
+      // An unpublished page is an intentional absence, not an outage.
+      if (cms && res.status === 404) return null;
+      if (!res.ok) throw new Error("Public home request failed");
+      const data = await res.json();
+      if (!Array.isArray(cms ? data?.content?.blocks : data?.items))
+        throw new Error("Incomplete home response");
+      return data;
+    }) as T | null;
   } catch {
+    // Cold start only. A failed refresh returns the previous response.
     return null;
   }
 }
@@ -83,6 +95,7 @@ export async function publicHome() {
     }>("storefront/brands"),
     read<{ content: { blocks: ContentBlock[] } }>("content/pages/homepage"),
   ]);
+  if (!tree && !pool) throw new Error("Public catalog unavailable");
   const cats = flatCategories(tree?.items ?? [])
     .filter((c) => c.product_count >= 20 && !excluded(c.name + c.slug))
     .sort((a, b) => b.product_count - a.product_count);
