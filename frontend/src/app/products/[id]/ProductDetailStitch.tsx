@@ -2,7 +2,7 @@
 
 // 2026-12-13 Stitch _2 (desktop) / _11 (mobile) layout of ProductDetail.tsx (kept unchanged as the previous version).
 // Only the arrangement changed: one product card with gallery | info (brand, rating, H1, summary, variants, key specs) |
-// buy box, then specs + sellers. Price, stock, personal/org paths, bulk box and add-to-cart logic are byte-identical.
+// buy box, then specs + sellers. This public route uses anonymous offers and supports the local guest basket.
 // Rating appears only from approved reviews passed by page.tsx; no sales count / discount badge (no API).
 
 // Marketplace product page — layout from Stitch 08 (desktop) / 12 (mobile); 2026-12-08 wave 1 restyle to the
@@ -16,17 +16,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, BadgeCheck, Star, Building2, CheckCircle2, ChevronLeft, Clock, ImageOff, Layers, PackageCheck, Receipt, ShieldCheck, ShoppingCart, Store, User } from "lucide-react";
 import { addProductToOrgDraft } from "@/lib/procurement/draft";
 import { apiRequest, cart as cartApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
-import { useModeAccess, useShoppingMode } from "@/lib/shopping-mode";
+import { setShoppingMode, useModeAccess, useShoppingMode } from "@/lib/shopping-mode";
 import { useOrganization } from "@/components/organization/Dashboard";
-import { PRICING_MODE_FA, SALE_BLOCKER_FA, storefront, type Card, type Offer, type ProductPage } from "@/lib/storefront";
-import { cn, faDate, formatPrice, toPersianNum } from "@/lib/utils";
+import { PRICING_MODE_FA, SALE_BLOCKER_FA, type Card, type Offer, type ProductPage } from "@/lib/storefront";
+import { cn, formatPrice, toPersianNum } from "@/lib/utils";
 import { isTinyImage } from "@/components/product/ProductCard";
-import { BuyBoxOffers } from "@/components/product/BuyBoxOffers";
+import {LocalBag,localAdd} from "./LocalBag";
 import { ProductGallery } from "@/components/stitch/product/ProductGallery";
 import { QtyStepper } from "@/components/stitch/product/QtyStepper";
 import { SpecPanel } from "@/components/stitch/product/SpecPanel";
@@ -81,7 +82,7 @@ function MiniCard({ c }: { c: Card }) {
   return (
     <Link href={`/products/${c.slug}`} className="flex min-w-0 flex-col gap-2 rounded-2xl border border-neutral-200 bg-white p-3 transition-colors hover:border-ink">
       <span className="flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-mm-bg">
-        {c.image_url && !bad ? <img ref={ref} src={c.image_url} alt={c.title_fa} className="h-full w-full object-contain p-2"
+        {c.image_url && !bad ? <Image unoptimized width={300} height={300} ref={ref} src={c.image_url} alt={c.title_fa} className="h-full w-full object-contain p-2"
           onError={() => setBad(true)} onLoad={(e) => { if (isTinyImage(e.currentTarget)) setBad(true); }} /> : <ImageOff className="h-8 w-8 text-neutral-300" />}
       </span>
       <span className="line-clamp-2 min-h-[40px] text-sm font-bold text-mm-text">{c.title_fa}</span>
@@ -129,7 +130,7 @@ function TierBlock({ tiers, qty, base, vatBps }: { tiers: RetailTier[]; qty: num
   return (
     <section aria-label="قیمت پلکانی" className="rounded-xl border border-warm-beige bg-white p-3">
       <h3 className="mb-2 flex items-center gap-1.5 text-sm font-black text-ink"><Layers className="h-4 w-4 text-cta" aria-hidden="true" />قیمت پلکانی بر اساس تعداد</h3>
-      <ul className="flex flex-col gap-1">
+      <ul className="grid grid-cols-2 gap-2">
         {rows.map((t) => {
           const on = qty >= t.min_qty && (t.max_qty == null || qty <= t.max_qty);
           const g = gross(t.unit_price_minor, vatBps);
@@ -153,8 +154,7 @@ function TierBlock({ tiers, qty, base, vatBps }: { tiers: RetailTier[]; qty: num
 
 export default function ProductDetailStitch({ initial, reviews, rating }: { initial: ProductPage; reviews?: React.ReactNode; rating?: { average: number; count: number } | null }) {
   const { token } = useAuth();
-  const router = useRouter();
-  const [d, setD] = useState(initial);
+  const d = initial;
   const eligible = d.offers.find((o) => o.eligible);
   const moq = eligible?.min_order_quantity ?? 1;
   const [qty, setQty] = useState(moq);
@@ -170,8 +170,6 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
   // purchasing role; visitors and ordinary customers see personal buying alone.
   const orgBuyer = useModeAccess().org;
 
-  // Organization/contract tiers are only returned to signed-in organization members.
-  useEffect(() => { if (token) storefront.product(p.slug, token).then(setD).catch(() => {}); }, [token, p.slug]);
   useEffect(() => { setQty(moq); setMsg(null); }, [p.slug, moq]);
 
   const comingSoon = d.cta === "coming_soon" || d.cta === "unavailable"; // "unavailable" = live 2026-11-28 launch scope
@@ -183,10 +181,13 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
   const mode: "personal" | "org" = picked ?? (globalMode === "org" && showOrg ? "org" : showPersonal ? "personal" : "org");
 
   const add = async () => {
-    if (!token) { router.push(`/login?next=/products/${encodeURIComponent(p.slug)}`); return; }
+
     if (busy) return;
     setBusy(true); setMsg(null);
-    try { await cartApi.add(token, p.sku_id, qty); setMsg({ ok: true, text: "به سبد خرید افزوده شد." }); }
+    try {
+      if(token){setShoppingMode("personal");await cartApi.add(token, p.sku_id, qty);}
+      else localAdd(p.sku_id,p.title_fa,appliedUnit,qty);
+       setMsg({ ok: true, text: "به سبد خرید افزوده شد." }); }
     catch (e) { setMsg({ ok: false, text: e instanceof Error ? e.message : "افزودن ناموفق بود" }); }
     finally { setBusy(false); }
   };
@@ -197,9 +198,8 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
   // Display only — the cart re-prices server-side (cart_service → sale_eligibility.unit_price).
   const activeTier = hasQtyTiers ? tierFor(eligible!.tiers.retail, qty) : null;
   const appliedUnit = activeTier ? gross(activeTier.unit_price_minor, d.vat_bps ?? 0) : unitGross;
-  // Organization tier prices exist only for signed-in organization members (real API data).
-  const orgTiers = d.offers.flatMap((o) => o.tiers.organization);
-  const orgFrom = orgTiers.length ? orgTiers.reduce((a, b) => (b.unit_price_minor < a.unit_price_minor ? b : a)) : null;
+  const colorOf=(a:Record<string,unknown>)=>[a.color,a.colour,a["رنگ"]].find((v):v is string=>typeof v==="string"&&!!v.trim());
+  const hasColors=d.variants.some(v=>colorOf(v.attributes));
   const specGroups = (d.spec_groups ?? []).filter((g) => g.items.length > 0);
   // Stitch «ویژگی‌های اصلی»: the first four real spec rows (API), never invented copy.
   const keySpecs = (specGroups.length ? specGroups.flatMap((g) => g.items.map((i) => ({ label: i.label_fa, value: i.value_fa })))
@@ -208,11 +208,11 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
   const lastCategory = d.breadcrumbs[d.breadcrumbs.length - 1];
   const cartBar = d.cta === "add_to_cart" && mode === "personal";
 
-  const msgBox = msg && <p role="status" className={cn("rounded-xl px-3 py-2 text-sm", msg.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-800")}>{msg.text}{msg.ok && <> — <Link href="/cart" className="font-bold underline">مشاهده سبد</Link></>}</p>;
+  const msgBox = msg && <p role="status" className={cn("rounded-xl px-3 py-2 text-sm", msg.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-800")}>{msg.text}{msg.ok && <> — <Link href={token?"/cart":"#guest-cart"} className="font-bold underline">مشاهده سبد</Link></>}</p>;
 
-  const personalPrice = unitGross != null ? formatPrice(unitGross) : d.list_price_minor ? formatPrice(d.list_price_minor) : <span className="text-sm text-amber-800">قیمت با استعلام</span>;
-  const personalPriceNote = unitGross != null ? (d.vat_bps ? "با مالیات بر ارزش افزوده" : undefined) : d.list_price_minor ? "قیمت فهرست تأمین‌کننده" : undefined;
-
+  const personalPrice=unitGross!=null?formatPrice(unitGross):<span className="text-sm text-amber-800">استعلام قیمت</span>;
+  const personalPriceNote=unitGross!=null&&d.vat_bps?"با مالیات بر ارزش افزوده":undefined;
+  const warranty=specGroups.flatMap(g=>g.items).find(i=>/گارانتی|ضمانت/.test(i.label_fa))?.value_fa;
   return (
     <div className={cn("bg-[#F6F4EF]", cartBar && "pb-28 lg:pb-0")} dir="rtl">
       <div className="container-page py-4 lg:py-6">
@@ -248,12 +248,12 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
             {p.description_fa && <a href="#desc-h" className="-mt-2 inline-block text-xs font-bold text-mm-blue hover:underline">ادامهٔ معرفی کالا</a>}
             {d.variants.length > 1 && (
               <div>
-                <p className="mb-2 text-sm font-black text-mm-text">انتخاب مدل / اندازه</p>
+                <p className="mb-2 text-sm font-black text-mm-text">{hasColors?"انتخاب رنگ و مدل":"انتخاب مدل / اندازه"}</p>
                 <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="انتخاب مدل">
                   {d.variants.map((v) => (
                     <Link key={v.slug} href={`/products/${v.slug}`} role="radio" aria-checked={v.selected} scroll={false}
                       className={cn("rounded-xl border px-3 py-2 text-sm font-bold", v.selected ? "border-ink bg-ink text-white" : "border-neutral-200 bg-white text-mm-text hover:border-ink")}>
-                      {v.label ?? v.title_fa}
+                      {colorOf(v.attributes) && <span className="block">{colorOf(v.attributes)}</span>}{v.label ?? v.title_fa}
                       {v.price_minor != null && <span className="block text-[11px] font-normal opacity-80">{formatPrice(v.price_minor)}</span>}
                     </Link>))}
                 </div>
@@ -263,14 +263,14 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
             {keySpecs.length > 0 && (
               <div>
                 <h2 className="mb-1 text-[15px] font-semibold leading-6 text-[#0A2735]">ویژگی‌های اصلی</h2>
-                <ul className="flex flex-col gap-1">
+                <ul className="grid grid-cols-2 gap-2">
                   {keySpecs.map((k, i) => (
-                    <li key={`${k.label}-${i}`} className="flex items-start gap-1 text-xs leading-5 text-[#304A59]">
+                    <li key={`${k.label}-${i}`} className="flex items-start gap-1 rounded-xl bg-slate-50 p-3 text-xs leading-5 text-[#304A59]">
                       <CheckCircle2 className="mt-0.5 h-4 w-4 flex-none text-[#004E72]" aria-hidden="true" />
                       <span className="min-w-0 break-words"><span className="text-mm-muted">{k.label}:</span> <span className="font-bold">{k.value}</span></span>
                     </li>))}
                 </ul>
-                {(specGroups.length > 0 || p.specs.length > 0) && <a href="#spec-h" className="mt-2 inline-block text-xs font-bold text-mm-blue hover:underline">همهٔ مشخصات فنی</a>}
+                {(specGroups.length > 0 || p.specs.length > 0) && <a href="#spec-h" className="mt-2 inline-block text-xs font-bold text-mm-blue hover:underline">مشاهده همه ویژگی‌ها فنی</a>}
               </div>)}
           </div>
 
@@ -302,8 +302,7 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
                       {showOrg && (
                         <ModeCard selected={mode === "org"} onSelect={() => setPicked("org")} title="خرید عمده و سازمانی"
                           subtitle="ثبت در میز سفارش سازمان؛ قیمت پلکانی یا قراردادی"
-                          price={orgFrom ? <>از {formatPrice(orgFrom.unit_price_minor)}</> : <span className="text-sm text-mm-muted">با استعلام</span>}
-                          priceNote={orgFrom ? `حداقل ${toPersianNum(orgFrom.min_qty)} عدد` : undefined} />
+                          price={<span className="text-sm text-mm-muted">درخواست خرید</span>} />
                       )}
                       {showPersonal && (
                         <ModeCard selected={mode === "personal"} onSelect={() => setPicked("personal")} title="خرید تک و خانوار"
@@ -323,11 +322,6 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
                               {d.unit_price && <p className="text-xs font-bold text-mm-text tabular-nums">{d.unit_price.label_fa}: {formatPrice(Math.round(d.unit_price.price_minor * (1 + (d.vat_bps ?? 0) / 10000)))}</p>}
                               {d.vat_bps ? <p className="text-[11px] text-mm-muted">با احتساب {toPersianNum(d.vat_bps / 100)}٪ مالیات بر ارزش افزوده</p> : null}
                               <p className="flex items-center gap-1 text-xs text-emerald-700"><CheckCircle2 className="h-4 w-4" /> قیمت و موجودی تأییدشده فروشنده (۲۴ ساعت اخیر)</p>
-                            </div>
-                          ) : d.list_price_minor ? (
-                            <div>
-                              <p className="text-xs font-bold text-mm-muted">آخرین قیمت اعلامی تأمین‌کننده{faDate(d.list_price_at) ? ` · ${faDate(d.list_price_at)}` : ""}</p>
-                              <p className="mt-1 text-xs leading-6 text-neutral-600">این قیمت فهرست تأمین‌کننده است، نه قیمت نهایی فروش؛ قیمت نهایی و موجودی هنگام استعلام تأیید می‌شود.</p>
                             </div>
                           ) : (
                             <div>
@@ -376,7 +370,10 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
                   </>
                 )}
 
+                {seller&&<p className="mt-3 rounded-lg bg-slate-50 p-3 text-sm">{STOCK_FA[seller.stock_state]}{seller.available!=null&&seller.available>0&&seller.available<=5&&` · تنها ${toPersianNum(seller.available)} عدد باقی مانده`}</p>}
                 <ul className="mt-5 space-y-2 border-t border-warm-beige pt-4 text-xs leading-6 text-mm-muted">
+                  <li>گارانتی · {warranty||"اطلاعاتی ثبت نشده است"}</li>
+                  <li>ارسال · {seller?.lead_time_days!=null?`زمان تأمین ${toPersianNum(seller.lead_time_days)} روز`:"بررسی روش ارسال در سبد خرید"}</li>
                   <li className="flex gap-2"><ShieldCheck className="mt-0.5 h-4 w-4 flex-none text-ink" aria-hidden="true" />مشخصات کالا از منبع رسمی برند ثبت شده است. قیمتی که می‌بینید همیشه قیمت تأییدشده فروشنده است، نه قیمت تخمینی.</li>
                   {showOrg && <li className="flex gap-2"><Building2 className="mt-0.5 h-4 w-4 flex-none text-ink" aria-hidden="true" />خرید سازمانی از مسیر میز سفارش سازمان ثبت و پیگیری می‌شود.</li>}
                 </ul>
@@ -385,6 +382,12 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
           </aside>
         </section>
 
+        <LocalBag slug={p.slug} token={token}/>
+        <nav aria-label="خدمات خرید" className="mt-5 flex flex-wrap justify-around gap-4 rounded-2xl border bg-white p-5 text-sm font-bold">
+          <Link href="/help/buying">راهنمای خرید و پرداخت</Link>
+          <Link href="/help/returns">شرایط بازگشت و حق انصراف</Link>
+          <Link href="/orders">پیگیری ارسال</Link>
+        </nav>
         <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-12 lg:items-start lg:gap-6">
           <div className="min-w-0 lg:col-span-7 xl:col-span-8">
             <SpecPanel description={p.description_fa} groups={specGroups} specs={p.specs} />
@@ -401,7 +404,7 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
                         <div className="flex items-start justify-between gap-3">
                           <p className="min-w-0 font-bold text-mm-text">{o.seller}{o.seller_city ? <span className="text-xs font-normal text-mm-muted"> · {o.seller_city}</span> : null}
                             {o.provenance === "test" && <span className="mr-2 rounded bg-violet-100 px-1.5 text-[10px] font-bold text-violet-800">TEST</span>}</p>
-                          <div className="flex-none text-left text-sm font-black text-ink">{o.price_minor != null ? formatPrice(o.price_minor) : o.list_price_minor ? <span className="block">{formatPrice(o.list_price_minor)}<span className="block text-[10px] font-bold text-mm-muted">قیمت فهرست{faDate(o.list_price_at) ? ` · ${faDate(o.list_price_at)}` : ""}</span></span> : <span className="text-xs font-bold text-amber-700">قیمت تأییدنشده</span>}</div>
+                          <div className="flex-none text-left text-sm font-black text-ink">{o.price_minor != null ? formatPrice(o.price_minor) : <span className="text-xs font-bold text-amber-700">قیمت تأییدنشده</span>}</div>
                         </div>
                         <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-mm-muted">
                           <span>{PRICING_MODE_FA[o.pricing_mode] ?? o.pricing_mode}</span>
@@ -409,10 +412,9 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
                           <span>حداقل سفارش: {toPersianNum(o.min_order_quantity)}{o.max_order_quantity ? ` · حداکثر ${toPersianNum(o.max_order_quantity)}` : ""}</span>
                           {o.lead_time_days != null && <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />تأمین {toPersianNum(o.lead_time_days)} روز</span>}
                         </p>
-                        {(o.tiers.retail.length > 0 || o.tiers.organization.length > 0) && (
+                        {(o.tiers.retail.length > 0) && (
                           <div className="mt-2 flex flex-wrap gap-1.5">
                             {o.tiers.retail.map((t, i) => <span key={`r${i}`} className="rounded-lg bg-white px-2 py-1 text-[11px] text-mm-text ring-1 ring-neutral-200"><User className="ml-1 inline h-3 w-3" aria-hidden="true" />{toPersianNum(t.min_qty)}{t.max_qty ? `–${toPersianNum(t.max_qty)}` : "+"} عدد: {formatPrice(t.unit_price_minor)}</span>)}
-                            {o.tiers.organization.map((t, i) => <span key={`o${i}`} className="rounded-lg bg-honey-tint px-2 py-1 text-[11px] text-ink ring-1 ring-honey/40">سازمانی{t.contract ? " (قرارداد)" : ""} {toPersianNum(t.min_qty)}{t.max_qty ? `–${toPersianNum(t.max_qty)}` : "+"}: {formatPrice(t.unit_price_minor)}</span>)}
                           </div>)}
                       </li>))}
                   </ul>
@@ -420,7 +422,7 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
                 {!d.sales_enabled && d.offers.some((o) => o.price_minor != null) && (
                   <p className="mt-2 flex items-start gap-1 text-xs text-amber-800"><AlertTriangle className="h-4 w-4 flex-none" /> خرید آنلاین تا اتصال درگاه پرداخت فعال نیست؛ از «درخواست خرید» استفاده کنید.</p>)}
               </section>
-              <BuyBoxOffers slug={p.slug} vatBps={d.vat_bps} />
+
           </div>
         </div>
 
