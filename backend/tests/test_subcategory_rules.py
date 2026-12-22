@@ -1,10 +1,9 @@
 """Every department shown on the storefront must split into real subcategories (names are real catalogue rows)."""
-import pytest
+import unittest
 
 from app.services.catalog_structure_service import _classify
 
-
-@pytest.mark.parametrize("category,name,expected", [
+CASES = [
     ("books-stationery", "ماژیک نقاشی 12 رنگ مقوائی آریا ( نازک نویس )", "markers"),
     ("books-stationery", "پاستل 36 رنگ کیفی پلاستیکی", "pastel"),
     ("books-stationery", "مداد مشکی گرد متالیک لیوانی آریا", "pencils"),
@@ -19,7 +18,16 @@ from app.services.catalog_structure_service import _classify
     ("beauty-health", "مایع دستشویی رزآبی ( شفاف ) 2000 گرمی", "hand-wash"),
     ("beauty-health", "سشوار برس‌دار هیسکا مدل H5257", "hair-care"),
     ("small-appliances", "کتری برقی سارینا مدل SA-105", "kitchen"),
-])
-def test_product_lands_in_its_subcategory(category, name, expected):
-    sub, _ = _classify(category, name)
-    assert sub and sub[0] == expected
+]
+
+
+class SubcategoryRulesTest(unittest.TestCase):
+    def test_product_lands_in_its_subcategory(self):
+        for category, name, expected in CASES:
+            with self.subTest(name=name):
+                sub, _ = _classify(category, name)
+                self.assertEqual(sub and sub[0], expected)
+
+
+if __name__ == "__main__":
+    unittest.main()
