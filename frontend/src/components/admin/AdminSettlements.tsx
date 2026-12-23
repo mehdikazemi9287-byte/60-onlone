@@ -4,6 +4,7 @@
 // reference of a transfer made outside the system; no bank payout is triggered from here (no bank integration).
 import { useCallback, useEffect, useState } from "react";
 import { apiRequest, newIdempotencyKey } from "@/lib/api";
+import { useStaffCan } from "@/lib/admin-access";
 import { useAuth } from "@/lib/auth-context";
 import { useCanUseAdmin } from "@/lib/admin-access";
 import { faDate, formatPrice, toPersianNum } from "@/lib/utils";
@@ -24,6 +25,7 @@ const BATCH_FA: Record<string, string> = { pending: "در انتظار پردا�
 const faDigits = (v: string) => v.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
 
 export function AdminSettlements() {
+  const canPay = useStaffCan("finance");
   const { token, user, loading } = useAuth();
   const canAdmin = useCanUseAdmin(user?.role);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]), [sid, setSid] = useState<number | null>(null);
@@ -141,7 +143,7 @@ export function AdminSettlements() {
                 <td className={T.td + " font-black tabular-nums text-mm-blue"}>{formatPrice(b.net_minor)}</td>
                 <td className={T.td}><Chip tone={b.status === "completed" ? "mint" : b.status === "cancelled" ? "danger" : "honey"}>{b.status === "pending" && b.created_by_user_id ? "در انتظار تأیید نفر دوم" : (BATCH_FA[b.status] ?? "وضعیت نامشخص")}</Chip>
                   {b.status === "pending" && b.created_by_user_id === user?.id && <p className="mt-1 max-w-[220px] text-[10px] leading-5 text-[#8A6516]">این دسته را خودتان ساخته‌اید؛ ثبت پرداخت با همکار مالی دیگر است.</p>}</td>
-                <td className={T.td}>{b.status === "pending" ? <div className="flex min-w-[260px] gap-2">
+                <td className={T.td}>{b.status === "pending" && !canPay ? <span className="text-xs text-neutral-500">ثبت پرداخت با مدیر مالی</span> : b.status === "pending" ? <div className="flex min-w-[260px] gap-2">
                   <input aria-label={`شماره پیگیری بانکی دسته ${b.id}`} placeholder="شماره پیگیری انتقال بانکی" value={refs[b.id] ?? ""} onChange={(e) => setRefs((r) => ({ ...r, [b.id]: e.target.value }))} className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-white px-3 text-xs" />
                   <OpsButton disabled={busy || (!!b.created_by_user_id && b.created_by_user_id === user?.id)} onClick={() => complete(b)}>ثبت</OpsButton>
                 </div> : <span className="text-xs text-neutral-500">{b.completed_at ? toPersianNum(faDate(b.completed_at)) : "—"}</span>}</td>

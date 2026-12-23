@@ -238,6 +238,23 @@ class TestScenario9ApprovalRoleEnforcement(AppTestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.get_json()["purchase_request"]["status"], "approved")
 
+    def test_own_request_needs_someone_else_once_there_is_another_approver(self):
+        from app.services.procurement_service import submit_purchase_request
+        org, admin_h, admin_uid = _make_org_with_admin(self)
+        org_id = org["id"]
+
+        def approve_own():
+            pr = _create_pr_direct(self, org_id, admin_uid)
+            with self.db.write_transaction() as conn:
+                submit_purchase_request(conn, pr["id"], actor_user_id=admin_uid, organization_id=org_id)
+            return self.client.post(f"/api/v1/orgs/{org_id}/procurement/requests/{pr['id']}/approve",
+                                    json={"action": "approve"}, headers=admin_h)
+
+        self.assertEqual(approve_own().status_code, 200)  # the only approver there is
+        _register_member(self, org_id, role="employee", procurement_role="approver")
+        r = approve_own()
+        self.assertEqual((r.status_code, r.get_json()["error"]["code"]), (403, "self_approval"))
+
 
 # ── Scenario 10: RFQ lifecycle ────────────────────────────────────────────────
 

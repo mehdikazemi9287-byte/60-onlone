@@ -134,7 +134,8 @@ def follow():
         assert_admin(c)
         lead(c, lid)
         if not c.execute(
-            "SELECT id FROM users WHERE id=? AND role='admin' AND is_active=1", (owner,)
+            "SELECT id FROM users u WHERE id=? AND is_active=1 AND (role='admin' OR EXISTS (SELECT 1 FROM staff_role_assignments s "
+            "WHERE s.user_id=u.id AND s.role='sales' AND s.revoked_at IS NULL))", (owner,)
         ).fetchone():
             raise ValidationError("مسئول نامعتبر")
         c.execute(

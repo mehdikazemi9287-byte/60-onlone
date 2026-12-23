@@ -12,14 +12,12 @@ type Detail = {
   mfa: { enrolled: boolean; activated_at: string | null; recovery_codes_remaining: number };
   login_lockout: { locked: boolean; locked_until: number | null; failed_count: number };
 };
-export const STAFF_ROLE_FA: Record<string, string> = {
-  finance: "مالی", support: "پشتیبانی مشتریان", catalog: "کاتالوگ و تأمین‌کنندگان",
-  marketing: "بازاریابی", content: "محتوا و سئو", logistics: "لجستیک و ارسال",
-  uploader: "بارگذار کالا (بدون حق انتشار)", approver: "تأییدکننده و ناشر کالا",
-};
+export type RoleGuide = { code: string; label: string; may: string; may_not: string; conflicts: { with: string; why: string }[] };
 
 export function StaffAccessPanel({ token, userId, currentUserId }: { token: string; userId: number; currentUserId?: number }) {
   const [d, setD] = useState<Detail | null>(null), [roles, setRoles] = useState<string[]>([]);
+  const [guide, setGuide] = useState<RoleGuide[]>([]);
+  useEffect(() => { apiRequest<{ roles: RoleGuide[] }>("/admin/staff", { token }).then((r) => setGuide(r.roles)).catch((e) => setError((e as Error).message)); }, [token]);
   const [reason, setReason] = useState(""), [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false), [error, setError] = useState(""), [notice, setNotice] = useState("");
   const load = useCallback(async () => {
@@ -34,14 +32,18 @@ export function StaffAccessPanel({ token, userId, currentUserId }: { token: stri
   if (!d) return error ? <p className={s.message} role="alert">{error}</p> : null;
   const self = d.user.id === currentUserId, eligible = ["customer", "employee"].includes(d.user.role);
   const ok = reason.trim().length >= 3 && confirmed && !busy;
+  const warnings = guide.flatMap((g) => !roles.includes(g.code) ? [] : g.conflicts.filter((c) => roles.includes(c.with) && g.code < c.with)
+    .map((c) => `«${g.label}» و «${guide.find((x) => x.code === c.with)?.label}»: ${c.why}.`));
   return <div className={s.panel}>
     <h2>نقش‌های کارکنان و امنیت ورود</h2>
     {d.super_admin ? <p className={s.note}>این حساب مدیر ارشد است و به همهٔ بخش‌ها دسترسی دارد.</p> : <>
       <p className={s.note}>هر نقش فقط بخش‌های همان تیم را باز می‌کند. نقش فقط به حساب «مشتری» یا «کارمند پلتفرم» داده می‌شود.</p>
       <fieldset disabled={!eligible || self || busy} style={{ border: 0, padding: 0 }}>
-        {Object.entries(STAFF_ROLE_FA).map(([code, label]) => <label key={code} className={s.check}>
-          <input type="checkbox" checked={roles.includes(code)} onChange={(e) => setRoles((r) => e.target.checked ? [...r, code] : r.filter((x) => x !== code))} />{label}</label>)}
+        {guide.map((g) => <label key={g.code} className={s.check} style={{ alignItems: "flex-start", marginBottom: 10 }}>
+          <input type="checkbox" checked={roles.includes(g.code)} onChange={(e) => setRoles((r) => e.target.checked ? [...r, g.code] : r.filter((x) => x !== g.code))} />
+          <span><b>{g.label}</b><br /><small>می‌تواند: {g.may}</small><br /><small>نمی‌تواند: {g.may_not}</small></span></label>)}
       </fieldset>
+      {warnings.length > 0 && <div className={s.message} role="alert"><b>این ترکیب کنترل دونفره را از بین می‌برد:</b>{warnings.map((w) => <p key={w}>{w}</p>)}<p>اگر تیم کوچک است می‌توانید ثبت کنید؛ در تاریخچه می‌ماند.</p></div>}
     </>}
     <p className={s.note}>ورود دومرحله‌ای: {d.mfa.enrolled ? `فعال (${d.mfa.recovery_codes_remaining} کد بازیابی باقی‌مانده)` : "فعال نشده"} · ورود با رمز: {d.login_lockout.locked ? "قفل شده پس از تلاش‌های ناموفق" : "باز"}</p>
     <label>دلیل تغییر<textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} /></label>
