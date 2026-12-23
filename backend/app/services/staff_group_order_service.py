@@ -21,7 +21,7 @@ import secrets
 from datetime import datetime, timezone
 
 from app.core.errors import ConflictError, NotFoundError, PermissionError_, ValidationError
-from app.services import audit_service, pack_service, shopping_mode
+from app.services import audit_service, group_discount_service, pack_service, shopping_mode
 
 STAFF_ROLES = ("employee",) + shopping_mode.MANAGER_ROLES
 CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
@@ -157,6 +157,7 @@ def _view(conn, g, user_id: int) -> dict:
         "allowed_packs": [_pack_public(s) for pid in allowed_pack_ids(conn, g["organization_id"])
                           if (s := cache.get(pid))] if status == "open" else [],
     }
+    view["discount"] = group_discount_service.group_view(conn, g["id"], status, sum(merged.values()))
     return view
 
 
@@ -287,6 +288,7 @@ def lock(conn, *, user_id: int, group_id: int, ip_address: str | None = None) ->
     if conn.execute("UPDATE staff_group_orders SET status = 'locked', locked_at = ?, updated_at = ? WHERE id = ? AND status = 'open'",
                     (now, now, group_id)).rowcount != 1:
         raise ConflictError("این سفارش گروهی قبلاً قفل یا لغو شده است", code="group_not_open")
+    group_discount_service.on_lock(conn, group_id, int(units))
     for m in conn.execute("SELECT user_id FROM staff_group_order_members WHERE group_order_id = ?", (group_id,)).fetchall():
         notify(conn, m["user_id"], "staff_group_locked", f"سفارش گروهی «{g['title']}» نهایی شد",
                "سهم خود را به سبد پرسنلی منتقل و پرداخت کنید.", f"/benefits/group?id={group_id}")
@@ -305,6 +307,12 @@ def cancel(conn, *, user_id: int, group_id: int, ip_address: str | None = None) 
     audit_service.record(conn, action="staff_group_order.cancelled", entity_type="staff_group_order", entity_id=group_id,
                          actor_user_id=user_id, ip_address=ip_address)
     return detail(conn, user_id=user_id, group_id=group_id)
+
+
+def _cart_quantities(conn, user_id: int) -> dict[int, int]:
+    from app.services import cart_service
+    cid = cart_service.active_cart_id(conn, user_id, shopping_mode.STAFF)
+    return {r["product_id"]: int(r["quantity"]) for r in conn.execute("SELECT product_id, quantity FROM cart_items WHERE cart_id=?", (cid,))} if cid else {}
 
 
 def move_share_to_cart(conn, *, user_id: int, group_id: int, ip_address: str | None = None) -> dict:
@@ -329,8 +337,11 @@ def move_share_to_cart(conn, *, user_id: int, group_id: int, ip_address: str | N
     if conn.execute("UPDATE staff_group_order_members SET share_status = 'moved_to_cart', moved_at = ? "
                     "WHERE id = ? AND share_status = 'open'", (now, me["id"])).rowcount != 1:
         raise ConflictError("سهم شما قبلاً به سبد پرسنلی منتقل شده است", code="already_moved")
+    before = _cart_quantities(conn, user_id)
     for r in rows:
         cart_service.add_pack_lines(conn, user_id=user_id, slug=r["slug"], count=int(r["quantity"]), mode=shopping_mode.STAFF)
+    after = _cart_quantities(conn, user_id)
+    group_discount_service.remember_share(conn, me["id"], {p: q - before.get(p, 0) for p, q in after.items() if q > before.get(p, 0)})
     audit_service.record(conn, action="staff_group_order.share_moved_to_cart", entity_type="staff_group_order",
                          entity_id=group_id, actor_user_id=user_id,
                          metadata={"packs": len(rows), "units": sum(int(r["quantity"]) for r in rows)}, ip_address=ip_address)

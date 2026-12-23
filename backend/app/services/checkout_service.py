@@ -55,6 +55,7 @@ from app.services import (
     cart_service,
     credit_service,
     discount_code_service,
+    group_discount_service,
     fulfillment_service,
     ledger_service,
     loyalty_service,
@@ -342,6 +343,8 @@ def _begin_attempt(
         if applied_code and int(quote.get("code_discount_minor") or 0) > 0:
             discount_code_service.reserve(conn, intent_id=intent_id, user_id=user_id, code_id=int(applied_code["id"]),
                                           amount_minor=int(quote["code_discount_minor"]))
+        if quote.get("group_discount"):
+            group_discount_service.reserve(conn, intent_id=intent_id, found=quote["group_discount"], amount_minor=int(quote["code_discount_minor"]))
         if welfare_minor > 0:
             spent = welfare_wallet_service.record_spend(
                 conn, membership_id=welfare_membership, cart_lines=lines, idempotency_key=f"intent:{intent_id}",
@@ -464,6 +467,7 @@ def _complete_attempt(
                          (order_id, intent["recurring_run_id"]))
 
         used_code = discount_code_service.consume(conn, intent_id=intent_id, order_id=order_id)
+        group_discount_service.consume(conn, intent_id=intent_id, order_id=order_id)
 
         for item in payment_service.intent_items(conn, intent_id):
             conn.execute(
