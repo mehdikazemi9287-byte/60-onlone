@@ -90,6 +90,7 @@ from app.api.v1 import logistics_docs as logistics_docs_api
 from app.api.v1 import careers as careers_api
 from app.api.v1 import bulk_orders as bulk_orders_api
 from app.api.v1 import org_money as org_money_api
+from app.api.v1 import site_ops as site_ops_api
 from app.core.config import Settings, load_settings
 from app.core.db import Database, DatabaseBackend, make_backend
 from app.core.errors import ApiError
@@ -283,6 +284,7 @@ def create_app(
         careers_api.bp,
         bulk_orders_api.bp,
         org_money_api.bp,
+        site_ops_api.bp,
     ):
         app.register_blueprint(blueprint)
 
@@ -369,7 +371,7 @@ def create_app(
             _DOCUMENT_SIZE_LIMIT if request.path.endswith("/documents") else
             _DOCUMENT_SIZE_LIMIT if request.path.startswith("/api/v1/supplier/products") else  # up to four photos
             _REVIEW_SIZE_LIMIT if request.path.startswith("/api/v1/me/reviews/") else
-            _MEDIA_SIZE_LIMIT if request.path == "/api/v1/admin/media" or request.path.endswith(("/payment-notices", "/proofs", "/destinations")) else _DEFAULT_SIZE_LIMIT)
+            _MEDIA_SIZE_LIMIT if request.path == "/api/v1/admin/media" or request.path.endswith(("/payment-notices", "/proofs", "/destinations", "/deliver", "/certificates")) or "/admin/product-info/" in request.path else _DEFAULT_SIZE_LIMIT)
         if request.endpoint == "infra_admin.values":
             limit = _MEDIA_SIZE_LIMIT
         limit = min(limit, settings.max_request_bytes)
@@ -474,6 +476,13 @@ def create_app(
     @app.errorhandler(Exception)
     def handle_unexpected(exc: Exception):
         logger.exception("unhandled error: %s", exc)
+        try:  # the technical desk sees it; a failure here must never replace the real answer
+            from app.services import site_ops_service
+
+            with app.extensions["db"].write_transaction() as conn:
+                site_ops_service.record_error(conn, exc, request.method, request.url_rule.rule if request.url_rule else "?")
+        except Exception:
+            logger.exception("could not record the error")
         return (
             jsonify({"error": {"code": "internal_error", "message": "خطای داخلی سرور"}}),
             500,

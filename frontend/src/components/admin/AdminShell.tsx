@@ -16,11 +16,11 @@ export const adminNavGroups:{title:string;items:NavItem[]}[] = [
  {title:"نمای کلی",items:[{label:"پیشخوان",href:"/admin",icon:LayoutDashboard},{label:"گزارش‌ها",href:"/admin/reports",icon:BarChart3}]},
  {title:"کالا و کاتالوگ",items:[{label:"کالاها",href:"/admin/catalog",icon:Package},{label:"بازبینی و انتشار",href:"/admin/catalog-review",icon:ShieldCheck},{label:"کالای فروشگاه‌ها",href:"/admin/seller-products",icon:Package},{label:"دسته‌بندی‌ها",href:"/admin/taxonomy",icon:Boxes},{label:"لوگوی برندها",href:"/admin/brand-logos",icon:Image},{label:"کتابخانهٔ عکس",href:"/admin/media",icon:Image},{label:"پک‌های آماده",href:"/admin/packs",icon:Boxes}]},
  {title:"تأمین، فروشگاه و قیمت",items:[{label:"درخواست غرفه",href:"/admin/shops",icon:Building2},{label:"تأمین‌کنندگان",href:"/admin/suppliers",icon:Truck},{label:"قیمت و موجودی تأمین‌کنندگان",href:"/admin/offers",icon:Receipt},{label:"محدودهٔ فروش",href:"/admin/launch",icon:Settings2},{label:"کدهای تخفیف",href:"/admin/discount-codes",icon:TicketPercent}]},
- {title:"سفارش و ارسال",items:[{label:"سفارش‌های شخصی",href:"/admin/orders",icon:Package},{label:"ارسال و لجستیک",href:"/admin/logistics",icon:Truck},{label:"مرجوعی‌ها",href:"/admin/returns",icon:Package}]},
+ {title:"سفارش و ارسال",items:[{label:"سفارش‌های شخصی",href:"/admin/orders",icon:Package},{label:"ارسال و لجستیک",href:"/admin/logistics",icon:Truck},{label:"ناوگان و رانندگان",href:"/admin/logistics/fleet",icon:Truck},{label:"مرجوعی‌ها",href:"/admin/returns",icon:Package}]},
  {title:"درخواست‌های خرید",items:[{label:"استعلام مشتریان",href:"/admin/inquiries",icon:Users},{label:"صف عمده و استعلام",href:"/admin/bulk",icon:ClipboardList},{label:"عمده و مراسم",href:"/admin/leads",icon:ClipboardList}]},
  {title:"سازمان‌ها و همکاران",items:[{label:"سفارش‌های سازمانی",href:"/admin/org-orders",icon:Package},{label:"قیمت پلکانی سازمان‌ها",href:"/admin/org-pricing",icon:Receipt},{label:"سازمان‌ها و قراردادها",href:"/admin/organizations",icon:Building2},{label:"پرونده‌های خرید سازمانی",href:"/admin/cases",icon:ClipboardList},{label:"حساب‌های سازمانی",href:"/admin/b2b",icon:Building2},{label:"شبکهٔ فروشگاه‌ها",href:"/admin/network",icon:Building2},{label:"همکاری و استخدام",href:"/admin/careers",icon:Handshake}]},
  {title:"مالی",items:[{label:"تسویهٔ تأمین‌کنندگان",href:"/admin/settlements",icon:Wallet},{label:"بازپرداخت و برداشت مشتری",href:"/admin/refunds",icon:Wallet},{label:"تسویهٔ همکاران فروش",href:"/admin/affiliates",icon:Wallet},{label:"صورتحساب مودیان",href:"/admin/moadian",icon:Receipt}]},
- {title:"مشتریان و ارتباط",items:[{label:"مشتریان",href:"/admin/customers",icon:Users},{label:"تیکت‌های پشتیبانی",href:"/admin/support",icon:LifeBuoy},{label:"نظرات مشتریان",href:"/admin/reviews",icon:MessageSquareText},{label:"اعلان‌ها",href:"/admin/notifications",icon:Bell},{label:"محتوای سایت",href:"/admin/content",icon:FileText}]},
+ {title:"مشتریان و ارتباط",items:[{label:"مشتریان",href:"/admin/customers",icon:Users},{label:"تیکت‌های پشتیبانی",href:"/admin/support",icon:LifeBuoy},{label:"نظرات مشتریان",href:"/admin/reviews",icon:MessageSquareText},{label:"اعلان‌ها",href:"/admin/notifications",icon:Bell},{label:"محتوای سایت",href:"/admin/content",icon:FileText},{label:"بنر و کمپین",href:"/admin/campaigns",icon:TicketPercent}]},
  {title:"مدیریت سیستم",items:[{label:"دسترسی‌ها و سیاست‌ها",href:"/admin/access",icon:ShieldCheck},{label:"کاربران و همکاران",href:"/admin/users",icon:Users},{label:"تنظیمات",href:"/admin/settings",icon:Settings2},{label:"تغییر رمز من",href:"/admin/password",icon:ShieldCheck},{label:"اتصال‌ها و خطاها",href:"/admin/technical",icon:Plug},{label:"ابزارهای فنی کاتالوگ",href:"/admin/infra",icon:Settings2},{label:"تاریخچهٔ تغییرات",href:"/admin/audit",icon:History}]},
 ];
 export const adminNavigation = adminNavGroups.flatMap(g=>g.items);
@@ -59,6 +59,7 @@ const SECTION_ROLES:Record<string,string[]>={
  "/admin/reviews":["support", "content"],
  "/admin/notifications":["marketing", "support"],
  "/admin/content":["content", "designer"],
+ "/admin/campaigns":["content", "marketing"],
  "/admin/technical":["technical"],
  "/admin/audit":["technical"]};
 // The dashboard is everyone's; the observer opens every section a team has, read-only.

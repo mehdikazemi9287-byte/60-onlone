@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "@/lib/api";
 import { downloadAuthed } from "@/lib/commerce";
 import { latinDigits } from "@/lib/shops";
-import { formatJalali, jalaliMonthLength, jalaliToIso } from "@/lib/procurement/jalali";
+import { isoToJalali, jalaliMonthLength, jalaliToIso } from "@/lib/procurement/jalali";
 import { faDate, formatPrice, toPersianNum } from "@/lib/utils";
 import { Card, Flash, btnCls, btnGhost, inputCls } from "@/components/commerce/ui";
 
@@ -13,6 +13,7 @@ type Msg = { ok: boolean; text: string } | null;
 export const toman = (v: string) => { const t = parseInt(latinDigits(v).replace(/[^\d]/g, ""), 10); return Number.isFinite(t) && t > 0 ? t * 10 : 0; };
 const today = () => new Date().toISOString().slice(0, 10);
 
+const faNumeric = (iso: string) => { const { jy, jm, jd } = isoToJalali(iso.slice(0, 10)); return toPersianNum(`${jy}/${String(jm).padStart(2, "0")}/${String(jd).padStart(2, "0")}`); };
 const parseJalali = (v: string) => {
   const m = latinDigits(v).trim().match(/^(1[34]\d\d)[/.-](\d{1,2})[/.-](\d{1,2})$/);
   if (!m) return "";
@@ -21,7 +22,7 @@ const parseJalali = (v: string) => {
 };
 /** Jalali text field (۱۴۰۵/۱۰/۰۲) that hands an ISO date to the form; empty string while the text is not a date. */
 export function JalaliField({ label, value, onChange }: { label: string; value: string; onChange: (iso: string) => void }) {
-  const [text, setText] = useState(value ? formatJalali(value) : "");
+  const [text, setText] = useState(value ? faNumeric(value) : "");
   return <label className="text-sm font-bold">{label}<input required inputMode="numeric" dir="ltr" value={text} placeholder="۱۴۰۵/۱۰/۰۲" className={inputCls}
     onChange={(e) => { setText(e.target.value); onChange(parseJalali(e.target.value)); }} /></label>;
 }

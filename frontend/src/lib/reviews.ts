@@ -1,6 +1,7 @@
 // Customer product reviews (Stitch 78) — contract of backend/app/api/v1/reviews.py (migration 0087).
 // Public data is approved reviews only, author = first name + last initial; no PII. The aggregate is computed by
 // the backend from approved reviews only. products.rating_x10 (internal admin score) is never used here.
+import type { ProductInfoData } from "@/components/stitch/product/ProductInfo";
 import { apiRequest } from "@/lib/api";
 
 export type ReviewSummary = { count: number; average: number | null; average_x10: number | null; histogram: Record<"1" | "2" | "3" | "4" | "5", number> };
@@ -54,3 +55,14 @@ export const reviewsApi = {
   moderate: (token: string, id: number, body: { decision: "approve" | "reject"; edit_count: number; reason?: string }) =>
     apiRequest<{ review: MyReview }>(`/admin/reviews/${id}/moderate`, { token, method: "POST", body: JSON.stringify(body) }),
 };
+
+/** Questions, certificates and 360 frames of the product page; null when unavailable, so the page still opens. */
+export async function serverProductInfo(slug: string): Promise<ProductInfoData | null> {
+  const origin = process.env.BACKEND_INTERNAL_URL || "http://127.0.0.1:8000";
+  try {
+    const res = await fetch(origin + "/api/v1/products/" + encodeURIComponent(slug) + "/info?page_size=5", { cache: "no-store", signal: AbortSignal.timeout(6000) });
+    return res.ok ? ((await res.json()) as ProductInfoData) : null;
+  } catch {
+    return null;
+  }
+}

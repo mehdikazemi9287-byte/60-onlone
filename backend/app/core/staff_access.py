@@ -126,6 +126,9 @@ _RULES: tuple[tuple[str, frozenset[str] | None, frozenset[str]], ...] = (
     ("/api/v1/admin/media/image-review", None, frozenset({C, T, U, A})),
     ("/api/v1/admin/media/<aid>/<action>", None, frozenset({C, T, A})),  # publish/archive: never the uploader
     ("/api/v1/admin/media", None, frozenset({T, C, U, A})),
+    ("/api/v1/admin/site-campaigns", None, frozenset({T, M})),
+    ("/api/v1/admin/product-questions", None, frozenset({S, T, C})),
+    ("/api/v1/admin/product-info", None, frozenset({C, A})),
     # Logistics
     ("/api/v1/admin/fulfillment-orders", READ, frozenset({L, S})),
     ("/api/v1/admin/fulfillment-orders", None, frozenset({L})),
@@ -206,6 +209,7 @@ _GRANTS: dict[str, tuple[tuple[str, frozenset[str] | None], ...]] = {
         ("=/content/pages/<int:pid>", frozenset({"PUT"})), ("/catalog/brand-logos", ALL), ("/catalog/brands", READ), ("/catalog/categories", READ),
         ("/media", READ), ("=/media", frozenset({"POST"})), ("=/media/<aid>", frozenset({"PATCH"}))),
     "technical": (
+        ("/technical", ALL),
         ("/dashboard", READ), ("/search", READ), ("/audit", READ), ("/connectors", READ),
         ("=/partner-clients", READ), ("=/partner-clients/<int:client_id>", READ), ("/api/v1/sync-runs", ALL), ("/api/v1/erp-mappings", ALL), ("/api/v1/import-jobs", READ),
         ("/api/v1/exceptions", ALL), ("/api/v1/inventory-sources", READ), ("/api/v1/price-sources", READ),
@@ -255,7 +259,7 @@ def roles_for_endpoint(rule: str | None, method: str) -> frozenset[str]:
 # Role matrix the owner edits (Stitch 056, table staff_role_limits). It only narrows what a role has above: to give a person
 # more, give them another role, so the two-person rules in CONFLICTS stay visible. area: (label, admin pages, URL prefixes).
 AREAS: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {
-    "products": ("کالا، دسته و انتشار", ("/admin/catalog", "/admin/catalog-review", "/admin/my-work", "/admin/taxonomy", "/admin/brand-logos"), ("/catalog", "/infra/values")),
+    "products": ("کالا، دسته و انتشار", ("/admin/catalog", "/admin/catalog-review", "/admin/my-work", "/admin/taxonomy", "/admin/brand-logos"), ("/catalog", "/infra/values", "/product-info")),
     "shops": ("فروشگاه‌ها و کالایشان", ("/admin/shops", "/admin/seller-products"), ("/shop-applications", "/shops", "/seller-products", "/brand-registrations")),
     "media": ("کتابخانهٔ عکس", ("/admin/media",), ("/media",)),
     "suppliers": ("تأمین‌کننده و قیمت", ("/admin/suppliers", "/admin/offers"), ("/suppliers", "/offers", "/offer-review")),
@@ -265,16 +269,16 @@ AREAS: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {
     "shipping": ("ارسال", ("/admin/logistics",), ("/fulfillment-orders", "/routing", "/routing-exceptions", "/carriers", "/logistics", "/locations")),
     "returns": ("مرجوعی", ("/admin/returns",), ("/returns",)),
     "customers": ("مشتری و پشتیبانی", ("/admin/customers", "/admin/support", "/admin/careers"), ("/customers", "/support", "/careers")),
-    "reviews": ("نظر مشتریان", ("/admin/reviews",), ("/reviews",)),
+    "reviews": ("نظر مشتریان", ("/admin/reviews",), ("/reviews", "/product-questions")),
     "org_sales": ("فروش سازمانی و عمده", ("/admin/bulk", "/admin/leads", "/admin/org-orders", "/admin/b2b", "/admin/cases", "/admin/inquiries"),
                   ("/bulk-orders", "/infra/leads", "/infra/follow", "/infra/buying-orders", "/infra/buying-prices", "/b2b", "/requests", "/procurement")),
     "payouts": ("تسویه، بازپرداخت و پورسانت", ("/admin/settlements", "/admin/refunds", "/admin/affiliates"),
                 ("/settlement-batches", "/settlement-requests", "/org-payments", "/suppliers/<int:supplier_id>/payables", "/order-refunds", "/wallet", "/affiliates", "/affiliate-payouts")),
     "tax": ("مالیات و مودیان", ("/admin/moadian",), ("/moadian", "/api/v1/tax")),
     "reports": ("گزارش و دفتر کل", ("/admin/reports",), ("/reports", "/ledger", "/finance-exports", "/finance-formats")),
-    "content": ("صفحه و محتوا", ("/admin/content",), ("/content",)),
+    "content": ("صفحه و محتوا", ("/admin/content", "/admin/campaigns"), ("/content", "/site-campaigns")),
     "notifications": ("اعلان", ("/admin/notifications",), ("/notifications",)),
-    "technical": ("بخش فنی", ("/admin/technical", "/admin/audit"), ("/connectors", "/partner-clients", "/audit", "/api/v1/sync-runs", "/api/v1/erp-mappings", "/api/v1/import-jobs", "/api/v1/exceptions")),
+    "technical": ("بخش فنی", ("/admin/technical", "/admin/audit"), ("/technical", "/connectors", "/partner-clients", "/audit", "/api/v1/sync-runs", "/api/v1/erp-mappings", "/api/v1/import-jobs", "/api/v1/exceptions")),
 }
 LEVELS = ("full", "view", "off")
 

@@ -6,6 +6,7 @@ import { apiRequest } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { useStaffCan } from "@/lib/admin-access";
 import { faDate, toPersianNum } from "@/lib/utils";
+import { SystemWatch } from "./SystemWatch";
 import { Alert, Chip, EmptyState, OpsButton, OpsHero, OpsSection, T } from "@/components/stitch/ops/OpsUi";
 
 type Exc = { id: number; title: string; exception_type: string; severity: string; status: string; created_at: string };
@@ -35,8 +36,9 @@ export default function AdminTechnical() {
   return <div className="flex flex-col gap-5" dir="rtl">
     <OpsHero icon={Plug} eyebrow="فنی" title="اتصال‌ها و خطاها" desc="سلامت اتصال‌ها، همگام‌سازی‌ها و خطاهای باز." actions={<OpsButton primary onClick={load}><RefreshCw size={16} aria-hidden="true" />به‌روزرسانی</OpsButton>} />
     {error && <Alert>{error}</Alert>}
+    {token && <SystemWatch token={token} />}
     {!d ? !error && <EmptyState>در حال دریافت…</EmptyState> : <>
-      <OpsSection id="errors" icon={TriangleAlert} title={`خطاهای باز (${toPersianNum(d.exceptions.length)})`}>
+      <OpsSection id="errors" icon={TriangleAlert} title={`خطای داده و اتصال (${toPersianNum(d.exceptions.length)})`}>
         {!d.exceptions.length ? <EmptyState>خطای بازی نیست.</EmptyState> : <div className={T.wrap}><table className={T.table}>
           <thead className={T.thead}><tr><th className={T.th}>خطا</th><th className={T.th}>شدت</th><th className={T.th}>تاریخ</th><th className={T.th}><span className="sr-only">اقدام</span></th></tr></thead>
           <tbody>{d.exceptions.map((x) => <tr key={x.id} className={T.tr}><td className={T.td}><b>{x.title}</b><p dir="ltr" className="text-right text-[11px] text-neutral-500">{x.exception_type}</p></td>

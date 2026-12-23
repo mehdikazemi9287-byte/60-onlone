@@ -37,6 +37,9 @@ export function ShipmentList({ scope }: { scope: Scope }) {
     } catch (e) { setErr(errText(e)); setRows([]); }
   }, [token, scope, applied, status]);
   useEffect(() => { load(); }, [load]);
+  // Only parcels delivered by our own driver have a proof; for the others the server says so.
+  const [proof, setProof] = useState<{ tracking: string; method: "code" | "photo" | "signature"; receiver_name: string; recorded_by: string; recorded_at: string; image: string | null } | null>(null);
+  const showProof = async (r: Row) => { setErr(null); setProof(null); try { setProof({ tracking: r.tracking_number, ...(await apiRequest<Omit<NonNullable<typeof proof>, "tracking">>(`/admin/logistics/shipments/${r.id}/proof`, { token: token! })) }); } catch (e) { setErr(errText(e)); } };
 
   return (
     <div className={cn("space-y-5", scope === "supplier" && "mx-auto max-w-6xl px-4 py-6")} dir="rtl">
@@ -54,6 +57,9 @@ export function ShipmentList({ scope }: { scope: Scope }) {
             <OpsButton type="submit"><Search className="h-4 w-4" aria-hidden />جستجو</OpsButton>
           </form>)}
         {err && <Alert>{err}</Alert>}
+        {proof && <div role="status" className="mb-4 rounded-xl border border-line p-4 text-sm"><b dir="ltr">{proof.tracking}</b> · تحویل به {proof.receiver_name} با {{ code: "کد خریدار", photo: "عکس", signature: "امضا" }[proof.method]} · راننده {proof.recorded_by} · {faDateTime(proof.recorded_at)}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {proof.image && <img src={proof.image} alt="سند تحویل" className="mt-3 max-h-80 rounded-xl border border-line" />}</div>}
         {rows === null ? <EmptyState>در حال بارگذاری…</EmptyState> : rows.length === 0 ? <EmptyState>مرسوله‌ای ثبت نشده است.</EmptyState> : (
           <div className={T.wrap}><table className={cn(T.table, "min-w-[720px]")}>
             <thead className={T.thead}><tr>{["رهگیری", "سفارش", "حامل", "وضعیت", "مهلت تحویل", ...(scope === "admin" ? ["مقصد", "فروشنده", "مغایرت"] : []), "اسناد"].map((h) =>
@@ -68,6 +74,7 @@ export function ShipmentList({ scope }: { scope: Scope }) {
                 {scope === "admin" && <><td className={T.td}>{r.shipping_city ?? "—"}</td><td className={T.td}>{r.supplier_name ?? "—"}</td>
                   <td className={T.td}>{r.discrepancy_count ? <Chip tone="danger">{fa(r.discrepancy_count)}</Chip> : "—"}</td></>}
                 <td className={T.td}><div className="flex flex-wrap gap-1.5 text-xs font-bold">
+                  {scope === "admin" && r.status === "delivered" && <button type="button" className="underline" onClick={() => void showProof(r)}>سند تحویل</button>}
                   <Link className="rounded-lg bg-[#EAF1F9] px-2 py-1 text-mm-blue" href={`${base}/${r.id}/exit-permit`}>حوالهٔ خروج</Link>
                   <Link className="rounded-lg bg-[#EAF1F9] px-2 py-1 text-mm-blue" href={`${base}/${r.id}/driver-slip`}>برگهٔ راننده</Link>
                   {scope === "admin" && <Link className="rounded-lg bg-amber-50 px-2 py-1 text-amber-900" href={`${base}/${r.id}/discrepancy`}>مغایرت</Link>}

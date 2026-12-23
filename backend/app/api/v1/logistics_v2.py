@@ -13,9 +13,9 @@ from __future__ import annotations
 
 from flask import Blueprint, g, jsonify, request
 
-from app.core.deps import get_db, require_auth
+from app.core.deps import get_db, get_settings, require_auth
 from app.core.errors import NotFoundError, ValidationError
-from app.services import fulfillment_service, pack_shipping_service, shipment_orchestrator, shipping_rate_service
+from app.services import fleet_service, fulfillment_service, pack_shipping_service, shipment_orchestrator, shipping_rate_service
 
 bp = Blueprint("logistics_v2", __name__)
 
@@ -151,4 +151,8 @@ def admin_delete_tariff(tariff_id: int):
 @require_auth("customer")
 def my_order_tracking(order_id: int):
     with get_db().read_transaction() as conn:
-        return jsonify(shipment_orchestrator.get_order_tracking(conn, order_id, user_id=g.current_user["id"]))
+        out = shipment_orchestrator.get_order_tracking(conn, order_id, user_id=g.current_user["id"])
+        codes = fleet_service.customer_codes(conn, order_id, get_settings().secret_key)
+        for s in out["shipments"]:
+            s["delivery_code"] = codes.get(s["tracking_number"])
+        return jsonify(out)
