@@ -54,7 +54,8 @@ export function query(input: Params) {
       (/^(q|category|brand|color|fast|seller_type|in_stock|sort|view|page|min_price|max_price)$/.test(
         k,
       ) ||
-        k.startsWith("attr."))
+        k.startsWith("attr.") ||
+        k.startsWith("spec."))
     )
       for (const part of Array.isArray(v) ? v : [v])
         if (part) params.append(k, part);

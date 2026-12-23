@@ -79,6 +79,36 @@ class Infra(AppTestCase):
         self.product_row()
         assert self.client.get(url).get_json()["status"] == "active"
 
+    def test_recorded_specs_and_name_sizes_become_category_filters(self):
+        self.product_row()
+        self.product_row(2)
+        self.c.execute(
+            "UPDATE master_products SET specifications_json=? WHERE id=1",
+            (json.dumps({"رم": "۸ گیگابایت (ساختگی)", "مدل": "X1"}, ensure_ascii=False),),
+        )
+        self.c.execute("UPDATE products SET title_fa='ساختگی 250گرم' WHERE id=2")
+        r = self.client.get(P + "/products?category=synthetic").get_json()
+        assert r["facets"]["spec.رم"] == {"۸ گیگابایت": 1}, r["facets"]
+        assert r["facets"]["spec.وزن"] == {"۲۵۰ گرم": 1}, r["facets"]
+        assert "spec.مدل" not in r["facets"]
+        one = self.client.get(
+            P + "/products", query_string={"category": "synthetic", "spec.رم": "۸ گیگابایت"}
+        ).get_json()
+        assert [i["id"] for i in one["items"]] == [1]
+        assert not any(
+            k.startswith("spec.")
+            for k in self.client.get(P + "/products").get_json()["facets"]
+        )
+
+    def test_size_is_read_from_a_name_only_when_it_is_unambiguous(self):
+        from app.services.product_specs import from_title
+
+        assert from_title("مغز گردو ۲۵۰گرم") == {"وزن": "۲۵۰ گرم"}
+        assert from_title("برنج هاشمی 4.5 کیلوگرم") == {"وزن": "۴٫۵ کیلوگرم"}
+        assert from_title("دلستر 1 لیتری") == {"حجم": "۱ لیتر"}
+        for name in ("بیسکویت 50 گرم 12 عددی", "پک 250 گرم و 1 لیتر", "چای سیلان"):
+            assert from_title(name) == {}, name
+
     def test_filters(self):
         self.product_row()
         self.product_row(2)
