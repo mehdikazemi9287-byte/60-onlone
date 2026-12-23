@@ -31,6 +31,7 @@ def event(c,aid,action,reason,master=None):
  c.execute('INSERT INTO media_events(asset_id,actor_user_id,master_product_id,action,reason,created_at) VALUES (?,?,?,?,?,?)',(aid,current_user()['id'],master,action,reason,now()))
 def exact_version(d,r):
  if type(d.get('expected_version')) is not int or d['expected_version']!=r['row_version']:raise ConflictError('رسانه تغییر کرده است؛ آخرین نسخه را دریافت کنید')
+FORMATS=('PNG','JPEG','WEBP')
 def decode_image(encoded):
  from PIL import Image,ImageOps,UnidentifiedImageError
  if not isinstance(encoded,str) or len(encoded)>((MAX_BYTES+2)//3)*4:raise ValidationError('حداکثر حجم تصویر دو مگابایت است')
@@ -40,16 +41,18 @@ def decode_image(encoded):
  try:
   with warnings.catch_warnings():
    warnings.simplefilter('error',Image.DecompressionBombWarning)
-   with Image.open(io.BytesIO(raw)) as check:
-    if check.format not in ('PNG','JPEG','WEBP') or getattr(check,'n_frames',1)!=1 or check.width*check.height>MAX_PIXELS:raise ValidationError('فقط تصویر ثابت PNG، JPEG یا WebP تا ۱۶ مگاپیکسل مجاز است')
+   # only these decoders ever see the file; the rest of Pillow's readers (TIFF, PSD, …) are never tried
+   with Image.open(io.BytesIO(raw),formats=FORMATS) as check:
+    if check.format not in FORMATS or getattr(check,'n_frames',1)!=1 or check.width*check.height>MAX_PIXELS:raise ValidationError('فقط تصویر ثابت PNG، JPEG یا WebP تا ۱۶ مگاپیکسل مجاز است')
     check.verify()
-   with Image.open(io.BytesIO(raw)) as source:
+   with Image.open(io.BytesIO(raw),formats=FORMATS) as source:
     im=ImageOps.exif_transpose(source).convert('RGBA' if source.mode in ('RGBA','LA') or 'transparency' in source.info else 'RGB')
     im.thumbnail((2400,2400))
     width,height=im.size
     full=io.BytesIO();im.save(full,format='WEBP',quality=92,method=4)
     im.thumbnail((220,220));thumb=io.BytesIO();im.save(thumb,format='WEBP',quality=80)
- except (UnidentifiedImageError,OSError,ValueError,Image.DecompressionBombError,Image.DecompressionBombWarning):raise ValidationError('تصویر قابل پردازش نیست')
+ except UnidentifiedImageError:raise ValidationError('فقط تصویر ثابت PNG، JPEG یا WebP تا ۱۶ مگاپیکسل مجاز است')
+ except (OSError,ValueError,Image.DecompressionBombError,Image.DecompressionBombWarning):raise ValidationError('تصویر قابل پردازش نیست')
  return raw,full.getvalue(),'data:image/webp;base64,'+base64.b64encode(thumb.getvalue()).decode(),width,height
 
 @bp.get('/admin/media')
