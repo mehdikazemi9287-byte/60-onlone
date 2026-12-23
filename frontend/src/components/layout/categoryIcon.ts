@@ -1,9 +1,26 @@
 import {
-  Apple, Armchair, Baby, Bath, BatteryCharging, Bed, Beef, Bike, Bird, BookOpen, BriefcaseBusiness, Cable, Car, Cat, Cctv, Coffee, CookingPot, Cpu, Dog, Droplets, Dumbbell, Fish, Flower2, Footprints, Frame, Fuel, Gamepad2, Gem, Gift, Glasses, Hammer, HardHat, Headphones, HeartPulse, Heater, Home, IceCreamCone, Keyboard, Laptop, LayoutGrid, Leaf, Lightbulb, Luggage, Microwave, Milk, Mouse, Music, Nut, PawPrint, Pencil, Phone, Pill, Printer, Refrigerator, Router, Scissors, Shirt, ShoppingBag, ShoppingBasket, Smartphone, Sofa, Sparkles, SprayCan, Stethoscope, Tent, ToyBrick, Tv, WashingMachine, Watch, Wheat, Wind, type LucideIcon,
+  Apple, Armchair, Baby, Bath, BatteryCharging, Bed, Beef, Bike, Bird, BookOpen, BriefcaseBusiness, Cable, CakeSlice, Candy, Car, Cat, Cctv, Coffee, CookingPot, Cpu, Croissant, CupSoda, Dog, Droplets, Drumstick, Dumbbell, Fish, Flower2, Footprints, Frame, Fuel, Gamepad2, Gem, Gift, GlassWater, Glasses, Grape, Hammer, HardHat, Headphones, HeartPulse, Heater, Home, IceCreamCone, Keyboard, Laptop, LayoutGrid, Leaf, Lightbulb, Luggage, Microwave, Milk, Mouse, Music, Nut, Palette, PawPrint, Pencil, Phone, Pill, Pizza, Printer, Refrigerator, Router, Ruler, Sandwich, Scissors, Shirt, ShoppingBag, ShoppingBasket, Smartphone, Snowflake, Sofa, Soup, Sparkles, SprayCan, Stethoscope, Tent, ToyBrick, Tv, WashingMachine, Watch, Wheat, Wind, type LucideIcon,
 } from "lucide-react";
 
 // Icon is chosen from the real slug/name of a taxonomy node; unknown nodes get a neutral grid icon.
 const RULES: [RegExp, LucideIcon][] = [
+  [/--oil|--herbal-water/i, Droplets],
+  [/--spices|--herbal/i, Leaf],
+  [/--sauces|--noodles/i, Soup],
+  [/--baking|--dessert/i, CakeSlice],
+  [/--chocolate|--sweets/i, Candy],
+  [/--pizza/i, Pizza],
+  [/--ready|--burger|--doner|--processed/i, Sandwich],
+  [/--water\b/i, GlassWater],
+  [/--beverages|--doogh|fresh-dairy-frozen--juice/i, CupSoda],
+  [/--poultry/i, Drumstick],
+  [/--dried-fruits/i, Grape],
+  [/--breakfast|--spread/i, Croissant],
+  [/--frozen/i, Snowflake],
+  [/--watercolor|--gouache|--finger-paint|--face-paint|--pastel|--clay|--slime/i, Palette],
+  [/--glue-ruler/i, Ruler],
+  [/--baby-food/i, Baby],
+  [/--fish/i, Fish],
   // Specific kinds first, so a department's children do not all show the same icon.
   [/یخچال|فریزر|refrigerator/i, Refrigerator],
   [/لباسشویی|ظرفشویی|washing|dishwasher/i, WashingMachine],

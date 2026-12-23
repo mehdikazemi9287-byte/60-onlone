@@ -24,6 +24,7 @@ export type Item = {
   colors?: string[];
   inquiry_only?: boolean;
   category_slug?: string;
+  category_name_fa?: string;
   test_price_minor?: number | null;
   test_good?: boolean;
 };
