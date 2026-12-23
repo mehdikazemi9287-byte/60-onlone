@@ -257,13 +257,10 @@ function Body() {
                 {busy === "submit" && <Loader2 size={16} className="animate-spin" aria-hidden />}<Receipt size={16} aria-hidden />ثبت پرونده و دریافت پیش‌فاکتور
               </button>
             )}
-            <button type="button" disabled aria-disabled className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-warm-beige px-4 text-sm font-bold text-mm-muted">
-              ثبت با اعتبار قراردادی <span className="rounded-full bg-sun px-2 py-0.5 text-[11px] text-mm-navy">به‌زودی</span>
-            </button>
             {!rows.length && <p className="text-xs leading-6 text-mm-muted">ابتدا فایل را بارگذاری کنید؛ سپس مناسبت را انتخاب و قیمت‌ها را بررسی کنید.</p>}
           </section>
           <p className="rounded-xl bg-sun-soft p-3 text-xs leading-6 text-mm-navy">
-            ارسال چندمقصدی با فایل نشانی پرسنل و بررسی موجودی هر ردیف <b>به‌زودی</b>. فعلاً نشانی‌ها را در توضیحات بنویسید یا از «درخواست‌های خرید» استفاده کنید.
+            بعد از ثبت پرونده، در صفحهٔ همان پرونده می‌توانید فایل نشانی‌های تحویل را بدهید و روش پرداخت (از جمله اعتبار قراردادی سازمان) را انتخاب کنید.
           </p>
         </aside>
       </div>

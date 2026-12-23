@@ -19,6 +19,7 @@ export interface Shop {
   health_status?: "good" | "at_risk" | "suspended";
   commission_rate_bps?: number;
   sheba_on_file?: boolean;
+  payout_hold?: boolean;
 }
 
 export interface ShopItem {
@@ -51,6 +52,14 @@ export interface ShopApplication {
   shop_bio?: string;
   accept_terms: boolean;
 }
+
+export interface BoothLicence { id: number; title: string; number: string; status: "pending" | "approved" | "rejected"; note: string | null }
+export interface BoothDetails<L = { title: string; number: string }> { wholesale_terms: string | null; delivery_terms: string | null; licences: L[]; followers: number }
+export interface Booth extends BoothDetails {
+  packs: { slug: string; title_fa: string; image_url: string | null }[];
+  reviews: { count: number; average: number | null; items: { id: number; rating: number; body: string; created_at: string; product_title: string; product_slug: string; author: string }[] };
+}
+export interface SettlementRequest { id: number; amount_minor: number; note: string | null; status: "open" | "done" | "declined" | "withdrawn"; answer: string | null; created_at: string }
 
 export const shops = {
   list: (kind?: string) =>

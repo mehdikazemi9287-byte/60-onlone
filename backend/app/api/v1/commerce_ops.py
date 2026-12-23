@@ -32,6 +32,21 @@ def read_notifications():
         return jsonify(ops.notifications(conn, current_user()["id"]))
 
 
+@bp.get("/me/notification-settings")
+@require_auth()
+def notification_settings():
+    with get_db().read_transaction() as conn:
+        return jsonify({"groups": ops.notification_settings(conn, current_user()["id"])})
+
+
+@bp.put("/me/notification-settings")
+@require_auth()
+def notification_settings_update():
+    d = _body()
+    with get_db().write_transaction() as conn:
+        return jsonify({"groups": ops.set_notification_group(conn, current_user()["id"], d.get("group"), d.get("enabled"))})
+
+
 @bp.get("/orders/<order_number>/returns")
 @require_auth()
 def order_returns(order_number: str):

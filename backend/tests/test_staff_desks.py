@@ -163,3 +163,25 @@ class ShopProductTests(_Helpers):
         self.assertEqual(self.client.get("/api/v1/admin/dashboard", headers=up).get_json()["metrics"]["my_products_returned"], 1)
         self.assertEqual(self.client.post(P + "/returned-fixed", headers=up).status_code, 200)
         self.assertEqual(state()["state"], "waiting")
+
+
+class StaffLoginHistoryTests(StaffAccountTests):
+    def test_history_is_super_admin_only_and_lists_staff_not_customers(self):
+        t = self.invite().get_json()["token"]
+        self.accept(t)
+        self.sign_in("09121112233", "wrong-one-1")
+        mine = {"Authorization": "Bearer " + self.sign_in("09121112233", "Sara!2345x").get_json()["access_token"]}
+        self.new_customer()
+        admin = self.admin_headers()
+        items = self.client.get("/api/v1/admin/staff/logins", headers=admin).get_json()["items"]
+        sara = [i for i in items if i["full_name"] == "سارا بارگذار"]
+        self.assertEqual({i["action"] for i in sara}, {"user.logged_in", "user.login_failed"})
+        with self.db.read_transaction() as c:
+            staff = {r[0] for r in c.execute("SELECT id FROM users WHERE role='admin' UNION SELECT user_id FROM staff_role_assignments WHERE revoked_at IS NULL")}
+        self.assertLessEqual({i["user_id"] for i in items}, staff)
+        self.assertEqual(self.client.get("/api/v1/admin/staff/logins", headers=mine).status_code, 403)
+        uid = sara[0]["user_id"]
+        self.assertEqual(self.client.post(f"/api/v1/admin/staff/users/{uid}/end-sessions", headers=mine, json={}).status_code, 403)
+        time.sleep(1.1)
+        self.assertEqual(self.client.post(f"/api/v1/admin/staff/users/{uid}/end-sessions", headers=admin, json={}).status_code, 200)
+        self.assertEqual(self.client.get("/api/v1/auth/me", headers=mine).status_code, 401)

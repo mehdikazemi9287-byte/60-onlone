@@ -14,6 +14,7 @@ import {
   downloadAuthed, type ApprovalRule, type CreditContract, type CreditStatement, type OrgInvoice, type OrgOrderRow, type PreferredSeller, type WelfarePlan,
 } from "@/lib/commerce";
 import { useOrganization, OrgSelector } from "./Dashboard";
+import { OrgBudgets, OrgPayments, OrgPayroll } from "@/components/commerce/OrgMoney";
 import { Card, Flash, ListState, btnCls, btnGhost, inputCls, n } from "@/components/commerce/ui";
 
 type OrgState = ReturnType<typeof useOrganization>;
@@ -175,7 +176,7 @@ function StatementBody({ token, orgId }: Ctx) {
 const CONTRACT_FA: Record<string, string> = { active: "فعال", frozen: "مسدود", closed: "بسته" };
 const STMT_FA: Record<string, string> = { open: "باز", paid: "پرداخت‌شده", overdue: "سررسید گذشته" };
 export function OrgCredit() { return <OrgScope>{(c) => <CreditBody {...c} />}</OrgScope>; }
-function CreditBody({ token, orgId }: Ctx) {
+function CreditBody({ token, orgId, role }: Ctx) {
   const [retry, setRetry] = useState(0);
   const [contract, cErr] = useLoad<{ c: CreditContract | null }>(`/orgs/${orgId}/credit-contract`, token, retry, (r: { contract: CreditContract | null }) => ({ c: r.contract }));
   const [stmts, sErr] = useLoad<CreditStatement[]>(`/orgs/${orgId}/statements`, token, retry, (r: { statements: CreditStatement[] }) => r.statements);
@@ -199,6 +200,7 @@ function CreditBody({ token, orgId }: Ctx) {
         <div className="flex flex-wrap gap-2">
           <a href="#org-statements" className={btnGhost}>ریز گردش اعتبار</a>
           <Link href="/support" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-mm-blue px-4 text-sm font-bold text-white hover:bg-mm-navy">درخواست افزایش سقف اعتبار</Link>
+          {role === "organization_admin" && <Link href="/organization/policy" className={btnGhost}>قواعد تأیید چندنفره</Link>}
         </div>
       </section>
       <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -218,15 +220,10 @@ function CreditBody({ token, orgId }: Ctx) {
         </Card>
         <Soon title="شاخص انطباق نقدینگی" text="میانگین دورهٔ بازپرداخت و روند مصرف ماهانه پس از ثبت چند دورهٔ صورت‌حساب محاسبه می‌شود." />
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Soon title="سهمیهٔ بودجهٔ تفکیک‌شدهٔ واحدها و مناسبت‌ها" text="تفکیک بودجه بین واحدهای سازمان هنوز در سامانه تعریف نشده است." />
-        <Soon title="گردش کار تأییدات مالی سازمانی" text="تأیید چندمرحله‌ای با امضای دیجیتال برای فاکتورها هنوز فعال نیست؛ قواعد تأیید خرید در «سیاست خرید و تأیید» است." />
-      </div>
+      <OrgBudgets token={token} orgId={orgId} />
       <OrgInvoices token={token} orgId={orgId} />
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Soon title="شیوهٔ تسویهٔ سه‌مرحله‌ای شرکتی" text="تسویهٔ مرحله‌ای (پیش‌پرداخت، پس از بارنامه، پس از تحویل) هنوز در قرارداد اعتباری تعریف نمی‌شود." />
-        <Soon title="درگاه تسویهٔ مالی و اسناد خزانه" text="بارگذاری فیش واریز یا ثبت چک صیادی از پنل سازمان هنوز فعال نیست." />
-      </div>
+      <OrgPayments token={token} orgId={orgId} />
+      <OrgPayroll token={token} orgId={orgId} isAdmin={role === "organization_admin"} />
       <OrgReports token={token} orgId={orgId} />
       <div id="org-statements" className="scroll-mt-24">
         <Card title="صورت‌حساب‌های هفتگی (ریز گردش اعتبار)">

@@ -23,6 +23,8 @@ import re
 import sqlite3
 import unicodedata
 
+import json
+
 from app.core.errors import ApiError, ConflictError, NotFoundError, PermissionError_, ValidationError
 from app.services import audit_service
 
@@ -35,6 +37,14 @@ MAX_WRITES_PER_HOUR = 5
 MAX_WRITES_PER_DAY = 20
 DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE = 10, 50
 SORTS = {"newest": "r.id DESC", "highest": "r.rating DESC, r.id DESC", "lowest": "r.rating ASC, r.id DESC"}
+
+# Quick strengths / weaknesses of the review form (Stitch 085). Fixed keys, so free text never bypasses moderation.
+TAGS = {"quality": "کیفیت خوب", "packaging": "بسته‌بندی سالم", "on_time": "ارسال به‌موقع", "as_described": "مطابق توضیحات",
+        "fresh": "تازه با تاریخ مناسب", "value": "ارزش خرید", "pricey": "قیمت بالا", "damaged": "نقص یا آسیب جزئی",
+        "mismatch": "متفاوت با توضیحات", "late": "تأخیر در تحویل"}
+MAX_TAGS, MAX_PHOTOS = 6, 3
+PHOTO_SOURCE = "review-photo"
+ANONYMOUS_FA = "خریدار ناشناس"
 
 _TO_ASCII = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 # Text keeps Persian digits for display: Arabic-Indic and ASCII-in-Persian-text are unified to Persian.
@@ -90,6 +100,81 @@ def validate(data) -> dict:
             "body": _clean_text(data.get("body"), field_fa="متن نظر", lo=BODY_MIN, hi=BODY_MAX)}
 
 
+def _parse_extras(data: dict, current: dict) -> dict:
+    """Tags / anonymous / photos. A key the client did not send keeps its current value."""
+    out = dict(current)
+    if "tags" in data:
+        tags = data["tags"]
+        if not isinstance(tags, list) or len(tags) > MAX_TAGS or any(not isinstance(t, str) or t not in TAGS for t in tags):
+            raise ValidationError(f"حداکثر {MAX_TAGS} برچسب از فهرست انتخاب کنید", code="invalid_review")
+        out["tags"] = [t for t in TAGS if t in tags]
+    if "anonymous" in data:
+        if not isinstance(data["anonymous"], bool):
+            raise ValidationError("نمایش نام نامعتبر است", code="invalid_review")
+        out["anonymous"] = data["anonymous"]
+    if "photos" in data:
+        photos = data["photos"]
+        if not isinstance(photos, list) or len(photos) > MAX_PHOTOS or any(
+                not isinstance(p, dict) or not isinstance(p.get("id") or p.get("data_base64"), str) for p in photos):
+            raise ValidationError(f"حداکثر {MAX_PHOTOS} عکس مجاز است", code="invalid_review")
+        if any(p.get("id") and p["id"] not in current["photos"] for p in photos):
+            raise ValidationError("عکس انتخاب‌شده متعلق به این نظر نیست", code="invalid_review")
+        out["photos"] = photos
+    return out
+
+
+def _extras(conn, review_id: int | None) -> dict:
+    row = conn.execute("SELECT * FROM product_review_extras WHERE review_id = ?", (review_id,)).fetchone() if review_id else None
+    photos = [r["asset_id"] for r in conn.execute(
+        "SELECT asset_id FROM product_review_photos WHERE review_id = ? ORDER BY position", (review_id,))] if review_id else []
+    return {"tags": json.loads(row["tags_json"]) if row else [], "anonymous": bool(row and row["is_anonymous"]), "photos": photos}
+
+
+def _save_extras(conn, review_id: int, extras: dict, title: str) -> None:
+    from app.api.v1.admin_media import store
+    ids: list[str] = []
+    for p in extras["photos"]:
+        if isinstance(p, dict) and not p.get("id"):
+            asset, _ = store(conn, p["data_base64"], "عکس خریدار", f"عکس خریدار از {title}"[:300], PHOTO_SOURCE)
+            aid = asset["id"]
+        else:
+            aid = p["id"] if isinstance(p, dict) else p
+        if aid not in ids:
+            ids.append(aid)
+    conn.execute("INSERT INTO product_review_extras (review_id, tags_json, is_anonymous) VALUES (?,?,?) "
+                 "ON CONFLICT(review_id) DO UPDATE SET tags_json = excluded.tags_json, is_anonymous = excluded.is_anonymous",
+                 (review_id, json.dumps(extras["tags"]), int(extras["anonymous"])))
+    conn.execute("DELETE FROM product_review_photos WHERE review_id = ?", (review_id,))
+    for i, aid in enumerate(ids):
+        conn.execute("INSERT INTO product_review_photos (review_id, asset_id, position) VALUES (?,?,?)", (review_id, aid, i))
+
+
+def _set_photo_visibility(conn, review_id: int, public: bool) -> None:
+    """Review photos are public only while their review is. An image that also lives in the catalogue is left alone,
+    and one shared with another published review stays visible."""
+    now = "strftime('%Y-%m-%dT%H:%M:%fZ','now')"
+    if public:
+        conn.execute(f"UPDATE media_assets SET status = 'public', row_version = row_version + 1, updated_at = {now} "
+                     "WHERE source_reference = ? AND status = 'private' "
+                     "AND id IN (SELECT asset_id FROM product_review_photos WHERE review_id = ?)", (PHOTO_SOURCE, review_id))
+    else:
+        conn.execute(f"UPDATE media_assets SET status = 'private', row_version = row_version + 1, updated_at = {now} "
+                     "WHERE source_reference = ? AND status = 'public' "
+                     "AND id IN (SELECT asset_id FROM product_review_photos WHERE review_id = ?) "
+                     "AND id NOT IN (SELECT ph.asset_id FROM product_review_photos ph JOIN product_reviews r ON r.id = ph.review_id "
+                     "WHERE r.status = 'approved' AND r.id <> ?)", (PHOTO_SOURCE, review_id, review_id))
+
+
+def _own_extras(conn, review_id: int) -> dict:
+    """For the author and moderators: small previews, because an unpublished photo has no public address."""
+    e = _extras(conn, review_id)
+    thumbs = {r["id"]: r["thumbnail_data_uri"] for r in conn.execute(
+        "SELECT a.id, a.thumbnail_data_uri FROM media_assets a JOIN product_review_photos p ON p.asset_id = a.id "
+        "WHERE p.review_id = ?", (review_id,))}
+    return {"tags": e["tags"], "tags_fa": [TAGS[t] for t in e["tags"] if t in TAGS], "anonymous": e["anonymous"],
+            "photos": [{"id": a, "thumb": thumbs.get(a)} for a in e["photos"]]}
+
+
 def display_name(full_name: str | None) -> str:
     """First name + last initial («مریم ر.»). Never the full name, email or phone."""
     parts = [p for p in str(full_name or "").translate(_TEXT_MAP).split() if p]
@@ -136,8 +221,8 @@ def _image(raw) -> str | None:
     return next((u for u in urls if isinstance(u, str) and u), None) if isinstance(urls, list) else None
 
 
-def _own_view(row) -> dict:
-    return {"id": row["id"], "product_id": row["product_id"], "rating": row["rating"], "title": row["title"],
+def _own_view(conn, row) -> dict:
+    return {**_own_extras(conn, row["id"]), "id": row["id"], "product_id": row["product_id"], "rating": row["rating"], "title": row["title"],
             "body": row["body"], "status": row["status"], "status_fa": STATUS_FA[row["status"]],
             "rejection_reason": row["rejection_reason"] if row["status"] == "rejected" else None,
             "edit_count": row["edit_count"], "created_at": row["created_at"], "updated_at": row["updated_at"]}
@@ -168,7 +253,7 @@ def reviewable_items(conn: sqlite3.Connection, *, user_id: int, order_number: st
                     "order_number": r["order_number"], "delivered_at": r["delivered_at"],
                     "product_slug": p["slug"] if p and p["is_active"] else None,
                     "image_url": _image(p["image_urls_json"]) if p else None,
-                    "review": _own_view(mine) if mine else None})
+                    "review": _own_view(conn, mine) if mine else None})
     return out
 
 
@@ -178,14 +263,14 @@ def my_review_state(conn: sqlite3.Connection, *, user_id: int, product_id: int) 
     return {"product_id": product_id, "eligible": line is not None,
             "reason_fa": None if line else "فقط خریدارانی که این کالا را تحویل گرفته‌اند می‌توانند نظر بدهند.",
             "order_number": line["order_number"] if line else None,
-            "review": _own_view(mine) if mine else None}
+            "review": _own_view(conn, mine) if mine else None}
 
 
 def list_mine(conn: sqlite3.Connection, *, user_id: int) -> list[dict]:
     rows = conn.execute("SELECT r.*, oi.title_fa, p.slug FROM product_reviews r "
                         "JOIN order_items oi ON oi.id = r.order_item_id JOIN products p ON p.id = r.product_id "
                         "WHERE r.user_id = ? ORDER BY r.id DESC", (user_id,)).fetchall()
-    return [{**_own_view(r), "title_fa": r["title_fa"], "product_slug": r["slug"]} for r in rows]
+    return [{**_own_view(conn, r), "title_fa": r["title_fa"], "product_slug": r["slug"]} for r in rows]
 
 
 # ----------------------------------------------------------------------------- customer write
@@ -206,8 +291,11 @@ def submit(conn: sqlite3.Connection, *, user_id: int, product_id: int, data, ip_
         raise PermissionError_("فقط خریدارانی که این کالا را تحویل گرفته‌اند می‌توانند نظر بدهند",
                                code="review_not_verified_purchase")
     current = _own_review(conn, user_id, product_id)
-    if current is not None and all(current[k] == cleaned[k] for k in ("rating", "title", "body")):
-        return {"review": _own_view(current), "changed": False}
+    old_extras = _extras(conn, current["id"] if current is not None else None)
+    extras = _parse_extras(data, old_extras)
+    same_extras = {**extras, "photos": [p.get("id") if isinstance(p, dict) else p for p in extras["photos"]]} == old_extras
+    if current is not None and same_extras and all(current[k] == cleaned[k] for k in ("rating", "title", "body")):
+        return {"review": _own_view(conn, current), "changed": False}
     _check_rate(conn, user_id)
     if current is None:
         try:
@@ -225,11 +313,13 @@ def submit(conn: sqlite3.Connection, *, user_id: int, product_id: int, data, ip_
             "rejection_reason = NULL, moderated_by = NULL, moderated_at = NULL, edit_count = edit_count + 1, "
             "updated_at = datetime('now') WHERE id = ? AND user_id = ?",
             (cleaned["rating"], cleaned["title"], cleaned["body"], line["order_item_id"], review_id, user_id))
+        _set_photo_visibility(conn, review_id, False)
+    _save_extras(conn, review_id, extras, line["title_fa"])
     audit_service.record(conn, action=_SUBMIT_ACTION, entity_type="product_review", entity_id=review_id,
                          actor_user_id=user_id, ip_address=ip_address,
                          metadata={"product_id": product_id, "order_item_id": line["order_item_id"],
                                    "rating": cleaned["rating"], "edit": current is not None})
-    return {"review": _own_view(_own_review(conn, user_id, product_id)), "changed": True}
+    return {"review": _own_view(conn, _own_review(conn, user_id, product_id)), "changed": True}
 
 
 # ----------------------------------------------------------------------------- public
@@ -274,6 +364,14 @@ def public_list(conn: sqlite3.Connection, *, slug: str, page=1, page_size=None, 
         items = [{"id": r["id"], "rating": r["rating"], "title": r["title"], "body": r["body"],
                   "author": display_name(r["full_name"]), "verified_purchase": True,
                   "edited": r["edit_count"] > 0, "created_at": r["created_at"]} for r in rows]
+        for it in items:
+            e = _extras(conn, it["id"])
+            if e["anonymous"]:
+                it["author"] = ANONYMOUS_FA
+            it["tags_fa"] = [TAGS[t] for t in e["tags"] if t in TAGS]
+            it["photos"] = [f"/api/v1/media/{r['id']}" for r in conn.execute(
+                "SELECT a.id FROM media_assets a JOIN product_review_photos p ON p.asset_id = a.id "
+                "WHERE p.review_id = ? AND a.status = 'public' ORDER BY p.position", (it["id"],))]
     return {"product_id": product_id, "summary": agg, "items": items, "page": p, "page_size": size,
             "total": agg["count"], "pages": (agg["count"] + size - 1) // size if agg["count"] else 0}
 
@@ -296,9 +394,9 @@ def admin_list(conn: sqlite3.Connection, *, status: str | None = "pending", page
         f"JOIN products p ON p.id = r.product_id JOIN users u ON u.id = r.user_id "
         f"LEFT JOIN users m ON m.id = r.moderated_by {where} ORDER BY r.id DESC LIMIT ? OFFSET ?",
         (*args, size, (p - 1) * size)).fetchall()
-    items = [{**_own_view(r), "rejection_reason": r["rejection_reason"], "title_fa": r["title_fa"],
+    items = [{**_own_view(conn, r), "rejection_reason": r["rejection_reason"], "title_fa": r["title_fa"],
               "product_slug": r["slug"], "order_number": r["order_number"], "user_id": r["user_id"],
-              "customer_name": r["full_name"], "public_author": display_name(r["full_name"]),
+              "customer_name": r["full_name"], "public_author": ANONYMOUS_FA if _extras(conn, r["id"])["anonymous"] else display_name(r["full_name"]),
               "moderated_at": r["moderated_at"], "moderator_name": r["moderator_name"]} for r in rows]
     return {"items": items, "counts": counts, "page": p, "page_size": size, "total": total,
             "pages": (total + size - 1) // size if total else 0}
@@ -325,13 +423,14 @@ def moderate(conn: sqlite3.Connection, *, review_id: int, actor_user_id: int, da
     if target == "rejected":
         reason = _clean_text(data.get("reason"), field_fa="دلیل رد", lo=REASON_MIN, hi=REASON_MAX)
     if row["status"] == target and (row["rejection_reason"] or None) == reason:
-        return _own_view(row) | {"rejection_reason": row["rejection_reason"]}
+        return _own_view(conn, row) | {"rejection_reason": row["rejection_reason"]}
     conn.execute("UPDATE product_reviews SET status = ?, rejection_reason = ?, moderated_by = ?, "
                  "moderated_at = datetime('now') WHERE id = ? AND edit_count = ?",
                  (target, reason, actor_user_id, review_id, version))
+    _set_photo_visibility(conn, review_id, target == "approved")
     audit_service.record(conn, action=f"product_review.{target}", entity_type="product_review", entity_id=review_id,
                          actor_user_id=actor_user_id, ip_address=ip_address,
                          metadata={"from": row["status"], "to": target, "edit_count": version,
                                    "product_id": row["product_id"], "reason": reason})
     new = conn.execute("SELECT * FROM product_reviews WHERE id = ?", (review_id,)).fetchone()
-    return _own_view(new) | {"rejection_reason": new["rejection_reason"]}
+    return _own_view(conn, new) | {"rejection_reason": new["rejection_reason"]}
