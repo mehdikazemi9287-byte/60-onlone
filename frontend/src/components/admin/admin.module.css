@@ -25,3 +25,10 @@
 :global(html[data-theme="dark"]) .primary{background:#004E72;color:#fff}
 /* Mobile: the closed off-canvas sidebar must not widen the page (horizontal scroll at 390px) nor take focus */
 @media(max-width:900px){.sidebar{visibility:hidden;transition:transform .2s,visibility .2s}.sidebar.open{visibility:visible}}
+
+/* Grouped navigation */
+.navGroup{margin:14px 12px 4px;font-size:11px;font-weight:800;color:var(--dash-muted,#6b7280)}
+.sidebar nav a{padding-block:8px;margin-block:1px}
+.navSearch{display:flex;align-items:center;gap:8px;margin:0 16px 6px;padding:0 12px;border:1px solid var(--dash-line-strong,#dcdfe1);border-radius:999px;color:var(--dash-muted,#6b7280)}
+.navSearch input{flex:1;min-width:0;min-height:38px;background:transparent;font-size:12.5px;outline:none}
+.navSearch:focus-within{border-color:var(--link)}
