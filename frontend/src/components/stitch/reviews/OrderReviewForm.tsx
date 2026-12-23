@@ -5,7 +5,7 @@
 // main column: «در حال نظردهی برای» header with the product's public average, 1) rating, 3) detailed text, actions.
 // Data: GET /me/reviews/reviewable?order_number= (only DELIVERED lines of the user's own order),
 //       GET /products/:slug/reviews (public average, approved only), PUT /me/reviews/:product_id.
-// Quick tags, up to three photos and the anonymous switch: Stitch 085 (migration 0109). The public name is otherwise
+// Quick tags, up to three photos and the anonymous switch: Stitch 085 (migration 0111). The public name is otherwise
 // first name + last initial. Not rendered: 60coin reward, four sub-criteria ratings, video, draft saving.
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";

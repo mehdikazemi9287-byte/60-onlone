@@ -3,7 +3,7 @@
 // Data: GET /me/notifications ({items, unread}, newest 100) and POST /me/notifications/read ({} = all, {id} = one).
 // Tabs filter the real items by `kind`; counts are computed from the fetched list — nothing is invented.
 // Stitch sidebar blocks without backend (channel preferences, SMS history, dedicated B2B support phone) are not rendered as data:
-// optional groups can be switched off (Stitch 145, migration 0109); the support card links to /contact without a phone number.
+// optional groups can be switched off (Stitch 145, migration 0111); the support card links to /contact without a phone number.
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {

@@ -163,7 +163,7 @@ def admin_verify_payout(supplier_id: int):
         return jsonify({"shop": shops.shop_view(conn, supplier_id, private=True)})
 
 
-# ── booth page, followers, licences, settlement requests (0110) ───────────────
+# ── booth page, followers, licences, settlement requests (0112) ───────────────
 @bp.get("/api/v1/shops/<slug>/booth")
 def shop_booth(slug: str):
     with get_db().read_transaction() as conn:

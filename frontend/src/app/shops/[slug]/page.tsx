@@ -2,7 +2,7 @@
 // in the HTML, Store JSON-LD). Prices come only from the public endpoint GET /api/v1/shops/:slug, whose
 // backend query (seller_shop_service.public_shop) restricts offers to the RETAIL channel, so organization /
 // wholesale prices (price_entitlement) can never appear here. rating_x10 is an internal
-// admin score and is not shown; the booth's reviews are approved buyer reviews of its products (Stitch 075, migration 0110).
+// admin score and is not shown; the booth's reviews are approved buyer reviews of its products (Stitch 075, migration 0112).
 import { notFound } from "next/navigation";
 import { BadgeCheck, MapPin, Package, Store } from "lucide-react";
 import { serverBooth, serverShop, site } from "@/lib/server-catalog";

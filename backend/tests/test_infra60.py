@@ -295,7 +295,7 @@ class Infra(AppTestCase):
         before = [
             tuple(r) for r in original.query("SELECT * FROM categories ORDER BY id")
         ]
-        assert upgrade(clone) == ["0100", "0101", "0102", "0103", "0104", "0105", "0106", "0107", "0108", "0109", "0110", "0111", "0112"]
+        assert upgrade(clone) == ["0100", "0101", "0102", "0103", "0104", "0105", "0106", "0107", "0108", "0109", "0111", "0112", "0113", "0114"]
         clone.execute("INSERT INTO buying_levels(name) VALUES('ساختگی')")
         for path in sorted(
             (Path(__file__).parents[1] / "rollback").glob("01*_infra*.sql"),

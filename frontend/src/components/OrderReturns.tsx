@@ -2,7 +2,7 @@
 // 2026-12-08 wave 1: palette aligned to the Stitch 12-07 harmonized customer screens (warm-* / petrol / cta tokens).
 // Retail returns on an order: request (items + reason), status timeline, cancel while unreviewed.
 // Stitch 77 restyle (2026-11-30): same API calls and rules (GET/POST /orders/:n/returns, POST /returns/:id/cancel);
-// Refund method and pickup time (Stitch 018, migration 0109) are the customer's wish; the operator confirms them.
+// Refund method and pickup time (Stitch 018, migration 0111) are the customer's wish; the operator confirms them.
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, Minus, Plus, RotateCcw } from "lucide-react";
