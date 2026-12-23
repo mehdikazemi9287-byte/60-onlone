@@ -17,3 +17,7 @@ export function useCanUseAdmin(role: string | undefined): boolean {
   const access = useContext(AdminAccessContext);
   return role === "admin" || !!access?.is_staff;
 }
+
+/** The team shell that is open now (admin shell only). */
+export const DeskContext = createContext<string>("");
+export const useDesk = () => useContext(DeskContext);
