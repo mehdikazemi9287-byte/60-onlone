@@ -21,3 +21,7 @@
 :global(html:not([data-theme="dark"])) .orgPanel .primary:hover{background:#A83D12}
 :global(html:not([data-theme="dark"])) .orgPanel .orgCard{background:#F8F1E5}
 :global(html:not([data-theme="dark"])) .orgPanel .module:hover{border-color:#C8501E66}
+
+.navGroup{margin:14px 12px 2px;font-size:11px;font-weight:800;color:var(--muted)}
+@media(max-width:900px){.navGroup{display:none}}
+.orgPanel .nav a[aria-current=page] svg{color:#A83D12}

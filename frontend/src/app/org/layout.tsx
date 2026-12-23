@@ -1,8 +1,5 @@
 import type { ReactNode } from "react";
+import OrgFrame from "./OrgFrame";
 export default function Layout({ children }: { children: ReactNode }) {
-  return (
-    <div dir="rtl" className="container-page py-8 md:py-14">
-      {children}
-    </div>
-  );
+  return <OrgFrame>{children}</OrgFrame>;
 }

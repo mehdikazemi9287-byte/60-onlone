@@ -207,6 +207,9 @@ class Infra(AppTestCase):
             "UPDATE organization_memberships SET role='procurement_agent' WHERE id=?",
             (mid,),
         )
+        # Levels set for this person keep applying as an agent; without any, an agent has every level.
+        assert self.client.get("/api/v1/buying/1/3/1", headers=h).status_code == 403
+        self.c.execute("DELETE FROM buying_grants")
         assert self.client.get("/api/v1/buying/1/3/1", headers=h).status_code == 200
         for _ in range(2):
             r = self.client.post(
@@ -292,7 +295,7 @@ class Infra(AppTestCase):
         before = [
             tuple(r) for r in original.query("SELECT * FROM categories ORDER BY id")
         ]
-        assert upgrade(clone) == ["0100", "0101", "0102", "0103", "0104"]
+        assert upgrade(clone) == ["0100", "0101", "0102", "0103", "0104", "0105"]
         clone.execute("INSERT INTO buying_levels(name) VALUES('ساختگی')")
         for path in sorted(
             (Path(__file__).parents[1] / "rollback").glob("01*_infra*.sql"),
