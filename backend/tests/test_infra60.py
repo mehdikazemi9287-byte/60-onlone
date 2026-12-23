@@ -142,6 +142,28 @@ class Infra(AppTestCase):
                 r = self.client.get(P + "/products?page_size=1&sort=" + sort).get_json()
                 assert r["items"][0]["id"] == first and r["total"] == 2
 
+    def test_words_and_shelf(self):
+        self.product_row()
+        self.c.execute("UPDATE products SET title_fa='سس خردل بطر دایره‌ای 335 گرم', brand_fa='کاله' WHERE id=1")
+        shelf = self.c.execute("INSERT INTO categories(name_fa,slug,parent_id,level) VALUES('سس','synthetic--sauce',?,'subcategory')", (self.cid,)).lastrowid
+        family = self.c.execute("INSERT INTO product_families(slug,title_fa,category_id,provenance) VALUES('f-1','سس',?,'real')", (shelf,)).lastrowid
+        self.c.execute("UPDATE master_products SET family_id=? WHERE id=1", (family,))
+        self.c.commit()
+
+        def total(**args):
+            r = self.client.get(P + "/products", query_string=args)
+            self.assertEqual(r.status_code, 200, r.get_json())
+            return r.get_json()["total"]
+
+        for q in ("خردل کاله", "کاله خردل", "خردل ۳۳۵", "دايره اي", "دایره‌ای"):
+            with self.subTest(q=q):
+                self.assertEqual(total(q=q), 1)
+        self.assertEqual(total(q="خردل مهرام"), 0)
+        self.assertEqual(total(category="synthetic--sauce"), 1)
+        self.assertEqual(total(category="synthetic"), 1)
+        node = self.client.get(P + "/category/synthetic--sauce").get_json()
+        self.assertEqual(node["product_count"], 1)
+
     def test_private(self):
         self.product_row()
         h = self.new_customer()[1]

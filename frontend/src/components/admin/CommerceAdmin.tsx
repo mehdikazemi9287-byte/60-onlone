@@ -2,7 +2,7 @@
 
 // Platform admin: pack management, catalog review → publish, retail returns.
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, CheckCircle2, Lock, Package, Plus, RefreshCcw, RotateCcw, Search } from "lucide-react";
 import { apiRequest, catalog, newIdempotencyKey } from "@/lib/api";
@@ -127,45 +127,115 @@ function PackEditor({ token, pack, onClose, onSaved }: { token: string; pack: Ad
 
 // ── Catalog review → publish ──
 
-type ReviewRow = { master_product_id: number; title_fa: string; brand: string | null; category: string; slug: string | null; visible: boolean; problems: string[]; publishable: boolean };
+type ReviewRow = { master_product_id: number; title_fa: string; brand: string | null; category: string; category_path: { slug: string; name_fa: string }[]; sku: string | null; image_url: string | null; slug: string | null; visible: boolean; problems: string[]; publishable: boolean };
 type Metrics = { active_products: number; storefront_skus: Record<string, number>; variants: Record<string, number>; priced_skus: number; in_stock_skus: number;
   purchasable_skus: number; brands: number; categories: { by_level_nonempty: Record<string, number>; depth: number }; packs: { published: number } };
 
+const PAGE = 50;
+const NO_SIZE = "اندازه/مدل مشخص نیست"; // advisory only: it never blocks publishing
+// Same letters whatever keyboard typed them: Arabic ye/kaf, half-spaces and Persian digits.
+const norm = (v: string) => faDigits(v).replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/[آأإ]/g, "ا").replace(/[\u200c\s]+/g, " ").trim().toLowerCase();
+const REVIEW_TABS: [string, string, (r: ReviewRow) => boolean][] = [
+  ["ready", "آمادهٔ انتشار", (r) => !r.visible && r.publishable], ["fix", "نیازمند اصلاح", (r) => !r.visible && !r.publishable],
+  ["visible", "در حال نمایش", (r) => r.visible], ["all", "همه", () => true]];
+
 export function AdminCatalogReview() {
   const { token, d, load, gate } = useAdmin<{ items: ReviewRow[] }>("/admin/catalog/review");
-  const [m, setM] = useState<Metrics | null>(null), [flash, setFlash] = useState(""), [filter, setFilter] = useState("hidden");
+  const [m, setM] = useState<Metrics | null>(null), [flash, setFlash] = useState(""), [busy, setBusy] = useState("");
+  const [tab, setTab] = useState("ready"), [q, setQ] = useState(""), [dept, setDept] = useState(""), [shelf, setShelf] = useState(""), [brand, setBrand] = useState(""), [problem, setProblem] = useState("");
+  const [page, setPage] = useState(1), [picked, setPicked] = useState<number[]>([]);
   useEffect(() => { if (token) apiRequest<Metrics>("/admin/catalog/metrics", { token }).then(setM).catch(() => {}); }, [token, d]);
+  useEffect(() => { setPage(1); setPicked([]); }, [tab, q, dept, shelf, brand, problem]);
+  const items = useMemo(() => (d?.items ?? []).map((r) => ({ ...r, hay: norm([r.title_fa, r.brand, r.sku, ...r.category_path.map((c) => c.name_fa)].filter(Boolean).join(" ")) })), [d]);
   if (gate) return <div className={s.root}>{gate}</div>;
+
+  const words = norm(q).split(" ").filter(Boolean);
+  const matched = items.filter((r) => words.every((w) => r.hay.includes(w)) && (!dept || r.category_path[0]?.slug === dept)
+    && (!shelf || r.category_path.some((c) => c.slug === shelf)) && (!brand || (r.brand ?? "") === brand) && (!problem || r.problems.includes(problem)));
+  const rows = matched.filter(REVIEW_TABS.find(([k]) => k === tab)![2]);
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE)), at = Math.min(page, pages), shown = rows.slice((at - 1) * PAGE, at * PAGE);
+  const options = (list: { slug: string; name_fa: string }[]) => {
+    const seen = new Map<string, { name: string; count: number }>();
+    list.forEach((c) => { const o = seen.get(c.slug); if (o) o.count += 1; else seen.set(c.slug, { name: c.name_fa, count: 1 }); });
+    return Array.from(seen, ([slug, o]) => ({ slug, ...o })).sort((a, b) => a.name.localeCompare(b.name, "fa"));
+  };
+  const depts = options(items.flatMap((r) => r.category_path.slice(0, 1)));
+  const shelves = options(items.filter((r) => !dept || r.category_path[0]?.slug === dept).flatMap((r) => r.category_path.slice(1)));
+  const brands = Array.from(new Set(items.map((r) => r.brand ?? "").filter(Boolean))).sort((a, b) => a.localeCompare(b, "fa"));
+  const problems = Array.from(new Set(items.flatMap((r) => r.problems)));
+  const selectable = shown.filter((r) => !r.visible && r.publishable).map((r) => r.master_product_id);
+  const allPicked = selectable.length > 0 && selectable.every((id) => picked.includes(id));
+
+  const send = (id: number, visible: boolean) => apiRequest(`/admin/catalog/products/${id}/visibility`, { token: token!, method: "POST", body: JSON.stringify({ visible, reason: visible ? "بازبینی و تأیید مدیر" : "توقف نمایش توسط مدیر" }) });
   const visibility = async (r: ReviewRow, visible: boolean) => {
-    try { await apiRequest(`/admin/catalog/products/${r.master_product_id}/visibility`, { token: token!, method: "POST", body: JSON.stringify({ visible, reason: visible ? "بازبینی و تأیید مدیر" : "توقف نمایش توسط مدیر" }) }); setFlash("به‌روزرسانی شد."); load(); }
+    setBusy("در حال ثبت…");
+    try { await send(r.master_product_id, visible); setFlash(visible ? `«${r.title_fa}» منتشر شد.` : `نمایش «${r.title_fa}» متوقف شد.`); load(); }
     catch (e) { setFlash(e instanceof Error ? e.message : "ناموفق"); }
+    setBusy("");
+  };
+  const publishPicked = async () => {
+    if (!window.confirm(`${n(picked.length)} کالا در سایت نمایش داده شود؟`)) return;
+    let ok = 0; const failed: string[] = [];
+    for (const id of picked) {
+      setBusy(`در حال انتشار ${n(ok + failed.length + 1)} از ${n(picked.length)}…`);
+      try { await send(id, true); ok += 1; } catch (e) { failed.push(`${items.find((r) => r.master_product_id === id)?.title_fa ?? id}: ${e instanceof Error ? e.message : "ناموفق"}`); }
+    }
+    setBusy(""); setPicked([]); load();
+    setFlash(`${n(ok)} کالا منتشر شد.${failed.length ? ` ${n(failed.length)} کالا منتشر نشد — ${failed.slice(0, 3).join(" / ")}` : ""}`);
   };
   const rebuild = async () => {
-    try { const r = await apiRequest<{ structure: Record<string, number> }>("/admin/catalog/structure/apply", { token: token!, method: "POST" }); setFlash(`ساختار بازسازی شد: ${n(r.structure.families)} خانواده، ${n(r.structure.variants)} مدل.`); load(); }
+    setBusy("در حال مرتب‌سازی…");
+    try { const r = await apiRequest<{ structure: Record<string, number> }>("/admin/catalog/structure/apply", { token: token!, method: "POST" }); setFlash(`دسته‌بندی به‌روز شد: ${n(r.structure.variants)} کالا در ${n(r.structure.subcategories)} زیرشاخه.`); load(); }
     catch (e) { setFlash(e instanceof Error ? e.message : "ناموفق"); }
+    setBusy("");
   };
-  const rows = d!.items.filter((r) => filter === "all" || (filter === "hidden" ? !r.visible : r.visible));
+  const reset = () => { setQ(""); setDept(""); setShelf(""); setBrand(""); setProblem(""); };
+  const filtered = !!(q || dept || shelf || brand || problem);
   return (
     <div className={s.root}>
       <header className={s.head}><div className={s.headRow}><div><div className={s.eyebrow}>مدیریت پلتفرم</div><h1 className={s.title}>بازبینی و انتشار کاتالوگ</h1></div>
-        <button className={cx(s.btn)} onClick={rebuild}><RefreshCcw /> بازسازی ساختار (خانواده/دسته/SKU)</button></div></header>
-      {flash && <Notice tone="info" icon={<CheckCircle2 />}>{flash}</Notice>}
-      {m && <div className={s.kpis}>{[["SKU واقعی نمایش", m.storefront_skus.real_visible], ["خانواده محصول", m.variants.families], ["قیمت تأییدشده", m.priced_skus],
-        ["موجودی تأییدشده", m.in_stock_skus], ["قابل خرید", m.purchasable_skus], ["برند", m.brands], ["عمق دسته", m.categories.depth], ["پک آماده‌ی منتشرشده", m.packs.published]].map(([k, v]) => (
+        <button className={cx(s.btn)} disabled={!!busy} onClick={rebuild}><RefreshCcw /> مرتب‌سازی دوبارهٔ دسته‌ها</button></div></header>
+      {(busy || flash) && <Notice tone="info" icon={<CheckCircle2 />}>{busy || flash}</Notice>}
+      {m && <div className={s.kpis}>{[["در حال نمایش", items.filter((r) => r.visible).length], ["آمادهٔ انتشار", items.filter(REVIEW_TABS[0][2]).length], ["نیازمند اصلاح", items.filter(REVIEW_TABS[1][2]).length],
+        ["قابل خرید", m.purchasable_skus]].map(([k, v]) => (
         <div key={k as string} className={s.kpi}><small>{k as string}</small><strong className={s.num} style={{ fontSize: 20 }}>{n(v as number)}</strong></div>))}</div>}
-      <div className={s.tabs}>{[["hidden", "نمایش‌داده‌نشده"], ["visible", "در حال نمایش"], ["all", "همه"]].map(([k, l]) => (
-        <button key={k} className={cx(s.tab, filter === k && s.tabOn)} onClick={() => setFilter(k)}>{l}</button>))}</div>
-      <div className={s.tableWrap}><table className={cx(s.table, s.cards)}>
+      <div className={s.card} style={{ marginTop: 12 }}>
+        <label className={s.field}>جست‌وجو<input className={s.input} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="نام کالا، برند، کد یا دسته…" /></label>
+        <div className={s.grid4} style={{ marginTop: 10 }}>
+          <label className={s.field}>بخش<select className={s.select} value={dept} onChange={(e) => { setDept(e.target.value); setShelf(""); }}><option value="">همهٔ بخش‌ها</option>{depts.map((o) => <option key={o.slug} value={o.slug}>{o.name} ({n(o.count)})</option>)}</select></label>
+          <label className={s.field}>دسته و زیرشاخه<select className={s.select} value={shelf} onChange={(e) => setShelf(e.target.value)}><option value="">همهٔ دسته‌ها</option>{shelves.map((o) => <option key={o.slug} value={o.slug}>{o.name} ({n(o.count)})</option>)}</select></label>
+          <label className={s.field}>برند<select className={s.select} value={brand} onChange={(e) => setBrand(e.target.value)}><option value="">همهٔ برندها</option>{brands.map((b) => <option key={b} value={b}>{b}</option>)}</select></label>
+          <label className={s.field}>ایراد<select className={s.select} value={problem} onChange={(e) => setProblem(e.target.value)}><option value="">همه</option>{problems.map((p) => <option key={p} value={p}>{p}</option>)}</select></label>
+        </div>
+      </div>
+      <div className={s.tabs} role="group" aria-label="وضعیت کالا">{REVIEW_TABS.map(([k, l, test]) => (
+        <button key={k} aria-pressed={tab === k} className={cx(s.tab, tab === k && s.tabOn)} onClick={() => setTab(k)}>{l} ({n(matched.filter(test).length)})</button>))}</div>
+      <div className={s.row} style={{ margin: "10px 0" }}>
+        {selectable.length > 0 && <label className={s.row}><input type="checkbox" checked={allPicked} disabled={!!busy} onChange={() => setPicked((xs) => allPicked ? xs.filter((id) => !selectable.includes(id)) : Array.from(new Set([...xs, ...selectable])))} /> انتخاب همهٔ این صفحه</label>}
+        {picked.length > 0 && <button className={cx(s.btn, s.sm, s.primary)} disabled={!!busy} onClick={publishPicked}>انتشار {n(picked.length)} کالای انتخاب‌شده</button>}
+        {filtered && <button className={cx(s.btn, s.sm, s.ghost)} onClick={reset}>پاک کردن فیلترها</button>}
+      </div>
+      {!rows.length ? <Empty icon={<Search />} title={filtered ? "کالایی با این فیلترها پیدا نشد" : "کالایی در این بخش نیست"} /> : <div className={s.tableWrap}><table className={cx(s.table, s.cards)}>
         <thead><tr><th>کالا</th><th>برند</th><th>وضعیت</th><th>ایرادها</th><th /></tr></thead>
-        <tbody>{rows.map((r) => (
-          <tr key={r.master_product_id}><td className={s.full}><b>{r.title_fa}</b><div className={s.small} style={{ color: "var(--muted)" }}>{r.category}</div></td>
-            <td data-label="برند">{r.brand ?? "—"}</td>
+        <tbody>{shown.map((r) => (
+          <tr key={r.master_product_id}><td className={s.full}><div className={s.row} style={{ flexWrap: "nowrap" }}>
+            {!r.visible && r.publishable && <input type="checkbox" aria-label={`انتخاب ${r.title_fa}`} disabled={!!busy} checked={picked.includes(r.master_product_id)} onChange={() => setPicked((xs) => xs.includes(r.master_product_id) ? xs.filter((x) => x !== r.master_product_id) : [...xs, r.master_product_id])} />}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {r.image_url ? <img src={r.image_url} alt="" width={44} height={44} loading="lazy" style={{ width: 44, height: 44, objectFit: "contain", borderRadius: 8, background: "#fff", flex: "none" }} />
+              : <span aria-hidden style={{ width: 44, height: 44, borderRadius: 8, display: "grid", placeItems: "center", border: "1px dashed var(--line)", flex: "none" }}><Package size={18} /></span>}
+            <div style={{ minWidth: 0 }}><b>{r.title_fa}</b><div className={s.small} style={{ color: "var(--muted)" }}>{r.category_path.map((c) => c.name_fa).join(" ‹ ") || "بدون دسته"}</div></div></div></td>
+            <td data-label="برند">{r.brand || "—"}</td>
             <td data-label="وضعیت"><Chip tone={r.visible ? "ok" : "muted"} dot>{r.visible ? "نمایش" : "پنهان"}</Chip></td>
-            <td data-label="ایرادها" className={s.small}>{r.problems.join("، ") || "—"}</td>
-            <td>{r.visible ? <button className={cx(s.btn, s.sm)} onClick={() => visibility(r, false)}>توقف نمایش</button>
-              : <button className={cx(s.btn, s.sm, s.primary)} disabled={!r.publishable} onClick={() => visibility(r, true)}>انتشار</button>}
-              {r.slug && r.visible && <Link className={cx(s.btn, s.sm, s.ghost)} href={`/products/${r.slug}`}>مشاهده</Link>}</td></tr>))}</tbody>
-      </table></div>
+            <td data-label="ایرادها" className={s.small}>{r.problems.map((p) => p === NO_SIZE ? `${p} (مانع انتشار نیست)` : p).join("، ") || "—"}</td>
+            <td><div className={s.row}>{r.visible ? <button className={cx(s.btn, s.sm)} disabled={!!busy} onClick={() => visibility(r, false)}>توقف نمایش</button>
+              : r.publishable && <button className={cx(s.btn, s.sm, s.primary)} disabled={!!busy} onClick={() => visibility(r, true)}>انتشار</button>}
+              <Link className={cx(s.btn, s.sm, s.ghost)} href={`/admin/catalog/${r.master_product_id}/identity`}>نام، برند و دسته</Link>
+              <Link className={cx(s.btn, s.sm, s.ghost)} href={`/admin/catalog/${r.master_product_id}/edit`}>مشخصات</Link>
+              {r.slug && r.visible && <Link className={cx(s.btn, s.sm, s.ghost)} href={`/products/${r.slug}`}>مشاهده</Link>}</div></td></tr>))}</tbody>
+      </table></div>}
+      {pages > 1 && <nav className={s.row} style={{ justifyContent: "center", marginTop: 14 }} aria-label="صفحه‌ها">
+        <button className={cx(s.btn, s.sm)} disabled={at <= 1} onClick={() => setPage(at - 1)}>قبلی</button><span className={s.small}>صفحهٔ {n(at)} از {n(pages)}</span>
+        <button className={cx(s.btn, s.sm)} disabled={at >= pages} onClick={() => setPage(at + 1)}>بعدی</button></nav>}
     </div>
   );
 }
