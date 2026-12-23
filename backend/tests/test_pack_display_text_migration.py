@@ -1,4 +1,5 @@
 """Synthetic fixtures only, isolated in a fresh in-memory SQLite database."""
+import re
 import sqlite3
 import unittest
 from unittest.mock import patch
@@ -35,10 +36,8 @@ class PackDisplayTextMigration(unittest.TestCase):
     def test_exact_titles_match_current_catalog_and_history_survives_replay(self):
         expected = {}
         for slug, title, _, _, _, _, _, purpose, *_ in PACKS:
-            self.assertNotIn("پک ", title + purpose)
-            self.add_pack(slug, title.replace("سبد آماده ", "پک ", 1),
-                          purpose.replace("ساخت سبد آماده ", "ساخت پک ", 1))
-            expected[slug] = (title, purpose)
+            self.add_pack(slug, title, purpose)
+            expected[slug] = (re.sub("^پک ", "سبد آماده ", title), purpose.replace("ساخت پک ", "ساخت سبد آماده ", 1))
         before = self.rows("SELECT id, slug, title_fa, purpose_fa FROM packs ORDER BY id")
         self.assertEqual(self.upgrade(), ["0096"])
         self.assertEqual(self.rows("SELECT id, slug, title_fa, purpose_fa FROM packs ORDER BY id"),
@@ -95,7 +94,7 @@ class PackDisplayTextMigration(unittest.TestCase):
         apply(self.conn)
         self.assertEqual(self.rows("SELECT title_fa, purpose_fa FROM packs WHERE slug='yalda'"),
                          [("عنوان آزمایشی", "توضیح آزمایشی")])
-        self.assertEqual(self.rows("SELECT title_fa FROM packs WHERE slug='nowruz'"), [("سبد آماده نوروز",)])
+        self.assertEqual(self.rows("SELECT title_fa FROM packs WHERE slug='nowruz'"), [("پک نوروز",)])
         self.assertEqual(self.rows("SELECT count(*) FROM pack_display_text_history WHERE source_field LIKE 'packs.%'"), [(0,)])
 
     def test_postgres_twin_has_the_same_mappings_and_updates(self):
@@ -104,3 +103,18 @@ class PackDisplayTextMigration(unittest.TestCase):
         sqlite_sql = path.read_text(encoding="utf-8")
         self.assertEqual(migrator._split_pg_statements(pg_sql.replace("TIMESTAMPTZ", "TEXT")),
                          migrator._split_pg_statements(sqlite_sql))
+
+    def test_0109_puts_pack_names_back_and_rolls_back(self):
+        for slug, title, _, _, _, _, _, purpose, *_ in PACKS:
+            self.add_pack(slug, title, purpose)
+        self.add_pack("manual", "سبد آماده دستی")
+        original = self.rows("SELECT slug, title_fa, purpose_fa FROM packs ORDER BY id")
+        self.upgrade()
+        renamed = self.rows("SELECT slug, title_fa, purpose_fa FROM packs ORDER BY id")
+        self.assertNotEqual(renamed, original)
+        path = next(m[2] for m in migrator.discover() if m[0] == "0109")
+        self.conn.executescript(path.read_text(encoding="utf-8"))
+        self.assertEqual(self.rows("SELECT slug, title_fa, purpose_fa FROM packs ORDER BY id"), original)
+        self.assertEqual((migrator.MIGRATIONS_PG_DIR / path.name).read_text(encoding="utf-8"), path.read_text(encoding="utf-8"))
+        self.conn.executescript((path.parents[1] / "rollback" / path.name).read_text(encoding="utf-8"))
+        self.assertEqual(self.rows("SELECT slug, title_fa, purpose_fa FROM packs ORDER BY id"), renamed)
