@@ -331,6 +331,8 @@ export const categories = {
     return out;
   },
   tree: () => request<{ items: import("./storefront").TaxNode[] }>("/storefront/taxonomy").then((r) => r.items),
+  /** The whole shop menu, including «به‌زودی» categories. */
+  menu: () => request<{ items: import("./storefront").TaxNode[] }>("/catalog/infra/departments").then((r) => r.items),
 };
 
 // ── Cart ─────────────────────────────────────────────────────────────────────

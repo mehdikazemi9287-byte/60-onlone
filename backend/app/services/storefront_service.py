@@ -645,7 +645,13 @@ def product(conn, slug: str, *, viewer_org_ids: tuple = (), viewer=None) -> dict
         for x in rows:
             groups.setdefault(x.family_id or f"s{x.id}", []).append(x)
         return [_card(conn, g, data["cats"]) for g in list(groups.values())[:8]]
-    specs = [{"label": k, "value": v} for k, v in (s.specs.items() if isinstance(s.specs, dict) else [])]
+    from app.services import product_specs
+    specs = [{"label": k, "value": v} for k, v in product_specs.merged(s.specs, s.title).items()]
+    known = {x["label"] for x in specs}
+    if s.brand and "برند" not in known:
+        specs.append({"label": "برند", "value": s.brand})
+    if path and "دستهٔ کالا" not in known:
+        specs.append({"label": "دستهٔ کالا", "value": path[-1]["name_fa"]})
     from app.services import catalog_quality_service as cq
     extras = cq.product_detail_extras(conn, master_product_id=s.variant_id, category_id=path[-1]["id"] if path else None, path=path,
                                       name=s.title, brand=s.brand, slug=s.slug, price_minor=price)
