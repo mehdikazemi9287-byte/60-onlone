@@ -30,7 +30,7 @@ export default async function HomePage() {
       <Market initial={initial} />
       {/* Server-rendered intro: the page's single H1 and plain-text description of the store. */}
       <section className="bg-mm-bg" aria-labelledby="home-h1" dir="rtl">
-        <div className="mx-auto w-full max-w-[1360px] px-3 pb-8 md:px-10 md:pb-12">
+        <div className="mx-auto w-full max-w-[1280px] px-4 pb-8 sm:px-6 md:pb-12 lg:px-8">
           <div className="rounded-xl bg-white p-5 ring-1 ring-[#E9EDF2] md:p-8">
             <h1 id="home-h1" className="text-lg font-black text-mm-text md:text-2xl">شصت‌آنلاین؛ فروشگاه اینترنتی خرید روزانه‌ی خانه</h1>
             <p className="mt-3 max-w-4xl text-sm leading-8 text-mm-muted md:text-[15px]">
