@@ -89,6 +89,8 @@ def _return_view(conn, row) -> dict:
     d["status_fa"] = RETURN_FA[d["status"]]
     d["events"] = [dict(r) for r in conn.execute("""SELECT e.status, e.note, e.created_at, u.full_name AS actor FROM order_return_events e
                                                     JOIN users u ON u.id=e.actor_user_id WHERE e.return_id=? ORDER BY e.id""", (d["id"],))]
+    pref = conn.execute("SELECT refund_method, pickup_date, pickup_slot FROM order_return_preferences WHERE return_id=?", (d["id"],)).fetchone()
+    d["preference"] = dict(pref) if pref else None
     o = conn.execute("SELECT order_number, total_minor FROM orders WHERE id=?", (d["order_id"],)).fetchone()
     d["order_number"], d["order_total_minor"] = o["order_number"], o["total_minor"]
     if d.get("refund_amount_minor"):  # what the bank must actually return after the welfare wallet is refilled
@@ -101,6 +103,32 @@ def _order(conn, user_id: int, order_number: str):
     if not o:
         raise NotFoundError("سفارش یافت نشد")
     return o
+
+
+PICKUP_SLOTS = ("morning", "afternoon", "evening")
+PICKUP_DAYS_AHEAD = 14
+
+
+def _return_preference(data: dict) -> tuple | None:
+    """What the customer would like (Stitch 018). A wish for the operator, never a promise and never a money rule."""
+    p = data.get("preference")
+    if p is None:
+        return None
+    if not isinstance(p, dict):
+        raise ValidationError("شیوهٔ بازگشت نامعتبر است")
+    method, day, slot = p.get("refund_method"), p.get("pickup_date") or None, p.get("pickup_slot") or None
+    if method not in (None, "original", "wallet") or slot not in (None, *PICKUP_SLOTS) or bool(day) != bool(slot):
+        raise ValidationError("شیوهٔ بازگشت وجه یا زمان جمع‌آوری نامعتبر است")
+    if day:
+        from datetime import date, datetime, timedelta, timezone
+        today = datetime.now(timezone(timedelta(hours=3, minutes=30))).date()  # Iran, no daylight saving
+        try:
+            ahead = (date.fromisoformat(day) - today).days
+        except (TypeError, ValueError):
+            raise ValidationError("روز جمع‌آوری نامعتبر است")
+        if not 1 <= ahead <= PICKUP_DAYS_AHEAD:
+            raise ValidationError(f"روز جمع‌آوری باید از فردا تا {PICKUP_DAYS_AHEAD} روز دیگر باشد")
+    return (method, day, slot) if method or day else None
 
 
 def request_return(conn, *, user_id: int, order_number: str, data: dict) -> dict:
@@ -128,8 +156,11 @@ def request_return(conn, *, user_id: int, order_number: str, data: dict) -> dict
         items.append({"product_id": pid, "title_fa": ordered[pid]["title_fa"], "quantity": qty})
     if not items:
         raise ValidationError("حداقل یک قلم برای مرجوعی انتخاب کنید")
+    preference = _return_preference(data)
     rid = conn.execute("INSERT INTO order_return_requests (order_id, user_id, items_json, reason) VALUES (?,?,?,?)",
                        (o["id"], user_id, json.dumps(items, ensure_ascii=False), reason.strip())).lastrowid
+    if preference:
+        conn.execute("INSERT INTO order_return_preferences (return_id, refund_method, pickup_date, pickup_slot) VALUES (?,?,?,?)", (rid, *preference))
     conn.execute("INSERT INTO order_return_events (return_id, actor_user_id, status, note) VALUES (?,?,?,?)", (rid, user_id, "requested", reason.strip()))
     return _return_view(conn, conn.execute("SELECT * FROM order_return_requests WHERE id=?", (rid,)).fetchone())
 

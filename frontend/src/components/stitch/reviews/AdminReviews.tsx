@@ -111,6 +111,10 @@ function ReviewRow({ r, onDecide }: { r: AdminReview; onDecide: (r: AdminReview,
       </div>
       {r.title && <h3 className="mt-3 text-sm font-black text-neutral-900">{r.title}</h3>}
       <p className="mt-1 whitespace-pre-line text-sm leading-7 text-neutral-700">{r.body}</p>
+      {!!r.tags_fa?.length && <p className="mt-2 flex flex-wrap gap-1.5">{r.tags_fa.map((t) => <Chip key={t}>{t}</Chip>)}</p>}
+      {!!r.photos?.length && <div className="mt-2 flex flex-wrap gap-2">{r.photos.map((p, i) => p.thumb && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={p.id} src={p.thumb} alt={`عکس ${toPersianNum(i + 1)} مشتری`} className="h-28 w-28 rounded-lg border border-line object-contain" />))}</div>}
       {r.status === "rejected" && r.rejection_reason && <p className="mt-2 text-xs text-danger-700">دلیل رد: {r.rejection_reason}</p>}
       {r.moderated_at && <p className="mt-1 text-[11px] text-neutral-400">آخرین تصمیم: {r.moderator_name ?? "مدیر"} · {faDate(r.moderated_at)}</p>}
       <div className="mt-3 flex flex-wrap items-end gap-2 border-t border-line pt-3">

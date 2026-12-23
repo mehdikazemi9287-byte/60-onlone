@@ -106,6 +106,11 @@ export function ProductReviews({ slug, productId, initial }: { slug: string; pro
                       {r.title && <h3 className="text-sm font-black text-mm-text">{r.title}</h3>}
                     </div>
                     <p className="mt-2 whitespace-pre-line text-sm leading-7 text-mm-text">{r.body}</p>
+                    {!!r.tags_fa?.length && <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="نقاط قوت و ضعف">{r.tags_fa.map((t) => <li key={t} className="rounded-full bg-canvas px-2.5 py-1 text-[11px] font-bold text-mm-muted">{t}</li>)}</ul>}
+                    {!!r.photos?.length && <div className="mt-3 flex flex-wrap gap-2">{r.photos.map((u, i) => (
+                      <a key={u} href={u} target="_blank" rel="noopener nofollow" className="block h-20 w-20 overflow-hidden rounded-lg border border-line">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={u} alt={`عکس ${toPersianNum(i + 1)} خریدار`} loading="lazy" className="h-full w-full object-cover" /></a>))}</div>}
                     <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-mm-muted">
                       <span className="font-bold text-mm-text">{r.author}</span>
                       {r.verified_purchase && <span className="inline-flex items-center gap-1 text-success-700"><BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />خریدار تأییدشده</span>}

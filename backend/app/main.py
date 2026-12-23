@@ -358,12 +358,14 @@ def create_app(
     _DOCUMENT_SIZE_LIMIT = 6 * 1024 * 1024  # 5 MB file + multipart overhead
     # Admin media upload: a 2 MB image travels as base64 in JSON (~2.7 MB); the 1 MB default refused it.
     _MEDIA_SIZE_LIMIT = 3 * 1024 * 1024
+    _REVIEW_SIZE_LIMIT = 9 * 1024 * 1024  # up to three 2 MB photos as base64
 
     @app.before_request
     def _enforce_request_size():
         limit = _IMPORT_SIZE_LIMIT if "/import" in request.path else (
             _DOCUMENT_SIZE_LIMIT if request.path.endswith("/documents") else
             _DOCUMENT_SIZE_LIMIT if request.path.startswith("/api/v1/supplier/products") else  # up to four photos
+            _REVIEW_SIZE_LIMIT if request.path.startswith("/api/v1/me/reviews/") else
             _MEDIA_SIZE_LIMIT if request.path == "/api/v1/admin/media" else _DEFAULT_SIZE_LIMIT)
         if request.endpoint == "infra_admin.values":
             limit = _MEDIA_SIZE_LIMIT

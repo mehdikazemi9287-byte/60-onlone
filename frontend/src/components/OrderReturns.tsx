@@ -2,15 +2,21 @@
 // 2026-12-08 wave 1: palette aligned to the Stitch 12-07 harmonized customer screens (warm-* / petrol / cta tokens).
 // Retail returns on an order: request (items + reason), status timeline, cancel while unreviewed.
 // Stitch 77 restyle (2026-11-30): same API calls and rules (GET/POST /orders/:n/returns, POST /returns/:id/cancel);
-// refund-method and pickup-slot choices of the design have no API yet → shown as «به‌زودی», never simulated.
+// Refund method and pickup time (Stitch 018, migration 0109) are the customer's wish; the operator confirms them.
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, Minus, Plus, RotateCcw } from "lucide-react";
 import { apiRequest, newIdempotencyKey } from "@/lib/api";
-import { cn, formatPrice, toPersianNum } from "@/lib/utils";
-import { Soon } from "@/components/stitch/ops/OpsUi";
+import { cn, faDate, formatPrice, toPersianNum } from "@/lib/utils";
 
-type Ret = { id: number; status: string; status_fa: string; reason: string; refund_amount_minor: number | null; refund_reference: string | null;
+type Pref = { refund_method: "original" | "wallet" | null; pickup_date: string | null; pickup_slot: string | null };
+const METHOD: Record<string, string> = { original: "به همان روش پرداخت", wallet: "به کیف پول شصت‌آنلاین" };
+const SLOT: Record<string, string> = { morning: "صبح (۹ تا ۱۲)", afternoon: "بعدازظهر (۱۲ تا ۱۷)", evening: "عصر (۱۷ تا ۲۱)" };
+export const preferenceText = (p?: Pref | null) => p ? [p.refund_method && `بازگشت وجه: ${METHOD[p.refund_method]}`,
+  p.pickup_date && p.pickup_slot && `جمع‌آوری: ${faDate(p.pickup_date)}، ${SLOT[p.pickup_slot]}`].filter(Boolean).join(" · ") : "";
+/** Tomorrow … +7 days on Iran's calendar (the server accepts up to 14). */
+const pickupDays = () => { const iran = Date.now() + 3.5 * 3_600_000; return [1, 2, 3, 4, 5, 6, 7].map((n) => new Date(iran + n * 86_400_000).toISOString().slice(0, 10)); };
+type Ret = { preference?: Pref | null; id: number; status: string; status_fa: string; reason: string; refund_amount_minor: number | null; refund_reference: string | null;
   items: { product_id: number; title_fa: string; quantity: number }[]; events: { status: string; note: string | null; created_at: string; actor: string }[] };
 const STEPS = ["requested", "approved", "received", "refund_pending", "refunded"];
 const FA: Record<string, string> = { requested: "ثبت", approved: "تأیید", received: "دریافت کالا", refund_pending: "در انتظار بازپرداخت", refunded: "بازپرداخت" };
@@ -18,6 +24,7 @@ const FA: Record<string, string> = { requested: "ثبت", approved: "تأیید"
 export function OrderReturns({ token, orderNumber, status, items }: { token: string; orderNumber: string; status: string;
   items: { product_id: number; title_fa: string; quantity: number }[] }) {
   const [list, setList] = useState<Ret[]>([]), [open, setOpen] = useState(false), [qty, setQty] = useState<Record<number, number>>({});
+  const [method, setMethod] = useState<"original" | "wallet">("original"), [day, setDay] = useState(""), [slot, setSlot] = useState("morning");
   const [reason, setReason] = useState(""), [busy, setBusy] = useState(false), [err, setErr] = useState(""), [key] = useState(newIdempotencyKey);
   const load = useCallback(() => apiRequest<{ items: Ret[] }>(`/orders/${orderNumber}/returns`, { token }).then((r) => setList(r.items)).catch(() => {}), [token, orderNumber]);
   useEffect(() => { void load(); }, [load]);
@@ -28,7 +35,7 @@ export function OrderReturns({ token, orderNumber, status, items }: { token: str
     setBusy(true); setErr("");
     try {
       await apiRequest(`/orders/${orderNumber}/returns`, { token, method: "POST", headers: { "Idempotency-Key": key },
-        body: JSON.stringify({ reason, items: Object.entries(qty).filter(([, q]) => q > 0).map(([id, q]) => ({ product_id: Number(id), quantity: q })) }) });
+        body: JSON.stringify({ reason, preference: { refund_method: method, pickup_date: day || null, pickup_slot: day ? slot : null }, items: Object.entries(qty).filter(([, q]) => q > 0).map(([id, q]) => ({ product_id: Number(id), quantity: q })) }) });
       setOpen(false); await load();
     } catch (e) { setErr(e instanceof Error ? e.message : "ثبت ناموفق بود"); } finally { setBusy(false); }
   };
@@ -61,7 +68,21 @@ export function OrderReturns({ token, orderNumber, status, items }: { token: str
         })}
         <p className="flex items-center gap-2 pt-1 text-sm font-black text-neutral-900"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-petrol text-xs text-white">۲</span>علت مرجوعی</p>
         <textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder="علت مرجوعی را بنویسید (حداقل ۳ حرف)" aria-label="علت مرجوعی" className="w-full rounded-xl border border-warm-beige bg-white p-3 text-sm" rows={3} />
-        <Soon title="انتخاب شیوهٔ بازگشت وجه و زمان جمع‌آوری کالا" text="این انتخاب‌ها هنوز در سامانه پیاده نشده است؛ پس از ثبت درخواست، وضعیت و مبلغ بازپرداخت در همین بخش نمایش داده می‌شود." />
+        <p className="flex items-center gap-2 pt-1 text-sm font-black text-neutral-900"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-petrol text-xs text-white">۳</span>بازگشت وجه و جمع‌آوری کالا</p>
+        <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="شیوهٔ بازگشت وجه">
+          {(["original", "wallet"] as const).map((m) => (
+            <label key={m} className={cn("flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border p-3 text-sm font-bold", method === m ? "border-mm-blue bg-warm-cream" : "border-warm-beige")}>
+              <input type="radio" name="refund-method" checked={method === m} onChange={() => setMethod(m)} className="accent-petrol" />{METHOD[m]}</label>))}
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <label className="text-xs font-bold text-neutral-700">روز جمع‌آوری
+            <select value={day} onChange={(e) => setDay(e.target.value)} className="mt-1 min-h-11 w-full rounded-xl border border-warm-beige bg-white px-3 text-sm">
+              <option value="">هماهنگی تلفنی</option>{pickupDays().map((d) => <option key={d} value={d}>{faDate(d)}</option>)}</select></label>
+          <label className="text-xs font-bold text-neutral-700">ساعت
+            <select value={slot} disabled={!day} onChange={(e) => setSlot(e.target.value)} className="mt-1 min-h-11 w-full rounded-xl border border-warm-beige bg-white px-3 text-sm disabled:opacity-50">
+              {Object.entries(SLOT).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+        </div>
+        <p className="text-xs leading-6 text-neutral-500">این‌ها پیشنهاد شماست و پس از بررسی درخواست قطعی می‌شود. سفارشی که با درگاه ونداپی پرداخت شده باشد فقط از همان مسیر برمی‌گردد.</p>
         {err && <p role="alert" className="rounded-xl bg-danger-50 p-2 text-sm text-danger-700">{err}</p>}
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={submit} disabled={busy || reason.trim().length < 3 || pickedCount === 0} className="min-h-11 rounded-xl bg-petrol px-5 text-sm font-bold text-white disabled:opacity-50">ثبت درخواست مرجوعی</button>
@@ -77,6 +98,7 @@ export function OrderReturns({ token, orderNumber, status, items }: { token: str
           <div key={r.id} className="mt-3 rounded-xl border border-warm-beige bg-neutral-50 p-3 text-sm">
             <p className="font-black text-neutral-900">{r.status_fa}{r.refund_amount_minor ? ` · ${formatPrice(r.refund_amount_minor)}` : ""}{r.refund_reference ? ` · مرجع ${r.refund_reference}` : ""}</p>
             <p className="mt-1 text-xs leading-6 text-neutral-600">{r.items.map((i) => `${i.title_fa} ×${toPersianNum(i.quantity)}`).join("، ")} — {r.reason}</p>
+            {preferenceText(r.preference) && <p className="text-xs leading-6 text-neutral-600">{preferenceText(r.preference)}</p>}
             {!["rejected", "cancelled"].includes(r.status) && <ol className="mt-3 grid grid-cols-5 gap-1 text-center text-[10px]" aria-label="روند مرجوعی">{STEPS.map((s, i) => (
               <li key={s} className="flex flex-col items-center gap-1" aria-current={i === at ? "step" : undefined}>
                 <span className={cn("flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold", i <= at ? "bg-petrol text-white" : "bg-white text-neutral-400 ring-1 ring-line")}>

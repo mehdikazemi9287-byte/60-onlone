@@ -5,17 +5,16 @@
 // main column: «در حال نظردهی برای» header with the product's public average, 1) rating, 3) detailed text, actions.
 // Data: GET /me/reviews/reviewable?order_number= (only DELIVERED lines of the user's own order),
 //       GET /products/:slug/reviews (public average, approved only), PUT /me/reviews/:product_id.
-// Not rendered (no backend API / not part of the review model): 60coin reward + coin balance, four sub-criteria
-// ratings, quick strength/weakness tags, photo/video upload, anonymous toggle (the public name is ALWAYS shortened
-// to first name + last initial), draft saving, carrier/delivery method label.
+// Quick tags, up to three photos and the anonymous switch: Stitch 085 (migration 0109). The public name is otherwise
+// first name + last initial. Not rendered: 60coin reward, four sub-criteria ratings, video, draft saving.
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { BadgeCheck, CheckCircle2, ChevronLeft, ImageOff, Lightbulb, MessageSquareText, PenLine, Send, ShieldCheck, Truck, UserRound } from "lucide-react";
+import { BadgeCheck, Camera, CheckCircle2, ChevronLeft, ImageOff, Lightbulb, MessageSquareText, PenLine, Send, ShieldCheck, Truck, UserRound, X } from "lucide-react";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { cn, faDate, toPersianNum } from "@/lib/utils";
-import { RATING_FA, REVIEW_LIMITS, reviewsApi, type ReviewableItem, type ReviewSummary } from "@/lib/reviews";
+import { RATING_FA, REVIEW_LIMITS, REVIEW_MAX_PHOTOS, REVIEW_MAX_TAGS, REVIEW_TAGS, reviewsApi, type ReviewableItem, type ReviewSummary } from "@/lib/reviews";
 import { StarPicker, Stars, faAverage } from "./ReviewBits";
 
 const card = "rounded-2xl border border-warm-beige bg-white shadow-[0_1px_6px_rgba(17,24,39,0.05)]";
@@ -143,11 +142,17 @@ function Thumb({ url }: { url: string | null }) {
     : <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-canvas text-neutral-400"><ImageOff className="h-4 w-4" aria-hidden="true" /></span>;
 }
 
+type Photo = { id: string; thumb: string | null; data?: string };
+const same = (a: string[] | undefined, b: string[]) => [...(a ?? [])].sort().join() === [...b].sort().join();
+
 function ReviewEditor({ token, item, onSaved, onCancel }: { token: string; item: ReviewableItem;
   onSaved: (r: NonNullable<ReviewableItem["review"]>) => void; onCancel: () => void }) {
   const [rating, setRating] = useState(item.review?.rating ?? 0);
   const [title, setTitle] = useState(item.review?.title ?? "");
   const [body, setBody] = useState(item.review?.body ?? "");
+  const [tags, setTags] = useState<string[]>(item.review?.tags ?? []);
+  const [anonymous, setAnonymous] = useState(item.review?.anonymous ?? false);
+  const [photos, setPhotos] = useState<Photo[]>(item.review?.photos ?? []);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [publicSummary, setPublicSummary] = useState<ReviewSummary | null>(null);
@@ -158,17 +163,34 @@ function ReviewEditor({ token, item, onSaved, onCancel }: { token: string; item:
 
   const bodyLen = body.trim().length;
   const valid = rating >= 1 && bodyLen >= REVIEW_LIMITS.bodyMin && bodyLen <= REVIEW_LIMITS.bodyMax && title.trim().length <= REVIEW_LIMITS.titleMax;
-  const unchanged = useMemo(() => !!item.review && item.review.rating === rating && item.review.title === title.trim() && item.review.body === body.trim(),
-    [item.review, rating, title, body]);
+  const unchanged = useMemo(() => !!item.review && item.review.rating === rating && item.review.title === title.trim() && item.review.body === body.trim()
+    && item.review.anonymous === anonymous && same(item.review.tags, tags) && same(item.review.photos?.map((p) => p.id), photos.map((p) => p.id)),
+    [item.review, rating, title, body, anonymous, tags, photos]);
+  const toggleTag = (k: string) => setTags((t) => (t.includes(k) ? t.filter((x) => x !== k) : t.length < REVIEW_MAX_TAGS ? [...t, k] : t));
+  const addPhotos = async (files: FileList | null) => {
+    setMsg(null);
+    const room = REVIEW_MAX_PHOTOS - photos.length, picked = Array.from(files ?? []).slice(0, room);
+    if (picked.some((f) => f.size > 2 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(f.type))) {
+      setMsg({ ok: false, text: "هر عکس باید JPEG، PNG یا WebP و حداکثر ۲ مگابایت باشد." }); return;
+    }
+    const read = await Promise.all(picked.map((f) => new Promise<Photo>((ok, bad) => {
+      const r = new FileReader();
+      r.onload = () => ok({ id: `new-${f.name}-${f.size}-${f.lastModified}`, thumb: String(r.result), data: String(r.result).split(",")[1] });
+      r.onerror = () => bad(r.error); r.readAsDataURL(f);
+    }))).catch(() => []);
+    setPhotos((p) => [...p, ...read.filter((n) => !p.some((x) => x.id === n.id))].slice(0, REVIEW_MAX_PHOTOS));
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!valid || busy) return;
     setBusy(true); setMsg(null);
     try {
-      const r = await reviewsApi.submit(token, item.product_id, { rating, title, body });
+      const r = await reviewsApi.submit(token, item.product_id, { rating, title, body, tags, anonymous,
+        photos: photos.map((p) => (p.data ? { data_base64: p.data } : { id: p.id })) });
       onSaved(r.review);
       setTitle(r.review.title); setBody(r.review.body);
+      setTags(r.review.tags ?? []); setAnonymous(!!r.review.anonymous); setPhotos(r.review.photos ?? []);
       setMsg({ ok: true, text: r.changed ? "نظر شما ثبت شد و پس از بررسی کارشناس منتشر می‌شود." : "تغییری نسبت به نظر قبلی شما نبود." });
     } catch (err) {
       setMsg({ ok: false, text: err instanceof ApiError ? err.message : "ثبت نظر ناموفق بود؛ دوباره تلاش کنید." });
@@ -212,10 +234,28 @@ function ReviewEditor({ token, item, onSaved, onCancel }: { token: string; item:
         <div className="rounded-xl bg-canvas p-3"><StarPicker value={rating} onChange={setRating} labels={RATING_FA} /></div>
       </section>
 
+      <section className={cn(card, "p-4 md:p-5")} aria-labelledby="tags-title">
+        <h3 id="tags-title" className="text-sm font-black text-mm-text md:text-base">۲. نقاط قوت و ضعف (اختیاری)</h3>
+        <p className="mt-0.5 text-xs text-mm-muted">حداکثر {toPersianNum(REVIEW_MAX_TAGS)} مورد را انتخاب کنید.</p>
+        {[true, false].map((good) => (
+          <div key={String(good)} className="mt-3 flex flex-wrap gap-2" role="group" aria-label={good ? "نقاط قوت" : "نقاط ضعف"}>
+            {REVIEW_TAGS.filter((t) => t.good === good).map((t) => {
+              const on = tags.includes(t.key);
+              return (
+                <button key={t.key} type="button" aria-pressed={on} disabled={!on && tags.length >= REVIEW_MAX_TAGS} onClick={() => toggleTag(t.key)}
+                  className={cn("min-h-10 rounded-full border px-3 text-xs font-bold disabled:opacity-40",
+                    on ? (good ? "border-success-700 bg-mm-mint text-success-700" : "border-danger-700 bg-danger-50 text-danger-700") : "border-warm-beige bg-white text-mm-text hover:border-petrol")}>
+                  {good ? "+ " : "− "}{t.label}</button>
+              );
+            })}
+          </div>
+        ))}
+      </section>
+
       <section className={cn(card, "p-4 md:p-5")} aria-labelledby="text-title">
         <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h3 id="text-title" className="text-sm font-black text-mm-text md:text-base">۲. متن نظر و شرح تجربه</h3>
+            <h3 id="text-title" className="text-sm font-black text-mm-text md:text-base">۳. متن نظر و شرح تجربه</h3>
             <p className="mt-0.5 text-xs text-mm-muted">چه نکته‌ای برای دیگر خریداران مفید است؟</p>
           </div>
           <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-[11px] font-bold text-mm-muted">حداقل {toPersianNum(REVIEW_LIMITS.bodyMin)} نویسه</span>
@@ -236,12 +276,37 @@ function ReviewEditor({ token, item, onSaved, onCancel }: { token: string; item:
         </p>
       </section>
 
+      <section className={cn(card, "p-4 md:p-5")} aria-labelledby="photo-title">
+        <h3 id="photo-title" className="text-sm font-black text-mm-text md:text-base">۴. عکس کالا (اختیاری)</h3>
+        <p className="mt-0.5 text-xs leading-6 text-mm-muted">حداکثر {toPersianNum(REVIEW_MAX_PHOTOS)} عکس، هر کدام تا ۲ مگابایت. عکس بعد از تأیید نظر دیده می‌شود؛ چهره، نشانی و برگهٔ سفارش در آن نباشد.</p>
+        <div className="mt-3 flex flex-wrap gap-3">
+          {photos.map((p, i) => (
+            <span key={p.id} className="relative h-20 w-20 overflow-hidden rounded-xl border border-warm-beige bg-canvas">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {p.thumb && <img src={p.thumb} alt={`عکس ${toPersianNum(i + 1)}`} className="h-full w-full object-cover" />}
+              <button type="button" aria-label={`برداشتن عکس ${toPersianNum(i + 1)}`} onClick={() => setPhotos((x) => x.filter((y) => y.id !== p.id))}
+                className="absolute left-0 top-0 flex h-8 w-8 items-center justify-center rounded-br-xl bg-white/90 text-danger-700"><X className="h-4 w-4" aria-hidden="true" /></button>
+            </span>
+          ))}
+          {photos.length < REVIEW_MAX_PHOTOS && (
+            <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-line-strong text-[11px] font-bold text-petrol focus-within:ring-2 focus-within:ring-mm-blue">
+              <Camera className="h-5 w-5" aria-hidden="true" />افزودن عکس
+              <input type="file" multiple accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { void addPhotos(e.target.files); e.target.value = ""; }} />
+            </label>
+          )}
+        </div>
+      </section>
+
       <section className={cn(card, "flex items-start gap-3 p-4")}>
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-warm-peach text-petrol"><UserRound className="h-5 w-5" aria-hidden="true" /></span>
-        <div>
-          <h3 className="text-sm font-black text-mm-text">نمایش نام شما</h3>
-          <p className="mt-0.5 text-xs leading-6 text-mm-muted">روی صفحهٔ کالا فقط نام کوچک و حرف اول نام خانوادگی شما (مثلاً «مریم ر.») با نشان «خریدار تأییدشده» نمایش داده می‌شود؛ شماره و ایمیل هرگز نمایش داده نمی‌شود.</p>
-        </div>
+        <label className="flex flex-1 cursor-pointer items-start justify-between gap-3">
+          <span>
+            <span className="block text-sm font-black text-mm-text">ثبت نظر به صورت ناشناس</span>
+            <span className="mt-0.5 block text-xs leading-6 text-mm-muted">{anonymous ? "روی صفحهٔ کالا «خریدار ناشناس» نوشته می‌شود. کارشناس بررسی نام شما را می‌بیند."
+              : "روی صفحهٔ کالا فقط نام کوچک و حرف اول نام خانوادگی دیده می‌شود، مثل «مریم ر.». شماره و ایمیل هرگز نمایش داده نمی‌شود."}</span>
+          </span>
+          <input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-petrol" />
+        </label>
       </section>
 
       {msg && <p role={msg.ok ? "status" : "alert"} className={cn("flex items-start gap-2 rounded-xl p-3 text-sm leading-7", msg.ok ? "bg-mm-mint text-success-700" : "bg-danger-50 text-danger-700")}>
