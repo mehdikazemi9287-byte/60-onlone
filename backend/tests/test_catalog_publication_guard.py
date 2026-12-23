@@ -34,3 +34,22 @@ class CatalogPublicationGuardTest(AppTestCase):
             self.assertIsNone(conn.execute("SELECT 1 FROM catalog_publications WHERE master_product_id=?",(mid,)).fetchone())
             structure.set_visibility(conn,master_product_id=mid,visible=False,reason="test hide merged")
             self.assertEqual(conn.execute("SELECT is_visible FROM catalog_publications WHERE master_product_id=?",(mid,)).fetchone()[0],0)
+
+    def test_product_filed_under_a_subcategory_is_publishable(self):
+        with self.db.write_transaction() as conn:
+            parent = conn.execute("SELECT id FROM categories WHERE slug='mobile'").fetchone()[0]
+            conn.execute("INSERT INTO categories (slug, name_fa, parent_id, sort_order, level) VALUES ('mobile--guard','زیرشاخهٔ آزمون',?,0,'subcategory')", (parent,))
+            mid = self.make_master(conn)
+            conn.execute("UPDATE master_products SET category='mobile--guard' WHERE id=?", (mid,))
+            structure.apply(conn)
+            row = next(r for r in structure.review_queue(conn) if r["master_product_id"] == mid)
+            self.assertNotIn("دسته نامعتبر", row["problems"])
+            self.assertTrue(row["publishable"])
+            self.assertFalse(row["visible"])  # creating the SKU must not publish it
+            self.assertEqual(row["category_path"][-1]["slug"], "mobile--guard")
+            shown = structure.set_visibility(conn, master_product_id=mid, visible=True, reason="test subcategory")
+            self.assertTrue(shown["visible"])
+            conn.execute("UPDATE master_products SET category='no-such-shelf', family_id=NULL WHERE id=?", (mid,))
+            conn.execute("DELETE FROM products WHERE master_product_id=?", (mid,))
+            row = next(r for r in structure.review_queue(conn) if r["master_product_id"] == mid)
+            self.assertIn("دسته نامعتبر", row["problems"])
