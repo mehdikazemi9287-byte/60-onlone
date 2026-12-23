@@ -1,9 +1,10 @@
 """Phase 1 — seller shops: public shop pages, self-registration, seller panel, admin review."""
 from flask import Blueprint, jsonify, request
 
-from app.core.deps import client_ip, current_user, get_db, require_auth
+from app.core.deps import client_ip, current_user, get_db, require_auth, still_authorized
 from app.core.errors import PermissionError_, ValidationError
 from app.services import seller_shop_service as shops
+from app.services import shop_booth_service as booth
 from app.services.access_admin_service import current_supplier_id
 
 bp = Blueprint("seller_shops", __name__)
@@ -160,3 +161,103 @@ def admin_verify_payout(supplier_id: int):
         conn.execute("INSERT INTO audit_logs(actor_user_id, action, entity_type, entity_id, metadata_json) "
                      "VALUES (?, 'shop_sheba_verified', 'supplier', ?, '{}')", (current_user()["id"], str(supplier_id)))
         return jsonify({"shop": shops.shop_view(conn, supplier_id, private=True)})
+
+
+# ── booth page, followers, licences, settlement requests (0112) ───────────────
+@bp.get("/api/v1/shops/<slug>/booth")
+def shop_booth(slug: str):
+    with get_db().read_transaction() as conn:
+        return jsonify(booth.booth(conn, slug))
+
+
+@bp.get("/api/v1/me/shop-follows/<slug>")
+@require_auth()
+def follow_state(slug: str):
+    with get_db().read_transaction() as conn:
+        return jsonify(booth.follow(conn, slug=slug, user_id=current_user()["id"]))
+
+
+@bp.put("/api/v1/me/shop-follows/<slug>")
+@require_auth()
+def follow_set(slug: str):
+    on = _body().get("following")
+    if not isinstance(on, bool):
+        raise ValidationError("درخواست نامعتبر است")
+    with get_db().write_transaction() as conn:
+        return jsonify(booth.follow(conn, slug=slug, user_id=current_user()["id"], on=on))
+
+
+@bp.get("/api/v1/supplier/shop/booth")
+@require_auth()
+def my_booth():
+    with get_db().read_transaction() as conn:
+        return jsonify(booth.details(conn, _my_supplier(conn), private=True))
+
+
+@bp.put("/api/v1/supplier/shop/booth")
+@require_auth()
+def my_booth_update():
+    with get_db().write_transaction() as conn:
+        return jsonify(booth.save_terms(conn, supplier_id=_my_supplier(conn), data=_body()))
+
+
+@bp.post("/api/v1/supplier/shop/licences")
+@require_auth()
+def my_licence_add():
+    with get_db().write_transaction() as conn:
+        return jsonify(booth.add_licence(conn, supplier_id=_my_supplier(conn), data=_body())), 201
+
+
+@bp.post("/api/v1/supplier/shop/licences/<int:licence_id>/withdraw")
+@require_auth()
+def my_licence_withdraw(licence_id: int):
+    with get_db().write_transaction() as conn:
+        return jsonify(booth.withdraw_licence(conn, supplier_id=_my_supplier(conn), licence_id=licence_id))
+
+
+@bp.get("/api/v1/supplier/settlement-requests")
+@require_auth()
+def my_settlement_requests():
+    with get_db().read_transaction() as conn:
+        return jsonify({"items": booth.my_requests(conn, _my_supplier(conn))})
+
+
+@bp.post("/api/v1/supplier/settlement-requests")
+@require_auth()
+def my_settlement_request():
+    with get_db().write_transaction() as conn:
+        return jsonify({"items": booth.request_settlement(conn, supplier_id=_my_supplier(conn), user_id=current_user()["id"], data=_body(), ip=client_ip())}), 201
+
+
+@bp.get("/api/v1/admin/shop-applications/licences")
+@require_auth("admin")
+def admin_licences():
+    with get_db().read_transaction() as conn:
+        return jsonify({"items": booth.pending_licences(conn)})
+
+
+@bp.post("/api/v1/admin/shop-applications/licences/<int:licence_id>/decide")
+@require_auth("admin")
+def admin_licence_decide(licence_id: int):
+    with get_db().write_transaction() as conn:
+        if not still_authorized(conn):
+            raise PermissionError_("مجوز مدیریت دیگر فعال نیست")
+        booth.decide_licence(conn, licence_id=licence_id, actor=current_user()["id"], data=_body(), ip=client_ip())
+        return jsonify({"items": booth.pending_licences(conn)})
+
+
+@bp.get("/api/v1/admin/settlement-requests")
+@require_auth("admin")
+def admin_settlement_requests():
+    with get_db().read_transaction() as conn:
+        return jsonify({"items": booth.open_requests(conn)})
+
+
+@bp.post("/api/v1/admin/settlement-requests/<int:request_id>/answer")
+@require_auth("admin")
+def admin_settlement_request_answer(request_id: int):
+    with get_db().write_transaction() as conn:
+        if not still_authorized(conn):
+            raise PermissionError_("مجوز مدیریت دیگر فعال نیست")
+        booth.answer_request(conn, request_id=request_id, actor=current_user()["id"], data=_body(), ip=client_ip())
+        return jsonify({"items": booth.open_requests(conn)})

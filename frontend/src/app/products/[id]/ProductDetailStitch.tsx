@@ -14,6 +14,7 @@
 // quote / purchase request instead of any estimated price. Customer reviews come from page.tsx (approved only,
 // wave 3). Stitch elements without an API (discount badges, customization services, seller phone) are intentionally not rendered.
 
+import { IconTile, TestTag } from "@/components/catalog/TestTag";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -226,7 +227,9 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
 
         <section aria-label="مشخصات و خرید کالا" className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] lg:gap-x-8 lg:gap-y-6 lg:rounded-[18px] lg:border lg:border-[#E4E2DD] lg:bg-white lg:p-8 xl:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(300px,3fr)] xl:items-start">
           {/* Stitch _11 mobile order: gallery → info → buy box; _2 desktop: three columns in one card. */}
-          <ProductGallery images={p.images} title={p.title_fa} className="lg:col-start-1 lg:row-start-1" />
+          {d.test_good && !p.images.length
+            ? <div className="aspect-square lg:col-start-1 lg:row-start-1"><IconTile slug={d.breadcrumbs.at(-1)?.slug ?? ""} name={p.title_fa} /></div>
+            : <ProductGallery images={p.images} title={p.title_fa} className="lg:col-start-1 lg:row-start-1" />}
 
           <div className={cn(card, "min-w-0 space-y-4 p-4 lg:col-start-1 lg:row-start-2 lg:border-0 lg:p-0 xl:col-start-2 xl:row-start-1")}>
             <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -241,6 +244,7 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
             <div>
               <h1 className="text-balance text-[24px] font-bold leading-[34px] text-[#0A2735]">{p.title_fa}</h1>
               {p.variant_label && <p className="mt-1 text-sm text-mm-muted">{p.variant_label}</p>}
+              {d.test_price_minor ? <p className="mt-3 flex items-center gap-2 text-lg font-black text-[#0A2735]">{formatPrice(d.test_price_minor)}<TestTag label="قیمت تست" /></p> : null}
               <p className="mt-2 text-xs text-mm-muted">کد کالا: <span dir="ltr" className="font-bold">{p.sku}</span></p>
             </div>
             {p.description_fa && (
@@ -290,7 +294,7 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
 
                 {comingSoon ? (
                   <div className="space-y-2">
-                    <p className="rounded-xl bg-honey-tint px-3 py-3 text-center text-base font-black text-ink ring-1 ring-honey/50">به‌زودی</p>
+                    <p className="rounded-xl bg-honey-tint px-3 py-3 text-center text-base font-black text-ink ring-1 ring-honey/50">{d.test_good ? "کالای تست" : "به‌زودی"}</p>
                     {d.sale_blocker && SALE_BLOCKER_FA[d.sale_blocker] && <p className="text-xs leading-6 text-mm-muted">{SALE_BLOCKER_FA[d.sale_blocker]}</p>}
                   </div>
                 ) : (
@@ -371,12 +375,12 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
                 )}
 
                 {seller&&<p className="mt-3 rounded-lg bg-slate-50 p-3 text-sm">{STOCK_FA[seller.stock_state]}{seller.available!=null&&seller.available>0&&seller.available<=5&&` · تنها ${toPersianNum(seller.available)} عدد باقی مانده`}</p>}
-                <ul className="mt-5 space-y-2 border-t border-warm-beige pt-4 text-xs leading-6 text-mm-muted">
+                {!d.test_good && <ul className="mt-5 space-y-2 border-t border-warm-beige pt-4 text-xs leading-6 text-mm-muted">
                   <li>گارانتی · {warranty||"اطلاعاتی ثبت نشده است"}</li>
                   <li>ارسال · {seller?.lead_time_days!=null?`زمان تأمین ${toPersianNum(seller.lead_time_days)} روز`:"بررسی روش ارسال در سبد خرید"}</li>
                   <li className="flex gap-2"><ShieldCheck className="mt-0.5 h-4 w-4 flex-none text-ink" aria-hidden="true" />مشخصات کالا از منبع رسمی برند ثبت شده است. قیمتی که می‌بینید همیشه قیمت تأییدشده فروشنده است، نه قیمت تخمینی.</li>
                   {showOrg && <li className="flex gap-2"><Building2 className="mt-0.5 h-4 w-4 flex-none text-ink" aria-hidden="true" />خرید سازمانی از مسیر میز سفارش سازمان ثبت و پیگیری می‌شود.</li>}
-                </ul>
+                </ul>}
               </div>
             </div>
           </aside>
@@ -393,7 +397,7 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
             <SpecPanel description={p.description_fa} groups={specGroups} specs={p.specs} />
           </div>
           <div className="min-w-0 space-y-4 lg:col-span-5 xl:col-span-4">
-              <section aria-label="فروشندگان" className={cn(card, "p-4 sm:p-5")}>
+              {!d.test_good && <section aria-label="فروشندگان" className={cn(card, "p-4 sm:p-5")}>
                 <h2 className="mb-3 flex items-center gap-2 text-base font-black text-mm-text"><Store className="h-5 w-5" aria-hidden="true" /> فروشندگان این کالا</h2>
                 {!d.offers.length ? (
                   <p className="text-sm leading-7 text-neutral-600">با ثبت استعلام، درخواست شما برای تأمین‌کنندگان این کالا ارسال می‌شود و قیمت روز، موجودی و زمان تحویل به شما اعلام می‌شود.</p>
@@ -421,7 +425,7 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
                 )}
                 {!d.sales_enabled && d.offers.some((o) => o.price_minor != null) && (
                   <p className="mt-2 flex items-start gap-1 text-xs text-amber-800"><AlertTriangle className="h-4 w-4 flex-none" /> خرید آنلاین تا اتصال درگاه پرداخت فعال نیست؛ از «درخواست خرید» استفاده کنید.</p>)}
-              </section>
+              </section>}
 
           </div>
         </div>

@@ -6,7 +6,7 @@ import { Truck } from "lucide-react";
 import { apiRequest, SHIP_STATUS_FA } from "@/lib/commerce";
 import { ApiError } from "@/lib/api";
 
-type Tracking = { order_number: string; shipments: { tracking_number: string; direction: "forward" | "return"; status: string;
+type Tracking = { order_number: string; shipments: { delivery_code?: string | null; tracking_number: string; direction: "forward" | "return"; status: string;
   deliver_by_at: string | null; delivered_at: string | null; events: { status: string; occurred_at: string; location: string | null }[] }[] };
 
 const dt = (v: string | null) => {
@@ -41,6 +41,7 @@ export function OrderTracking({ token, orderId }: { token: string; orderId: numb
               <span>{s.direction === "return" ? "مرسولهٔ مرجوعی" : "کد رهگیری"}: <span dir="ltr" className="font-bold text-neutral-900">{s.tracking_number}</span></span>
               <span>{s.delivered_at ? `تحویل: ${dt(s.delivered_at)}` : s.deliver_by_at ? `تحویل تا ${dt(s.deliver_by_at)}` : ""}</span>
             </p>
+            {s.delivery_code && <p className="mb-3 rounded-xl bg-[#FFF6E0] p-3 text-sm">کد تحویل: <b dir="ltr" className="text-lg tracking-widest">{s.delivery_code}</b><span className="block text-xs text-neutral-600">فقط وقتی بسته را گرفتید و سالم بود، این کد را به راننده بگویید.</span></p>}
             <ol className="relative space-y-3 border-r-2 border-neutral-200 pr-4">
               {(s.events.length ? s.events : [{ status: s.status, occurred_at: "", location: null }]).map((e, i, all) => (
                 <li key={`${e.status}-${i}`} className="relative">

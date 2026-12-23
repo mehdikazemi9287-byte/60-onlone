@@ -87,13 +87,14 @@ async function products(category?: string) {
 }
 
 export async function publicHome() {
-  const [tree, pool, brands, content] = await Promise.all([
+  const [tree, pool, brands, content, campaigns] = await Promise.all([
     read<{ items: TaxNode[] }>("storefront/taxonomy"),
     products(),
     read<{
       items: { name: string; product_count: number; logo_url?: string }[];
     }>("storefront/brands"),
     read<{ content: { blocks: ContentBlock[] } }>("content/pages/homepage"),
+    read<{ items: { title: string; body: string; button_label: string; link: string; image_url: string; ends_at: string }[] }>("site-campaigns"),
   ]);
   if (!tree && !pool) throw new Error("Public catalog unavailable");
   const cats = flatCategories(tree?.items ?? [])
@@ -143,6 +144,9 @@ export async function publicHome() {
       link: b.link,
       image: b.image_url,
     }));
+  // Timed campaigns first; the end time is checked again because this response may come from the short cache.
+  slides.unshift(...(campaigns?.items ?? []).filter((c) => Date.parse(c.ends_at) > Date.now() && !excluded([c.title, c.body].join(" ")))
+    .map((c) => ({ title: c.title, body: c.body, label: c.button_label, link: c.link, image: c.image_url })));
   slides.push({
     title: "بازار آنلاین کالاهای روزانه‌ی خانه",
     body: "کالاها را جست‌وجو کنید و قیمت فروشندگان را مقایسه کنید.",

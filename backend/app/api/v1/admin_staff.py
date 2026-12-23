@@ -5,12 +5,13 @@ granted/revoked here with a reason; every change is written to audit_logs in the
 """
 from __future__ import annotations
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, current_app, jsonify, request
 
 from app.core import staff_access
 from app.core.deps import client_ip, current_user, get_db, require_auth, still_authorized
 from app.core.errors import ConflictError, NotFoundError, PermissionError_, ValidationError
 from app.services import audit_service, auth_service, mfa_service, staff_account_service
+from app.services.revocation_service import invalidate_all_tokens_for_user
 
 bp = Blueprint("admin_staff", __name__, url_prefix="/api/v1/admin")
 
@@ -108,6 +109,77 @@ def staff_password_link(uid: int):
         if not still_authorized(conn):
             raise PermissionError_("مجوز مدیریت دیگر فعال نیست")
         return jsonify(staff_account_service.reset(conn, actor=current_user()["id"], user_id=uid, ip=client_ip())), 201
+
+
+def _matrix(conn) -> dict:
+    rules = [(r.rule, m) for r in current_app.url_map.iter_rules() for m in (r.methods or ()) if m not in ("HEAD", "OPTIONS")]
+    return staff_access.matrix(conn, rules)
+
+
+@bp.get("/staff/matrix")
+@require_auth("admin")
+def staff_matrix():
+    with get_db().read_transaction() as conn:
+        return jsonify(_matrix(conn))
+
+
+@bp.put("/staff/matrix")
+@require_auth("admin")
+def staff_matrix_set():
+    d = _body()
+    role, area, level, reason = d.get("role"), d.get("area"), d.get("level"), _reason(d)
+    with get_db().write_transaction() as conn:
+        if not still_authorized(conn):
+            raise PermissionError_("مجوز مدیریت دیگر فعال نیست")
+        cell = next((r["cells"].get(area) for r in _matrix(conn)["roles"] if r["code"] == role and r["editable"]), None)
+        if cell is None or level not in staff_access.LEVELS or (level == "full" and cell["standard"] == "view"):
+            raise ValidationError("این تغییر ممکن نیست؛ جدول فقط دسترسی نقش را کم یا به حالت اصلی برمی‌گرداند")
+        conn.execute("DELETE FROM staff_role_limits WHERE role=? AND area=?", (role, area))
+        if level != cell["standard"]:
+            conn.execute("INSERT INTO staff_role_limits (role, area, level, updated_by) VALUES (?,?,?,?)", (role, area, level, current_user()["id"]))
+        audit_service.record(conn, action="staff.role_limit_changed", entity_type="staff_role", entity_id=role, actor_user_id=current_user()["id"],
+                             ip_address=client_ip(), metadata={"area": area, "from": cell["level"], "to": level, "reason": reason})
+        return jsonify(_matrix(conn))
+
+
+LOGIN_EVENTS = {"user.logged_in": "ورود موفق", "user.login_failed": "رمز اشتباه", "user.login_locked": "قفل شدن حساب",
+                "user.login_unlocked": "باز کردن قفل", "user.sessions_ended": "خروج از همهٔ دستگاه‌ها"}
+
+
+@bp.get("/staff/logins")
+@require_auth("admin")
+def staff_logins():
+    """Sign-in history of super-admins and staff only (customers are not listed), newest first."""
+    who = request.args.get("user_id")
+    if who is not None and not who.isdecimal():
+        raise ValidationError("کاربر نامعتبر است")
+    marks = ",".join("?" for _ in LOGIN_EVENTS)
+    args: list = list(LOGIN_EVENTS)
+    if who:
+        args.append(who)
+    with get_db().read_transaction() as conn:
+        rows = conn.execute(
+            f"SELECT l.id, l.action, l.ip_address, l.created_at, u.id AS user_id, u.full_name FROM audit_logs l "
+            f"JOIN users u ON l.entity_id = CAST(u.id AS TEXT) WHERE l.entity_type = 'user' AND l.action IN ({marks}) "
+            "AND (u.role = 'admin' OR EXISTS (SELECT 1 FROM staff_role_assignments s WHERE s.user_id = u.id AND s.revoked_at IS NULL)) "
+            + ("AND l.entity_id = ? " if who else "") + "ORDER BY l.id DESC LIMIT 100", args).fetchall()
+    return jsonify({"items": [{**{k: r[k] for k in ("id", "user_id", "full_name", "ip_address", "created_at", "action")},
+                               "action_fa": LOGIN_EVENTS[r["action"]]} for r in rows]})
+
+
+@bp.post("/staff/users/<int:uid>/end-sessions")
+@require_auth("admin")
+def staff_end_sessions(uid: int):
+    with get_db().write_transaction() as conn:
+        if not still_authorized(conn):
+            raise PermissionError_("مجوز مدیریت دیگر فعال نیست")
+        _user(conn, uid)
+        if uid == current_user()["id"]:
+            raise ConflictError("برای حساب خودتان از «تغییر رمز من» استفاده کنید")
+        audit_service.record(conn, action="user.sessions_ended", entity_type="user", entity_id=uid,
+                             actor_user_id=current_user()["id"], ip_address=client_ip(), metadata={})
+    invalidate_all_tokens_for_user(get_db(), user_id=uid)
+    return jsonify({"ended": True})
 
 
 @bp.get("/staff/users/<int:uid>")

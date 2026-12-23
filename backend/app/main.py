@@ -89,6 +89,8 @@ from app.api.v1 import admin_partner_api, finance_exports as finance_exports_api
 from app.api.v1 import logistics_docs as logistics_docs_api
 from app.api.v1 import careers as careers_api
 from app.api.v1 import bulk_orders as bulk_orders_api
+from app.api.v1 import org_money as org_money_api
+from app.api.v1 import site_ops as site_ops_api
 from app.core.config import Settings, load_settings
 from app.core.db import Database, DatabaseBackend, make_backend
 from app.core.errors import ApiError
@@ -281,6 +283,8 @@ def create_app(
         retail_network_api.bp,
         careers_api.bp,
         bulk_orders_api.bp,
+        org_money_api.bp,
+        site_ops_api.bp,
     ):
         app.register_blueprint(blueprint)
 
@@ -331,7 +335,8 @@ def create_app(
             # Order documents / delivery evidence are the only multipart uploads.
             upload = request.method == "POST" and request.path.endswith("/documents") and ct.startswith("multipart/form-data")
             # Bulk-order spreadsheet (Stitch 182/183): parsed in memory, never stored (bulk_sheet_service).
-            upload = upload or (request.method == "POST" and request.path == "/api/v1/bulk-orders/parse-sheet"
+            upload = upload or (request.method == "POST" and (request.path == "/api/v1/bulk-orders/parse-sheet" or (
+                request.path.startswith("/api/v1/bulk-orders/") and request.path.endswith("/destinations")))
                                 and ct.startswith("multipart/form-data"))
             # The bank posts the customer's browser back as an ordinary HTML form.
             bank_return = (request.method == "POST" and request.path.startswith("/api/v1/payments/")
@@ -358,13 +363,15 @@ def create_app(
     _DOCUMENT_SIZE_LIMIT = 6 * 1024 * 1024  # 5 MB file + multipart overhead
     # Admin media upload: a 2 MB image travels as base64 in JSON (~2.7 MB); the 1 MB default refused it.
     _MEDIA_SIZE_LIMIT = 3 * 1024 * 1024
+    _REVIEW_SIZE_LIMIT = 9 * 1024 * 1024  # up to three 2 MB photos as base64
 
     @app.before_request
     def _enforce_request_size():
         limit = _IMPORT_SIZE_LIMIT if "/import" in request.path else (
             _DOCUMENT_SIZE_LIMIT if request.path.endswith("/documents") else
             _DOCUMENT_SIZE_LIMIT if request.path.startswith("/api/v1/supplier/products") else  # up to four photos
-            _MEDIA_SIZE_LIMIT if request.path == "/api/v1/admin/media" else _DEFAULT_SIZE_LIMIT)
+            _REVIEW_SIZE_LIMIT if request.path.startswith("/api/v1/me/reviews/") else
+            _MEDIA_SIZE_LIMIT if request.path == "/api/v1/admin/media" or request.path.endswith(("/payment-notices", "/proofs", "/destinations", "/deliver", "/certificates")) or "/admin/product-info/" in request.path else _DEFAULT_SIZE_LIMIT)
         if request.endpoint == "infra_admin.values":
             limit = _MEDIA_SIZE_LIMIT
         limit = min(limit, settings.max_request_bytes)
@@ -469,6 +476,13 @@ def create_app(
     @app.errorhandler(Exception)
     def handle_unexpected(exc: Exception):
         logger.exception("unhandled error: %s", exc)
+        try:  # the technical desk sees it; a failure here must never replace the real answer
+            from app.services import site_ops_service
+
+            with app.extensions["db"].write_transaction() as conn:
+                site_ops_service.record_error(conn, exc, request.method, request.url_rule.rule if request.url_rule else "?")
+        except Exception:
+            logger.exception("could not record the error")
         return (
             jsonify({"error": {"code": "internal_error", "message": "خطای داخلی سرور"}}),
             500,

@@ -169,4 +169,7 @@ def _publish(conn, r, actor: int, data: dict) -> int:
             raise ConflictError("برای این کالا کد فروش ساخته نشد؛ دسته یا نام را اصلاح کنید")
     offers.create(conn, supplier_id=r["supplier_id"], actor=actor, data={"product_id": int(sku["id"]), "selling_price_minor": r["price_minor"],
                   "stock_quantity": r["stock_quantity"], "pricing_mode": "fixed", "confirm": True, "source_reference": f"کالای فروشگاه {r['id']}"})
+    from app.services.shop_booth_service import notify_followers
+    slug = conn.execute("SELECT slug FROM products WHERE id=?", (int(sku["id"]),)).fetchone()["slug"]
+    notify_followers(conn, supplier_id=r["supplier_id"], product_title=r["title_fa"], product_slug=slug)
     return mid

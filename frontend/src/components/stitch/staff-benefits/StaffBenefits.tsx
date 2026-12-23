@@ -19,6 +19,8 @@ import { apiRequest } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { storefront, type PackDetail, type PackSummary } from "@/lib/storefront";
 import { formatPrice, toPersianNum } from "@/lib/utils";
+import { MyPayroll } from "@/components/commerce/OrgMoney";
+import { useAccountContexts } from "@/lib/account-contexts";
 import { OrgInvitations } from "@/components/account/OrgInvitations";
 
 type Program = {
@@ -56,6 +58,7 @@ const soon = <span className="rounded-full bg-honey-tint px-2 py-0.5 text-[11px]
 
 export function StaffBenefits() {
   const { token, user, loading } = useAuth();
+  const contexts = useAccountContexts();
   const [items, setItems] = useState<Program[] | null>(null);
   const [credit, setCredit] = useState<Credit | null | undefined>(undefined); // undefined = loading, null = unavailable
   const [msg, setMsg] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
@@ -137,6 +140,7 @@ export function StaffBenefits() {
             onChoose={(slug) => choose(p, slug)} />
         ))}
       </div>
+      {token && contexts.data?.staff.map((o) => <MyPayroll key={o.org_id} token={token} orgId={o.org_id} orgName={o.name} />)}
       <SupportBanner />
     </div>
   );
@@ -191,7 +195,7 @@ function QuickActions() {
   return (
     <nav aria-label="میان‌برهای پرسنل" className="grid grid-cols-3 gap-2 md:hidden">
       <a href="#packs" className={`${tile} bg-mm-navy text-white`}><Package className="h-6 w-6" />انتخاب پک آماده‌ی سهمیه</a>
-      <span className={`${tile} cursor-not-allowed bg-white text-mm-muted ring-1 ring-line`} aria-disabled><Receipt className="h-6 w-6" />فیش و اقساط{soon}</span>
+      <a href="#payroll" className={`${tile} bg-white text-mm-text ring-1 ring-line`}><Receipt className="h-6 w-6" />کسر از حقوق</a>
       <Link href="/orders" className={`${tile} bg-white text-mm-text ring-1 ring-line`}><Truck className="h-6 w-6" />رهگیری تحویل</Link>
     </nav>
   );

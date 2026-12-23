@@ -23,6 +23,7 @@ import {
   url,
   sorts,
 } from "./contracts";
+import { IconTile, TestTag } from "../TestTag";
 import s from "./catalog.module.css";
 
 const format = (v: number) => v.toLocaleString("fa-IR");
@@ -72,6 +73,9 @@ function Card({ item: p }: { item: Item }) {
   return (
     <article className={s.card}>
       <div className={s.photo}>
+        {!p.image_url && p.test_good && (
+          <IconTile slug={p.category_slug ?? ""} name={p.title_fa} />
+        )}
         {p.image_url && (
           <Image
             unoptimized
@@ -107,6 +111,11 @@ function Card({ item: p }: { item: Item }) {
               )}
               <strong>{formatPrice(price)}</strong>
             </>
+          ) : p.test_price_minor ? (
+            <strong style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              {formatPrice(p.test_price_minor)}
+              <TestTag label={p.test_good ? "تست" : "قیمت تست"} />
+            </strong>
           ) : inquiry ? (
             <span>استعلام قیمت</span>
           ) : p.in_stock ? (
@@ -218,7 +227,9 @@ export async function Catalog({
   const max =
     data.price_hidden || !data.total
       ? null
-      : (await get<Results>(root + "/products?" + upper)).items[0]?.price_minor;
+      : ((i) => i?.price_minor ?? i?.test_price_minor)(
+          (await get<Results>(root + "/products?" + upper)).items[0],
+        );
   const list = p.get("view") === "list";
   const sort = p.get("sort") || "relevance";
   const pages = Array.from(

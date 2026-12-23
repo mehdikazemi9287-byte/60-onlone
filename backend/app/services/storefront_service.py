@@ -7,6 +7,7 @@ product is shown with a quote/purchase-request call to action, never a guessed p
 from __future__ import annotations
 
 import json
+from app.services import test_catalog
 from app.services import launch_policy
 import threading
 from dataclasses import dataclass, field
@@ -20,6 +21,8 @@ from app.services import text_norm as tn
 MAX_PAGE_SIZE = 48
 _CACHE: dict = {}
 _LOCK = threading.Lock()
+_BUILD = threading.Lock()
+STALE_WHILE_BUILDING_FROM = 3000  # SKUs; smaller catalogues rebuild in milliseconds, so everyone just waits
 
 
 def _prov_sql() -> str:
@@ -70,6 +73,22 @@ def _load(conn) -> dict:
     with _LOCK:
         if _CACHE.get("sig") == sig:
             return _CACHE["data"]
+        previous = _CACHE.get("data")
+        # Never reuse an index built under another provenance rule (e.g. TEST rows).
+        reusable = previous is not None and _CACHE["sig"][-len(se.allowed_provenance()):] == se.allowed_provenance() \
+            and len(previous["skus"]) >= STALE_WHILE_BUILDING_FROM
+    if not _BUILD.acquire(blocking=not reusable):
+        return previous  # another request is already rebuilding this large index
+    try:
+        with _LOCK:
+            if _CACHE.get("sig") == sig:
+                return _CACHE["data"]
+        return _build(conn, sig)
+    finally:
+        _BUILD.release()
+
+
+def _build(conn, sig) -> dict:
     cats = {r["id"]: dict(r) for r in conn.execute("SELECT id, slug, name_fa, parent_id, level, sort_order, image_url FROM categories")}
     prov = _prov_sql()
     skus: list[Sku] = []
@@ -81,7 +100,8 @@ def _load(conn) -> dict:
             FROM products p JOIN master_products m ON m.id = p.master_product_id
             LEFT JOIN product_families f ON f.id = m.family_id
             LEFT JOIN direct_product_profiles dp ON dp.master_product_id=m.id
-            WHERE p.is_active = 1 AND m.status='active' AND p.provenance IN ({prov}) AND m.provenance IN ({prov})
+            WHERE p.is_active = 1 AND m.status='active' AND ((p.provenance IN ({prov}) AND m.provenance IN ({prov}))
+                   OR m.id IN (SELECT master_product_id FROM test_catalog WHERE kind='good'))
               AND (f.id IS NULL OR f.provenance IN ({prov}))"""):
         skus.append(Sku(
             id=r["id"], slug=r["slug"], sku=r["sku"], title=r["canonical_name_fa"], brand=tn.canonical_brand(r["brand"]),
@@ -238,6 +258,8 @@ def availability_map(conn, sku_ids) -> dict[int, tuple[str, int | None]]:
     Inquiry-only categories (inquiry_category_policy) are never "purchasable" and carry no price: "quote"."""
     from app.services import inquiry_category_policy as inquiry
     out = _availability_map(conn, sku_ids)
+    for pid in test_catalog.goods(conn) & set(out):
+        out[pid] = ("coming_soon", None)  # listed for the test only, never sold
     for pid in inquiry.inquiry_product_ids(conn, list(out)):
         if out[pid][0] != "coming_soon":
             out[pid] = ("quote", None)
@@ -248,17 +270,11 @@ def _availability_map(conn, sku_ids) -> dict[int, tuple[str, int | None]]:
     ids = list(sku_ids)
     if not ids:
         return {}
-    if launch_policy.category_ids(conn) is not None:
-        # Admin launch scope active (live since 2026-11-28). Both locks apply: outside either one = coming soon.
-        visible = launch_policy.visible_product_ids(conn) or set()
-        result = {}
-        for pid in ids:
-            if pid not in visible or not scp.product_allowed(conn, pid):
-                result[pid] = ("coming_soon", None)
-                continue
-            offer = se.eligible_offer_conn(conn, pid)
-            result[pid] = ("purchasable", int(offer["selling_price_minor"])) if offer else ("no_offer", None)
-        return result
+    # Admin launch scope (live since 2026-11-28): outside the scope = coming soon, inside only in-scope suppliers count.
+    # Resolved in the same chunked queries as the unscoped path: one query per product did not scale.
+    scoped = launch_policy.category_ids(conn) is not None
+    visible = (launch_policy.visible_product_ids(conn) or set()) if scoped else None
+    in_scope = _scope_supplier_sql(conn) if scoped else ""
     out = {i: ("no_offer", None) for i in ids}
     prov = _prov_sql()
     for chunk in (ids[i:i + 900] for i in range(0, len(ids), 900)):
@@ -266,9 +282,10 @@ def _availability_map(conn, sku_ids) -> dict[int, tuple[str, int | None]]:
         for r in conn.execute(f"""SELECT DISTINCT so.product_id FROM seller_offers so JOIN suppliers s ON s.id=so.supplier_id
                                   WHERE so.product_id IN ({marks}) AND so.status='active' AND s.status='active'
                                     AND so.provenance IN ({prov}) AND s.provenance IN ({prov}) AND {policy.offer_sql('so.product_id','so.channel')}""", chunk):
-            out[r[0]] = ("quote", None)
+            if not scoped:
+                out[r[0]] = ("quote", None)
         if se.sales_enabled() or se._test_override_enabled():
-            sql = se._sql().replace("WHERE so.product_id = ?", f"WHERE so.product_id IN ({marks})") \
+            sql = se._sql().replace("WHERE so.product_id = ?", f"WHERE so.product_id IN ({marks}){in_scope}") \
                 .replace("ORDER BY so.selling_price_minor ASC, so.id ASC\nLIMIT 1", "")
             for r in conn.execute(f"SELECT product_id, MIN(selling_price_minor) FROM ({sql.replace('SELECT so.id,', 'SELECT so.product_id, so.id,', 1)}) GROUP BY product_id", chunk):
                 out[r[0]] = ("purchasable", int(r[1]))
@@ -277,7 +294,18 @@ def _availability_map(conn, sku_ids) -> dict[int, tuple[str, int | None]]:
             for i in chunk:
                 if i not in allowed:
                     out[i] = ("coming_soon", None)
+    if scoped:
+        for i in ids:
+            if i not in visible:
+                out[i] = ("coming_soon", None)
     return out
+
+
+def _scope_supplier_sql(conn) -> str:
+    """AND-condition for the launch scope's suppliers; fails closed on a malformed list."""
+    ids = launch_policy.read(conn).get("supplier_ids")
+    safe = ids if isinstance(ids, list) and all(type(i) is int and i > 0 for i in ids) else []
+    return " AND so.supplier_id IN (" + (",".join(str(i) for i in safe) or "NULL") + ")"
 
 
 def list_price_map(conn, sku_ids, *, include_wholesale: bool = False) -> dict[int, dict]:
@@ -297,17 +325,24 @@ def list_price_map(conn, sku_ids, *, include_wholesale: bool = False) -> dict[in
 def _list_price_map(conn, sku_ids, *, include_wholesale: bool = False) -> dict[int, dict]:
     ids = list(sku_ids)
     scope_sql = policy.offer_sql('so.product_id', 'so.channel') if include_wholesale else policy.offer_sql('so.product_id', 'so.channel', 'retail')
-    if launch_policy.category_ids(conn) is not None:
-        # Admin launch scope (/admin/launch) active: list prices only from in-scope suppliers' offers, as the
-        # viewer may see them (price_entitlement: wholesale list prices only for entitled viewers).
-        from app.services import price_entitlement as pe
-        viewer = pe.PriceViewer(platform_staff=True) if include_wholesale else pe.PUBLIC
-        result = {}
-        for pid in ids:
-            offers = [o for o in offers_for(conn, pid, viewer=viewer) if o.get("list_price_minor") is not None]
-            if offers:
-                best = min(offers, key=lambda o: o["list_price_minor"])
-                result[pid] = {"price": best["list_price_minor"], "at": best["list_price_at"], "org_only": False}
+    scope_cats = launch_policy.category_ids(conn)
+    if scope_cats is not None:
+        # Admin launch scope (/admin/launch) active: the cheapest list price among in-scope suppliers' offers, with
+        # that offer's own date. scope_sql already hides wholesale-only offers from viewers not entitled to them.
+        result: dict[int, dict] = {}
+        prov, in_scope = _prov_sql(), _scope_supplier_sql(conn)
+        for chunk in (ids[i:i + 900] for i in range(0, len(ids), 900)):
+            marks = ",".join("?" * len(chunk))
+            for r in conn.execute(f"""SELECT so.product_id, p.category_id, so.selling_price_minor, so.last_price_confirmed_at
+                                      FROM seller_offers so JOIN suppliers s ON s.id=so.supplier_id JOIN products p ON p.id=so.product_id
+                                      WHERE so.product_id IN ({marks}) AND so.status='active' AND s.status='active'
+                                        AND so.provenance IN ({prov}) AND s.provenance IN ({prov}) AND {scope_sql}{in_scope}
+                                        AND so.pricing_mode IN ('fixed','bulk') AND so.selling_price_minor > 0
+                                        AND so.last_price_confirmed_at IS NOT NULL
+                                        AND (so.valid_until IS NULL OR so.valid_until >= date('now'))
+                                      ORDER BY so.selling_price_minor, so.id""", chunk):
+                if r[1] in scope_cats and r[0] not in result:
+                    result[r[0]] = {"price": int(r[2]), "at": r[3], "org_only": False}
         return result
     out: dict[int, dict] = {}
     prov = _prov_sql()
@@ -327,6 +362,8 @@ def _list_price_map(conn, sku_ids, *, include_wholesale: bool = False) -> dict[i
 
 
 def _availability(conn, sku_id: int) -> tuple[str, int | None]:
+    if sku_id in test_catalog.goods(conn):
+        return "coming_soon", None  # listed for the test only, never sold
     if not scp.product_allowed(conn, sku_id):
         return "coming_soon", None  # LAUNCH V1 category lock: outside SALE_CATEGORY_ALLOWLIST
     from app.services import inquiry_category_policy as inquiry
@@ -559,16 +596,20 @@ def _count(values) -> list[dict]:
 def taxonomy(conn) -> list[dict]:
     data = _load(conn)
     counts: dict[int, set] = {}
+    real: set[int] = set()
+    tests = test_catalog.goods(conn)
     images: dict[int, str] = {}  # first real catalogue image under each category (2026-12-02: no category tile without a picture)
     visible = launch_policy.visible_product_ids(conn)
     for s in data["skus"]:
         if visible is not None and s.id not in visible:continue
         for cid in s.search["path_ids"]:
             counts.setdefault(cid, set()).add(s.family_id or f"s{s.id}")
+            if s.id not in tests:
+                real.add(cid)
             if s.images and cid not in images:
                 images[cid] = s.images[0]
     nodes = {cid: {"id": c["id"], "slug": c["slug"], "name_fa": c["name_fa"], "level": c["level"],
-                   "product_count": len(counts.get(cid, ())), "image_url": images.get(cid),
+                   "product_count": len(counts.get(cid, ())), "image_url": images.get(cid), "test_only": cid not in real,
                    # Dedicated admin-chosen category image (approved media); None keeps the derived image above.
                    "cover_image_url": c.get("image_url"), "children": []}
              for cid, c in data["cats"].items() if counts.get(cid)}
@@ -646,7 +687,8 @@ def product(conn, slug: str, *, viewer_org_ids: tuple = (), viewer=None) -> dict
             groups.setdefault(x.family_id or f"s{x.id}", []).append(x)
         return [_card(conn, g, data["cats"]) for g in list(groups.values())[:8]]
     from app.services import product_specs
-    specs = [{"label": k, "value": v} for k, v in product_specs.merged(s.specs, s.title).items()]
+    test = test_catalog.one(conn, s.variant_id)
+    specs = [{"label": k, "value": v} for k, v in product_specs.merged(s.specs or (test or {}).get("specs"), s.title).items()]
     known = {x["label"] for x in specs}
     if s.brand and "برند" not in known:
         specs.append({"label": "برند", "value": s.brand})
@@ -665,7 +707,8 @@ def product(conn, slug: str, *, viewer_org_ids: tuple = (), viewer=None) -> dict
         # Shown price includes VAT (consumer law); price_minor stays net for cart/checkout math.
         "price_incl_vat_minor": _gross(price, offers[0]["vat_bps"] if offers else 0),
         "vat_bps": offers[0]["vat_bps"] if offers else 0,
-        "cta": cta, "sale_blocker": blocker, "sales_enabled": se.sales_enabled(),
+        "test_price_minor": test["price_minor"] if test and price is None else None, "test_good": bool(test and test["kind"] == "good"),
+        "cta": cta, "sale_blocker": "test_product" if test and test["kind"] == "good" else blocker, "sales_enabled": se.sales_enabled(),
         # Outside the launch category allowlist: page stays reachable (links/SEO) but should be noindex.
         "noindex": state == "coming_soon",
         "list_price_minor": lp["price"] if lp else None, "list_price_at": lp["at"] if lp else None,
