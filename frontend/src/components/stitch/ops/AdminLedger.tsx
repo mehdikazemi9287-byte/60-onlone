@@ -13,6 +13,7 @@ import { apiRequest } from "@/lib/api";
 import { toPersianNum } from "@/lib/utils";
 import { statusInfo } from "@/components/stitch/account/orderStatus";
 import LedgerBooks from "./LedgerBooks";
+import { useStaffCan } from "@/lib/admin-access";
 import { Alert, Chip, EmptyState, Kpi, OpsButton, OpsHero, OpsSection, Soon, T, groupMinor } from "./OpsUi";
 
 type Count = { status: string; count: number };
@@ -45,6 +46,7 @@ function StatusBars({ rows, label }: { rows: Count[]; label: (s: string) => stri
 }
 
 export default function AdminLedger() {
+  const canSeeBooks = useStaffCan("finance"); // the general ledger is finance-only on the server too
   const { token } = useAuth();
   const [data, setData] = useState<Overview | null>(null), [error, setError] = useState(""), [busy, setBusy] = useState(false);
   const load = useCallback(async () => {
@@ -69,7 +71,7 @@ export default function AdminLedger() {
         {asOf && <p className="mt-3 border-t border-line pt-3 text-xs text-neutral-500">آخرین دریافت: {asOf}</p>}
       </OpsHero>
       {error && <Alert>{error}</Alert>}
-      <LedgerBooks />
+      {canSeeBooks && <LedgerBooks />}
       {!data && busy && <EmptyState>در حال دریافت اطلاعات…</EmptyState>}
       {data && <>
         <section className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4" aria-label="شاخص‌ها">

@@ -15,6 +15,7 @@ type Detail = {
 export const STAFF_ROLE_FA: Record<string, string> = {
   finance: "مالی", support: "پشتیبانی مشتریان", catalog: "کاتالوگ و تأمین‌کنندگان",
   marketing: "بازاریابی", content: "محتوا و سئو", logistics: "لجستیک و ارسال",
+  uploader: "بارگذار کالا (بدون حق انتشار)", approver: "تأییدکننده و ناشر کالا",
 };
 
 export function StaffAccessPanel({ token, userId, currentUserId }: { token: string; userId: number; currentUserId?: number }) {

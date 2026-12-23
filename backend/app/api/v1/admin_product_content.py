@@ -3,6 +3,7 @@ import hashlib,json
 from flask import Blueprint,jsonify
 from app.core.deps import get_db,current_user,require_auth
 from app.core.errors import ValidationError,NotFoundError,ConflictError
+from app.core.staff_access import hold_published
 from app.api.v1.admin_content import body,text,now,assert_admin
 bp=Blueprint('admin_product_content',__name__,url_prefix='/api/v1/admin/catalog/products')
 def snapshot(c,mid):
@@ -28,7 +29,7 @@ def edit(mid):
  desc=text(d.get('description_fa'),10000);name=text(d.get('canonical_name_en'),300);country=text(d.get('country_of_origin'),100);reason=text(d.get('reason'),500);spec=d.get('specifications')
  if len(reason)<3 or not isinstance(spec,dict):raise ValidationError('دلیل و مشخصات نامعتبر است')
  with get_db().write_transaction() as c:
-  assert_admin(c);m,skus,p=snapshot(c,mid)
+  assert_admin(c);hold_published(c,[mid]);m,skus,p=snapshot(c,mid)
   if d.get('expected_version')!=p['version']:raise ConflictError('کالا یا SKU پس از دریافت تغییر کرده است؛ آخرین نسخه را بررسی کنید')
   if p['affects_public_content'] and d.get('confirm_public_change') is not True:raise ValidationError('تأیید تغییر محتوای کالای قابل نمایش لازم است')
   if spec==p['specifications']:
