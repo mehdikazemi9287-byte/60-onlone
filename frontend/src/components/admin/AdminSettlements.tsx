@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiRequest, newIdempotencyKey } from "@/lib/api";
 import { useAdminShellAccess } from "@/lib/admin-access";
+import { OrgPaymentQueue } from "./OrgPaymentQueue";
 import { SettlementRequests } from "./SettlementRequests";
 import { useStaffCan } from "@/lib/admin-access";
 import { useAuth } from "@/lib/auth-context";
@@ -102,6 +103,7 @@ export function AdminSettlements() {
         </div>}
       </OpsHero>
       {token && <SettlementRequests token={token} onPick={setSid} />}
+      {token && <OrgPaymentQueue token={token} />}
       <p className="rounded-xl bg-honey-tint p-3 text-sm leading-7 text-[#6B4E10]">اتصال بانکی وجود ندارد: انتقال وجه بیرون از سامانه انجام می‌شود و اینجا فقط ثبت حسابداری آن با شماره پیگیری بانک انجام می‌شود.</p>
       {msg && <Alert ok={msg.ok}>{msg.text}</Alert>}
       {!sid && <EmptyState>برای دیدن مانده، بدهی‌های تسویه‌نشده و دسته‌های تسویه، یک تأمین‌کننده را از فهرست بالا انتخاب کنید.</EmptyState>}

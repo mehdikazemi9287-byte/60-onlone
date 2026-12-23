@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { apiRequest } from "@/lib/api";
+import { CaseExtras } from "@/components/bulk/CaseExtras";
 import { useAuth } from "@/lib/auth-context";
 import { faDate, formatPrice, toPersianNum } from "@/lib/utils";
 
@@ -71,6 +72,7 @@ export default function BulkOrderCase({ code }: { code: string }) {
       </div>
       {c.staff_message && <p className="rounded-xl bg-blue-50 p-3 text-sm text-blue-900"><b>پیام همکاران ما:</b> {c.staff_message}</p>}
       <section className="rounded-2xl border border-warm-beige bg-white p-4"><h2 className="mb-3 font-black text-mm-navy">اقلام و قیمت</h2><CaseTable c={c} /></section>
+      {token && <CaseExtras code={code} token={token} closed={["closed", "cancelled"].includes(c.status)} />}
       <section className="rounded-2xl border border-warm-beige bg-white p-4">
         <h2 className="mb-3 font-black text-mm-navy">تاریخچه</h2>
         <ol className="space-y-2 text-sm">

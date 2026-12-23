@@ -94,6 +94,7 @@ _RULES: tuple[tuple[str, frozenset[str] | None, frozenset[str]], ...] = (
     ("/api/v1/admin/ledger", READ, frozenset({F})),
     ("/api/v1/admin/suppliers/<int:supplier_id>/payables", None, frozenset({F})),
     ("/api/v1/admin/settlement-requests", None, frozenset({F})),
+    ("/api/v1/admin/org-payments", None, frozenset({F})),  # payment notices and settlement schedule of organizations
     ("/api/v1/admin/settlement-batches", None, frozenset({F})),
     ("/api/v1/admin/affiliate-payouts", None, frozenset({F})),
     ("/api/v1/admin/affiliates/<int:affiliate_id>/verify-sheba", None, frozenset({F})),
@@ -189,7 +190,7 @@ _GRANTS: dict[str, tuple[tuple[str, frozenset[str] | None], ...]] = {
     "finance": (("/wallet/withdrawals", ALL), ("/wallet/reconcile", READ)),
     "accountant": (
         ("/dashboard", READ), ("/search", READ), ("/reports", READ), ("/ledger", READ), ("/orders", READ), ("/suppliers", READ),
-        ("/settlement-batches", READ), ("/settlement-requests", READ), ("=/settlement-batches", frozenset({"POST"})), ("/affiliate-payouts", READ), ("/order-refunds", READ),
+        ("/settlement-batches", READ), ("/settlement-requests", READ), ("/org-payments", READ), ("=/settlement-batches", frozenset({"POST"})), ("/affiliate-payouts", READ), ("/order-refunds", READ),
         ("/wallet/withdrawals", READ), ("/returns", READ), ("/finance-formats", READ), ("/finance-exports", ALL),
         ("/api/v1/reconciliation", ALL), ("/api/v1/invoices/<int:invoice_id>/match", ALL)),
     "tax": (("/dashboard", READ), ("/search", READ), ("/reports", READ), ("/ledger", READ), ("/orders", READ), ("/moadian", ALL), ("/api/v1/tax", ALL)),
@@ -268,7 +269,7 @@ AREAS: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {
     "org_sales": ("فروش سازمانی و عمده", ("/admin/bulk", "/admin/leads", "/admin/org-orders", "/admin/b2b", "/admin/cases", "/admin/inquiries"),
                   ("/bulk-orders", "/infra/leads", "/infra/follow", "/infra/buying-orders", "/infra/buying-prices", "/b2b", "/requests", "/procurement")),
     "payouts": ("تسویه، بازپرداخت و پورسانت", ("/admin/settlements", "/admin/refunds", "/admin/affiliates"),
-                ("/settlement-batches", "/settlement-requests", "/suppliers/<int:supplier_id>/payables", "/order-refunds", "/wallet", "/affiliates", "/affiliate-payouts")),
+                ("/settlement-batches", "/settlement-requests", "/org-payments", "/suppliers/<int:supplier_id>/payables", "/order-refunds", "/wallet", "/affiliates", "/affiliate-payouts")),
     "tax": ("مالیات و مودیان", ("/admin/moadian",), ("/moadian", "/api/v1/tax")),
     "reports": ("گزارش و دفتر کل", ("/admin/reports",), ("/reports", "/ledger", "/finance-exports", "/finance-formats")),
     "content": ("صفحه و محتوا", ("/admin/content",), ("/content",)),
