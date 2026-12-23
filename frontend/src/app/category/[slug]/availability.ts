@@ -7,6 +7,7 @@ type Category = {
   name_fa: string;
   product_count: number;
   status: "coming_soon" | "active";
+  test_only?: boolean;
 };
 
 const statusCache = publicCache<Category | null>(256);

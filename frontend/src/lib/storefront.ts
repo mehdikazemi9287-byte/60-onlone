@@ -3,7 +3,7 @@ import { apiRequest } from "./api";
 
 export type TaxNode = { id: number; slug: string; name_fa: string; level: string; product_count: number; image_url?: string | null; cover_image_url?: string | null; children: TaxNode[];
   /** Menu tree only (/catalog/infra/departments). `group`: a heading without a category page of its own. */
-  status?: "active" | "coming_soon"; color?: string; group?: boolean };
+  status?: "active" | "coming_soon"; color?: string; group?: boolean; test_only?: boolean };
 export type Facets = { brands: { value: string; count: number }[]; categories: { slug: string; name_fa: string; count: number }[]; availability: { value: string; count: number }[];
   sizes?: { value: string; count: number }[]; price_range?: { min: number; max: number } | null };
 /** Phase 6 typed attribute facet (counts ignore the facet's own filter). Numeric facets carry Latin-digit min/max. */
@@ -35,6 +35,7 @@ export type ProductPage = {
   breadcrumbs: { slug: string; name_fa: string; level: string }[];
   variants: Variant[]; offers: Offer[]; availability: string; price_minor: number | null; price_incl_vat_minor?: number | null; vat_bps?: number; cta: "add_to_cart" | "request_quote" | "coming_soon" | "unavailable"; noindex?: boolean;
   spec_groups?: SpecGroup[]; unit_price?: UnitPrice | null; seo?: ProductSeo;
+  test_price_minor?: number | null; test_good?: boolean;
   sale_blocker: string | null; sales_enabled: boolean; list_price_minor?: number | null; list_price_at?: string | null; org_only?: boolean; related: Card[]; alternatives: Card[];
 };
 export type PackItem = { allowed_channels?:string[]; master_product_id: number; sku_id: number | null; slug: string | null; title_fa: string; brand_fa: string | null;
@@ -60,6 +61,7 @@ export const SALE_BLOCKER_FA: Record<string, string> = {
   no_verified_offer: "قیمت روز این کالا را برایتان استعلام می‌کنیم؛ درخواست را ثبت کنید تا قیمت و زمان تحویل اعلام شود.",
   offer_needs_quote: "قیمت این کالا بر اساس تعداد و شرایط شما اعلام می‌شود؛ درخواست استعلام را ثبت کنید.",
   inquiry_only: "این کالا استعلامی است؛ قیمت روز و زمان تحویل را برایتان استعلام می‌کنیم. درخواست استعلام قیمت را ثبت کنید.",
+  test_product: "این کالا برای تست سایت است؛ قیمت و مشخصات آن نمونه است و فروخته نمی‌شود.",
   category_not_on_sale: "این کالا به‌زودی در شصت‌آنلاین عرضه می‌شود. فعلاً فروش ما روی آجیل و خشکبار است.",
 };
 export const PRICING_MODE_FA: Record<string, string> = { fixed: "قیمت ثابت", bulk: "قیمت پلکانی عمده", contract: "قیمت قراردادی",

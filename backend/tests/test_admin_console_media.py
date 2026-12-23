@@ -30,6 +30,14 @@ class AdminConsoleMediaTests(AppTestCase):
  def test_invalid_file_and_missing_storage_rejected(self):
   r=self.client.post('/api/v1/admin/media',headers=self.h,json={'alt_text':'test','source_reference':'test','data_base64':base64.b64encode(b'<script>bad</script>').decode()});self.assertEqual(r.status_code,422)
   self.app.config.pop('MEDIA_ROOT');self.assertEqual(self.upload().status_code,409)
+ def test_only_png_jpeg_webp_reach_a_decoder(self):
+  from app.api.v1.admin_media import decode_image
+  from app.core.errors import ValidationError
+  def made(fmt):
+   f=io.BytesIO();Image.new('RGB',(32,24),(255,0,0)).save(f,fmt);return base64.b64encode(f.getvalue()).decode()
+  for fmt in ('PNG','JPEG','WEBP'):self.assertEqual(decode_image(made(fmt))[3:],(32,24),fmt)
+  for fmt in ('TIFF','GIF','BMP'):
+   with self.subTest(fmt=fmt),self.assertRaisesRegex(ValidationError,'PNG'):decode_image(made(fmt))
  def test_customer_cannot_access_console_modules(self):
   _,h=self.new_customer()
   for path in ['customers','orders','notifications','audit','reports/overview','settings','media']:

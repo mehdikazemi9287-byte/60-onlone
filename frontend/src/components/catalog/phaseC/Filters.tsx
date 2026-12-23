@@ -27,6 +27,13 @@ const bySize = (a: string, b: string) => {
   return x !== null && y !== null ? x - y : a.localeCompare(b, "fa");
 };
 
+// What shoppers look for first; the rest keeps its order.
+const FIRST = ["رم", "حافظهٔ داخلی", "پردازنده", "سری پردازنده", "اندازه", "وزن", "حجم"];
+const rank = (k: string) => {
+  const i = FIRST.indexOf(k.slice(5));
+  return i < 0 ? FIRST.length : i;
+};
+
 export function Filters({
   path,
   encoded,
@@ -211,6 +218,7 @@ export function Filters({
           new Set([...Object.keys(facets), ...Array.from(p.keys())]),
         )
           .filter((k) => k.startsWith("spec."))
+          .sort((a, b) => rank(a) - rank(b))
           .map((k) => group(k, k.slice(5)))}
         <button className={s.submit}>اعمال فیلترها</button>
       </form>
