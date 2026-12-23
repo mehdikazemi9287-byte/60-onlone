@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { apiRequest } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
+import { useStaffCan } from "@/lib/admin-access";
 import s from "../../org/portal.module.css";
 const states: Record<string, string> = {
   new: "جدید",
@@ -68,6 +69,7 @@ function Pick({
   );
 }
 export default function Leads() {
+  const canConvert = useStaffCan(); // creating an organization stays with the super-admin
   const { token } = useAuth();
   const [filter, change] = useState(""),
     [id, select] = useState(0),
@@ -213,7 +215,7 @@ export default function Leads() {
                 </p>
               ))}
             </details>
-            {!l.organization_id && (
+            {canConvert && !l.organization_id && (
               <form onSubmit={save("convert")}>
                 <h2>تبدیل به سازمان</h2>
                 <label>
@@ -236,13 +238,13 @@ export default function Leads() {
           </section>
         )}
       </div>
-      <p className={s.panel}>
+      {canConvert && <p className={s.panel}>
         پله‌های تعداد، قیمت و دسترسی سازمان‌ها در{" "}
         <Link className="underline" href="/admin/org-pricing">
           قیمت پلکانی سازمان‌ها
         </Link>{" "}
         تنظیم می‌شود.
-      </p>
+      </p>}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
+import { useStaffCan } from "@/lib/admin-access";
 import { formatPrice, toPersianNum } from "@/lib/utils";
 
 type Account = { id: number; legal_name: string; buyer_kind: "organization" | "retailer"; status: string; city: string | null;
@@ -26,6 +27,7 @@ const field = "mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-s
 const btn = "rounded-lg bg-[#0A2735] px-4 py-2 text-sm font-bold text-white disabled:opacity-50";
 
 export default function B2BAdmin() {
+  const canOpen = useStaffCan(); // opening an account sets a credit limit: super-admin only
   const { token } = useAuth();
   const [tab, setTab] = useState<"accounts" | "new" | "apps">("accounts");
   const [accounts, setAccounts] = useState<Account[] | null>(null);
@@ -91,7 +93,7 @@ export default function B2BAdmin() {
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-black">حساب‌های سازمانی و فروشگاهی</h1>
         <div className="flex gap-2" role="tablist">
-          {([["accounts", "حساب‌ها"], ["new", "باز کردن حساب"], ["apps", `درخواست‌ها${apps?.length ? ` (${toPersianNum(apps.length)})` : ""}`]] as const).map(([k, l]) => (
+          {([["accounts", "حساب‌ها"], ["new", "باز کردن حساب"], ["apps", `درخواست‌ها${apps?.length ? ` (${toPersianNum(apps.length)})` : ""}`]] as const).filter(([k]) => k !== "new" || canOpen).map(([k, l]) => (
             <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
               className={`rounded-full px-4 py-1.5 text-sm font-bold ${tab === k ? "bg-[#0A2735] text-white" : "bg-white ring-1 ring-neutral-300"}`}>{l}</button>
           ))}
@@ -166,7 +168,7 @@ export default function B2BAdmin() {
                   {rfqRows(a.rfq_items_json).length > 0 && <ul className="mt-1 list-disc ps-5 text-xs text-neutral-700">{rfqRows(a.rfq_items_json).map((r, i) => <li key={i}>{r.description} — {r.quantity.toLocaleString("fa-IR")}{r.unit ? ` ${r.unit}` : ""}{r.due_date ? ` · موعد ${new Date(r.due_date).toLocaleDateString("fa-IR")}` : ""}</li>)}</ul>}
                 </div>
                 <div className="flex gap-2">
-                  <button className={btn} onClick={() => fromApp(a)}>بررسی و باز کردن حساب</button>
+                  {canOpen && <button className={btn} onClick={() => fromApp(a)}>بررسی و باز کردن حساب</button>}
                   <button className="rounded-lg px-4 py-2 text-sm ring-1 ring-neutral-300" onClick={() => reject(a.id)}>رد</button>
                 </div>
               </div>

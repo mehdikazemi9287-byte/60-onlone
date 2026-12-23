@@ -256,7 +256,7 @@ def lead_options():
         )
         return {
             "owners": rows(
-                "SELECT id,full_name AS name FROM users WHERE role='admin' AND is_active=1 ORDER BY full_name"
+                "SELECT id,full_name AS name FROM users u WHERE is_active=1 AND (role='admin' OR EXISTS (SELECT 1 FROM staff_role_assignments s WHERE s.user_id=u.id AND s.role='sales' AND s.revoked_at IS NULL)) ORDER BY full_name"
             ),
             "levels": rows("SELECT id,name,min_qty FROM buying_levels ORDER BY min_qty,name"),
             "organizations": rows(
