@@ -6,6 +6,7 @@ import Image from "next/image";
 import { Building2, PackageCheck, Search } from "lucide-react";
 import { OtpForm } from "@/components/stitch/auth/LoginForms";
 import { useAuth } from "@/lib/auth-context";
+import { useAccountContexts, useSelectedOrganization } from "@/lib/account-contexts";
 import { apiRequest, ApiError } from "@/lib/api";
 import { formatPrice, toPersianNum as fa } from "@/lib/utils";
 import s from "./portal.module.css";
@@ -13,26 +14,37 @@ import s from "./portal.module.css";
 type Named = { id: number; name: string };
 type Org = Named & {
   role: "organization_admin" | "procurement_agent" | "employee";
-  levels: Named[];
+  levels: (Named & { min_qty: number })[];
 };
+type Tier = { level: number; name: string; min_qty: number; amount_minor: number };
 type Product = {
   id: number;
   title_fa: string;
   image_url: string | null;
   sku: string;
-  amount_minor: number;
+  tiers: Tier[];
   currency: string;
   quantity_available: number | null;
 };
-type Order = Pick<Product, "id" | "title_fa" | "amount_minor" | "currency"> & {
+type Order = Pick<Product, "id" | "title_fa" | "currency"> & {
+  amount_minor: number;
+  status: keyof typeof states;
+  staff_note: string | null;
   quantity: number;
   level_name: string;
   created_at: string;
 };
 type Paged<T> = { items: T[]; page: number; total: number; pages: number };
+const states = {
+  new: "ثبت شد؛ در انتظار تماس کارشناس",
+  confirmed: "تأیید شد",
+  shipped: "ارسال شد",
+  delivered: "تحویل شد",
+  cancelled: "لغو شد",
+};
 const roles = {
   organization_admin: "مدیر سازمان",
-  procurement_agent: "عامل خرید",
+  procurement_agent: "مأمور خرید",
   employee: "کارمند",
 };
 const bulk = (
@@ -123,9 +135,19 @@ export default function Portal() {
 function Account({ token }: { token: string }) {
   const { data, message } = usePrivate<{ items: Org[] }>(token, "me");
   const [id, choose] = useState(0);
+  // Inside the organization panel its own selector decides; the page must not show another organization's prices.
+  const panels = useAccountContexts().data?.org_panels ?? [];
+  const panel = useSelectedOrganization(panels).selected;
   if (!data) return message;
-  const org = data.items.find((o) => o.id === id) ?? data.items[0];
-  if (!org) return bulk;
+  const org = panels.length
+    ? data.items.find((o) => String(o.id) === panel)
+    : (data.items.find((o) => o.id === id) ?? data.items[0]);
+  if (!org)
+    return (
+      <p className={s.note}>
+        برای این سازمان هنوز سطح خریدی فعال نشده است. {bulk}
+      </p>
+    );
   return (
     <>
       <header className={s.banner}>
@@ -135,16 +157,8 @@ function Account({ token }: { token: string }) {
             {roles[org.role]} · {org.levels.map((l) => l.name).join("، ")}
           </p>
         </div>
-        {org.role !== "employee" && (
-          <nav className={s.line}>
-            <Link href="/organization/members">اعضا</Link>
-            <Link href="/organization/credit">اعتبار</Link>
-            <Link href="/organization/statement">صورت‌حساب</Link>
-            <Link href="/organization/orders">سفارش‌های پنل</Link>
-          </nav>
-        )}
       </header>
-      {data.items.length > 1 && (
+      {!panels.length && data.items.length > 1 && (
         <div className={s.panel}>
           <label>
             سازمان
@@ -168,7 +182,6 @@ function Account({ token }: { token: string }) {
 }
 function Workspace({ org, token }: { org: Org; token: string }) {
   const [orders, tab] = useState(false);
-  const [level, select] = useState(org.levels[0].id);
   const [receipt, save] = useState<number>();
   return (
     <>
@@ -191,29 +204,7 @@ function Workspace({ org, token }: { org: Org; token: string }) {
       {orders ? (
         <History token={token} oid={org.id} />
       ) : (
-        <>
-          {org.levels.length > 1 && (
-            <div className={s.panel}>
-              <label>
-                سطح خرید
-                <select value={level} onChange={(e) => select(+e.target.value)}>
-                  {org.levels.map((l) => (
-                    <option key={l.id} value={l.id}>
-                      {l.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          )}
-          <Products
-            key={level}
-            token={token}
-            oid={org.id}
-            level={level}
-            receipt={save}
-          />
-        </>
+        <Products token={token} oid={org.id} receipt={save} />
       )}
     </>
   );
@@ -261,6 +252,10 @@ function History({ token, oid }: { token: string; oid: number }) {
             </span>
             <time>{new Date(o.created_at).toLocaleDateString("fa-IR")}</time>
           </div>
+          <p>
+            <b>{states[o.status] ?? o.status}</b>
+            {o.staff_note && " · " + o.staff_note}
+          </p>
         </article>
       ))}
       <Pages page={page} pages={data.pages} go={go} />
@@ -270,7 +265,6 @@ function History({ token, oid }: { token: string; oid: number }) {
 type Context = {
   token: string;
   oid: number;
-  level: number;
   receipt: (id: number) => void;
 };
 function Products(ctx: Context) {
@@ -282,8 +276,6 @@ function Products(ctx: Context) {
   >(
     ctx.token,
     ctx.oid +
-      "/" +
-      ctx.level +
       "/products?" +
       new URLSearchParams({ q, category, page: String(page) }),
   );
@@ -344,7 +336,11 @@ function Products(ctx: Context) {
     </>
   );
 }
-function Purchase({ p, oid, level, token, receipt }: Context & { p: Product }) {
+function Purchase({ p, oid, token, receipt }: Context & { p: Product }) {
+  const least = p.tiers[0]?.min_qty ?? 1;
+  const [qty, setQty] = useState(String(least));
+  // Shown only as a preview: the server works out the price from the quantity again.
+  const active = [...p.tiers].reverse().find((t) => t.min_qty <= Number(qty));
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const key = useRef<{ qty: number; value: string } | null>(null);
@@ -363,7 +359,6 @@ function Purchase({ p, oid, level, token, receipt }: Context & { p: Product }) {
         headers: { "Idempotency-Key": key.current.value },
         body: JSON.stringify({
           organization: oid,
-          level,
           product: p.id,
           quantity,
         }),
@@ -371,9 +366,9 @@ function Purchase({ p, oid, level, token, receipt }: Context & { p: Product }) {
       key.current = null;
       receipt(result.order_id);
       window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch {
+    } catch (cause) {
       setError(
-        "ثبت سفارش تأیید نشد. برای بررسی، سفارش‌ها را ببینید یا دوباره تلاش کنید.",
+        cause instanceof ApiError && cause.status === 422 ? cause.message : "ثبت سفارش تأیید نشد. برای بررسی، سفارش‌ها را ببینید یا دوباره تلاش کنید.",
       );
     } finally {
       setBusy(false);
@@ -397,9 +392,28 @@ function Purchase({ p, oid, level, token, receipt }: Context & { p: Product }) {
           ? "موجودی اعلام نشده"
           : p.quantity_available
             ? "موجودی " + fa(p.quantity_available)
-            : "ناموجود"}
+            : "تأمین پس از سفارش"}
       </span>
-      <strong>{formatPrice(p.amount_minor, p.currency)}</strong>
+      <table className={s.tiers}>
+        <caption>قیمت هر عدد بر اساس تعداد</caption>
+        <tbody>
+          {p.tiers.map((t, i) => (
+            <tr key={t.level} data-active={t === active || undefined}>
+              <th scope="row">
+                {p.tiers[i + 1]
+                  ? fa(t.min_qty) + " تا " + fa(p.tiers[i + 1].min_qty - 1)
+                  : fa(t.min_qty) + " به بالا"}
+              </th>
+              <td>{formatPrice(t.amount_minor, p.currency)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <strong>
+        {active && Number.isInteger(Number(qty))
+          ? "جمع: " + formatPrice(active.amount_minor * Number(qty), p.currency)
+          : "حداقل " + fa(least) + " عدد"}
+      </strong>
       <form onSubmit={submit}>
         <label>
           تعداد
@@ -407,15 +421,13 @@ function Purchase({ p, oid, level, token, receipt }: Context & { p: Product }) {
             required
             type="number"
             name="quantity"
-            min={1}
-            max={Math.min(p.quantity_available ?? 1000000, 1000000)}
-            defaultValue={1}
+            min={least}
+            max={1000000}
+            value={qty}
+            onChange={(e) => setQty(e.target.value)}
           />
         </label>
-        <button
-          className={s.primary}
-          disabled={busy || p.quantity_available === 0}
-        >
+        <button className={s.primary} disabled={busy || !active}>
           {busy ? "در حال ثبت…" : "ثبت سفارش"}
         </button>
       </form>
