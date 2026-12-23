@@ -33,7 +33,7 @@ export default function CustomerDashboard() {
 }
 
 function DashboardBody() {
-  const { user, token, loading, logout } = useAuth();
+  const { user, token, loading, logout, adminAccess } = useAuth();
   // D-2026-11-29-2: organizational entries only for what the server grants (benefits = member, org panel = buyer role).
   const access = useModeAccess();
   const [loyalty, setLoyalty] = useState<Loyalty | null>(null);
@@ -267,6 +267,7 @@ function DashboardBody() {
               {user.role === "supplier" && (
                 <Link href="/supplier" className="flex min-h-11 items-center gap-2 rounded-xl bg-warm-cream px-3 text-sm font-bold text-mm-text"><Store className="h-4 w-4 text-petrol" aria-hidden="true" />پنل تأمین‌کننده</Link>
               )}
+              {user.role !== "admin" && adminAccess?.is_staff && <Link href="/admin" className="flex min-h-11 items-center gap-2 rounded-xl bg-warm-cream px-3 text-sm font-bold text-mm-text">میز کار همکاران</Link>}
               {user.role === "admin" && (
                 <>
                   <Link href="/admin" className="flex min-h-11 items-center gap-2 rounded-xl bg-warm-cream px-3 text-sm font-bold text-mm-text"><Settings2 className="h-4 w-4 text-petrol" aria-hidden="true" />مدیریت کالا</Link>
