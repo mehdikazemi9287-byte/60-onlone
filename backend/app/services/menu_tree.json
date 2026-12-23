@@ -1,0 +1,1000 @@
+[
+ {
+  "name": "سوپرمارکت",
+  "slug": "dept-supermarket",
+  "color": "#E8743B",
+  "children": [
+   {
+    "name": "خواربار",
+    "slug": "supermarket",
+    "children": [
+     {
+      "name": "برنج",
+      "slug": "supermarket--rice"
+     },
+     {
+      "name": "روغن",
+      "slug": "supermarket--oil"
+     },
+     {
+      "name": "حبوبات و غلات",
+      "slug": "supermarket--legumes"
+     },
+     {
+      "name": "سس و چاشنی",
+      "slug": "supermarket--sauces"
+     },
+     {
+      "name": "ادویه",
+      "slug": "supermarket--spices"
+     },
+     {
+      "name": "کنسرو",
+      "slug": "supermarket--canned"
+     },
+     {
+      "name": "نودل و غذای فوری",
+      "slug": "supermarket--noodles"
+     },
+     {
+      "name": "مواد قنادی و پخت",
+      "slug": "supermarket--baking"
+     },
+     {
+      "name": "ترشی و شور",
+      "slug": "supermarket--pickles"
+     }
+    ]
+   },
+   {
+    "name": "صبحانه و نوشیدنی",
+    "slug": null,
+    "children": [
+     {
+      "name": "مربا، عسل و صبحانه",
+      "slug": "supermarket--breakfast"
+     },
+     {
+      "name": "چای",
+      "slug": "supermarket--tea"
+     },
+     {
+      "name": "دمنوش",
+      "slug": "supermarket--herbal"
+     },
+     {
+      "name": "قهوه",
+      "slug": "supermarket--coffee"
+     },
+     {
+      "name": "نوشیدنی",
+      "slug": "supermarket--beverages"
+     },
+     {
+      "name": "شکلات و تنقلات",
+      "slug": "supermarket--chocolate"
+     }
+    ]
+   },
+   {
+    "name": "پروتئین",
+    "slug": "protein-fresh",
+    "children": [
+     {
+      "name": "گوشت قرمز",
+      "slug": "protein-fresh--red-meat"
+     },
+     {
+      "name": "مرغ",
+      "slug": "protein-fresh--poultry"
+     },
+     {
+      "name": "ماهی",
+      "slug": "protein-fresh--fish"
+     },
+     {
+      "name": "فرآورده‌های گوشتی",
+      "slug": "protein-fresh--processed"
+     }
+    ]
+   },
+   {
+    "name": "لبنیات، میوه و منجمد",
+    "slug": "fresh-dairy-frozen",
+    "children": [
+     {
+      "name": "لبنیات",
+      "slug": "fresh-dairy-frozen--dairy"
+     },
+     {
+      "name": "منجمد و غذای آماده",
+      "slug": "fresh-dairy-frozen--frozen"
+     },
+     {
+      "name": "بستنی",
+      "slug": "fresh-dairy-frozen--ice-cream"
+     },
+     {
+      "name": "میوه و سبزیجات",
+      "slug": "fresh-dairy-frozen--produce"
+     }
+    ]
+   },
+   {
+    "name": "آجیل و خشکبار",
+    "slug": "nuts-local",
+    "children": [
+     {
+      "name": "آجیل",
+      "slug": "nuts-local--mixed-nuts"
+     },
+     {
+      "name": "پسته",
+      "slug": "nuts-local--pistachio"
+     },
+     {
+      "name": "تخمه و نخودچی",
+      "slug": "nuts-local--seeds"
+     },
+     {
+      "name": "خشکبار",
+      "slug": "nuts-local--dried-fruits"
+     },
+     {
+      "name": "شیرینی و تنقلات",
+      "slug": "nuts-local--sweets"
+     }
+    ]
+   },
+   {
+    "name": "بهداشت و کودک",
+    "slug": null,
+    "children": [
+     {
+      "name": "پاک‌کننده و شیشه‌شوی",
+      "slug": "home-kitchen--surface-cleaners"
+     },
+     {
+      "name": "مایع و پودر لباسشویی",
+      "slug": "home-kitchen--laundry"
+     },
+     {
+      "name": "مایع دستشویی",
+      "slug": "beauty-health--hand-wash"
+     },
+     {
+      "name": "غذای کودک",
+      "slug": "supermarket--baby-food"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "محصولات بومی و محلی",
+  "slug": "dept-local",
+  "color": "#7A8B3C",
+  "children": [
+   {
+    "name": "خوراکی محلی",
+    "slug": null,
+    "children": [
+     {
+      "name": "زعفران",
+      "slug": "nuts-local--saffron"
+     },
+     {
+      "name": "عسل و ادویه",
+      "slug": "nuts-local--kitchen"
+     },
+     {
+      "name": "خواروبار محلی",
+      "slug": "nuts-local--grocery"
+     },
+     {
+      "name": "مواد غذایی ارگانیک",
+      "slug": "dept-local--organic"
+     },
+     {
+      "name": "صبحانه محلی",
+      "slug": "dept-local--breakfast"
+     },
+     {
+      "name": "کیک و شیرینی خانگی",
+      "slug": "dept-local--homemade-sweets"
+     },
+     {
+      "name": "لبنیات سنتی",
+      "slug": "dept-local--dairy"
+     },
+     {
+      "name": "ترشیجات خانگی",
+      "slug": "dept-local--pickles"
+     },
+     {
+      "name": "عطاری",
+      "slug": "dept-local--attari"
+     }
+    ]
+   },
+   {
+    "name": "صنایع‌دستی و خانه",
+    "slug": "handicrafts",
+    "children": [
+     {
+      "name": "دکوراتیو سنتی",
+      "slug": "dept-local--decor"
+     },
+     {
+      "name": "زیورآلات دست‌ساز",
+      "slug": "dept-local--jewelry"
+     },
+     {
+      "name": "پوشاک بومی",
+      "slug": "dept-local--clothing"
+     },
+     {
+      "name": "قالی و قالیچه",
+      "slug": "dept-local--rugs"
+     },
+     {
+      "name": "ظروف سنتی",
+      "slug": "dept-local--dishes"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "موبایل",
+  "slug": "mobile",
+  "color": "#2F6FDE",
+  "children": [
+   {
+    "name": "گوشی و تبلت",
+    "slug": null,
+    "children": [
+     {
+      "name": "گوشی موبایل",
+      "slug": "mobile--phone"
+     },
+     {
+      "name": "تبلت",
+      "slug": "mobile--tablet"
+     }
+    ]
+   },
+   {
+    "name": "براساس عملکرد",
+    "slug": null,
+    "children": [
+     {
+      "name": "گیمینگ",
+      "slug": "mobile--gaming"
+     },
+     {
+      "name": "5G",
+      "slug": "mobile--5g"
+     },
+     {
+      "name": "دکمه‌ای",
+      "slug": "mobile--feature-phone"
+     },
+     {
+      "name": "مناسب عکاسی",
+      "slug": "mobile--camera"
+     },
+     {
+      "name": "میان‌رده",
+      "slug": "mobile--mid-range"
+     },
+     {
+      "name": "اقتصادی",
+      "slug": "mobile--budget"
+     }
+    ]
+   },
+   {
+    "name": "لوازم جانبی",
+    "slug": null,
+    "children": [
+     {
+      "name": "شارژر",
+      "slug": "mobile--charger"
+     },
+     {
+      "name": "قاب",
+      "slug": "mobile--case"
+     },
+     {
+      "name": "گلس",
+      "slug": "mobile--glass"
+     },
+     {
+      "name": "پاوربانک",
+      "slug": "mobile--powerbank"
+     },
+     {
+      "name": "هولدر",
+      "slug": "mobile--holder"
+     },
+     {
+      "name": "کابل",
+      "slug": "mobile--cable"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "لپ‌تاپ",
+  "slug": "laptop",
+  "color": "#5B5BD6",
+  "children": [
+   {
+    "name": "لپ‌تاپ",
+    "slug": null,
+    "children": [
+     {
+      "name": "همهٔ لپ‌تاپ‌ها",
+      "slug": "laptop"
+     },
+     {
+      "name": "گیمینگ",
+      "slug": "laptop--gaming"
+     },
+     {
+      "name": "دانشجویی و اداری",
+      "slug": "laptop--office"
+     },
+     {
+      "name": "مهندسی و طراحی",
+      "slug": "laptop--pro"
+     }
+    ]
+   },
+   {
+    "name": "لوازم جانبی",
+    "slug": null,
+    "children": [
+     {
+      "name": "کول‌پد",
+      "slug": "laptop--coolpad"
+     },
+     {
+      "name": "کیف",
+      "slug": "laptop--bag"
+     },
+     {
+      "name": "شارژر",
+      "slug": "laptop--charger"
+     },
+     {
+      "name": "ماوس",
+      "slug": "laptop--mouse"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "کالای دیجیتال",
+  "slug": "dept-digital",
+  "color": "#0E8FA8",
+  "children": [
+   {
+    "name": "تجهیزات شبکه",
+    "slug": "network"
+   },
+   {
+    "name": "هدفون و هدست",
+    "slug": "dept-digital--headphone"
+   },
+   {
+    "name": "ساعت و مچ‌بند هوشمند",
+    "slug": "dept-digital--wearable"
+   },
+   {
+    "name": "پرینتر و ماشین اداری",
+    "slug": "dept-digital--printer"
+   },
+   {
+    "name": "تلفن",
+    "slug": "dept-digital--telephone"
+   },
+   {
+    "name": "قطعات کامپیوتر",
+    "slug": "dept-digital--pc-parts"
+   },
+   {
+    "name": "کیبورد",
+    "slug": "dept-digital--keyboard"
+   },
+   {
+    "name": "ماوس",
+    "slug": "dept-digital--mouse"
+   },
+   {
+    "name": "کنسول بازی",
+    "slug": "dept-digital--console"
+   },
+   {
+    "name": "خانه هوشمند",
+    "slug": "dept-digital--smart-home"
+   }
+  ]
+ },
+ {
+  "name": "لوازم خانگی برقی",
+  "slug": "small-appliances",
+  "color": "#C2513D",
+  "children": [
+   {
+    "name": "لوازم برقی آشپزخانه",
+    "slug": "small-appliances--kitchen"
+   },
+   {
+    "name": "جهیزیه",
+    "slug": "small-appliances--dowry"
+   },
+   {
+    "name": "سرمایش و گرمایش",
+    "slug": "small-appliances--hvac"
+   },
+   {
+    "name": "لباسشویی",
+    "slug": "small-appliances--washing-machine"
+   },
+   {
+    "name": "ظرفشویی",
+    "slug": "small-appliances--dishwasher"
+   },
+   {
+    "name": "جاروبرقی",
+    "slug": "small-appliances--vacuum"
+   },
+   {
+    "name": "یخچال",
+    "slug": "small-appliances--refrigerator"
+   },
+   {
+    "name": "تلویزیون",
+    "slug": "small-appliances--tv"
+   },
+   {
+    "name": "صوتی و تصویری",
+    "slug": "small-appliances--audio-video"
+   },
+   {
+    "name": "لوازم پخت‌وپز",
+    "slug": "small-appliances--cooking"
+   },
+   {
+    "name": "اتو",
+    "slug": "small-appliances--iron"
+   },
+   {
+    "name": "نوشیدنی‌ساز",
+    "slug": "small-appliances--drink-maker"
+   },
+   {
+    "name": "چرخ خیاطی",
+    "slug": "small-appliances--sewing"
+   },
+   {
+    "name": "خردکن و غذاساز",
+    "slug": "small-appliances--food-processor"
+   },
+   {
+    "name": "تصفیه آب",
+    "slug": "small-appliances--water-purifier"
+   },
+   {
+    "name": "توکار",
+    "slug": "small-appliances--built-in"
+   }
+  ]
+ },
+ {
+  "name": "خانه و آشپزخانه",
+  "slug": "home-kitchen",
+  "color": "#B7792B",
+  "children": [
+   {
+    "name": "آشپزخانه",
+    "slug": null,
+    "children": [
+     {
+      "name": "ظروف پخت‌وپز",
+      "slug": "home-kitchen--cookware"
+     },
+     {
+      "name": "ابزار آشپزی",
+      "slug": "home-kitchen--utensils"
+     },
+     {
+      "name": "چای و قهوه",
+      "slug": "home-kitchen--tea-coffee"
+     },
+     {
+      "name": "سرو و پذیرایی",
+      "slug": "home-kitchen--serveware"
+     }
+    ]
+   },
+   {
+    "name": "دکوراسیون",
+    "slug": null,
+    "children": [
+     {
+      "name": "مبل",
+      "slug": "home-kitchen--sofa"
+     },
+     {
+      "name": "قاب و تابلو",
+      "slug": "home-kitchen--frames"
+     },
+     {
+      "name": "کوسن و رومیزی",
+      "slug": "home-kitchen--cushions"
+     },
+     {
+      "name": "فرش و گلیم",
+      "slug": "home-kitchen--carpet"
+     },
+     {
+      "name": "کفپوش و موکت",
+      "slug": "home-kitchen--flooring"
+     },
+     {
+      "name": "نور و روشنایی",
+      "slug": "home-kitchen--lighting"
+     },
+     {
+      "name": "گل و گیاه",
+      "slug": "home-kitchen--plants"
+     }
+    ]
+   },
+   {
+    "name": "خواب، حمام و نظافت",
+    "slug": null,
+    "children": [
+     {
+      "name": "پاک‌کننده و شیشه‌شوی",
+      "slug": "home-kitchen--surface-cleaners"
+     },
+     {
+      "name": "کالای خواب",
+      "slug": "home-kitchen--bedding"
+     },
+     {
+      "name": "حمام و سرویس بهداشتی",
+      "slug": "home-kitchen--bathroom"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "آرایشی و بهداشتی",
+  "slug": "beauty-health",
+  "color": "#D2477F",
+  "children": [
+   {
+    "name": "مایع دستشویی",
+    "slug": "beauty-health--hand-wash"
+   },
+   {
+    "name": "سشوار و لوازم برقی مو",
+    "slug": "beauty-health--hair-care"
+   },
+   {
+    "name": "مراقبت پوست",
+    "slug": "beauty-health--skin-care"
+   },
+   {
+    "name": "آرایش صورت",
+    "slug": "beauty-health--face"
+   },
+   {
+    "name": "آرایش چشم",
+    "slug": "beauty-health--eye"
+   },
+   {
+    "name": "آرایش لب",
+    "slug": "beauty-health--lip"
+   },
+   {
+    "name": "مراقبت مو",
+    "slug": "beauty-health--shampoo"
+   },
+   {
+    "name": "شوینده بدن",
+    "slug": "beauty-health--body-wash"
+   },
+   {
+    "name": "عطر",
+    "slug": "beauty-health--perfume"
+   }
+  ]
+ },
+ {
+  "name": "مد و پوشاک",
+  "slug": "fashion",
+  "color": "#8A4FBF",
+  "children": [
+   {
+    "name": "مردانه",
+    "slug": null,
+    "children": [
+     {
+      "name": "لباس مردانه",
+      "slug": "fashion--men-clothing"
+     },
+     {
+      "name": "کفش مردانه",
+      "slug": "fashion--men-shoes"
+     },
+     {
+      "name": "کیف و اکسسوری مردانه",
+      "slug": "fashion--men-accessories"
+     }
+    ]
+   },
+   {
+    "name": "زنانه",
+    "slug": null,
+    "children": [
+     {
+      "name": "لباس زنانه",
+      "slug": "fashion--women-clothing"
+     },
+     {
+      "name": "کفش زنانه",
+      "slug": "fashion--women-shoes"
+     },
+     {
+      "name": "کیف و اکسسوری زنانه",
+      "slug": "fashion--women-accessories"
+     }
+    ]
+   },
+   {
+    "name": "بچگانه",
+    "slug": null,
+    "children": [
+     {
+      "name": "لباس بچگانه",
+      "slug": "fashion--kids-clothing"
+     },
+     {
+      "name": "کفش بچگانه",
+      "slug": "fashion--kids-shoes"
+     }
+    ]
+   },
+   {
+    "name": "ساعت و عینک",
+    "slug": null,
+    "children": [
+     {
+      "name": "ساعت",
+      "slug": "fashion--watch"
+     },
+     {
+      "name": "عینک",
+      "slug": "fashion--eyewear"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "خودرو و موتورسیکلت",
+  "slug": "auto-tools",
+  "color": "#4A5A68",
+  "children": [
+   {
+    "name": "موتورسیکلت",
+    "slug": "auto-tools--motorcycle"
+   },
+   {
+    "name": "لوازم مصرفی خودرو",
+    "slug": "auto-tools--consumables"
+   },
+   {
+    "name": "لوازم یدکی",
+    "slug": "auto-tools--spare-parts"
+   },
+   {
+    "name": "صوتی و تصویری خودرو",
+    "slug": "auto-tools--audio"
+   },
+   {
+    "name": "لوازم جانبی خودرو",
+    "slug": "auto-tools--accessories"
+   }
+  ]
+ },
+ {
+  "name": "ابزارآلات و تجهیزات",
+  "slug": "dept-tools",
+  "color": "#9A6B1F",
+  "children": [
+   {
+    "name": "ابزار برقی",
+    "slug": "dept-tools--power-tools"
+   },
+   {
+    "name": "ابزار غیر برقی",
+    "slug": "dept-tools--hand-tools"
+   },
+   {
+    "name": "لوازم الکتریکی",
+    "slug": "dept-tools--electrical"
+   },
+   {
+    "name": "باغبانی",
+    "slug": "dept-tools--garden"
+   },
+   {
+    "name": "ایمنی",
+    "slug": "dept-tools--safety"
+   },
+   {
+    "name": "امنیتی",
+    "slug": "dept-tools--security"
+   },
+   {
+    "name": "مخزن آب",
+    "slug": "dept-tools--water-tank"
+   },
+   {
+    "name": "شیرآلات",
+    "slug": "dept-tools--faucets"
+   }
+  ]
+ },
+ {
+  "name": "کتاب، هنر و نوشت‌افزار",
+  "slug": "books-stationery",
+  "color": "#2E8B6A",
+  "children": [
+   {
+    "name": "نوشت‌افزار",
+    "slug": null,
+    "children": [
+     {
+      "name": "مداد و مداد رنگی",
+      "slug": "books-stationery--pencils"
+     },
+     {
+      "name": "خودکار",
+      "slug": "books-stationery--pens"
+     },
+     {
+      "name": "ماژیک",
+      "slug": "books-stationery--markers"
+     },
+     {
+      "name": "چسب و ابزار رسم",
+      "slug": "books-stationery--glue-ruler"
+     }
+    ]
+   },
+   {
+    "name": "هنر و کاردستی",
+    "slug": null,
+    "children": [
+     {
+      "name": "خمیربازی و خمیر شنی",
+      "slug": "books-stationery--clay"
+     },
+     {
+      "name": "پاستل و مداد شمعی",
+      "slug": "books-stationery--pastel"
+     },
+     {
+      "name": "آبرنگ",
+      "slug": "books-stationery--watercolor"
+     },
+     {
+      "name": "گواش",
+      "slug": "books-stationery--gouache"
+     },
+     {
+      "name": "رنگ انگشتی",
+      "slug": "books-stationery--finger-paint"
+     }
+    ]
+   },
+   {
+    "name": "کتاب و فرهنگ",
+    "slug": null,
+    "children": [
+     {
+      "name": "کتاب و مجله",
+      "slug": "books-stationery--books"
+     },
+     {
+      "name": "کتاب صوتی",
+      "slug": "books-stationery--audiobooks"
+     },
+     {
+      "name": "محتوای آموزشی",
+      "slug": "books-stationery--education"
+     },
+     {
+      "name": "نرم‌افزار",
+      "slug": "books-stationery--software"
+     },
+     {
+      "name": "آلات موسیقی",
+      "slug": "books-stationery--music"
+     }
+    ]
+   },
+   {
+    "name": "اداری",
+    "slug": null,
+    "children": [
+     {
+      "name": "لوازم اداری",
+      "slug": "office"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ورزش و سفر",
+  "slug": "sports-camping",
+  "color": "#2B8FB5",
+  "children": [
+   {
+    "name": "کوهنوردی و کمپینگ",
+    "slug": "sports-camping--camping"
+   },
+   {
+    "name": "بدنسازی",
+    "slug": "sports-camping--fitness"
+   },
+   {
+    "name": "ورزش آبی",
+    "slug": "sports-camping--water-sports"
+   },
+   {
+    "name": "رزمی",
+    "slug": "sports-camping--martial-arts"
+   },
+   {
+    "name": "دوچرخه",
+    "slug": "sports-camping--bicycle"
+   },
+   {
+    "name": "اسکوتر",
+    "slug": "sports-camping--scooter"
+   },
+   {
+    "name": "تجهیزات سفر",
+    "slug": "sports-camping--travel"
+   },
+   {
+    "name": "پوشاک و کفش ورزشی",
+    "slug": "sports-camping--sportswear"
+   }
+  ]
+ },
+ {
+  "name": "کودک، نوزاد و اسباب‌بازی",
+  "slug": "mother-child-toys",
+  "color": "#E08A2E",
+  "children": [
+   {
+    "name": "غذای کودک",
+    "slug": "supermarket--baby-food"
+   },
+   {
+    "name": "خمیربازی و خمیر شنی",
+    "slug": "books-stationery--clay"
+   },
+   {
+    "name": "اسلایم",
+    "slug": "books-stationery--slime"
+   },
+   {
+    "name": "اسباب‌بازی",
+    "slug": "mother-child-toys--toys"
+   },
+   {
+    "name": "بهداشت کودک",
+    "slug": "mother-child-toys--baby-care"
+   },
+   {
+    "name": "سیسمونی",
+    "slug": "mother-child-toys--nursery"
+   }
+  ]
+ },
+ {
+  "name": "سلامت و پزشکی",
+  "slug": "dept-medical",
+  "color": "#1F9D8B",
+  "children": [
+   {
+    "name": "تجهیزات پزشکی",
+    "slug": "dept-medical--equipment"
+   },
+   {
+    "name": "تجهیزات تنفسی",
+    "slug": "dept-medical--respiratory"
+   },
+   {
+    "name": "مکمل غذایی",
+    "slug": "dept-medical--supplements"
+   }
+  ]
+ },
+ {
+  "name": "پت‌شاپ",
+  "slug": "dept-pet",
+  "color": "#A0693C",
+  "children": [
+   {
+    "name": "گربه",
+    "slug": "dept-pet--cat"
+   },
+   {
+    "name": "سگ",
+    "slug": "dept-pet--dog"
+   },
+   {
+    "name": "آبزیان",
+    "slug": "dept-pet--fish"
+   },
+   {
+    "name": "پرندگان",
+    "slug": "dept-pet--bird"
+   }
+  ]
+ },
+ {
+  "name": "طلا و نقره",
+  "slug": "dept-gold",
+  "color": "#C79A1E",
+  "children": [
+   {
+    "name": "طلا",
+    "slug": "dept-gold--gold"
+   },
+   {
+    "name": "نقره",
+    "slug": "dept-gold--silver"
+   }
+  ]
+ },
+ {
+  "name": "هدیه و کارت هدیه",
+  "slug": "gift-seasonal",
+  "color": "#C23B5A",
+  "children": [
+   {
+    "name": "سبد هدیه",
+    "slug": "gift-seasonal--gift-basket"
+   },
+   {
+    "name": "دمنوش هدیه",
+    "slug": "gift-seasonal--herbal"
+   },
+   {
+    "name": "بسته‌های کادویی",
+    "slug": "nuts-local--gifts"
+   },
+   {
+    "name": "کارت هدیه",
+    "slug": "gift-seasonal--gift-card"
+   }
+  ]
+ }
+]
