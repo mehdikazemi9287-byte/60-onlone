@@ -109,6 +109,35 @@ class Infra(AppTestCase):
         for name in ("بیسکویت 50 گرم 12 عددی", "پک 250 گرم و 1 لیتر", "چای سیلان"):
             assert from_title(name) == {}, name
 
+    def test_departments_menu_lists_every_group_and_marks_empty_ones(self):
+        import re
+        from app.core import migrator
+        from app.services import menu_tree
+
+        self.c.execute(
+            "INSERT OR IGNORE INTO categories(slug,name_fa,level) VALUES('supermarket','ساختگی','category')"
+        )
+        path = next(m[2] for m in migrator.discover() if m[0] == "0110")
+        sql = path.read_text(encoding="utf-8")
+        self.c.executescript(sql)
+        count = self.c.execute("SELECT COUNT(*) FROM categories").fetchone()[0]
+        self.c.executescript(sql)
+        assert self.c.execute("SELECT COUNT(*) FROM categories").fetchone()[0] == count
+        assert (migrator.MIGRATIONS_PG_DIR / path.name).read_text(encoding="utf-8") == sql
+        pet = {s for s in re.findall(r"'(dept-pet--[a-z]+)'", sql)}
+        items = self.client.get(P + "/departments").get_json()["items"]
+        by = {i["slug"]: i for i in items}
+        assert {c["slug"] for c in by["dept-pet"]["children"]} == pet
+        assert by["dept-pet"]["status"] == "coming_soon"
+        assert self.client.get(P + "/category/dept-pet--cat").status_code == 200
+        assert {i["slug"] for i in items} <= {d["slug"] for d in menu_tree.spec()}
+        cid = self.c.execute("SELECT id FROM categories WHERE slug='dept-pet--cat'").fetchone()[0]
+        self.product_row()
+        self.c.execute("UPDATE products SET category_id=? WHERE id=1", (cid,))
+        items = self.client.get(P + "/departments").get_json()["items"]
+        pet = next(i for i in items if i["slug"] == "dept-pet")
+        assert pet["product_count"] == 1 and pet["children"][0]["slug"] == "dept-pet--cat"
+
     def test_filters(self):
         self.product_row()
         self.product_row(2)
@@ -325,7 +354,7 @@ class Infra(AppTestCase):
         before = [
             tuple(r) for r in original.query("SELECT * FROM categories ORDER BY id")
         ]
-        assert upgrade(clone) == ["0100", "0101", "0102", "0103", "0104", "0105", "0106", "0107", "0109"]
+        assert upgrade(clone) == ["0100", "0101", "0102", "0103", "0104", "0105", "0106", "0107", "0109", "0110"]
         clone.execute("INSERT INTO buying_levels(name) VALUES('ساختگی')")
         for path in sorted(
             (Path(__file__).parents[1] / "rollback").glob("01*_infra*.sql"),
@@ -334,7 +363,7 @@ class Infra(AppTestCase):
             clone.executescript(path.read_text())
         for db in (original, clone):
             assert [
-                tuple(r) for r in db.query("SELECT * FROM categories ORDER BY id")
+                tuple(r) for r in db.query("SELECT * FROM categories WHERE COALESCE(seed_source,'')<>'menu20261223' ORDER BY id")
             ] == before
             assert not db.query("PRAGMA foreign_key_check")
         assert clone.query_one("SELECT name FROM archived_buying_levels")[0] == "ساختگی"

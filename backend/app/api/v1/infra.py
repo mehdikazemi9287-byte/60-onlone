@@ -126,6 +126,23 @@ def menu():
     return {"items": tree(publications())[0]}
 
 
+@bp.get("/departments")
+def departments():
+    from app.services import menu_tree, storefront_service
+
+    images = {}
+
+    def collect(rows):
+        for n in rows:
+            images[n["slug"]] = n["cover_image_url"] or n["image_url"]
+            collect(n["children"])
+
+    with get_db().read_transaction() as c:
+        collect(storefront_service.taxonomy(c))
+    roots, nodes = tree(publications())
+    return {"items": menu_tree.build(roots, {k: n for k, n in nodes.items() if "status" in n}, images)}
+
+
 @bp.route("/category/<slug>", methods=["GET", "POST"])
 def category(slug):
     n = find(tree(publications())[1], slug)
