@@ -153,6 +153,10 @@ _RULES: tuple[tuple[str, frozenset[str] | None, frozenset[str]], ...] = (
     ("/api/v1/admin/catalog/source-products", None, frozenset({C})),
     ("/api/v1/admin/catalog", READ, frozenset({C, U, A})),
     ("/api/v1/admin/catalog/products/<int:master_product_id>/visibility", None, frozenset({C, A})),
+    ("/api/v1/admin/seller-products", None, frozenset({C, A})),  # new goods sent by shops
+    ("/api/v1/admin/catalog/my-products", READ, frozenset({C, U})),
+    ("/api/v1/admin/catalog/products/<int:mid>/return", None, frozenset({C, A})),
+    ("/api/v1/admin/catalog/products/<int:mid>/returned-fixed", None, frozenset({C, U})),
     ("/api/v1/admin/catalog/proposals", None, frozenset({C, A})),
     ("/api/v1/admin/catalog/products/<int:mid>/editor", None, frozenset({C, U, A})),
     ("/api/v1/admin/catalog/products/<int:mid>/attributes", None, frozenset({C, U, A})),

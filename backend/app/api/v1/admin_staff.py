@@ -10,7 +10,7 @@ from flask import Blueprint, jsonify, request
 from app.core import staff_access
 from app.core.deps import client_ip, current_user, get_db, require_auth, still_authorized
 from app.core.errors import ConflictError, NotFoundError, PermissionError_, ValidationError
-from app.services import audit_service, auth_service, mfa_service
+from app.services import audit_service, auth_service, mfa_service, staff_account_service
 
 bp = Blueprint("admin_staff", __name__, url_prefix="/api/v1/admin")
 
@@ -43,6 +43,7 @@ def _detail(conn, row) -> dict:
     return {
         "user": {k: row[k] for k in ("id", "email", "full_name", "role")} | {"is_active": bool(row["is_active"])},
         "staff_roles": staff_access.active_staff_roles(conn, uid),
+        "has_staff_login": conn.execute("SELECT 1 FROM staff_logins WHERE user_id=?", (uid,)).fetchone() is not None,
         "warnings": staff_access.conflicts(staff_access.active_staff_roles(conn, uid)),
         "super_admin": row["role"] == "admin",
         "mfa": mfa_service.status(conn, uid),
@@ -72,6 +73,41 @@ def staff_overview():
             "super_admins": [_detail(conn, r) for r in admins],
             "staff": [_detail(conn, r) for r in staff],
         })
+
+
+@bp.get("/staff/invites")
+@require_auth("admin")
+def staff_invites():
+    with get_db().read_transaction() as conn:
+        return jsonify({"items": staff_account_service.pending(conn)})
+
+
+@bp.post("/staff/invites")
+@require_auth("admin")
+def staff_invite():
+    with get_db().write_transaction() as conn:
+        if not still_authorized(conn):
+            raise PermissionError_("مجوز مدیریت دیگر فعال نیست")
+        return jsonify(staff_account_service.invite(conn, actor=current_user()["id"], data=_body(), ip=client_ip())), 201
+
+
+@bp.post("/staff/invites/<int:invite_id>/revoke")
+@require_auth("admin")
+def staff_invite_revoke(invite_id: int):
+    with get_db().write_transaction() as conn:
+        if not still_authorized(conn):
+            raise PermissionError_("مجوز مدیریت دیگر فعال نیست")
+        staff_account_service.revoke(conn, actor=current_user()["id"], invite_id=invite_id, ip=client_ip())
+    return jsonify({"revoked": True})
+
+
+@bp.post("/staff/users/<int:uid>/password-link")
+@require_auth("admin")
+def staff_password_link(uid: int):
+    with get_db().write_transaction() as conn:
+        if not still_authorized(conn):
+            raise PermissionError_("مجوز مدیریت دیگر فعال نیست")
+        return jsonify(staff_account_service.reset(conn, actor=current_user()["id"], user_id=uid, ip=client_ip())), 201
 
 
 @bp.get("/staff/users/<int:uid>")
