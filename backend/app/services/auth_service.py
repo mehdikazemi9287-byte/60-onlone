@@ -165,7 +165,8 @@ def authenticate(
     lockout_max_seconds: int = 86400,
     refuse_sample_accounts: bool = False,
 ) -> tuple[str, dict]:
-    normalized = normalize_email(email)
+    from app.services.staff_account_service import email_for_login
+    normalized = normalize_email(email_for_login(db, email if isinstance(email, str) else ""))
     row = db.query_one(
         "SELECT id, email, password_hash, full_name, role, is_active FROM users WHERE email_normalized = ?",
         (normalized,),

@@ -34,6 +34,7 @@ from app.api.v1 import admin_ledger as admin_ledger_api
 from app.api.v1 import admin_media as admin_media_api
 from app.api.v1 import admin_content as admin_content_api
 from app.api.v1 import admin_dashboard as admin_dashboard_api
+from app.api.v1 import seller_products as seller_products_api
 from app.api.v1 import access_admin as access_admin_api
 from app.api.v1 import admin_staff as admin_staff_api
 from app.api.v1 import marketplace as marketplace_api
@@ -214,6 +215,7 @@ def create_app(
         access_admin_api.bp,
         admin_staff_api.bp,
         admin_dashboard_api.bp,
+        seller_products_api.bp,
         admin_supplier_profile.bp,
         admin_image_review.bp,
         saved_pack_drafts.bp,
@@ -361,6 +363,7 @@ def create_app(
     def _enforce_request_size():
         limit = _IMPORT_SIZE_LIMIT if "/import" in request.path else (
             _DOCUMENT_SIZE_LIMIT if request.path.endswith("/documents") else
+            _DOCUMENT_SIZE_LIMIT if request.path.startswith("/api/v1/supplier/products") else  # up to four photos
             _MEDIA_SIZE_LIMIT if request.path == "/api/v1/admin/media" else _DEFAULT_SIZE_LIMIT)
         if request.endpoint == "infra_admin.values":
             limit = _MEDIA_SIZE_LIMIT

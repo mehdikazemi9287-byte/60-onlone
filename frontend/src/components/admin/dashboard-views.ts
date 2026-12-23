@@ -9,10 +9,12 @@ export type View = {
 const t = (key: string, label: string, href: string, note: string, tone: Tone = "navy"): Tile => ({ key, label, href, note, tone });
 
 export const VIEWS: View[] = [
-  { code: "management", tab: "مدیریت", title: "پیشخوان مدیریت", desc: "نمای کل کسب‌وکار؛ کارهای هر تیم با دکمه‌های پایین.",
+  { code: "management", tab: "مدیریت", title: "پیشخوان مدیریت", desc: "نمای کل کسب‌وکار؛ میز هر تیم را از بالای منو ببینید.",
     tiles: [
       t("orders_today", "سفارش شخصی امروز", "/admin/orders", "ثبت‌شده در امروز، بدون لغوشده‌ها"),
       t("org_orders_new", "سفارش سازمانی تازه", "/admin/org-orders", "منتظر تأیید شما", "honey"),
+      t("shops_new", "درخواست غرفه", "/admin/shops", "فروشگاه تازه، منتظر تأیید", "honey"),
+      t("seller_products_new", "کالای تازهٔ فروشگاه‌ها", "/admin/seller-products", "منتظر بررسی", "honey"),
       t("personal_today", "استعلام شخصی امروز", "/admin/inquiries", "در روزِ منطقهٔ زمانی انتخاب‌شده"),
       t("org_waiting", "درخواست سازمانی منتظر بررسی", "/admin/cases", "ارسال‌شده یا در حال بررسی"),
       t("publish_ready", "کالای آمادهٔ انتشار", "/admin/catalog-review", "کامل است و فقط تأیید می‌خواهد", "mint"),
@@ -21,7 +23,7 @@ export const VIEWS: View[] = [
       t("refunds_pending", "بازپرداخت منتظر مالی", "/admin/refunds", "سفارش‌های لغوشدهٔ پرداخت‌شده", "danger"),
       t("ship_unassigned", "سفارش بدون تأمین‌کننده", "/admin/logistics", "هنوز به کسی سپرده نشده", "danger"),
     ],
-    queue: ["org_order", "customer_request", "bulk_order", "ticket", "refund", "withdrawal", "settlement", "shipment", "publish", "supplier", "catalog_image", "exception"],
+    queue: ["org_order", "shop", "seller_product", "customer_request", "bulk_order", "ticket", "refund", "withdrawal", "settlement", "shipment", "publish", "supplier", "catalog_image", "exception"],
     actions: [["/admin/users", "کاربران و نقش‌ها"], ["/admin/org-pricing", "قیمت پلکانی"], ["/admin/reports", "گزارش‌ها"], ["/admin/catalog/new", "کالای جدید"]],
     orders: true, org: true, sepidar: true },
   { code: "finance", tab: "مدیر مالی", title: "پیشخوان مدیر مالی", desc: "پولی که باید پرداخت یا ثبت شود.",
@@ -63,8 +65,9 @@ export const VIEWS: View[] = [
     queue: ["org_order", "bulk_order", "customer_request"], actions: [["/admin/org-orders", "سفارش‌ها"], ["/admin/bulk", "صف عمده"]] },
   { code: "uploader", tab: "بارگذار", title: "پیشخوان بارگذار کالا", desc: "کالا و عکس را آماده کنید؛ انتشار با تأییدکننده است.",
     tiles: [
-      t("my_products_waiting", "کالاهای من، منتظر انتشار", "/admin/catalog-review", "ثبت کرده‌اید و هنوز روی سایت نیست", "honey"),
-      t("my_products_live", "کالاهای من، روی سایت", "/admin/catalog-review", "تأیید و منتشر شده", "mint"),
+      t("my_products_returned", "برگشتی برای اصلاح", "/admin/my-work", "تأییدکننده دلیلش را نوشته است", "danger"),
+      t("my_products_waiting", "کالاهای من، منتظر انتشار", "/admin/my-work", "ثبت کرده‌اید و هنوز روی سایت نیست", "honey"),
+      t("my_products_live", "کالاهای من، روی سایت", "/admin/my-work", "تأیید و منتشر شده", "mint"),
       t("my_media_waiting", "عکس‌های من، منتظر تأیید", "/admin/media", "تا تأیید نشود به کالا وصل نمی‌شود", "honey"),
       t("missing_images", "کالای بدون عکس", "/admin/media/review", "عکس لازم دارد", "danger"),
       t("publish_blocked", "کالای نیازمند اصلاح", "/admin/catalog-review", "برند، دسته یا عکس کم دارد", "danger"),
@@ -74,11 +77,12 @@ export const VIEWS: View[] = [
   { code: "approver", tab: "تأییدکننده", title: "پیشخوان تأییدکننده", desc: "کالا و عکسِ آماده را ببینید و منتشر کنید.",
     tiles: [
       t("publish_ready", "آمادهٔ انتشار", "/admin/catalog-review", "کامل است و فقط تأیید می‌خواهد", "mint"),
+      t("seller_products_new", "کالای تازهٔ فروشگاه‌ها", "/admin/seller-products", "فروشگاه فرستاده و منتظر شماست", "honey"),
       t("media_waiting", "عکس منتظر تأیید", "/admin/media", "بارگذاری شده و هنوز خصوصی است", "honey"),
       t("publish_blocked", "نیازمند اصلاح", "/admin/catalog-review", "باید به بارگذار برگردد", "danger"),
       t("products_live", "روی سایت", "/admin/catalog-review", "کالاهای در حال نمایش"),
     ],
-    queue: ["publish", "catalog_image"],
+    queue: ["seller_product", "publish", "catalog_image"],
     actions: [["/admin/catalog-review", "بازبینی و انتشار"], ["/admin/media", "تأیید عکس‌ها"]] },
   { code: "catalog", tab: "کاتالوگ", title: "پیشخوان کاتالوگ و تأمین", desc: "کالا، دسته، تأمین‌کننده و قیمت.",
     tiles: [
@@ -87,9 +91,11 @@ export const VIEWS: View[] = [
       t("products_live", "روی سایت", "/admin/catalog-review", "کالاهای در حال نمایش"),
       t("missing_images", "کالای بدون عکس", "/admin/media/review", "کالای فعال، بدون تصویر", "danger"),
       t("media_waiting", "عکس منتظر تأیید", "/admin/media", "هنوز خصوصی است", "honey"),
+      t("seller_products_new", "کالای تازهٔ فروشگاه‌ها", "/admin/seller-products", "منتظر بررسی", "honey"),
+      t("shops_new", "درخواست غرفه", "/admin/shops", "فروشگاه تازه، منتظر تأیید", "danger"),
       t("suppliers_inactive", "تأمین‌کنندهٔ غیرفعال", "/admin/suppliers", "منتظر فعال شدن یا متوقف", "honey"),
     ],
-    queue: ["publish", "catalog_image", "supplier"],
+    queue: ["shop", "seller_product", "publish", "catalog_image", "supplier"],
     actions: [["/admin/catalog/new", "کالای جدید"], ["/admin/catalog#catalog-import", "ورود گروهی CSV"], ["/admin/offers", "قیمت و موجودی"], ["/admin/taxonomy", "دسته‌بندی‌ها"]] },
   { code: "support", tab: "پشتیبانی", title: "پیشخوان پشتیبانی", desc: "مشتریانی که منتظر جواب شما هستند.",
     tiles: [
@@ -148,6 +154,6 @@ export const VIEWS: View[] = [
 /** A super-admin may open every team's view; staff only their own roles. */
 export function viewsFor(access: { super_admin: boolean; staff_roles: string[] } | null): View[] {
   if (!access) return [];
-  if (access.staff_roles.includes("observer")) return VIEWS.filter((v) => v.code !== "uploader");
+  if (access.staff_roles.includes("observer")) return VIEWS;
   return access.super_admin ? VIEWS : VIEWS.filter((v) => access.staff_roles.includes(v.code));
 }
