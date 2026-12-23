@@ -338,7 +338,7 @@ def queue(conn, *, status: str | None = None) -> list[dict]:
     out = []
     q = "SELECT * FROM bulk_orders" + (" WHERE status=?" if status else " WHERE status NOT IN ('closed','cancelled')")
     for r in conn.execute(q + " ORDER BY id DESC LIMIT 200", (status,) if status else ()):
-        n = conn.execute("SELECT COUNT(*), SUM(unit_price_minor IS NULL) FROM bulk_order_lines WHERE bulk_order_id=?",
+        n = conn.execute("SELECT COUNT(*), SUM(CASE WHEN unit_price_minor IS NULL THEN 1 ELSE 0 END) FROM bulk_order_lines WHERE bulk_order_id=?",
                          (r["id"],)).fetchone()
         out.append({"source": "bulk", "source_fa": "سفارش عمده", "ref": r["tracking_code"],
                     "title": OCCASIONS.get(r["occasion"], r["occasion"]) + (f" — {r['group_name']}" if r["group_name"] else ""),

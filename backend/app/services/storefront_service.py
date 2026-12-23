@@ -314,7 +314,7 @@ def _list_price_map(conn, sku_ids, *, include_wholesale: bool = False) -> dict[i
     for chunk in (ids[i:i + 900] for i in range(0, len(ids), 900)):
         marks = ",".join("?" * len(chunk))
         for r in conn.execute(f"""SELECT so.product_id, MIN(so.selling_price_minor) AS price, MAX(so.last_price_confirmed_at) AS at,
-                                         MIN((so.channel = 'organization') OR EXISTS(SELECT 1 FROM products lp JOIN direct_product_profiles ld ON ld.master_product_id=lp.master_product_id WHERE lp.id=so.product_id AND ld.supply_channel='organization')) AS org_only
+                                         MIN(CASE WHEN (so.channel = 'organization') OR EXISTS(SELECT 1 FROM products lp JOIN direct_product_profiles ld ON ld.master_product_id=lp.master_product_id WHERE lp.id=so.product_id AND ld.supply_channel='organization') THEN 1 ELSE 0 END) AS org_only
                                   FROM seller_offers so JOIN suppliers s ON s.id=so.supplier_id
                                   WHERE so.product_id IN ({marks}) AND so.status='active' AND s.status='active'
                                     AND so.provenance IN ({prov}) AND s.provenance IN ({prov}) AND {scope_sql}
