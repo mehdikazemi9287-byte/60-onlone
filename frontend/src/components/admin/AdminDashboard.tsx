@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, RefreshCw, Clock3, ShieldCheck, LayoutDashboard, Inbox, Building2, FileText, ImageOff, Truck, Wallet, ListChecks, Plug, Package, CheckCheck, LifeBuoy, Receipt } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
-import { useAdminShellAccess } from "@/lib/admin-access";
+import { useAdminShellAccess, useDesk } from "@/lib/admin-access";
 import { AdminSearch } from "./AdminSearch";
 import { viewsFor } from "./dashboard-views";
 import { faDate, toPersianNum } from "@/lib/utils";
@@ -65,8 +65,9 @@ type RequestState = {
 export default function AdminDashboard() {
   const { token } = useAuth();
   const views = viewsFor(useAdminShellAccess());
-  const [code, setCode] = useState("");
-  const view = views.find((v) => v.code === code) ?? views[0];
+  const desk = useDesk();
+  const view = views.find((v) => v.code === desk) ?? views[0];
+  useEffect(() => setFilter("all"), [desk]);
   const [zone, setZone] = useState("Asia/Tehran");
   const [retry, setRetry] = useState(0);
   const [filter, setFilter] = useState<QueueFilter>("all");
@@ -121,10 +122,6 @@ export default function AdminDashboard() {
         </select></label>
       </div>
     </OpsHero>
-    {views.length > 1 && <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="پیشخوان هر تیم">
-      {views.map((v) => <button key={v.code} type="button" aria-pressed={v === view} onClick={() => { setCode(v.code); setFilter("all"); }}
-        className={v === view ? "shrink-0 rounded-full bg-mm-navy px-4 py-2 text-xs font-bold text-white" : "shrink-0 rounded-full border border-line bg-white px-4 py-2 text-xs font-bold text-neutral-600"}>{v.tab}</button>)}
-    </div>}
     {token && <AdminSearch token={token} />}
     {data?.environment === "test" && <p className="rounded-xl bg-honey-tint p-3 text-sm leading-7 text-[#6B4E10]" role="status">
       محیط آزمایشی · حساب‌ها و اسناد این پیش‌نمایش آزمایشی‌اند و اثر مالی واقعی ندارند.

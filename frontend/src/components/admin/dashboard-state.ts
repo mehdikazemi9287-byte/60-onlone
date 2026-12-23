@@ -1,5 +1,5 @@
 /** Read-only dashboard contract from backend/app/api/v1/admin_dashboard.py. */
-export type AttentionKind = "customer_request" | "catalog_image" | "supplier" | "org_order" | "ticket" | "refund" | "settlement" | "shipment" | "publish" | "withdrawal" | "bulk_order" | "exception";
+export type AttentionKind = "customer_request" | "catalog_image" | "supplier" | "org_order" | "ticket" | "refund" | "settlement" | "shipment" | "publish" | "withdrawal" | "bulk_order" | "exception" | "seller_product" | "shop";
 export type QueueFilter = "all" | AttentionKind;
 export type AttentionItem = {
   id: number;
@@ -36,6 +36,8 @@ export const queueFilters: ReadonlyArray<{ value: QueueFilter; label: string }> 
   { value: "withdrawal", label: "برداشت کیف پول" },
   { value: "bulk_order", label: "استعلام عمده" },
   { value: "exception", label: "خطای فنی" },
+  { value: "seller_product", label: "کالای فروشگاه" },
+  { value: "shop", label: "درخواست غرفه" },
   { value: "shipment", label: "ارسال" },
   { value: "customer_request", label: "استعلام شخصی" },
   { value: "catalog_image", label: "تصویر کاتالوگ" },
@@ -54,6 +56,8 @@ export const attentionLabels: Record<AttentionKind, string> = {
   withdrawal: "برداشت کیف پول",
   bulk_order: "استعلام عمده",
   exception: "خطای فنی",
+  seller_product: "کالای فروشگاه",
+  shop: "درخواست غرفه",
 };
 
 /** Missing, malformed, or negative values are unknown, never zero. */
@@ -101,6 +105,8 @@ const attentionDestinations: Record<AttentionKind, string> = {
   withdrawal: "/admin/refunds",
   bulk_order: "/admin/bulk",
   exception: "/admin/technical",
+  seller_product: "/admin/seller-products",
+  shop: "/admin/shops",
 };
 
 /** Validate the existing server response before rendering; do not synthesize rows. */

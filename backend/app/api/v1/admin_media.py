@@ -69,24 +69,28 @@ def listing():
   rows=c.execute('SELECT * FROM media_assets '+where+' ORDER BY created_at DESC,id LIMIT 24 OFFSET ?',(*args,(p-1)*24)).fetchall()
   return jsonify({'items':[view(r) for r in rows],'total':total,'page':p,'page_size':24,'storage_configured':bool(current_app.config.get('MEDIA_ROOT') or os.environ.get('MEDIA_ROOT'))})
 
+def store(c,encoded,name,alt,source):
+ """Save one private image (or reuse the identical file); returns (row, duplicate). The caller holds the write transaction."""
+ folder=root();raw,data,thumb,width,height=decode_image(encoded);digest=hashlib.sha256(data).hexdigest()
+ old=c.execute('SELECT * FROM media_assets WHERE checksum=?',(digest,)).fetchone()
+ if old:return dict(old),True
+ aid=str(uuid.uuid4());filename=aid+'.webp';folder.mkdir(parents=True,exist_ok=True,mode=0o700);original=folder/(aid+'.original');target=folder/filename
+ try:
+  original.write_bytes(raw);os.chmod(original,0o600);target.write_bytes(data);stamp=now()
+  c.execute('INSERT INTO media_assets(id,checksum,original_checksum,filename,original_name,mime_type,width,height,size_bytes,alt_text,source_reference,thumbnail_data_uri,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(aid,digest,hashlib.sha256(raw).hexdigest(),filename,name,'image/webp',width,height,len(data),alt,source,thumb,current_user()['id'],stamp,stamp))
+  event(c,aid,'uploaded','ثبت فایل با منبع و متن جایگزین')
+ except Exception:
+  original.unlink(missing_ok=True);target.unlink(missing_ok=True);raise
+ return asset(c,aid),False
+
 @bp.post('/admin/media')
 @require_auth('admin')
 def upload():
- d=body();folder=root();alt=text(d.get('alt_text',''),300);source=text(d.get('source_reference',''),1000);name=text(d.get('name','تصویر'),250)
+ d=body();alt=text(d.get('alt_text',''),300);source=text(d.get('source_reference',''),1000);name=text(d.get('name','تصویر'),250)
  if not alt or not source:raise ValidationError('متن جایگزین و مرجع منبع لازم است')
- raw,data,thumb,width,height=decode_image(d.get('data_base64'));digest=hashlib.sha256(data).hexdigest()
  with get_db().write_transaction() as c:
-  assert_admin(c)
-  old=c.execute('SELECT * FROM media_assets WHERE checksum=?',(digest,)).fetchone()
-  if old:return jsonify({'asset':view(old),'duplicate':True})
-  aid=str(uuid.uuid4());filename=aid+'.webp';folder.mkdir(parents=True,exist_ok=True,mode=0o700);original=folder/(aid+'.original');target=folder/filename
-  try:
-   original.write_bytes(raw);os.chmod(original,0o600);target.write_bytes(data);stamp=now()
-   c.execute('INSERT INTO media_assets(id,checksum,original_checksum,filename,original_name,mime_type,width,height,size_bytes,alt_text,source_reference,thumbnail_data_uri,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(aid,digest,hashlib.sha256(raw).hexdigest(),filename,name,'image/webp',width,height,len(data),alt,source,thumb,current_user()['id'],stamp,stamp))
-   event(c,aid,'uploaded','ثبت فایل با منبع و متن جایگزین')
-  except Exception:
-   original.unlink(missing_ok=True);target.unlink(missing_ok=True);raise
-  return jsonify({'asset':view(asset(c,aid)),'duplicate':False}),201
+  assert_admin(c);r,duplicate=store(c,d.get('data_base64'),name,alt,source)
+  return jsonify({'asset':view(r),'duplicate':duplicate}),200 if duplicate else 201
 
 @bp.patch('/admin/media/<aid>')
 @require_auth('admin')

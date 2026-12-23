@@ -29,6 +29,7 @@ METRIC_ROLES = {
     'personal_today': {'support', 'sales'}, 'org_waiting': {'support', 'sales'}, 'quotes_submitted': {'support'},
     'tickets_waiting': {'support'}, 'returns_open': {'support'}, 'careers_new': {'support'},
     'missing_images': {'catalog', 'uploader', 'approver', 'content', 'designer'}, 'suppliers_inactive': {'catalog'},
+    'my_products_returned': {'uploader'}, 'seller_products_new': {'catalog', 'approver'}, 'shops_new': {'catalog'},
     'my_products_waiting': {'uploader'}, 'my_products_live': {'uploader'}, 'my_media_waiting': {'uploader', 'designer'},
     'publish_ready': {'catalog', 'approver', 'uploader'}, 'publish_blocked': {'catalog', 'approver', 'uploader'},
     'products_live': {'catalog', 'approver'}, 'proposals_pending': {'catalog', 'approver'},
@@ -44,7 +45,7 @@ METRIC_ROLES = {
 AMOUNT_ROLES = {k: {'finance', 'accountant'} for k in ('settlements_pending', 'refunds_pending', 'payouts_pending', 'withdrawals_pending')}
 ATTENTION_ROLES = {'customer_request': {'support', 'sales'}, 'ticket': {'support'}, 'catalog_image': {'catalog', 'uploader', 'approver', 'content'},
                    'publish': {'catalog', 'approver'}, 'supplier': {'catalog'}, 'refund': {'finance', 'accountant'}, 'settlement': {'finance', 'accountant'}, 'withdrawal': {'finance', 'accountant'},
-                   'shipment': {'logistics'}, 'org_order': {'sales'}, 'bulk_order': {'sales'}, 'exception': {'technical'}}
+                   'shipment': {'logistics'}, 'seller_product': {'catalog', 'approver'}, 'shop': {'catalog'}, 'org_order': {'sales'}, 'bulk_order': {'sales'}, 'exception': {'technical'}}
 MINE_ONLY = {k for k in METRIC_ROLES if k.startswith('my_')}
 
 
@@ -76,6 +77,9 @@ def snapshot(conn, actor_id, zone='UTC', now=None, roles=None):
         'missing_images': n("SELECT COUNT(*) FROM master_products WHERE provenance='real' AND status='active' AND "+NO_IMAGE),
         'suppliers_inactive': n("SELECT COUNT(*) FROM suppliers WHERE provenance='real' AND status!='active'"),
         'my_products_waiting': n('SELECT COUNT(*) '+MINE+' AND NOT '+LIVE, (actor_id,)),
+        'my_products_returned': n('SELECT COUNT(*) '+MINE+' AND EXISTS (SELECT 1 FROM catalog_work_returns w WHERE w.master_product_id=m.id AND w.fixed_at IS NULL)', (actor_id,)),
+        'seller_products_new': n("SELECT COUNT(*) FROM seller_product_submissions WHERE status='submitted'"),
+        'shops_new': n("SELECT COUNT(*) FROM suppliers WHERE seller_kind<>'supplier' AND onboarding_stage='submitted'"),
         'my_products_live': n('SELECT COUNT(*) '+MINE+' AND '+LIVE, (actor_id,)),
         'my_media_waiting': n("SELECT COUNT(*) FROM media_assets WHERE status='private' AND created_by=?", (actor_id,)),
         'publish_ready': lambda: len(shelf('ready')),
@@ -119,6 +123,8 @@ def snapshot(conn, actor_id, zone='UTC', now=None, roles=None):
     amounts = {k: str(count(sums[k])) for k, who in AMOUNT_ROLES.items() if allowed(who)}
     queries = [
         ('org_order', '/admin/org-orders', "SELECT id,organization_name AS title,status,created_at FROM buying_orders WHERE status='new' ORDER BY id LIMIT 8"),
+        ('shop', '/admin/shops', "SELECT id,shop_title AS title,onboarding_stage AS status,created_at FROM suppliers WHERE seller_kind<>'supplier' AND onboarding_stage='submitted' ORDER BY id LIMIT 8"),
+        ('seller_product', '/admin/seller-products', "SELECT id,title_fa AS title,status,created_at FROM seller_product_submissions WHERE status='submitted' ORDER BY id LIMIT 8"),
         ('customer_request', '/admin/inquiries', "SELECT id,subject AS title,status,created_at FROM customer_requests WHERE organization_id IS NULL AND status IN ('open','reviewing') ORDER BY created_at,id LIMIT 8"),
         ('ticket', '/admin/support', "SELECT id,subject AS title,status,created_at FROM support_tickets WHERE status IN ('open','waiting_support') ORDER BY last_message_at,id LIMIT 8"),
         ('refund', '/admin/refunds', "SELECT f.id,o.order_number AS title,f.status,f.created_at FROM order_refunds f JOIN orders o ON o.id=f.order_id WHERE f.status='pending_finance' ORDER BY f.id LIMIT 8"),

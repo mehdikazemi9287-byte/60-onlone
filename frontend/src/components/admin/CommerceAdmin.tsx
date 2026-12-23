@@ -128,7 +128,7 @@ function PackEditor({ token, pack, onClose, onSaved }: { token: string; pack: Ad
 
 // ── Catalog review → publish ──
 
-type ReviewRow = { master_product_id: number; title_fa: string; brand: string | null; category: string; category_path: { slug: string; name_fa: string }[]; sku: string | null; image_url: string | null; slug: string | null; visible: boolean; problems: string[]; publishable: boolean };
+type ReviewRow = { master_product_id: number; title_fa: string; brand: string | null; category: string; category_path: { slug: string; name_fa: string }[]; sku: string | null; image_url: string | null; slug: string | null; visible: boolean; problems: string[]; publishable: boolean; returned_note?: string | null };
 type Metrics = { active_products: number; storefront_skus: Record<string, number>; variants: Record<string, number>; priced_skus: number; in_stock_skus: number;
   purchasable_skus: number; brands: number; categories: { by_level_nonempty: Record<string, number>; depth: number }; packs: { published: number } };
 
@@ -174,6 +174,12 @@ export function AdminCatalogReview() {
     try { await send(r.master_product_id, visible); setFlash(visible ? `«${r.title_fa}» منتشر شد.` : `نمایش «${r.title_fa}» متوقف شد.`); load(); }
     catch (e) { setFlash(e instanceof Error ? e.message : "ناموفق"); }
     setBusy("");
+  };
+  const sendBack = async (r: ReviewRow) => {
+    const note = window.prompt(`چه چیزی در «${r.title_fa}» باید اصلاح شود؟`)?.trim();
+    if (!note) return;
+    try { await apiRequest(`/admin/catalog/products/${r.master_product_id}/return`, { token: token!, method: "POST", body: JSON.stringify({ note }) }); setFlash(`«${r.title_fa}» برای اصلاح برگشت.`); load(); }
+    catch (e) { setFlash(e instanceof Error ? e.message : "ناموفق"); }
   };
   const publishPicked = async () => {
     if (!window.confirm(`${n(picked.length)} کالا در سایت نمایش داده شود؟`)) return;
@@ -227,10 +233,11 @@ export function AdminCatalogReview() {
               : <span aria-hidden style={{ width: 44, height: 44, borderRadius: 8, display: "grid", placeItems: "center", border: "1px dashed var(--line)", flex: "none" }}><Package size={18} /></span>}
             <div style={{ minWidth: 0 }}><b>{r.title_fa}</b><div className={s.small} style={{ color: "var(--muted)" }}>{r.category_path.map((c) => c.name_fa).join(" ‹ ") || "بدون دسته"}</div></div></div></td>
             <td data-label="برند">{r.brand || "—"}</td>
-            <td data-label="وضعیت"><Chip tone={r.visible ? "ok" : "muted"} dot>{r.visible ? "نمایش" : "پنهان"}</Chip></td>
+            <td data-label="وضعیت"><Chip tone={r.visible ? "ok" : "muted"} dot>{r.visible ? "نمایش" : "پنهان"}</Chip>{r.returned_note && <div className={s.small}>برگشتی: {r.returned_note}</div>}</td>
             <td data-label="ایرادها" className={s.small}>{r.problems.map((p) => p === NO_SIZE ? `${p} (مانع انتشار نیست)` : p).join("، ") || "—"}</td>
             <td><div className={s.row}>{!canPublish ? null : r.visible ? <button className={cx(s.btn, s.sm)} disabled={!!busy} onClick={() => visibility(r, false)}>توقف نمایش</button>
               : r.publishable && <button className={cx(s.btn, s.sm, s.primary)} disabled={!!busy} onClick={() => visibility(r, true)}>انتشار</button>}
+              {canPublish && !r.visible && !r.returned_note && <button className={cx(s.btn, s.sm, s.ghost)} disabled={!!busy} onClick={() => sendBack(r)}>برگشت برای اصلاح</button>}
               {canManage && <Link className={cx(s.btn, s.sm, s.ghost)} href={`/admin/catalog/${r.master_product_id}/identity`}>نام، برند و دسته</Link>}
               {(canPublish || !r.visible) && <Link className={cx(s.btn, s.sm, s.ghost)} href={`/admin/catalog/${r.master_product_id}/edit`}>مشخصات</Link>}
               {r.slug && r.visible && <Link className={cx(s.btn, s.sm, s.ghost)} href={`/products/${r.slug}`}>مشاهده</Link>}</div></td></tr>))}</tbody>

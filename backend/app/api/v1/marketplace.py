@@ -267,7 +267,8 @@ def admin_pack_status(pack_id: int, action: str):
 @require_auth("admin")
 def admin_catalog_review():
     with get_db().read_transaction() as conn:
-        return jsonify({"items": catalog_structure_service.review_queue(conn)})
+        back = {r["master_product_id"]: r["note"] for r in conn.execute("SELECT master_product_id, note FROM catalog_work_returns WHERE fixed_at IS NULL")}
+        return jsonify({"items": [{**x, "returned_note": back.get(x["master_product_id"])} for x in catalog_structure_service.review_queue(conn)]})
 
 
 @bp.post("/admin/catalog/products/<int:master_product_id>/visibility")
