@@ -1,0 +1,21 @@
+/* Shared list look for the admin pages that had no design of their own. */
+.table{width:100%;border-collapse:collapse;font-size:13px;text-align:right}
+.table th{padding:10px 12px;font-size:12px;font-weight:700;white-space:nowrap;color:var(--dash-muted,#6b7280);background:var(--dash-bg,#F7F7F5)}
+.table td{padding:12px;border-top:1px solid var(--dash-line,#ecedee);vertical-align:middle;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+.product{display:flex;align-items:center;gap:12px;min-width:240px}
+.thumb{flex:none;width:48px;height:48px;border-radius:10px;border:1px solid var(--dash-line,#ecedee);background:#fff;object-fit:contain;display:grid;place-items:center;font-size:10px;color:#6b7280;text-align:center}
+.sub{display:block;font-size:11.5px;line-height:1.9;color:var(--dash-muted,#6b7280)}
+.chip{display:inline-block;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:700;white-space:nowrap;background:var(--dash-sunken,#f1f1ee);color:var(--dash-soft,#4F5B62)}
+.ok{background:#e4f4ea;color:#14643a}.warn{background:#fff1dc;color:#8a4b00}
+.actions{display:flex;flex-wrap:wrap;gap:6px}
+.actions a,.actions button{border:1px solid var(--dash-line-strong,#dcdfe1);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--dash-surface,#fff)}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end}
+.filters label{margin-top:0!important}
+.pager{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px;font-size:12.5px}
+.fold>summary{cursor:pointer;font-size:14px;font-weight:800;padding:4px 0}
+.fold[open]>summary{margin-bottom:12px}
+.formGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.wide{grid-column:1/-1}
+.check{flex-direction:row!important;align-items:center;gap:8px!important}
+@media(max-width:800px){.filters,.formGrid{grid-template-columns:minmax(0,1fr)}}

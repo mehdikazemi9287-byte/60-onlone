@@ -2,6 +2,10 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { apiRequest } from "@/lib/api";
+import { adminDate, statusFa } from "@/lib/admin-labels";
+import c from "@/components/content/content.module.css";
+import a from "@/components/admin/admin.module.css";
+import t from "@/components/admin/panel.module.css";
 
 function Editor({
   path,
@@ -46,7 +50,7 @@ function Editor({
           body: JSON.stringify(Object.fromEntries(data)),
         },
       );
-      setMessage("ثبت شد " + JSON.stringify(result));
+      setMessage(result.id ? `ثبت شد؛ شناسهٔ ${result.id}` : "ثبت شد.");
     } catch (error) {
       setMessage((error as Error).message);
     } finally {
@@ -54,14 +58,14 @@ function Editor({
     }
   }
   return (
-    <form className="grid gap-3 rounded-xl border p-5" onSubmit={submit}>
-      <h2 className="font-bold">{title}</h2>
-      {children}
-      <button disabled={busy} className="rounded bg-slate-800 p-2 text-white">
-        {title}
-      </button>
-      <output>{message}</output>
-    </form>
+    <details className={`${c.panel} ${t.fold}`}>
+      <summary>{title}</summary>
+      <form onSubmit={submit}>
+        <div className={t.formGrid}>{children}</div>
+        <button disabled={busy} className={`${a.primary} mt-4`}>ثبت</button>{" "}
+        <output>{message}</output>
+      </form>
+    </details>
   );
 }
 function Field({
@@ -76,10 +80,9 @@ function Field({
   optional?: boolean;
 }) {
   return (
-    <label>
+    <label className={type === "checkbox" ? t.check : undefined}>
       {label}{" "}
       <input
-        className="rounded border p-2"
         name={name}
         type={type}
         required={!optional && type !== "checkbox"}
@@ -91,9 +94,13 @@ export default function Infra() {
   const { user } = useAuth();
   if (user?.role !== "admin") return <p>ورود مدیر لازم است</p>;
   return (
-    <main dir="rtl" className="container-wide grid gap-5 py-6">
-      <h1>مدیریت زیرساخت فروش</h1>
-      <a href="/admin/taxonomy">مدیریت دسته‌ها</a>
+    <section dir="rtl" className={c.editor}>
+      <header className={c.toolbar}>
+        <div>
+          <h1>ابزارهای فنی کاتالوگ</h1>
+          <p>این فرم‌ها با شناسهٔ عددی کار می‌کنند و برای تیم فنی‌اند. مشخصات کالا را از صفحهٔ «کالاها» ویرایش کنید.</p>
+        </div>
+      </header>
       <Editor path="define" title="تعریف مشخصه">
         <Field name="category" label="شناسه دسته" />
         <Field name="code" label="کد لاتین" />
@@ -125,7 +132,7 @@ export default function Infra() {
         <Field name="color" label="رنگ" />
         <Field name="seller_type" label="نوع فروشنده" />
         <Field name="fast" type="checkbox" label="تحویل سریع" />
-        <Field name="list_minor" label="قیمت فهرست عمومی به واحد خرد" />
+        <Field name="list_minor" label="قیمت فهرست عمومی به ریال" />
       </Editor>
       <Leads />
       <Editor path="levels" title="تعریف سطح">
@@ -134,7 +141,7 @@ export default function Infra() {
       <Editor path="prices" title="ثبت قیمت سازمانی">
         <Field name="product" label="شناسه کالا" />
         <Field name="level" label="سطح" />
-        <Field name="amount_minor" label="قیمت به واحد خرد" />
+        <Field name="amount_minor" label="قیمت به ریال" />
       </Editor>
       <Editor path="access" title="ثبت دسترسی">
         <Field name="organization" label="شناسه سازمان" />
@@ -146,7 +153,7 @@ export default function Infra() {
         />
         <Field name="enabled" type="checkbox" label="فعال" />
       </Editor>
-    </main>
+    </section>
   );
 }
 
@@ -164,7 +171,9 @@ function Leads() {
           lead: Record<string, string>;
           history: Record<string, string>[];
         }>("/admin/infra/leads/" + id, { token });
-        setDetail(JSON.stringify(data, null, 2));
+        const line = (row: Record<string, string>) =>
+          Object.entries(row).filter(([, v]) => v !== null && v !== "").map(([k, v]) => (k === "status" ? statusFa(v) : k.endsWith("_at") ? adminDate(v) : v)).join(" · ");
+        setDetail([line(data.lead), ...data.history.map(line)].join("\n"));
       } else
         setItems(
           (
@@ -178,16 +187,17 @@ function Leads() {
     }
   }
   return (
-    <section className="grid gap-3">
-      <button onClick={() => load()}>نمایش و به‌روزرسانی سرنخ‌ها</button>
+    <section className={c.panel}>
+      <h2>درخواست‌های عمده</h2>
+      <button className={a.secondary} onClick={() => load()}>نمایش درخواست‌ها</button>
       {items.map((i) => (
-        <button key={i.id} onClick={() => load(i.id)}>
-          {i.id} — {i.name} — {i.status}
+        <button className={a.secondary} key={i.id} onClick={() => load(i.id)}>
+          {i.id} — {i.name} — {statusFa(i.status)}
         </button>
       ))}
       <pre className="whitespace-pre-wrap">{detail}</pre>
       <Editor path="follow" title="ثبت پیگیری">
-        <Field name="lead" label="شناسه سرنخ" />
+        <Field name="lead" label="شناسه درخواست" />
         <Field name="owner" label="شناسه مدیر مسئول" />
         <select name="status" aria-label="وضعیت">
           <option value="new">جدید</option>
@@ -199,7 +209,7 @@ function Leads() {
         <Field name="note" label="یادداشت داخلی" optional />
       </Editor>
       <Editor path="convert" title="تبدیل به سازمان احرازشده">
-        <Field name="lead" label="شناسه سرنخ" />
+        <Field name="lead" label="شناسه درخواست" />
         <Field name="organization" label="نام سازمان" />
         <Field name="national_id" label="شناسه ملی" />
         <label>
