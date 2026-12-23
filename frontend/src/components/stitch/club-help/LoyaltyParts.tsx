@@ -4,7 +4,7 @@
 // /me/loyalty, /loyalty/tiers or /me/loyalty/transactions; elements of the Stitch screens with no
 // backing API (spin wheel, missions, rewards catalog, cash value, Excel export) are «به‌زودی» or hidden.
 import Link from "next/link";
-import { Award, ChevronLeft, Coins, Dices, History, LogIn, Medal, ShoppingBag, Sparkles, Trophy } from "lucide-react";
+import { Award, ChevronLeft, Coins, History, LogIn, Medal, ShoppingBag, Sparkles, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ENTRY_LABEL, SOURCE_LABEL, fa, signedText, type CoinEntry, type Loyalty, type Tier } from "./useLoyalty";
 
@@ -90,23 +90,6 @@ export function TierProgress({ loyalty, tiers, dark = false }: { loyalty: Loyalt
         <p className={cn("text-sm font-bold", dark ? "text-white" : "text-mm-text")}>شما در بالاترین سطح فعال ۶۰کلاب هستید.</p>
       )}
     </div>
-  );
-}
-
-/** Stitch «گردونه» card. No spin/reward API exists, so it is an honest «به‌زودی» placeholder. */
-export function SpinSoon({ className }: { className?: string }) {
-  return (
-    <section aria-labelledby="spin-soon" className={cn(CARD, "flex flex-col items-center p-5 text-center md:p-6", className)}>
-      <div className="flex w-full items-center justify-between gap-2">
-        <h2 id="spin-soon" className="flex items-center gap-2 text-lg font-black text-mm-text"><Dices className="h-5 w-5 text-petrol" aria-hidden />گردونهٔ شانس روزانه</h2>
-        <span className="rounded-full bg-sun-soft px-3 py-1 text-xs font-bold text-[#8A6516]">به‌زودی</span>
-      </div>
-      <div className="my-6 flex h-36 w-36 items-center justify-center rounded-full border-[10px] border-dashed border-warm-beige bg-warm-cream" aria-hidden>
-        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-lg font-black text-mm-navy shadow">۶۰</span>
-      </div>
-      <p className="text-sm leading-7 text-mm-muted">گردونهٔ پاداش هنوز راه‌اندازی نشده است. پس از فعال‌شدن، از همین‌جا در دسترس خواهد بود.</p>
-      <button type="button" disabled className={cn(BTN, "mt-4 w-full cursor-not-allowed bg-warm-sand text-mm-muted")}>به‌زودی</button>
-    </section>
   );
 }
 
@@ -282,7 +265,6 @@ export function GuestGate({ section, title }: { section: "60club" | "60coin"; ti
         </section>
 
         <div className="grid gap-5 lg:grid-cols-[1fr_1.6fr]">
-          <SpinSoon />
           <div className={cn(CARD, "p-5 md:p-6")}><HowCoinsWork /></div>
         </div>
 

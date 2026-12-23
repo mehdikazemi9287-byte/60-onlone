@@ -16,6 +16,7 @@ export type GroupOrder = {
   id: number; title: string; note: string | null; status: "open" | "locked" | "cancelled"; closes_at: string | null;
   locked_at: string | null; created_at: string; expired: boolean; invite_code: string | null;
   organization: { id: number; display_name: string } | null; is_organizer: boolean; members: GroupMember[]; me: GroupMember | null;
+  discount?: { percent_bps: number; tiers: { min_units: number; percent_bps: number }[] } | null;
   merged: { items: GroupLine[]; units: number; total_minor: number | null; member_count: number };
   allowed_packs: GroupPack[];
 };

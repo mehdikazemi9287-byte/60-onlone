@@ -112,6 +112,7 @@ export interface CheckoutQuote {
   /** The applied code and what it is worth now; `issue` set means it no longer applies (checkout will refuse). */
   discount_code?: { id: number; code: string; discount_minor: number; issue: string | null; issue_message: string | null } | null;
   code_discount_minor?: number;
+  group_discount?: { percent_bps: number; member_id: number } | null;
   /** 60Coin redemption applied to this quote (server-validated). */
   redeem_coins?: number;
   redeem_discount_minor?: number;
