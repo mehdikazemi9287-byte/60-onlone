@@ -4,7 +4,7 @@ from pathlib import Path
 from flask import Blueprint, request, render_template_string
 from app.core.deps import get_db, get_settings
 from app.core.errors import NotFoundError, ValidationError
-from app.services import catalog_service, otp_service
+from app.services import catalog_service, otp_service, text_norm
 
 bp = Blueprint("infra", __name__, url_prefix="/api/v1/catalog/infra")
 
@@ -40,10 +40,28 @@ def seed_categories(c):
     )
 
 
+def on_shelf(items):
+    """Put each product on its family's shelf (e.g. «ماژیک»), the same node the taxonomy menu counts it under.
+
+    products.category_id stays at the parent category, so without this every subcategory page is empty."""
+    shelf = {
+        r["id"]: r["slug"]
+        for r in get_db().query(
+            """SELECT p.id,c.slug FROM products p JOIN master_products m ON m.id=p.master_product_id
+          JOIN product_families f ON f.id=m.family_id JOIN categories c ON c.id=f.category_id
+          UNION ALL SELECT -m.id,c.slug FROM master_products m
+          JOIN product_families f ON f.id=m.family_id JOIN categories c ON c.id=f.category_id"""
+        )
+    }
+    return [dict(r, category_slug=shelf.get(r["id"], r["category_slug"])) for r in items]
+
+
 def visible():
-    return catalog_service.search_products(
-        get_db(), exponent=get_settings().currency_exponent, _all_visible=True
-    )["items"]
+    return on_shelf(
+        catalog_service.search_products(
+            get_db(), exponent=get_settings().currency_exponent, _all_visible=True
+        )["items"]
+    )
 
 
 def publications():
@@ -62,7 +80,8 @@ def publications():
           WHERE cp.is_visible=1 AND m.status='active' AND NOT EXISTS
           (SELECT 1 FROM products p WHERE p.master_product_id=m.id AND p.is_active=1)"""
         )
-        return [r for r in rows if scope is None or r["id"] in scope]
+        rows = [r for r in rows if scope is None or r["id"] in scope]
+    return on_shelf(rows)
 
 
 @bp.after_request
@@ -176,7 +195,8 @@ def products():
         if args.get("category")
         else set(ids)
     )
-    q = args.get("q", "").strip().casefold()
+    q = text_norm.normalize(args.get("q", ""))
+    words = q.split()
     keys = {"brand", "color", "fast", "in_stock", "seller_type"}
     wanted = {
         k: set(args.getlist(k)) for k in args if k in keys or k.startswith("attr.")
@@ -204,11 +224,14 @@ def products():
         for p in items:
             pid = p["id"]
             price = p["price_minor"]
-            title = p["title_fa"].casefold()
+            title = text_norm.normalize(p["title_fa"])
             brand = p["brand_fa"] or ""
-            if p["category_slug"] not in allowed or q not in (
-                title + " " + brand.casefold()
-            ):
+            if p["category_slug"] not in allowed:
+                continue
+            # Every word must appear, in any order; the compact form joins «لپ تاپ» and «لپ‌تاپ».
+            text = " ".join((title, text_norm.normalize(brand), text_norm.normalize(p.get("sku"))))
+            joined = text.replace(" ", "")
+            if any(w not in text and w not in joined for w in words) and q.replace(" ", "") not in joined:
                 continue
             if ("min_price" in args or "max_price" in args) and (
                 price is None or not low <= price <= high
@@ -248,6 +271,8 @@ def products():
             rank = {
                 "relevance": (
                     title == q,
+                    q in title,
+                    title.startswith(words[0]) if words else False,
                     title.startswith(q),
                     title.count(q) if q else 0,
                 ),
