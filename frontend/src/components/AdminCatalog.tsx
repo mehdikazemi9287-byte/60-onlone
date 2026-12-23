@@ -7,6 +7,11 @@ import { useAuth } from "@/lib/auth-context";
 import { useCanUseAdmin } from "@/lib/admin-access";
 import { useAdminEditorState } from "./admin/AdminShell";
 import { CATALOG_CSV_TEMPLATE, readCatalogCsv } from "./admin/catalog-file";
+import { adminNumber, provenanceFa, statusFa } from "@/lib/admin-labels";
+import c from "./content/content.module.css";
+import a from "./admin/admin.module.css";
+import t from "./admin/panel.module.css";
+type Category = { slug: string; name_fa: string; level: string; id: number; parent_id: number | null };
 type Master = {
   id: number;
   canonical_name_fa: string;
@@ -14,6 +19,7 @@ type Master = {
   category?: string;
   status: string;
   provenance: string;
+  image_urls?: string[];
 };
 type Preview = {
   total: number;
@@ -38,7 +44,16 @@ export default function AdminCatalog() {
     [query, setQuery] = useState(""),
     [page, setPage] = useState(1),
     [total, setTotal] = useState<number | null>(null),
-    [rows, setRows] = useState<Master[]>([]);
+    [rows, setRows] = useState<Master[]>([]),
+    [category, setCategory] = useState(""),
+    [status, setStatus] = useState(""),
+    [categories, setCategories] = useState<Category[]>([]),
+    [importOpen, setImportOpen] = useState(false);
+  useEffect(() => { if (window.location.hash === "#catalog-import") setImportOpen(true); }, []);
+  useEffect(() => {
+    if (!token || !canAdmin) return;
+    apiRequest<{ items: Category[] }>("/admin/catalog/categories", { token }).then((r) => setCategories(r.items)).catch(() => {});
+  }, [token, canAdmin]);
   const [csv, setCsv] = useState(""),
     [source, setSource] = useState(""),
     [preview, setPreview] = useState<Preview | null>(null),
@@ -80,7 +95,11 @@ export default function AdminCatalog() {
     let live = true;
     setListBusy(true); setListError(""); setRows([]); setTotal(null);
     apiRequest<{ items: Master[]; total: number }>(
-      "/admin/catalog/products?status=&page_size=25&page=" +
+      "/admin/catalog/products?page_size=25&status=" +
+        status +
+        "&category=" +
+        encodeURIComponent(category) +
+        "&page=" +
         page +
         "&q=" +
         encodeURIComponent(query),
@@ -99,7 +118,7 @@ export default function AdminCatalog() {
     return () => {
       live = false;
     };
-  }, [token, canAdmin, page, query, refresh]);
+  }, [token, canAdmin, page, query, category, status, refresh]);
   async function upload(confirm: boolean) {
     if (importInFlight.current || reading || !token || !csv || !source.trim()) return;
     if (confirm && (!preview?.preview_token || preview.confirmed || preview.invalid > 0 || preview.valid < 1)) return;
@@ -137,67 +156,70 @@ export default function AdminCatalog() {
   if (!canAdmin)
     return <p className="p-8">دسترسی مدیریت لازم است.</p>;
   return (
-    <main className="container-page py-8 space-y-6">
-      <h1 className="text-2xl font-bold">مدیریت مخزن کالا</h1>
-      <nav className="flex flex-wrap gap-x-5 gap-y-2">
-        <Link href="/admin/suppliers">تأمین‌کنندگان</Link>
-        <Link href="/admin/cases">پرونده‌های خرید سازمان‌ها</Link>
-        <Link href="/admin/access">دسترسی‌ها و سیاست پرداخت</Link>
-        <Link href="/admin/catalog/new">ایجاد مستقیم کالا</Link>
-        <Link href="/admin/catalog-review">بازبینی و انتشار کاتالوگ</Link>
-        <Link href="/admin/packs">مدیریت پک‌های آماده</Link>
-        <Link href="/admin/returns">مرجوعی‌ها</Link>
-        <Link href="/admin/settlements">تسویه تأمین‌کنندگان</Link>
-        <Link href="/admin/inquiries">استعلام‌های مشتریان</Link>
-        <Link href="/crm">درخواست‌های مشتریان</Link>
-        <Link href="/account">حساب من</Link>
-        <Link href="/search">کاتالوگ عمومی</Link>
-      </nav>
-      {listError && <div role="alert"><p>{listError}</p><button type="button" className="underline" onClick={() => setRefresh(v => v + 1)}>دریافت دوباره فهرست</button></div>}
-      <form
-        className="flex gap-3"
-        onSubmit={(e: FormEvent) => {
-          e.preventDefault();
-          setPage(1);
-          setQuery(q);
-        }}
-      >
-        <input
-          className="border rounded-xl p-3 flex-1 min-w-0"
-          aria-label="جست‌وجو در مخزن"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-        />
-        <button className="btn-primary">جست‌وجو</button>
-      </form>
-      <p role="status">{listBusy ? "در حال دریافت کالاها…" : total === null ? "تعداد کالاها در دسترس نیست." : `${total} کالای مرجع مطابق جست‌وجو`}</p>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {rows.map((p) => (
-          <article key={p.id} className="border rounded-xl p-4">
-            <h2 className="font-bold">{p.canonical_name_fa}</h2>
-            <p>شناسه مرجع: {p.id} · منشأ: {({real:"واقعی",demo:"نمایشی",test:"آزمایشی"} as Record<string,string>)[p.provenance]??p.provenance}</p>
-            <p>
-              {p.brand} · {p.category} · {p.status}
-            </p>
-            {p.provenance==="real"&&p.status!=="merged"&&<Link className="inline-flex mt-3 text-sm underline" href={`/admin/catalog/${p.id}/edit`}>ویرایش توضیحات و مشخصات</Link>}
-          </article>
-        ))}
-      </div>
-      <nav className="flex justify-between">
-        <button disabled={listBusy || page <= 1} onClick={() => setPage((v) => v - 1)}>
-          قبلی
-        </button>
-        <span>{page}</span>
-        <button
-          disabled={listBusy || total === null || page * 25 >= total}
-          onClick={() => setPage((v) => v + 1)}
+    <section className={c.editor}>
+      <header className={c.toolbar}>
+        <div><h1>کالاها</h1><p>همهٔ کالاهای ثبت‌شده. نمایش در فروشگاه از «بازبینی و انتشار» کنترل می‌شود.</p></div>
+        <div>
+          <Link className={a.primary} href="/admin/catalog/new">کالای جدید</Link>
+          <Link className={a.secondary} href="/admin/catalog-review">بازبینی و انتشار</Link>
+        </div>
+      </header>
+      {listError && <div role="alert" className={c.message}><p>{listError}</p><button type="button" className="underline" onClick={() => setRefresh(v => v + 1)}>دریافت دوباره فهرست</button></div>}
+      <div className={c.panel}>
+        <form
+          className={t.filters}
+          onSubmit={(e: FormEvent) => {
+            e.preventDefault();
+            setPage(1);
+            setQuery(q);
+          }}
         >
-          بعدی
-        </button>
-      </nav>
+          <label>جست‌وجو<input type="search" value={q} placeholder="نام، برند یا مدل کالا…" onChange={(e) => setQ(e.target.value)} /></label>
+          <label>دسته<select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }}>
+            <option value="">همهٔ دسته‌ها</option>
+            {categories.filter((x) => x.level === "department").map((d) => (
+              <optgroup key={d.id} label={d.name_fa}>
+                {categories.filter((x) => x.parent_id === d.id).map((x) => <option key={x.id} value={x.slug}>{x.name_fa}</option>)}
+              </optgroup>))}
+          </select></label>
+          <label>وضعیت<select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+            <option value="">همه</option><option value="active">فعال</option><option value="draft">پیش‌نویس</option><option value="merged">ادغام‌شده</option>
+          </select></label>
+          <button className={a.primary}>جست‌وجو</button>
+        </form>
+      </div>
+      <div className={c.panel}>
+        <p role="status" className={t.sub}>{listBusy ? "در حال دریافت کالاها…" : total === null ? "تعداد کالاها در دسترس نیست." : `${adminNumber(total)} کالا`}</p>
+        {!listBusy && total === 0 && <p>کالایی با این جست‌وجو پیدا نشد.</p>}
+        {rows.length > 0 && <div className={t.scroll}><table className={t.table}>
+          <thead><tr><th>کالا</th><th>برند</th><th>وضعیت</th><th>کارها</th></tr></thead>
+          <tbody>{rows.map((p) => (
+            <tr key={p.id}>
+              <td><div className={t.product}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {p.image_urls?.[0] ? <img className={t.thumb} src={p.image_urls[0]} alt="" loading="lazy" /> : <span className={t.thumb}>بدون عکس</span>}
+                <div><b>{p.canonical_name_fa}</b><span className={t.sub}>{categories.find((x) => x.slug === p.category)?.name_fa ?? p.category ?? "بدون دسته"} · شمارهٔ {adminNumber(p.id)}{p.provenance !== "real" ? ` · ${provenanceFa(p.provenance)}` : ""}</span></div>
+              </div></td>
+              <td>{p.brand || "—"}</td>
+              <td><span className={`${t.chip} ${p.status === "active" ? t.ok : ""}`}>{statusFa(p.status)}</span></td>
+              <td>{p.provenance === "real" && p.status !== "merged" && <div className={t.actions}>
+                <Link href={`/admin/catalog/${p.id}/edit`}>مشخصات و توضیح</Link>
+                <Link href={`/admin/catalog/${p.id}/identity`}>نام، برند، دسته</Link>
+                <Link href={`/admin/catalog/${p.id}/manage`}>کد و منبع</Link>
+              </div>}</td>
+            </tr>))}</tbody>
+        </table></div>}
+        <nav className={t.pager} aria-label="صفحه‌ها">
+          <button className={a.secondary} disabled={listBusy || page <= 1} onClick={() => setPage((v) => v - 1)}>قبلی</button>
+          <span>صفحهٔ {adminNumber(page)}</span>
+          <button className={a.secondary} disabled={listBusy || total === null || page * 25 >= total} onClick={() => setPage((v) => v + 1)}>بعدی</button>
+        </nav>
+      </div>
+      <details className={`${c.panel} ${t.fold}`}><summary>کالاهای قدیمی بدون مرجع</summary>
       <LegacyMatch token={token!} masters={rows} />
-      <section id="catalog-import" aria-labelledby="catalog-import-title" aria-busy={reading || busy} className="border rounded-2xl p-5 space-y-4 scroll-mt-24">
-        <h2 id="catalog-import-title" className="text-xl font-bold">ورود گروهی با پیش‌نمایش</h2>
+      </details>
+      <details id="catalog-import" open={importOpen} onToggle={(e) => setImportOpen(e.currentTarget.open)} aria-busy={reading || busy} className={`${c.panel} ${t.fold} space-y-4 scroll-mt-24`}>
+        <summary>ورود گروهی کالا از فایل CSV</summary>
         <div className="flex flex-wrap gap-4">
           <a className="underline" href={"data:text/csv;charset=utf-8," + encodeURIComponent(CATALOG_CSV_TEMPLATE)} download="60online-products-template.csv">دریافت قالب خالی CSV</a>
           <Link className="underline" href="/admin/taxonomy">بررسی دسته‌بندی‌ها</Link>
@@ -272,7 +294,7 @@ export default function AdminCatalog() {
             )}
           </div>
         )}
-      </section>
-    </main>
+      </details>
+    </section>
   );
 }
