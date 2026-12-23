@@ -77,7 +77,7 @@ export default function LogisticsAnalytics() {
     <div className="space-y-6" dir="rtl">
       <OpsHero icon={BarChart3} eyebrow="لجستیک و ارسال" title="تحلیل عملکرد لجستیک و نرخ مغایرت ناوگان"
         desc="شاخص‌ها فقط از مرسوله‌های ثبت‌شده، رویدادهای رهگیری شرکت حمل و صورت‌جلسه‌های مغایرت محاسبه می‌شوند. بازه بر اساس تاریخ صدور مرسوله است."
-        actions={<><OpsButton href="/admin/logistics/shipments"><Truck className="h-4 w-4" aria-hidden />مرسوله‌ها</OpsButton>
+        actions={<><OpsButton href="/admin/logistics/fleet"><Truck className="h-4 w-4" aria-hidden />ناوگان و رانندگان</OpsButton><OpsButton href="/admin/logistics/shipments"><Truck className="h-4 w-4" aria-hidden />مرسوله‌ها</OpsButton>
           <OpsButton href="/admin/logistics/discrepancies"><FileWarning className="h-4 w-4" aria-hidden />مغایرت‌ها</OpsButton>
           <OpsButton onClick={exportCsv} disabled={!data?.by_carrier.length}><Download className="h-4 w-4" aria-hidden />خروجی CSV</OpsButton></>}>
         <form onSubmit={applyRange} className="mt-4 flex flex-wrap items-end gap-2 border-t border-line pt-4">

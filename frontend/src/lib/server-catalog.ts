@@ -95,6 +95,13 @@ export const serverShop = cache(async (slug: string): Promise<{ shop: import("./
   if (!res.ok) throw new Error("دریافت اطلاعات غرفه ناموفق بود");
   return res.json();
 });
+/** Booth extras; null when unavailable, so the goods list still renders. */
+export const serverBooth = cache(async (slug: string): Promise<import("./shops").Booth | null> => {
+  try {
+    const res = await fetch(origin + "/api/v1/shops/" + encodeURIComponent(slug) + "/booth", { cache: "no-store", signal: AbortSignal.timeout(6000) });
+    return res.ok ? res.json() : null;
+  } catch { return null; }
+});
 export const serverPack = cache(async (slug: string): Promise<import("./storefront").PackDetail | null> => {
   const res = await fetch(origin + "/api/v1/storefront/packs/" + encodeURIComponent(slug), { cache: "no-store", signal: AbortSignal.timeout(10000) });
   if (res.status === 404) return null;

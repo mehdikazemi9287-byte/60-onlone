@@ -3,7 +3,7 @@
 // Data: GET /me/notifications ({items, unread}, newest 100) and POST /me/notifications/read ({} = all, {id} = one).
 // Tabs filter the real items by `kind`; counts are computed from the fetched list — nothing is invented.
 // Stitch sidebar blocks without backend (channel preferences, SMS history, dedicated B2B support phone) are not rendered as data:
-// the channel card is an honest «به‌زودی» note; the support card links to /contact without a phone number.
+// optional groups can be switched off (Stitch 145, migration 0111); the support card links to /contact without a phone number.
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -12,7 +12,7 @@ import {
 import { apiRequest } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { cn, toPersianNum } from "@/lib/utils";
-import { Crumbs, LoginPrompt, PageHeader, PersonalPage, SoonBadge, pBtnOutline, pBtnPrimary, pBtnSoft, pCard } from "./PersonalShell";
+import { Crumbs, LoginPrompt, PageHeader, PersonalPage, pBtnOutline, pBtnPrimary, pBtnSoft, pCard } from "./PersonalShell";
 
 type N = { id: number; kind: string; title: string; body: string | null; link: string | null; created_at: string; read_at: string | null };
 type Data = { items: N[]; unread: number };
@@ -167,13 +167,7 @@ export function NotificationsCenter() {
             <p className="mt-3 text-[11px] leading-5 text-mm-muted">آخرین ۱۰۰ اعلان حساب شما نمایش داده می‌شود.</p>
           </section>
 
-          <section className={cn(pCard, "p-4 md:p-5")}>
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 text-sm font-black text-mm-navy"><SlidersHorizontal className="h-4 w-4" aria-hidden />تنظیمات کانال‌های پیام‌رسانی</h2>
-              <SoonBadge />
-            </div>
-            <p className="text-xs leading-6 text-mm-muted">انتخاب پیامک، اعلان مرورگر یا ایمیل برای هر نوع رویداد هنوز فعال نشده است. فعلاً همهٔ رویدادها در همین صفحه ثبت می‌شوند.</p>
-          </section>
+          {token && <Preferences token={token} />}
 
           <section className="rounded-lg bg-mm-navy p-4 text-white md:p-5">
             <h2 className="flex items-center gap-2 text-sm font-black"><Headset className="h-4 w-4 text-honey" aria-hidden />پشتیبانی سفارش‌ها</h2>
@@ -183,5 +177,36 @@ export function NotificationsCenter() {
         </aside>
       </div>
     </PersonalPage>
+  );
+}
+
+const OPTIONAL: [string, string, string][] = [
+  ["requests", "استعلام قیمت", "پاسخ تازه به درخواست قیمت شما"],
+  ["benefits", "مزایای کارکنان", "باز شدن برنامه‌های سازمان و خرید گروهی"],
+  ["stock", "موجود شدن کالا", "خبر موجود شدن کالایی که دنبال کرده‌اید"],
+];
+
+function Preferences({ token }: { token: string }) {
+  const [groups, setGroups] = useState<Record<string, boolean> | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(false);
+  useEffect(() => { apiRequest<{ groups: Record<string, boolean> }>("/me/notification-settings", { token }).then((r) => setGroups(r.groups)).catch(() => setErr(true)); }, [token]);
+  const toggle = async (group: string, enabled: boolean) => {
+    setBusy(true); setErr(false);
+    try { setGroups((await apiRequest<{ groups: Record<string, boolean> }>("/me/notification-settings", { token, method: "PUT", body: JSON.stringify({ group, enabled }) })).groups); }
+    catch { setErr(true); } finally { setBusy(false); }
+  };
+  return (
+    <section className={cn(pCard, "p-4 md:p-5")} aria-labelledby="notif-prefs">
+      <h2 id="notif-prefs" className="mb-2 flex items-center gap-2 text-sm font-black text-mm-navy"><SlidersHorizontal className="h-4 w-4" aria-hidden />کدام پیام‌ها بیاید؟</h2>
+      {err && <p role="alert" className="mb-2 text-xs text-danger-700">تنظیم پیام‌ها انجام نشد؛ دوباره تلاش کنید.</p>}
+      {groups && OPTIONAL.map(([id, label, hint]) => (
+        <label key={id} className="flex min-h-11 cursor-pointer items-center justify-between gap-3 border-b border-line py-2 last:border-0">
+          <span><span className="block text-sm font-bold text-mm-text">{label}</span><span className="text-[11px] text-mm-muted">{hint}</span></span>
+          <input type="checkbox" checked={!!groups[id]} disabled={busy} onChange={(e) => void toggle(id, e.target.checked)} className="h-5 w-5 shrink-0 accent-petrol" />
+        </label>
+      ))}
+      <p className="mt-2 text-[11px] leading-5 text-mm-muted">پیام سفارش، مرجوعی، پول و پشتیبانی همیشه می‌آید.</p>
+    </section>
   );
 }

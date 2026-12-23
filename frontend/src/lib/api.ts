@@ -115,6 +115,8 @@ export interface AdminAccess {
   mfa_enrolled: boolean;
   mfa_verified: boolean;
   recovery_codes_remaining: number;
+  /** Pages the owner switched off for this person's roles (role matrix). */
+  closed_pages?: string[];
 }
 
 type StepUp = { access_token: string; token_type: string; expires_in: number; user: AuthUser };

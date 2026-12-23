@@ -6,6 +6,7 @@ import Link from "next/link";
 import { apiRequest } from "@/lib/api";
 import { Chip, Notice, cx } from "@/components/procurement/ui";
 import s from "@/components/procurement/proc.module.css";
+import { RoleLimits } from "./RoleLimits";
 import type { RoleGuide } from "./StaffAccessPanel";
 
 type Person = { user: { id: number; full_name: string; email: string }; staff_roles: string[]; warnings: string[]; mfa: { enrolled: boolean } };
@@ -46,6 +47,7 @@ export function RoleMatrix({ token }: { token: string }) {
           {d.roles.map((g) => { const who = d.staff.filter((p) => p.staff_roles.includes(g.code)); return <tr key={g.code}><td className={s.full}><b>{g.label}</b></td><td data-label="می‌تواند">{g.may}</td><td data-label="نمی‌تواند">{g.may_not}</td>
             <td data-label="چه کسی">{who.length ? who.map((p) => p.user.full_name || p.user.email).join("، ") : <Chip tone="muted">کسی ندارد</Chip>}</td></tr>; })}</tbody></table></div>}
     </section>
+    <RoleLimits token={token} />
     <section className={s.card}><div className={s.sectionHead}><div><h2>خریداران</h2></div></div><Table rows={BUYERS} /></section>
     <section className={s.card}><div className={s.sectionHead}><div><h2>اعضای سازمان</h2></div></div><Table rows={ORG} /></section>
     <section className={s.card}><div className={s.sectionHead}><div><h2>فروشندگان</h2></div></div><Table rows={SELL} /></section>

@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { faDate, toPersianNum } from "@/lib/utils";
+import { CaseExtras } from "@/components/bulk/CaseExtras";
 import { BulkCase, CaseTable } from "@/components/bulk/BulkOrderCase";
 
 type QItem = { source: string; source_fa: string; ref: string; title: string; status_fa: string; lines?: number;
@@ -93,6 +94,7 @@ export function AdminBulkCase({ code }: { code: string }) {
         {c.note && <p className="sm:col-span-2"><b>توضیحات مشتری:</b> {c.note}</p>}
       </div>
       <section className="card p-4"><CaseTable c={c} /></section>
+      {token && <CaseExtras code={code} token={token} staff closed={["closed", "cancelled"].includes(c.status)} />}
       {err && <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-800 text-sm">{err}</p>}
       {NEXT[c.status] && (
         <section className="card p-4 space-y-3">

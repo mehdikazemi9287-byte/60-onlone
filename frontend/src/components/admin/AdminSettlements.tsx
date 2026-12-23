@@ -4,6 +4,9 @@
 // reference of a transfer made outside the system; no bank payout is triggered from here (no bank integration).
 import { useCallback, useEffect, useState } from "react";
 import { apiRequest, newIdempotencyKey } from "@/lib/api";
+import { useAdminShellAccess } from "@/lib/admin-access";
+import { OrgPaymentQueue } from "./OrgPaymentQueue";
+import { SettlementRequests } from "./SettlementRequests";
 import { useStaffCan } from "@/lib/admin-access";
 import { useAuth } from "@/lib/auth-context";
 import { useCanUseAdmin } from "@/lib/admin-access";
@@ -28,6 +31,7 @@ export function AdminSettlements() {
   const canPay = useStaffCan("finance");
   const { token, user, loading } = useAuth();
   const canAdmin = useCanUseAdmin(user?.role);
+  const isAdmin = !!useAdminShellAccess()?.super_admin;
   const [suppliers, setSuppliers] = useState<Supplier[]>([]), [sid, setSid] = useState<number | null>(null);
   const [payables, setPayables] = useState<Payable[]>([]), [batches, setBatches] = useState<Batch[]>([]);
   const [picked, setPicked] = useState<number[]>([]), [commission, setCommission] = useState("10"), [refs, setRefs] = useState<Record<number, string>>({});
@@ -94,9 +98,12 @@ export function AdminSettlements() {
           <Chip tone={profile.status === "active" ? "mint" : "honey"}>{SUP_FA[profile.status] ?? "وضعیت نامشخص"}</Chip>
           {profile.legal_name && <span>{profile.legal_name}</span>}
           {profile.national_id && <span>شناسهٔ ملی: <b dir="ltr" className="tabular-nums">{profile.national_id}</b></span>}
-          {profile.payout_hold ? <Chip tone="danger">پرداخت متوقف (payout hold)</Chip> : null}
+          {profile.payout_hold ? <Chip tone="danger">پرداخت متوقف؛ شبای تازه بررسی نشده</Chip> : null}
+          {profile.payout_hold && isAdmin && token ? <OpsButton onClick={async () => { if (!window.confirm("نام صاحب این شبا را با صاحب غرفه مطابقت داده‌اید؟")) return; try { await apiRequest(`/admin/shops/${profile.id}/verify-payout`, { token, method: "POST", body: "{}" }); setProfile({ ...profile, payout_hold: false }); setMsg({ ok: true, text: "شبا تأیید شد و پرداخت باز است." }); } catch (e) { setMsg({ ok: false, text: (e as Error).message }); } }}>تأیید شبا</OpsButton> : null}
         </div>}
       </OpsHero>
+      {token && <SettlementRequests token={token} onPick={setSid} />}
+      {token && <OrgPaymentQueue token={token} />}
       <p className="rounded-xl bg-honey-tint p-3 text-sm leading-7 text-[#6B4E10]">اتصال بانکی وجود ندارد: انتقال وجه بیرون از سامانه انجام می‌شود و اینجا فقط ثبت حسابداری آن با شماره پیگیری بانک انجام می‌شود.</p>
       {msg && <Alert ok={msg.ok}>{msg.text}</Alert>}
       {!sid && <EmptyState>برای دیدن مانده، بدهی‌های تسویه‌نشده و دسته‌های تسویه، یک تأمین‌کننده را از فهرست بالا انتخاب کنید.</EmptyState>}

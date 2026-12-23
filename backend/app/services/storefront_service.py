@@ -21,6 +21,8 @@ from app.services import text_norm as tn
 MAX_PAGE_SIZE = 48
 _CACHE: dict = {}
 _LOCK = threading.Lock()
+_BUILD = threading.Lock()
+STALE_WHILE_BUILDING_FROM = 3000  # SKUs; smaller catalogues rebuild in milliseconds, so everyone just waits
 
 
 def _prov_sql() -> str:
@@ -71,6 +73,22 @@ def _load(conn) -> dict:
     with _LOCK:
         if _CACHE.get("sig") == sig:
             return _CACHE["data"]
+        previous = _CACHE.get("data")
+        # Never reuse an index built under another provenance rule (e.g. TEST rows).
+        reusable = previous is not None and _CACHE["sig"][-len(se.allowed_provenance()):] == se.allowed_provenance() \
+            and len(previous["skus"]) >= STALE_WHILE_BUILDING_FROM
+    if not _BUILD.acquire(blocking=not reusable):
+        return previous  # another request is already rebuilding this large index
+    try:
+        with _LOCK:
+            if _CACHE.get("sig") == sig:
+                return _CACHE["data"]
+        return _build(conn, sig)
+    finally:
+        _BUILD.release()
+
+
+def _build(conn, sig) -> dict:
     cats = {r["id"]: dict(r) for r in conn.execute("SELECT id, slug, name_fa, parent_id, level, sort_order, image_url FROM categories")}
     prov = _prov_sql()
     skus: list[Sku] = []
@@ -252,17 +270,11 @@ def _availability_map(conn, sku_ids) -> dict[int, tuple[str, int | None]]:
     ids = list(sku_ids)
     if not ids:
         return {}
-    if launch_policy.category_ids(conn) is not None:
-        # Admin launch scope active (live since 2026-11-28). Both locks apply: outside either one = coming soon.
-        visible = launch_policy.visible_product_ids(conn) or set()
-        result = {}
-        for pid in ids:
-            if pid not in visible or not scp.product_allowed(conn, pid):
-                result[pid] = ("coming_soon", None)
-                continue
-            offer = se.eligible_offer_conn(conn, pid)
-            result[pid] = ("purchasable", int(offer["selling_price_minor"])) if offer else ("no_offer", None)
-        return result
+    # Admin launch scope (live since 2026-11-28): outside the scope = coming soon, inside only in-scope suppliers count.
+    # Resolved in the same chunked queries as the unscoped path: one query per product did not scale.
+    scoped = launch_policy.category_ids(conn) is not None
+    visible = (launch_policy.visible_product_ids(conn) or set()) if scoped else None
+    in_scope = _scope_supplier_sql(conn) if scoped else ""
     out = {i: ("no_offer", None) for i in ids}
     prov = _prov_sql()
     for chunk in (ids[i:i + 900] for i in range(0, len(ids), 900)):
@@ -270,9 +282,10 @@ def _availability_map(conn, sku_ids) -> dict[int, tuple[str, int | None]]:
         for r in conn.execute(f"""SELECT DISTINCT so.product_id FROM seller_offers so JOIN suppliers s ON s.id=so.supplier_id
                                   WHERE so.product_id IN ({marks}) AND so.status='active' AND s.status='active'
                                     AND so.provenance IN ({prov}) AND s.provenance IN ({prov}) AND {policy.offer_sql('so.product_id','so.channel')}""", chunk):
-            out[r[0]] = ("quote", None)
+            if not scoped:
+                out[r[0]] = ("quote", None)
         if se.sales_enabled() or se._test_override_enabled():
-            sql = se._sql().replace("WHERE so.product_id = ?", f"WHERE so.product_id IN ({marks})") \
+            sql = se._sql().replace("WHERE so.product_id = ?", f"WHERE so.product_id IN ({marks}){in_scope}") \
                 .replace("ORDER BY so.selling_price_minor ASC, so.id ASC\nLIMIT 1", "")
             for r in conn.execute(f"SELECT product_id, MIN(selling_price_minor) FROM ({sql.replace('SELECT so.id,', 'SELECT so.product_id, so.id,', 1)}) GROUP BY product_id", chunk):
                 out[r[0]] = ("purchasable", int(r[1]))
@@ -281,7 +294,18 @@ def _availability_map(conn, sku_ids) -> dict[int, tuple[str, int | None]]:
             for i in chunk:
                 if i not in allowed:
                     out[i] = ("coming_soon", None)
+    if scoped:
+        for i in ids:
+            if i not in visible:
+                out[i] = ("coming_soon", None)
     return out
+
+
+def _scope_supplier_sql(conn) -> str:
+    """AND-condition for the launch scope's suppliers; fails closed on a malformed list."""
+    ids = launch_policy.read(conn).get("supplier_ids")
+    safe = ids if isinstance(ids, list) and all(type(i) is int and i > 0 for i in ids) else []
+    return " AND so.supplier_id IN (" + (",".join(str(i) for i in safe) or "NULL") + ")"
 
 
 def list_price_map(conn, sku_ids, *, include_wholesale: bool = False) -> dict[int, dict]:
@@ -301,17 +325,24 @@ def list_price_map(conn, sku_ids, *, include_wholesale: bool = False) -> dict[in
 def _list_price_map(conn, sku_ids, *, include_wholesale: bool = False) -> dict[int, dict]:
     ids = list(sku_ids)
     scope_sql = policy.offer_sql('so.product_id', 'so.channel') if include_wholesale else policy.offer_sql('so.product_id', 'so.channel', 'retail')
-    if launch_policy.category_ids(conn) is not None:
-        # Admin launch scope (/admin/launch) active: list prices only from in-scope suppliers' offers, as the
-        # viewer may see them (price_entitlement: wholesale list prices only for entitled viewers).
-        from app.services import price_entitlement as pe
-        viewer = pe.PriceViewer(platform_staff=True) if include_wholesale else pe.PUBLIC
-        result = {}
-        for pid in ids:
-            offers = [o for o in offers_for(conn, pid, viewer=viewer) if o.get("list_price_minor") is not None]
-            if offers:
-                best = min(offers, key=lambda o: o["list_price_minor"])
-                result[pid] = {"price": best["list_price_minor"], "at": best["list_price_at"], "org_only": False}
+    scope_cats = launch_policy.category_ids(conn)
+    if scope_cats is not None:
+        # Admin launch scope (/admin/launch) active: the cheapest list price among in-scope suppliers' offers, with
+        # that offer's own date. scope_sql already hides wholesale-only offers from viewers not entitled to them.
+        result: dict[int, dict] = {}
+        prov, in_scope = _prov_sql(), _scope_supplier_sql(conn)
+        for chunk in (ids[i:i + 900] for i in range(0, len(ids), 900)):
+            marks = ",".join("?" * len(chunk))
+            for r in conn.execute(f"""SELECT so.product_id, p.category_id, so.selling_price_minor, so.last_price_confirmed_at
+                                      FROM seller_offers so JOIN suppliers s ON s.id=so.supplier_id JOIN products p ON p.id=so.product_id
+                                      WHERE so.product_id IN ({marks}) AND so.status='active' AND s.status='active'
+                                        AND so.provenance IN ({prov}) AND s.provenance IN ({prov}) AND {scope_sql}{in_scope}
+                                        AND so.pricing_mode IN ('fixed','bulk') AND so.selling_price_minor > 0
+                                        AND so.last_price_confirmed_at IS NOT NULL
+                                        AND (so.valid_until IS NULL OR so.valid_until >= date('now'))
+                                      ORDER BY so.selling_price_minor, so.id""", chunk):
+                if r[1] in scope_cats and r[0] not in result:
+                    result[r[0]] = {"price": int(r[2]), "at": r[3], "org_only": False}
         return result
     out: dict[int, dict] = {}
     prov = _prov_sql()
