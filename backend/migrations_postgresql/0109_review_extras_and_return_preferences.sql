@@ -20,3 +20,10 @@ CREATE TABLE IF NOT EXISTS order_return_preferences (
     pickup_date   TEXT,
     pickup_slot   TEXT CHECK (pickup_slot IS NULL OR pickup_slot IN ('morning', 'afternoon', 'evening'))
 );
+
+-- Stitch 145: a person may switch off optional notification groups. No row = on.
+CREATE TABLE IF NOT EXISTS notification_mutes (
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    grp     TEXT    NOT NULL CHECK (grp IN ('requests', 'benefits', 'stock')),
+    PRIMARY KEY (user_id, grp)
+);

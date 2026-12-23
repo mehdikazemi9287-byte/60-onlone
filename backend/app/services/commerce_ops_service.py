@@ -14,7 +14,29 @@ from app.core.errors import ConflictError, NotFoundError, PermissionError_, Vali
 from app.services import sale_eligibility as se
 
 
+# Only these groups can be switched off; orders, returns, money, support and staff work are always delivered.
+MUTABLE_KINDS = {"request_quote": "requests", "benefit_open": "benefits", "staff_group_locked": "benefits", "stock_available": "stock"}
+MUTABLE_GROUPS = ("requests", "benefits", "stock")
+
+
+def notification_settings(conn, user_id: int) -> dict:
+    off = {r["grp"] for r in conn.execute("SELECT grp FROM notification_mutes WHERE user_id=?", (user_id,))}
+    return {g: g not in off for g in MUTABLE_GROUPS}
+
+
+def set_notification_group(conn, user_id: int, group, enabled) -> dict:
+    if group not in MUTABLE_GROUPS or not isinstance(enabled, bool):
+        raise ValidationError("نوع پیام نامعتبر است")
+    conn.execute("DELETE FROM notification_mutes WHERE user_id=? AND grp=?", (user_id, group))
+    if not enabled:
+        conn.execute("INSERT INTO notification_mutes (user_id, grp) VALUES (?,?)", (user_id, group))
+    return notification_settings(conn, user_id)
+
+
 def notify(conn, user_id: int, kind: str, title: str, body: str | None = None, link: str | None = None) -> None:
+    group = MUTABLE_KINDS.get(kind)
+    if group and conn.execute("SELECT 1 FROM notification_mutes WHERE user_id=? AND grp=?", (user_id, group)).fetchone():
+        return
     conn.execute("INSERT INTO user_notifications (user_id, kind, title, body, link) VALUES (?,?,?,?,?)",
                  (user_id, kind, title[:200], (body or "")[:1000] or None, link))
 

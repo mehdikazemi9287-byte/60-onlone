@@ -66,3 +66,19 @@ class ReviewExtrasTest(ReviewTestBase):
         r = send(good, "good-key-000000000")
         self.assertEqual(r.status_code, 200, r.get_json())
         self.assertEqual(self.client.get("/api/v1/admin/returns", headers=self.admin).get_json()["items"][0]["preference"], good)
+
+
+class NotificationSettingsTest(ReviewTestBase):
+    def test_only_optional_groups_can_be_muted(self):
+        from app.services import commerce_ops_service as ops
+        user, h = self.new_customer()
+        put = lambda g, on: self.client.put("/api/v1/me/notification-settings", headers=h, json={"group": g, "enabled": on})
+        self.assertEqual(put("orders", False).status_code, 422)
+        self.assertEqual(put("stock", False).get_json()["groups"], {"requests": True, "benefits": True, "stock": False})
+        with self.db.write_transaction() as c:
+            uid = c.execute("SELECT MAX(id) FROM users").fetchone()[0]
+            for kind in ("stock_available", "order_status", "request_quote"):
+                ops.notify(c, uid, kind, kind)
+        kinds = {i["kind"] for i in self.client.get("/api/v1/me/notifications", headers=h).get_json()["items"]}
+        self.assertEqual(kinds, {"order_status", "request_quote"})
+        self.assertTrue(put("stock", True).get_json()["groups"]["stock"])
