@@ -148,7 +148,7 @@ test('three changed React components transpile without syntax diagnostics (not f
   }
 });
 test('dashboard import shortcut targets the actual catalog anchor', () => {
-  const dashboard = fs.readFileSync(path.join(admin, 'AdminDashboard.tsx'), 'utf8');
+  const dashboard = fs.readFileSync(path.join(admin, 'dashboard-views.ts'), 'utf8');
   const catalog = fs.readFileSync(path.join(frontend, 'src/components/AdminCatalog.tsx'), 'utf8');
   assert.ok(dashboard.includes('/admin/catalog#catalog-import'));
   assert.ok(catalog.includes('id="catalog-import"'));

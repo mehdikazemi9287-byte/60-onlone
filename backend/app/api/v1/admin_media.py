@@ -10,6 +10,7 @@ import warnings
 from pathlib import Path
 from flask import Blueprint, current_app, jsonify, request, send_file
 from app.core.deps import current_user, get_db, require_auth
+from app.core.staff_access import hold_published
 from app.core.errors import ConflictError, NotFoundError, ValidationError
 from app.api.v1.admin_content import body, now, text, assert_admin
 
@@ -130,7 +131,7 @@ def attach(aid):
  if type(mid) is not int or mid<1 or d.get('confirm_identity') is not True or not reason:raise ValidationError('شناسه کالا، تأیید تطابق تصویر و دلیل لازم است')
  with get_db().write_transaction() as c:
   assert_admin(c)
-  r=asset(c,aid)
+  hold_published(c,[mid]);r=asset(c,aid)
   if r['status']!='public':raise ConflictError('تصویر ابتدا باید برای نمایش عمومی تأیید شود')
   master=c.execute('SELECT image_urls_json,status,provenance,updated_at FROM master_products WHERE id=?',(mid,)).fetchone()
   if not master:raise NotFoundError('کالای مرجع یافت نشد')

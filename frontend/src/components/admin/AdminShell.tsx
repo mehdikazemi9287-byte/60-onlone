@@ -18,18 +18,18 @@ export const adminNavGroups:{title:string;items:NavItem[]}[] = [
  {title:"سفارش و ارسال",items:[{label:"سفارش‌های شخصی",href:"/admin/orders",icon:Package},{label:"ارسال و لجستیک",href:"/admin/logistics",icon:Truck},{label:"مرجوعی‌ها",href:"/admin/returns",icon:Package}]},
  {title:"درخواست‌های خرید",items:[{label:"استعلام مشتریان",href:"/admin/inquiries",icon:Users},{label:"صف عمده و استعلام",href:"/admin/bulk",icon:ClipboardList},{label:"عمده و مراسم",href:"/admin/leads",icon:ClipboardList}]},
  {title:"سازمان‌ها و همکاران",items:[{label:"سفارش‌های سازمانی",href:"/admin/org-orders",icon:Package},{label:"قیمت پلکانی سازمان‌ها",href:"/admin/org-pricing",icon:Receipt},{label:"سازمان‌ها و قراردادها",href:"/admin/organizations",icon:Building2},{label:"پرونده‌های خرید سازمانی",href:"/admin/cases",icon:ClipboardList},{label:"حساب‌های سازمانی",href:"/admin/b2b",icon:Building2},{label:"شبکهٔ فروشگاه‌ها",href:"/admin/network",icon:Building2},{label:"همکاری و استخدام",href:"/admin/careers",icon:Handshake}]},
- {title:"مالی",items:[{label:"تسویهٔ تأمین‌کنندگان",href:"/admin/settlements",icon:Wallet},{label:"تسویهٔ همکاران فروش",href:"/admin/affiliates",icon:Wallet},{label:"صورتحساب مودیان",href:"/admin/moadian",icon:Receipt}]},
+ {title:"مالی",items:[{label:"تسویهٔ تأمین‌کنندگان",href:"/admin/settlements",icon:Wallet},{label:"بازپرداخت به مشتری",href:"/admin/refunds",icon:Wallet},{label:"تسویهٔ همکاران فروش",href:"/admin/affiliates",icon:Wallet},{label:"صورتحساب مودیان",href:"/admin/moadian",icon:Receipt}]},
  {title:"مشتریان و ارتباط",items:[{label:"مشتریان",href:"/admin/customers",icon:Users},{label:"تیکت‌های پشتیبانی",href:"/admin/support",icon:LifeBuoy},{label:"نظرات مشتریان",href:"/admin/reviews",icon:MessageSquareText},{label:"اعلان‌ها",href:"/admin/notifications",icon:Bell},{label:"محتوای سایت",href:"/admin/content",icon:FileText}]},
  {title:"مدیریت سیستم",items:[{label:"دسترسی‌ها و سیاست‌ها",href:"/admin/access",icon:ShieldCheck},{label:"کاربران و همکاران",href:"/admin/users",icon:Users},{label:"تنظیمات",href:"/admin/settings",icon:Settings2},{label:"ابزارهای فنی کاتالوگ",href:"/admin/infra",icon:Settings2},{label:"تاریخچهٔ تغییرات",href:"/admin/audit",icon:History}]},
 ];
 export const adminNavigation = adminNavGroups.flatMap(g=>g.items);
 // Which staff roles see each section (super-admin sees all). Mirrors backend app/core/staff_access.py;
 // the backend is authoritative and still answers 403 for anything outside a role.
-const SECTION_ROLES:Record<string,string[]>={"/admin":["finance","support","catalog","marketing","content","logistics"],
- "/admin/catalog":["catalog"],"/admin/taxonomy":["catalog"],"/admin/brand-logos":["catalog"],"/admin/catalog-review":["catalog"],"/admin/suppliers":["catalog"],"/admin/offers":["catalog"],
+const SECTION_ROLES:Record<string,string[]>={"/admin":["finance","support","catalog","marketing","content","logistics","uploader","approver"],"/admin/refunds":["finance","support"],
+ "/admin/catalog":["catalog","uploader","approver"],"/admin/taxonomy":["catalog"],"/admin/brand-logos":["catalog"],"/admin/catalog-review":["catalog","uploader","approver"],"/admin/suppliers":["catalog"],"/admin/offers":["catalog"],
  "/admin/inquiries":["support"],"/admin/affiliates":["finance"],"/admin/cases":["support"],"/admin/packs":["marketing","catalog"],
- "/admin/settlements":["finance"],"/admin/moadian":["finance"],"/admin/logistics":["logistics"],"/admin/returns":["support"],"/admin/support":["support"],"/admin/careers":["support"],"/admin/content":["content"],"/admin/media":["content","catalog"],
- "/admin/notifications":["marketing","support"],"/admin/customers":["support"],"/admin/orders":["support","logistics","finance"],"/admin/reports":["finance","marketing"],"/admin/mfa":["finance","support","catalog","marketing","content","logistics"]};
+ "/admin/settlements":["finance"],"/admin/moadian":["finance"],"/admin/logistics":["logistics"],"/admin/returns":["support"],"/admin/support":["support"],"/admin/careers":["support"],"/admin/content":["content"],"/admin/media":["content","catalog","uploader","approver"],
+ "/admin/notifications":["marketing","support"],"/admin/customers":["support"],"/admin/orders":["support","logistics","finance"],"/admin/reports":["finance","marketing"],"/admin/mfa":["finance","support","catalog","marketing","content","logistics","uploader","approver"]};
 const canSee=(href:string,a:AdminAccess)=>a.super_admin||(SECTION_ROLES[href]??[]).some(r=>a.staff_roles.includes(r));
 const EditorState=createContext<(dirty:boolean)=>void>(()=>{});
 export const useAdminEditorState=()=>useContext(EditorState);

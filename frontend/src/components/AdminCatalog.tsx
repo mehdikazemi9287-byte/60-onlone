@@ -4,7 +4,7 @@ import LegacyMatch from "./LegacyMatch";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { apiRequest } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
-import { useCanUseAdmin } from "@/lib/admin-access";
+import { useCanUseAdmin, useStaffCan } from "@/lib/admin-access";
 import { useAdminEditorState } from "./admin/AdminShell";
 import { CATALOG_CSV_TEMPLATE, readCatalogCsv } from "./admin/catalog-file";
 import { adminNumber, provenanceFa, statusFa } from "@/lib/admin-labels";
@@ -40,6 +40,7 @@ type Preview = {
 export default function AdminCatalog() {
   const { user, token, loading } = useAuth();
   const canAdmin = useCanUseAdmin(user?.role);
+  const canManage = useStaffCan("catalog"), canCreate = useStaffCan("catalog", "uploader");
   const [q, setQ] = useState(""),
     [query, setQuery] = useState(""),
     [page, setPage] = useState(1),
@@ -160,7 +161,7 @@ export default function AdminCatalog() {
       <header className={c.toolbar}>
         <div><h1>کالاها</h1><p>همهٔ کالاهای ثبت‌شده. نمایش در فروشگاه از «بازبینی و انتشار» کنترل می‌شود.</p></div>
         <div>
-          <Link className={a.primary} href="/admin/catalog/new">کالای جدید</Link>
+          {canCreate && <Link className={a.primary} href="/admin/catalog/new">کالای جدید</Link>}
           <Link className={a.secondary} href="/admin/catalog-review">بازبینی و انتشار</Link>
         </div>
       </header>
@@ -204,8 +205,8 @@ export default function AdminCatalog() {
               <td><span className={`${t.chip} ${p.status === "active" ? t.ok : ""}`}>{statusFa(p.status)}</span></td>
               <td>{p.provenance === "real" && p.status !== "merged" && <div className={t.actions}>
                 <Link href={`/admin/catalog/${p.id}/edit`}>مشخصات و توضیح</Link>
-                <Link href={`/admin/catalog/${p.id}/identity`}>نام، برند، دسته</Link>
-                <Link href={`/admin/catalog/${p.id}/manage`}>کد و منبع</Link>
+                {canManage && <Link href={`/admin/catalog/${p.id}/identity`}>نام، برند، دسته</Link>}
+                {canManage && <Link href={`/admin/catalog/${p.id}/manage`}>کد و منبع</Link>}
               </div>}</td>
             </tr>))}</tbody>
         </table></div>}
@@ -216,9 +217,9 @@ export default function AdminCatalog() {
         </nav>
       </div>
       <details className={`${c.panel} ${t.fold}`}><summary>کالاهای قدیمی بدون مرجع</summary>
-      <LegacyMatch token={token!} masters={rows} />
+      {canManage && <LegacyMatch token={token!} masters={rows} />}
       </details>
-      <details id="catalog-import" open={importOpen} onToggle={(e) => setImportOpen(e.currentTarget.open)} aria-busy={reading || busy} className={`${c.panel} ${t.fold} space-y-4 scroll-mt-24`}>
+      {canManage && <details id="catalog-import" open={importOpen} onToggle={(e) => setImportOpen(e.currentTarget.open)} aria-busy={reading || busy} className={`${c.panel} ${t.fold} space-y-4 scroll-mt-24`}>
         <summary>ورود گروهی کالا از فایل CSV</summary>
         <div className="flex flex-wrap gap-4">
           <a className="underline" href={"data:text/csv;charset=utf-8," + encodeURIComponent(CATALOG_CSV_TEMPLATE)} download="60online-products-template.csv">دریافت قالب خالی CSV</a>
@@ -294,7 +295,7 @@ export default function AdminCatalog() {
             )}
           </div>
         )}
-      </details>
+      </details>}
     </section>
   );
 }

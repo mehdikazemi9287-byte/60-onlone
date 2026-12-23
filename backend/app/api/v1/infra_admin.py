@@ -2,6 +2,7 @@ import base64, csv, io, re, zipfile
 from flask import Blueprint
 from app.api.v1.admin_content import assert_admin, body, text
 from app.core.deps import get_db, require_auth
+from app.core.staff_access import hold_published
 from app.core.errors import ValidationError, ConflictError
 from app.services import catalog_schema_service as cs
 
@@ -111,6 +112,7 @@ def values():
     batch = rows(body())
     with get_db().write_transaction() as c:
         assert_admin(c)
+        hold_published(c, [number(x[0]) for x in batch])
         for mid, code, v in batch:
             mid = number(mid)
             cid = cs.category_of_master(c, mid)
