@@ -35,6 +35,12 @@ export const serverTaxonomy = cache(async (): Promise<import("./storefront").Tax
   if (!res.ok) throw new Error("دریافت دسته‌ها ناموفق بود");
   return ((await res.json()) as { items: import("./storefront").TaxNode[] }).items;
 });
+/** The shop menu (all departments, «به‌زودی» included). */
+export const serverMenu = cache(async (): Promise<import("./storefront").TaxNode[]> => {
+  const res = await fetch(origin + "/api/v1/catalog/infra/departments", { cache: "no-store", signal: AbortSignal.timeout(10000) });
+  if (!res.ok) throw new Error("دریافت منو ناموفق بود");
+  return ((await res.json()) as { items: import("./storefront").TaxNode[] }).items;
+});
 export const serverCategories = cache(async () => {
   const data = { items: await serverTaxonomy() };
   const out: { slug: string; name_fa: string; product_count: number; level: string }[] = [];

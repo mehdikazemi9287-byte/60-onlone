@@ -4,7 +4,7 @@ from pathlib import Path
 from flask import Blueprint, request, render_template_string
 from app.core.deps import get_db, get_settings
 from app.core.errors import NotFoundError, ValidationError
-from app.services import catalog_service, otp_service, text_norm
+from app.services import catalog_service, otp_service, product_specs, text_norm
 
 bp = Blueprint("infra", __name__, url_prefix="/api/v1/catalog/infra")
 
@@ -126,6 +126,23 @@ def menu():
     return {"items": tree(publications())[0]}
 
 
+@bp.get("/departments")
+def departments():
+    from app.services import menu_tree, storefront_service
+
+    images = {}
+
+    def collect(rows):
+        for n in rows:
+            images[n["slug"]] = n["cover_image_url"] or n["image_url"]
+            collect(n["children"])
+
+    with get_db().read_transaction() as c:
+        collect(storefront_service.taxonomy(c))
+    roots, nodes = tree(publications())
+    return {"items": menu_tree.build(roots, {k: n for k, n in nodes.items() if "status" in n}, images)}
+
+
 @bp.route("/category/<slug>", methods=["GET", "POST"])
 def category(slug):
     n = find(tree(publications())[1], slug)
@@ -199,8 +216,9 @@ def products():
     words = q.split()
     keys = {"brand", "color", "fast", "in_stock", "seller_type"}
     wanted = {
-        k: set(args.getlist(k)) for k in args if k in keys or k.startswith("attr.")
+        k: set(args.getlist(k)) for k in args if k in keys or k.startswith(("attr.", "spec."))
     }
+    with_specs = bool(args.get("category")) or any(k.startswith("spec.") for k in wanted)
     facets = {}
     matches = []
     schemas = {}
@@ -214,6 +232,10 @@ def products():
             for r in c.execute(
                 "SELECT i.product_id,SUM(i.quantity) AS qty FROM order_items i JOIN orders o ON o.id=i.order_id WHERE o.status IN ('paid','fulfilling','delivered') GROUP BY i.product_id"
             )
+        }
+        specs = {
+            r["id"]: r["specifications_json"]
+            for r in (c.execute("SELECT id,specifications_json FROM master_products WHERE status='active'") if with_specs else ())
         }
         dates = {
             r["id"]: str(r["created_at"])
@@ -254,6 +276,10 @@ def products():
                 for k, v in cs.get_values(c, p["master_product_id"]).items():
                     if k in schemas[cid]:
                         fields["attr." + k] = v
+            if with_specs:
+                for k, v in product_specs.filter_values(specs.get(p["master_product_id"]) if pid > 0 else None, p["title_fa"]).items():
+                    if not (k == "spec.وزن" and "attr.weight_g" in fields) and not (k == "spec.حجم" and "attr.volume_ml" in fields):
+                        fields[k] = v
             values = {
                 k: {
                     str(x).lower() if isinstance(x, bool) else str(x)
@@ -286,7 +312,7 @@ def products():
     matches.sort(reverse=True)
     return {
         "items": [x[2] for x in matches[(page - 1) * size : page * size]],
-        "facets": facets,
+        "facets": product_specs.trim(facets, wanted),
         "total": len(matches),
         "page": page,
         "page_size": size,

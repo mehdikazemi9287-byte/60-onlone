@@ -1103,3 +1103,8 @@ html[data-theme="dark"] :is(.bg-mm-navy, .from-mm-navy) .bg-white { background-c
 /* Stitch header in dark mode: navy text/outline become light (header surface turns dark via .bg-white rule). */
 html[data-theme="dark"] .site-header :is(.text-\[\#0A2735\], .text-\[\#33434C\]) { color: var(--dash-ink) !important; }
 html[data-theme="dark"] .site-header .border-\[\#0A2735\] { border-color: var(--dash-line-strong) !important; }
+
+/* Page-change bar (components/layout/NavProgress). */
+.nav-progress { transform-origin: right; animation: nav-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) forwards; }
+@keyframes nav-progress { from { transform: scaleX(0.08); } to { transform: scaleX(0.95); } }
+@media (prefers-reduced-motion: reduce) { .nav-progress { animation: none; } }

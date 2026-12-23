@@ -14,6 +14,19 @@ type Props = {
   schema: Attribute[];
   max: number | null;
 };
+// «۲۵۰ گرم» before «۱ کیلوگرم», «۴ گیگابایت» before «۱۶ گیگابایت».
+const digits = (v: string) =>
+  v.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/٫/g, ".");
+const size = (v: string) => {
+  const n = parseFloat(digits(v));
+  return Number.isNaN(n) ? null : n * (/کیلوگرم|ترابایت|(^|\s)لیتر/.test(v) ? 1000 : 1);
+};
+const bySize = (a: string, b: string) => {
+  const x = size(a);
+  const y = size(b);
+  return x !== null && y !== null ? x - y : a.localeCompare(b, "fa");
+};
+
 export function Filters({
   path,
   encoded,
@@ -51,7 +64,8 @@ export function Filters({
     const keys = Array.from(
       new Set([...Object.keys(values), ...p.getAll(key)]),
     );
-    if (!keys.length && attr) return null;
+    if (!keys.length) return null;
+    if (key.startsWith("spec.")) keys.sort(bySize);
     return (
       <details key={key} open={!attr && key === "brand"}>
         <summary>{title}</summary>
@@ -83,7 +97,6 @@ export function Filters({
               <small>{(values[v] ?? 0).toLocaleString("fa-IR")}</small>
             </label>
           ))}
-          {!keys.length && <small>گزینه‌ای برای این نتیجه وجود ندارد.</small>}
         </div>
       </details>
     );
@@ -194,6 +207,11 @@ export function Filters({
         {schema
           .filter((a) => a.is_filterable)
           .map((a) => group("attr." + a.code, a.name_fa, a))}
+        {Array.from(
+          new Set([...Object.keys(facets), ...Array.from(p.keys())]),
+        )
+          .filter((k) => k.startsWith("spec."))
+          .map((k) => group(k, k.slice(5)))}
         <button className={s.submit}>اعمال فیلترها</button>
       </form>
     </aside>
