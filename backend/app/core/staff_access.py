@@ -30,11 +30,15 @@ STAFF_ROLES: dict[str, str] = {
     "marketing": "بازاریابی",
     "content": "محتوا و سئو",
     "logistics": "لجستیک و ارسال",
+    "uploader": "بارگذار کالا",
+    "approver": "تأییدکننده و ناشر کالا",
 }
 SUPER_ADMIN_LABEL = "مدیر ارشد (دسترسی کامل)"
 
 ALL_STAFF = frozenset(STAFF_ROLES)
 F, S, C, M, T, L = "finance", "support", "catalog", "marketing", "content", "logistics"
+# Two people, two steps: the uploader prepares a product, the approver puts it on the site. "catalog" does both.
+U, A = "uploader", "approver"
 READ = frozenset({"GET"})
 
 # (URL-rule prefix, methods or None for all, roles). First match wins, so the
@@ -43,6 +47,7 @@ READ = frozenset({"GET"})
 _RULES: tuple[tuple[str, frozenset[str] | None, frozenset[str]], ...] = (
     # Landing page and read-only reports
     ("/api/v1/admin/dashboard", READ, ALL_STAFF),
+    ("/api/v1/admin/search", READ, ALL_STAFF),  # each group inside is scoped again by role
     ("/api/v1/admin/reports", READ, frozenset({F, M})),
     # Finance
     # Read-only general ledger / treasury (Stitch 68): finance only, never marketing.
@@ -76,8 +81,9 @@ _RULES: tuple[tuple[str, frozenset[str] | None, frozenset[str]], ...] = (
     ("/api/v1/admin/notifications", None, frozenset({M, S})),
     # Content / SEO
     ("/api/v1/admin/content", None, frozenset({T})),
-    ("/api/v1/admin/media/image-review", None, frozenset({C, T})),
-    ("/api/v1/admin/media", None, frozenset({T, C})),
+    ("/api/v1/admin/media/image-review", None, frozenset({C, T, U, A})),
+    ("/api/v1/admin/media/<aid>/<action>", None, frozenset({C, T, A})),  # publish/archive: never the uploader
+    ("/api/v1/admin/media", None, frozenset({T, C, U, A})),
     # Logistics
     ("/api/v1/admin/fulfillment-orders", READ, frozenset({L, S})),
     ("/api/v1/admin/fulfillment-orders", None, frozenset({L})),
@@ -103,7 +109,19 @@ _RULES: tuple[tuple[str, frozenset[str] | None, frozenset[str]], ...] = (
     ("/api/v1/admin/suppliers/<int:supplier_id>/user", None, frozenset()),
     ("/api/v1/admin/suppliers", READ, frozenset({C, S, F, L})),
     ("/api/v1/admin/suppliers", None, frozenset({C})),
-    ("/api/v1/admin/catalog", None, frozenset({C})),
+    ("/api/v1/admin/catalog/sources", None, frozenset({C})),  # supplier price lists
+    ("/api/v1/admin/catalog/source-products", None, frozenset({C})),
+    ("/api/v1/admin/catalog", READ, frozenset({C, U, A})),
+    ("/api/v1/admin/catalog/products/<int:master_product_id>/visibility", None, frozenset({C, A})),
+    ("/api/v1/admin/catalog/proposals", None, frozenset({C, A})),
+    ("/api/v1/admin/catalog/products/<int:mid>/editor", None, frozenset({C, U, A})),
+    ("/api/v1/admin/catalog/products/<int:mid>/attributes", None, frozenset({C, U, A})),
+    ("/api/v1/admin/catalog/products/duplicate-check", None, frozenset({C, U})),
+    ("/api/v1/admin/catalog/products/<int:product_id>", None, frozenset({C})),
+    ("/api/v1/admin/catalog/products/<int:mid>", None, frozenset({C})),
+    ("/api/v1/admin/catalog/products", frozenset({"POST"}), frozenset({C, U})),
+    ("/api/v1/admin/infra/values", None, frozenset({C, U, A})),
+    ("/api/v1/admin/catalog", None, frozenset({C})),  # CSV import publishes directly, so it stays here
     ("/api/v1/admin/offer-review", None, frozenset({C})),
     ("/api/v1/admin/offers", None, frozenset({C})),
     ("/api/v1/admin/brand-registrations", None, frozenset({C})),
@@ -150,3 +168,19 @@ def summary(role: str, staff_roles: Iterable[str]) -> dict:
         "staff_roles": staff_roles,
         "is_staff": role == "admin" or bool(staff_roles),
     }
+
+
+PUBLISHED_LOCK = "این کالا روی سایت منتشر شده است؛ تغییر آن با تأییدکننده یا مدیر کاتالوگ است"
+
+
+def hold_published(conn, master_ids: Iterable[int]) -> None:
+    """The uploader role prepares unpublished products only: what shoppers already see is the approver's to change."""
+    from flask import g
+    from app.core.errors import PermissionError_
+    access = getattr(g, "admin_access", None) or {}
+    if access.get("via") != "staff" or set(access.get("roles") or ()) != {U}:
+        return
+    for mid in set(master_ids):
+        if conn.execute("SELECT 1 FROM products WHERE master_product_id=? AND is_active=1 UNION ALL "
+                        "SELECT 1 FROM catalog_publications WHERE master_product_id=? AND is_visible=1", (mid, mid)).fetchone():
+            raise PermissionError_(PUBLISHED_LOCK, code="product_published")

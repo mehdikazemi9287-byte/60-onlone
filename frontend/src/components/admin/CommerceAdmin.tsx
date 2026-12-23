@@ -7,6 +7,7 @@ import Link from "next/link";
 import { AlertTriangle, CheckCircle2, Lock, Package, Plus, RefreshCcw, RotateCcw, Search } from "lucide-react";
 import { apiRequest, catalog, newIdempotencyKey } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
+import { useStaffCan } from "@/lib/admin-access";
 import type { PackDetail } from "@/lib/storefront";
 import type { Product } from "@/lib/types";
 import { formatJalaliDateTime } from "@/lib/procurement/jalali";
@@ -141,6 +142,7 @@ const REVIEW_TABS: [string, string, (r: ReviewRow) => boolean][] = [
 
 export function AdminCatalogReview() {
   const { token, d, load, gate } = useAdmin<{ items: ReviewRow[] }>("/admin/catalog/review");
+  const canPublish = useStaffCan("catalog", "approver"), canManage = useStaffCan("catalog");
   const [m, setM] = useState<Metrics | null>(null), [flash, setFlash] = useState(""), [busy, setBusy] = useState("");
   const [tab, setTab] = useState("ready"), [q, setQ] = useState(""), [dept, setDept] = useState(""), [shelf, setShelf] = useState(""), [brand, setBrand] = useState(""), [problem, setProblem] = useState("");
   const [page, setPage] = useState(1), [picked, setPicked] = useState<number[]>([]);
@@ -163,7 +165,7 @@ export function AdminCatalogReview() {
   const shelves = options(items.filter((r) => !dept || r.category_path[0]?.slug === dept).flatMap((r) => r.category_path.slice(1)));
   const brands = Array.from(new Set(items.map((r) => r.brand ?? "").filter(Boolean))).sort((a, b) => a.localeCompare(b, "fa"));
   const problems = Array.from(new Set(items.flatMap((r) => r.problems)));
-  const selectable = shown.filter((r) => !r.visible && r.publishable).map((r) => r.master_product_id);
+  const selectable = !canPublish ? [] : shown.filter((r) => !r.visible && r.publishable).map((r) => r.master_product_id);
   const allPicked = selectable.length > 0 && selectable.every((id) => picked.includes(id));
 
   const send = (id: number, visible: boolean) => apiRequest(`/admin/catalog/products/${id}/visibility`, { token: token!, method: "POST", body: JSON.stringify({ visible, reason: visible ? "بازبینی و تأیید مدیر" : "توقف نمایش توسط مدیر" }) });
@@ -194,7 +196,7 @@ export function AdminCatalogReview() {
   return (
     <div className={s.root}>
       <header className={s.head}><div className={s.headRow}><div><div className={s.eyebrow}>مدیریت پلتفرم</div><h1 className={s.title}>بازبینی و انتشار کاتالوگ</h1></div>
-        <button className={cx(s.btn)} disabled={!!busy} onClick={rebuild}><RefreshCcw /> مرتب‌سازی دوبارهٔ دسته‌ها</button></div></header>
+        {canManage && <button className={cx(s.btn)} disabled={!!busy} onClick={rebuild}><RefreshCcw /> مرتب‌سازی دوبارهٔ دسته‌ها</button>}</div></header>
       {(busy || flash) && <Notice tone="info" icon={<CheckCircle2 />}>{busy || flash}</Notice>}
       {m && <div className={s.kpis}>{[["در حال نمایش", items.filter((r) => r.visible).length], ["آمادهٔ انتشار", items.filter(REVIEW_TABS[0][2]).length], ["نیازمند اصلاح", items.filter(REVIEW_TABS[1][2]).length],
         ["قابل خرید", m.purchasable_skus]].map(([k, v]) => (
@@ -219,7 +221,7 @@ export function AdminCatalogReview() {
         <thead><tr><th>کالا</th><th>برند</th><th>وضعیت</th><th>ایرادها</th><th /></tr></thead>
         <tbody>{shown.map((r) => (
           <tr key={r.master_product_id}><td className={s.full}><div className={s.row} style={{ flexWrap: "nowrap" }}>
-            {!r.visible && r.publishable && <input type="checkbox" aria-label={`انتخاب ${r.title_fa}`} disabled={!!busy} checked={picked.includes(r.master_product_id)} onChange={() => setPicked((xs) => xs.includes(r.master_product_id) ? xs.filter((x) => x !== r.master_product_id) : [...xs, r.master_product_id])} />}
+            {canPublish && !r.visible && r.publishable && <input type="checkbox" aria-label={`انتخاب ${r.title_fa}`} disabled={!!busy} checked={picked.includes(r.master_product_id)} onChange={() => setPicked((xs) => xs.includes(r.master_product_id) ? xs.filter((x) => x !== r.master_product_id) : [...xs, r.master_product_id])} />}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {r.image_url ? <img src={r.image_url} alt="" width={44} height={44} loading="lazy" style={{ width: 44, height: 44, objectFit: "contain", borderRadius: 8, background: "#fff", flex: "none" }} />
               : <span aria-hidden style={{ width: 44, height: 44, borderRadius: 8, display: "grid", placeItems: "center", border: "1px dashed var(--line)", flex: "none" }}><Package size={18} /></span>}
@@ -227,10 +229,10 @@ export function AdminCatalogReview() {
             <td data-label="برند">{r.brand || "—"}</td>
             <td data-label="وضعیت"><Chip tone={r.visible ? "ok" : "muted"} dot>{r.visible ? "نمایش" : "پنهان"}</Chip></td>
             <td data-label="ایرادها" className={s.small}>{r.problems.map((p) => p === NO_SIZE ? `${p} (مانع انتشار نیست)` : p).join("، ") || "—"}</td>
-            <td><div className={s.row}>{r.visible ? <button className={cx(s.btn, s.sm)} disabled={!!busy} onClick={() => visibility(r, false)}>توقف نمایش</button>
+            <td><div className={s.row}>{!canPublish ? null : r.visible ? <button className={cx(s.btn, s.sm)} disabled={!!busy} onClick={() => visibility(r, false)}>توقف نمایش</button>
               : r.publishable && <button className={cx(s.btn, s.sm, s.primary)} disabled={!!busy} onClick={() => visibility(r, true)}>انتشار</button>}
-              <Link className={cx(s.btn, s.sm, s.ghost)} href={`/admin/catalog/${r.master_product_id}/identity`}>نام، برند و دسته</Link>
-              <Link className={cx(s.btn, s.sm, s.ghost)} href={`/admin/catalog/${r.master_product_id}/edit`}>مشخصات</Link>
+              {canManage && <Link className={cx(s.btn, s.sm, s.ghost)} href={`/admin/catalog/${r.master_product_id}/identity`}>نام، برند و دسته</Link>}
+              {(canPublish || !r.visible) && <Link className={cx(s.btn, s.sm, s.ghost)} href={`/admin/catalog/${r.master_product_id}/edit`}>مشخصات</Link>}
               {r.slug && r.visible && <Link className={cx(s.btn, s.sm, s.ghost)} href={`/products/${r.slug}`}>مشاهده</Link>}</div></td></tr>))}</tbody>
       </table></div>}
       {pages > 1 && <nav className={s.row} style={{ justifyContent: "center", marginTop: 14 }} aria-label="صفحه‌ها">

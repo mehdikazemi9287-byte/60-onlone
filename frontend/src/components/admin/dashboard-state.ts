@@ -1,5 +1,5 @@
 /** Read-only dashboard contract from backend/app/api/v1/admin_dashboard.py. */
-export type AttentionKind = "customer_request" | "catalog_image" | "supplier";
+export type AttentionKind = "customer_request" | "catalog_image" | "supplier" | "org_order" | "ticket" | "refund" | "settlement" | "shipment" | "publish";
 export type QueueFilter = "all" | AttentionKind;
 export type AttentionItem = {
   id: number;
@@ -18,6 +18,8 @@ export type Dashboard = {
   as_of: string;
   timezone: string;
   metrics: Record<string, unknown>;
+  /** Rial sums (as strings) for the same keys; only sent to finance and the super-admin. */
+  amounts?: Record<string, string>;
   attention: AttentionItem[];
   attention_is_sample: boolean;
   operations: Operations;
@@ -26,6 +28,12 @@ export type Dashboard = {
 
 export const queueFilters: ReadonlyArray<{ value: QueueFilter; label: string }> = [
   { value: "all", label: "همه" },
+  { value: "org_order", label: "سفارش سازمانی" },
+  { value: "publish", label: "آمادهٔ انتشار" },
+  { value: "ticket", label: "تیکت" },
+  { value: "refund", label: "بازپرداخت" },
+  { value: "settlement", label: "تسویه" },
+  { value: "shipment", label: "ارسال" },
   { value: "customer_request", label: "استعلام شخصی" },
   { value: "catalog_image", label: "تصویر کاتالوگ" },
   { value: "supplier", label: "تأمین‌کننده" },
@@ -34,6 +42,12 @@ export const attentionLabels: Record<AttentionKind, string> = {
   customer_request: "استعلام شخصی",
   catalog_image: "تصویر کاتالوگ",
   supplier: "وضعیت تأمین‌کننده",
+  org_order: "سفارش سازمانی",
+  ticket: "تیکت پشتیبانی",
+  refund: "بازپرداخت",
+  settlement: "تسویهٔ تأمین‌کننده",
+  shipment: "ارسال",
+  publish: "آمادهٔ انتشار",
 };
 
 /** Missing, malformed, or negative values are unknown, never zero. */
@@ -72,6 +86,12 @@ const attentionDestinations: Record<AttentionKind, string> = {
   customer_request: "/admin/inquiries",
   catalog_image: "/admin/catalog-review",
   supplier: "/admin/suppliers",
+  org_order: "/admin/org-orders",
+  ticket: "/admin/support",
+  refund: "/admin/refunds",
+  settlement: "/admin/settlements",
+  shipment: "/admin/logistics",
+  publish: "/admin/catalog-review",
 };
 
 /** Validate the existing server response before rendering; do not synthesize rows. */
