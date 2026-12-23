@@ -237,6 +237,28 @@ class VandaPayEnvTest(unittest.TestCase):
         live = {**ids, "VANDAPAY_SECRET_KEY": "sk_live_x"}
         self.assertIsNone(enabled_from_env(live, app_env="production"))  # allowlist is for test keys only
 
+    def test_sandbox_only_flag_protects_the_live_site_that_runs_as_staging(self):
+        env = {**self.BASE, "VANDAPAY_TEST_USER_IDS": "7", "VANDAPAY_SANDBOX_ONLY": "1"}
+        p = enabled_from_env(env, app_env="staging")
+        self.assertEqual((p.sandbox_only, p.available_to(7), p.available_to(8), p.available_to(None)),
+                         (True, True, False, False))
+        # fail closed: the flag without an allowlist, or with a live key, switches the gateway off
+        self.assertIsNone(enabled_from_env({**env, "VANDAPAY_TEST_USER_IDS": ""}, app_env="staging"))
+        self.assertIsNone(enabled_from_env({**env, "VANDAPAY_SECRET_KEY": "sk_live_x"}, app_env="production"))
+
+    def test_trial_ca_is_only_for_test_keys_and_keeps_tls_checks(self):
+        import ssl
+        from unittest import mock
+        from app.adapters.payment import vandapay as mod
+        env = {**self.BASE, "VANDAPAY_TRIAL_CA": "1"}
+        with mock.patch.object(mod, "_urllib_transport", return_value=(200, {})) as send:
+            enabled_from_env(env, app_env="staging")._send("GET", "https://x", {}, None)
+        ctx = send.call_args.args[4]
+        self.assertEqual((ctx.verify_mode, ctx.check_hostname, len(ctx.get_ca_certs())), (ssl.CERT_REQUIRED, True, 1))
+        self.assertIsNone(enabled_from_env({**env, "VANDAPAY_SECRET_KEY": "sk_live_x"}, app_env="production"))
+        with mock.patch.object(mod, "TRIAL_CA_FILE", mod.TRIAL_CA_FILE.with_name("missing.crt")):
+            self.assertIsNone(enabled_from_env(env, app_env="staging"))
+
     def test_https_and_key_prefix_required(self):
         self.assertIsNone(enabled_from_env({**self.BASE, "VANDAPAY_API_BASE": "http://insecure"}, app_env="development"))
         self.assertIsNone(enabled_from_env({**self.BASE, "VANDAPAY_SECRET_KEY": "pk_x"}, app_env="development"))
