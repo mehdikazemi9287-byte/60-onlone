@@ -688,7 +688,8 @@ def product(conn, slug: str, *, viewer_org_ids: tuple = (), viewer=None) -> dict
         return [_card(conn, g, data["cats"]) for g in list(groups.values())[:8]]
     from app.services import product_specs
     test = test_catalog.one(conn, s.variant_id)
-    specs = [{"label": k, "value": v} for k, v in product_specs.merged(s.specs or (test or {}).get("specs"), s.title).items()]
+    specs = [{"label": k, "value": v} for k, v in product_specs.merged(s.specs or (test or {}).get("specs"), s.title).items()
+             if not product_specs.for_staff_only(k)]
     known = {x["label"] for x in specs}
     if s.brand and "برند" not in known:
         specs.append({"label": "برند", "value": s.brand})
