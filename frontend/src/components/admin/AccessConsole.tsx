@@ -5,11 +5,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, Building2, History, KeyRound, Lock, ShieldCheck, Store, UserPlus } from "lucide-react";
+import { AlertTriangle, Building2, History, KeyRound, Lock, ShieldCheck, Store, UserPlus, Users } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { apiRequest, newIdempotencyKey } from "@/lib/api";
 import { formatJalaliDateTime } from "@/lib/procurement/jalali";
 import type { PolicyDraft } from "@/lib/procurement/api";
+import { RoleMatrix } from "./RoleMatrix";
 import { Chip, Drawer, Empty, Notice, cx } from "@/components/procurement/ui";
 import s from "@/components/procurement/proc.module.css";
 
@@ -36,7 +37,7 @@ export default function AccessConsole() {
   const { token, user, loading } = useAuth();
   const [d, setD] = useState<Overview | null>(null);
   const [error, setError] = useState("");
-  const [tab, setTab] = useState<"orgs" | "suppliers" | "policies" | "audit">("orgs");
+  const [tab, setTab] = useState<"roles" | "orgs" | "suppliers" | "policies" | "audit">("roles");
   const [dlg, setDlg] = useState<Dlg>(null);
   const [flash, setFlash] = useState("");
 
@@ -61,11 +62,12 @@ export default function AccessConsole() {
       </header>
       {flash && <Notice tone="info" icon={<ShieldCheck />}>{flash}</Notice>}
       <div className={s.tabs} role="tablist">
-        {([["orgs", "سازمان‌ها", Building2], ["suppliers", "تأمین‌کنندگان", Store], ["policies", `سیاست‌های پرداخت (${d.policy_queue.length})`, KeyRound], ["audit", "دفتر تغییرات", History]] as const).map(([k, l, I]) => (
+        {([["roles", "همهٔ نقش‌ها", Users], ["orgs", "سازمان‌ها", Building2], ["suppliers", "تأمین‌کنندگان", Store], ["policies", `سیاست‌های پرداخت (${d.policy_queue.length})`, KeyRound], ["audit", "دفتر تغییرات", History]] as const).map(([k, l, I]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={cx(s.tab, tab === k && s.tabOn)} onClick={() => setTab(k)}><I size={16} /> {l}</button>
         ))}
       </div>
 
+      {tab === "roles" && token && <RoleMatrix token={token} />}
       {tab === "orgs" && <div className={s.stack}>{d.organizations.map((o) => (
         <section key={o.id} className={s.card}>
           <div className={s.sectionHead}>

@@ -153,6 +153,9 @@ def create_app(
         _payment_registry.register(_vandapay)
         app.extensions["vandapay_provider"] = _vandapay.name
 
+    from app.core.staff_access import mask_response
+    app.after_request(mask_response)
+
     @app.after_request
     def _private_cache_control(response):
         if request.path.startswith(("/api/v1/buying/", "/api/v1/admin/infra/", "/api/v1/event-leads")):

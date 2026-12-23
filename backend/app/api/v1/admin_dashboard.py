@@ -26,27 +26,31 @@ MINE = "FROM master_products m WHERE m.provenance='real' AND m.status IN ('draft
 # Which staff roles receive each figure. A super-admin receives all of them; a figure that is not the
 # caller's is left out of the answer, so one team never reads another team's numbers.
 METRIC_ROLES = {
-    'personal_today': {'support'}, 'org_waiting': {'support'}, 'quotes_submitted': {'support'},
+    'personal_today': {'support', 'sales'}, 'org_waiting': {'support', 'sales'}, 'quotes_submitted': {'support'},
     'tickets_waiting': {'support'}, 'returns_open': {'support'}, 'careers_new': {'support'},
-    'missing_images': {'catalog', 'uploader', 'approver', 'content'}, 'suppliers_inactive': {'catalog'},
-    'my_products_waiting': {'uploader'}, 'my_products_live': {'uploader'}, 'my_media_waiting': {'uploader'},
+    'missing_images': {'catalog', 'uploader', 'approver', 'content', 'designer'}, 'suppliers_inactive': {'catalog'},
+    'my_products_waiting': {'uploader'}, 'my_products_live': {'uploader'}, 'my_media_waiting': {'uploader', 'designer'},
     'publish_ready': {'catalog', 'approver', 'uploader'}, 'publish_blocked': {'catalog', 'approver', 'uploader'},
     'products_live': {'catalog', 'approver'}, 'proposals_pending': {'catalog', 'approver'},
-    'media_waiting': {'catalog', 'approver', 'content'},
-    'settlements_pending': {'finance'}, 'refunds_pending': {'finance'}, 'payouts_pending': {'finance'},
-    'orders_today': {'finance', 'support', 'logistics'}, 'moadian_open': {'finance'},
+    'media_waiting': {'catalog', 'approver', 'content', 'designer'},
+    'settlements_pending': {'finance', 'accountant'}, 'refunds_pending': {'finance', 'accountant'}, 'payouts_pending': {'finance', 'accountant'}, 'withdrawals_pending': {'finance', 'accountant'},
+    'orders_today': {'finance', 'accountant', 'tax', 'support', 'logistics'}, 'moadian_open': {'finance', 'tax'}, 'moadian_rejected': {'finance', 'tax'},
+    'bulk_new': {'sales'}, 'leads_new': {'sales'}, 'b2b_new': {'sales'}, 'reviews_pending': {'support', 'content'},
+    'sync_failed': {'technical'}, 'exceptions_open': {'technical'}, 'connectors_error': {'technical'}, 'imports_failed': {'technical'},
     'ship_unassigned': {'logistics'}, 'ship_preparing': {'logistics'}, 'ship_moving': {'logistics'}, 'ship_failed': {'logistics'},
-    'pages_draft': {'content'}, 'pages_live': {'content'}, 'packs_draft': {'marketing', 'catalog'}, 'packs_live': {'marketing', 'catalog'},
-    'org_orders_new': set(),
+    'pages_draft': {'content', 'designer'}, 'pages_live': {'content', 'designer'}, 'packs_draft': {'marketing', 'catalog'}, 'packs_live': {'marketing', 'catalog'},
+    'org_orders_new': {'sales'},
 }
-AMOUNT_ROLES = {'settlements_pending': {'finance'}, 'refunds_pending': {'finance'}, 'payouts_pending': {'finance'}}
-ATTENTION_ROLES = {'customer_request': {'support'}, 'ticket': {'support'}, 'catalog_image': {'catalog', 'uploader', 'approver', 'content'},
-                   'publish': {'catalog', 'approver'}, 'supplier': {'catalog'}, 'refund': {'finance'}, 'settlement': {'finance'},
-                   'shipment': {'logistics'}, 'org_order': set()}
+AMOUNT_ROLES = {k: {'finance', 'accountant'} for k in ('settlements_pending', 'refunds_pending', 'payouts_pending', 'withdrawals_pending')}
+ATTENTION_ROLES = {'customer_request': {'support', 'sales'}, 'ticket': {'support'}, 'catalog_image': {'catalog', 'uploader', 'approver', 'content'},
+                   'publish': {'catalog', 'approver'}, 'supplier': {'catalog'}, 'refund': {'finance', 'accountant'}, 'settlement': {'finance', 'accountant'}, 'withdrawal': {'finance', 'accountant'},
+                   'shipment': {'logistics'}, 'org_order': {'sales'}, 'bulk_order': {'sales'}, 'exception': {'technical'}}
+MINE_ONLY = {k for k in METRIC_ROLES if k.startswith('my_')}
 
 
 def snapshot(conn, actor_id, zone='UTC', now=None, roles=None):
-    allowed = lambda who: roles is None or bool(who & set(roles))  # roles=None: super-admin
+    # roles=None: super-admin. The observer reads every team's figures, but owns no products.
+    allowed = lambda who: roles is None or bool(who & set(roles)) or 'observer' in roles
     now = now or datetime.now(timezone.utc)
     start, end = day_bounds(zone, now)
     count = lambda sql, args=(): int(conn.execute(sql, args).fetchone()[0])
@@ -92,12 +96,24 @@ def snapshot(conn, actor_id, zone='UTC', now=None, roles=None):
         'pages_live': n('SELECT COUNT(*) FROM cms_pages WHERE published_revision_id IS NOT NULL'),
         'packs_draft': n("SELECT COUNT(*) FROM packs WHERE provenance='real' AND status='draft'"),
         'packs_live': n("SELECT COUNT(*) FROM packs WHERE provenance='real' AND status='published'"),
+        'withdrawals_pending': n("SELECT COUNT(*) FROM wallet_withdrawal_requests WHERE status='pending_finance'"),
+        'moadian_rejected': n("SELECT COUNT(*) FROM moadian_documents WHERE status='rejected'"),
+        'bulk_new': n("SELECT COUNT(*) FROM bulk_orders WHERE status IN ('submitted','reviewing')"),
+        'leads_new': n("SELECT COUNT(*) FROM event_leads WHERE status='new'"),
+        'b2b_new': n("SELECT COUNT(*) FROM b2b_applications WHERE status='new'"),
+        'reviews_pending': n("SELECT COUNT(*) FROM product_reviews WHERE status='pending'"),
+        'sync_failed': n("SELECT COUNT(*) FROM sync_runs WHERE status='failed' AND datetime(started_at)>=datetime(?)", ((now-timedelta(days=7)).isoformat(),)),
+        'exceptions_open': n("SELECT COUNT(*) FROM exceptions WHERE status IN ('open','assigned','retrying')"),
+        'connectors_error': n("SELECT COUNT(*) FROM connector_accounts WHERE status='error'"),
+        'imports_failed': n("SELECT COUNT(*) FROM import_jobs WHERE status='failed'"),
         'org_orders_new': n("SELECT COUNT(*) FROM buying_orders WHERE status='new'"),
     }
-    stats = {k: figures[k]() for k, who in METRIC_ROLES.items() if allowed(who)}
+    stats = {k: figures[k]() for k, who in METRIC_ROLES.items()
+             if (allowed(who) if k not in MINE_ONLY else roles is None or who & set(roles))}
     sums = {
         'settlements_pending': "SELECT COALESCE(SUM(b.net_minor),0) FROM settlement_batches b JOIN suppliers s ON s.id=b.supplier_id WHERE s.provenance='real' AND b.status='pending'",
         'refunds_pending': "SELECT COALESCE(SUM(amount_minor),0) FROM order_refunds WHERE status='pending_finance'",
+        'withdrawals_pending': "SELECT COALESCE(SUM(amount_minor),0) FROM wallet_withdrawal_requests WHERE status='pending_finance'",
         'payouts_pending': "SELECT COALESCE(SUM(amount_minor),0) FROM affiliate_payouts WHERE status='pending'",
     }
     amounts = {k: str(count(sums[k])) for k, who in AMOUNT_ROLES.items() if allowed(who)}
@@ -106,6 +122,9 @@ def snapshot(conn, actor_id, zone='UTC', now=None, roles=None):
         ('customer_request', '/admin/inquiries', "SELECT id,subject AS title,status,created_at FROM customer_requests WHERE organization_id IS NULL AND status IN ('open','reviewing') ORDER BY created_at,id LIMIT 8"),
         ('ticket', '/admin/support', "SELECT id,subject AS title,status,created_at FROM support_tickets WHERE status IN ('open','waiting_support') ORDER BY last_message_at,id LIMIT 8"),
         ('refund', '/admin/refunds', "SELECT f.id,o.order_number AS title,f.status,f.created_at FROM order_refunds f JOIN orders o ON o.id=f.order_id WHERE f.status='pending_finance' ORDER BY f.id LIMIT 8"),
+        ('withdrawal', '/admin/refunds', "SELECT id,reference AS title,status,created_at FROM wallet_withdrawal_requests WHERE status='pending_finance' ORDER BY id LIMIT 8"),
+        ('bulk_order', '/admin/bulk', "SELECT id,tracking_code AS title,status,created_at FROM bulk_orders WHERE status IN ('submitted','reviewing') ORDER BY id LIMIT 8"),
+        ('exception', '/admin/technical', "SELECT id,title,status,created_at FROM exceptions WHERE status IN ('open','assigned','retrying') ORDER BY id LIMIT 8"),
         ('settlement', '/admin/settlements', "SELECT b.id,s.display_name AS title,b.status,b.created_at FROM settlement_batches b JOIN suppliers s ON s.id=b.supplier_id WHERE s.provenance='real' AND b.status='pending' ORDER BY b.id LIMIT 8"),
         ('shipment', '/admin/logistics', "SELECT f.id,o.order_number AS title,f.status,f.created_at FROM fulfillment_orders f JOIN orders o ON o.id=f.order_id WHERE f.status IN ('pending_assignment','rejected','failed') ORDER BY f.id LIMIT 8"),
         ('catalog_image', '/admin/catalog-review', "SELECT id,canonical_name_fa AS title,status,updated_at AS created_at FROM master_products WHERE provenance='real' AND status='active' AND "+NO_IMAGE+" ORDER BY id LIMIT 8"),
@@ -138,7 +157,7 @@ def dashboard():
 SEARCH = (
     ('products', 'کالاها', {'catalog', 'uploader', 'approver'}, '/admin/catalog/{id}/edit',
      "SELECT id,canonical_name_fa AS title,brand AS note FROM master_products WHERE provenance='real' AND status!='merged' AND (canonical_name_fa LIKE ? OR COALESCE(brand,'') LIKE ?) ORDER BY id DESC LIMIT 6"),
-    ('orders', 'سفارش‌ها', {'support', 'logistics', 'finance'}, '/admin/orders/{id}',
+    ('orders', 'سفارش‌ها', {'support', 'logistics', 'finance', 'accountant', 'tax'}, '/admin/orders/{id}',
      "SELECT o.id,o.order_number AS title,u.full_name AS note FROM orders o JOIN users u ON u.id=o.user_id WHERE o.organization_id IS NULL AND (o.order_number LIKE ? OR u.full_name LIKE ?) ORDER BY o.id DESC LIMIT 6"),
     ('customers', 'مشتریان', {'support'}, '/admin/customers',
      "SELECT id,full_name AS title,email AS note FROM users WHERE role='customer' AND (full_name LIKE ? OR email LIKE ?) ORDER BY id DESC LIMIT 6"),
@@ -163,7 +182,7 @@ def search():
         roles = set(active_staff_roles(conn, current_user()['id'])) if staff else None
         groups = []
         for key, label, who, href, sql in SEARCH:
-            if roles is not None and not who & roles:
+            if roles is not None and 'observer' not in roles and not who & roles:
                 continue
             rows = conn.execute(sql, (like, like)).fetchall()
             if rows:

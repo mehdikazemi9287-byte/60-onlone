@@ -24,15 +24,55 @@ from __future__ import annotations
 from typing import Iterable
 
 STAFF_ROLES: dict[str, str] = {
-    "finance": "مالی",
+    "finance": "مدیر مالی",
+    "accountant": "حسابدار",
+    "tax": "کارشناس مالیات",
+    "sales": "فروش سازمانی و عمده",
     "support": "پشتیبانی مشتریان",
-    "catalog": "کاتالوگ و تأمین‌کنندگان",
-    "marketing": "بازاریابی",
-    "content": "محتوا و سئو",
     "logistics": "لجستیک و ارسال",
+    "catalog": "مدیر کاتالوگ و تأمین",
     "uploader": "بارگذار کالا",
     "approver": "تأییدکننده و ناشر کالا",
+    "designer": "پوسته و ظاهر سایت",
+    "content": "محتوا و سئو",
+    "marketing": "بازاریابی",
+    "technical": "کارشناس فنی",
+    "observer": "مدیر ناظر (فقط مشاهده)",
 }
+# What the owner reads before giving a role: (may, may not).
+ROLE_GUIDE: dict[str, tuple[str, str]] = {
+    "finance": ("ثبت پرداخت تسویه، بازپرداخت، برداشت کیف پول، پورسانت، مودیان و گزارش مالی", "کالا، قیمت، محتوا، نقش‌ها"),
+    "accountant": ("ساخت دستهٔ تسویه، دیدن صف‌های پرداخت، دفتر کل، تطبیق و خروجی حسابداری", "ثبت یا تأیید هیچ پرداختی"),
+    "tax": ("صورتحساب مودیان، تنظیمات مالیات، دفتر کل و گزارش‌ها", "پرداخت، تسویه، شمارهٔ شبا"),
+    "sales": ("سفارش و استعلام سازمانی و عمده، درخواست‌های مراسم، دیدن قیمت پلکانی", "تغییر قیمت پلکانی، اعتبار سازمان، مالی"),
+    "support": ("تیکت، استعلام، مرجوعی، نظر مشتری، باز کردن قفل ورود", "پرداخت، کالا، شمارهٔ شبا"),
+    "logistics": ("سپردن سفارش به تأمین‌کننده، ارسال و پیگیری", "پرداخت، کالا، شمارهٔ شبا"),
+    "catalog": ("همهٔ کار کالا: ثبت، انتشار، دسته، تأمین‌کننده و قیمت", "پرداخت، نقش‌ها"),
+    "uploader": ("ثبت کالا، بارگذاری عکس، تکمیل مشخصات کالای منتشرنشده", "انتشار، قیمت، تغییر کالای منتشرشده"),
+    "approver": ("تأیید عکس، انتشار یا توقف کالا، اصلاح مشخصات", "ثبت کالای جدید، قیمت، دسته‌بندی"),
+    "designer": ("پیش‌نویس صفحه‌ها و صفحهٔ اصلی، بنر، لوگوی برند، بارگذاری عکس", "انتشار صفحه، کالا، مشتری، مالی"),
+    "content": ("نوشتن و انتشار صفحه و مقاله، کتابخانهٔ عکس، نظر مشتری", "کالا، مالی، مشتری"),
+    "marketing": ("پک، کد تخفیف، اعلان، باشگاه و گزارش فروش", "دفتر کل، پرداخت، کالا"),
+    "technical": ("اتصال‌ها، همگام‌سازی، خطاها، ورود فایل و تاریخچهٔ تغییرات", "مشتری، سفارش، پول، ساخت کلید دسترسی"),
+    "observer": ("دیدن همهٔ بخش‌های کاری و گزارش‌ها", "هر نوع ثبت یا تغییر؛ شمارهٔ شبا هم پوشیده است"),
+}
+# Two roles that together let one person finish what should need two (segregation of duties). Warned, not blocked:
+# a small team may have to combine them, but the owner should do it knowingly.
+CONFLICTS: tuple[tuple[str, str, str], ...] = (
+    ("uploader", "approver", "یک نفر هم کالا را ثبت می‌کند و هم منتشر"),
+    ("catalog", "finance", "یک نفر هم تأمین‌کننده می‌سازد و هم به او پول می‌دهد"),
+    ("accountant", "finance", "یک نفر هم پرداخت را آماده می‌کند و هم ثبت"),
+    ("support", "finance", "یک نفر هم مرجوعی را تأیید می‌کند و هم پولش را برمی‌گرداند"),
+    ("sales", "finance", "یک نفر هم سفارش سازمانی را تأیید می‌کند و هم پول را ثبت"),
+    ("designer", "content", "یک نفر هم پیش‌نویس صفحه را می‌سازد و هم منتشر"),
+)
+
+
+def conflicts(roles: Iterable[str]) -> list[str]:
+    held = set(roles)
+    return [f"{STAFF_ROLES[a]} + {STAFF_ROLES[b]}: {why}" for a, b, why in CONFLICTS if a in held and b in held]
+
+
 SUPER_ADMIN_LABEL = "مدیر ارشد (دسترسی کامل)"
 
 ALL_STAFF = frozenset(STAFF_ROLES)
@@ -137,6 +177,54 @@ _RULES: tuple[tuple[str, frozenset[str] | None, frozenset[str]], ...] = (
 )
 
 
+# Teams added on top of the table above (2026-12-23). Each line only ADDS one role to matching endpoints.
+# "=" in front of a prefix means that rule exactly, not the rules below it.
+ALL = None
+_GRANTS: dict[str, tuple[tuple[str, frozenset[str] | None], ...]] = {
+    "finance": (("/wallet/withdrawals", ALL), ("/wallet/reconcile", READ)),
+    "accountant": (
+        ("/dashboard", READ), ("/search", READ), ("/reports", READ), ("/ledger", READ), ("/orders", READ), ("/suppliers", READ),
+        ("/settlement-batches", READ), ("=/settlement-batches", frozenset({"POST"})), ("/affiliate-payouts", READ), ("/order-refunds", READ),
+        ("/wallet/withdrawals", READ), ("/returns", READ), ("/finance-formats", READ), ("/finance-exports", ALL),
+        ("/api/v1/reconciliation", ALL), ("/api/v1/invoices/<int:invoice_id>/match", ALL)),
+    "tax": (("/dashboard", READ), ("/search", READ), ("/reports", READ), ("/ledger", READ), ("/orders", READ), ("/moadian", ALL), ("/api/v1/tax", ALL)),
+    "sales": (
+        ("/dashboard", READ), ("/search", READ), ("/bulk-orders", ALL), ("/infra/leads", READ), ("/infra/lead-options", READ), ("/infra/follow", ALL),
+        ("/infra/buying-orders", ALL), ("/infra/buying-prices", READ), ("/b2b/applications", ALL), ("/b2b/accounts", READ),
+        ("/pack-catalog-requests", ALL), ("/requests", ALL), ("/procurement/cases", READ)),
+    "support": (("/reviews", ALL),),
+    "content": (("/reviews", ALL),),
+    "marketing": (("/discount-codes", ALL),),
+    "designer": (
+        ("/dashboard", READ), ("/search", READ), ("/content", READ), ("=/content/pages", frozenset({"POST"})),
+        ("=/content/pages/<int:pid>", frozenset({"PUT"})), ("/catalog/brand-logos", ALL), ("/catalog/brands", READ), ("/catalog/categories", READ),
+        ("/media", READ), ("=/media", frozenset({"POST"})), ("=/media/<aid>", frozenset({"PATCH"}))),
+    "technical": (
+        ("/dashboard", READ), ("/search", READ), ("/audit", READ), ("/connectors", READ),
+        ("=/partner-clients", READ), ("=/partner-clients/<int:client_id>", READ), ("/api/v1/sync-runs", ALL), ("/api/v1/erp-mappings", ALL), ("/api/v1/import-jobs", READ),
+        ("/api/v1/exceptions", ALL), ("/api/v1/inventory-sources", READ), ("/api/v1/price-sources", READ),
+        ("/api/v1/metrics", READ), ("/api/v1/outbox/metrics", READ)),
+}
+# The observer reads whatever any team reads, except raw exports and original files.
+_OBSERVER_EXTRA = ("/audit",)
+_OBSERVER_NEVER = ("/finance-exports", "/media/<aid>/original")
+
+
+def _full(prefix: str) -> str:
+    return prefix if prefix.startswith("/api/") else "/api/v1/admin" + prefix
+
+
+def _granted(rule: str, method: str) -> set[str]:
+    out = set()
+    for role, lines in _GRANTS.items():
+        for prefix, methods in lines:
+            exact, prefix = prefix.startswith("="), _full(prefix.lstrip("="))
+            if (methods is None or method in methods) and (rule == prefix if exact else _prefix_match(rule, prefix)):
+                out.add(role)
+                break
+    return out
+
+
 def _prefix_match(rule: str, prefix: str) -> bool:
     return rule == prefix or rule.startswith(prefix + "/")
 
@@ -146,10 +234,16 @@ def roles_for_endpoint(rule: str | None, method: str) -> frozenset[str]:
     if not rule:
         return frozenset()
     method = (method or "").upper()
-    for prefix, methods, roles in _RULES:
+    roles: set[str] = set()
+    for prefix, methods, allowed in _RULES:
         if _prefix_match(rule, prefix) and (methods is None or method in methods):
-            return roles
-    return frozenset()
+            roles |= allowed
+            break
+    roles |= _granted(rule, method)
+    if method == "GET" and not rule.endswith(".csv") and not any(_prefix_match(rule, _full(p)) for p in _OBSERVER_NEVER) \
+            and (roles or any(_prefix_match(rule, _full(p)) for p in _OBSERVER_EXTRA)):
+        roles.add("observer")
+    return frozenset(roles)
 
 
 def active_staff_roles(conn, user_id: int) -> list[str]:
@@ -184,3 +278,31 @@ def hold_published(conn, master_ids: Iterable[int]) -> None:
         if conn.execute("SELECT 1 FROM products WHERE master_product_id=? AND is_active=1 UNION ALL "
                         "SELECT 1 FROM catalog_publications WHERE master_product_id=? AND is_visible=1", (mid, mid)).fetchone():
             raise PermissionError_(PUBLISHED_LOCK, code="product_published")
+
+
+# Bank details of suppliers, affiliates and customers are for the people who pay them.
+BANK_ROLES = frozenset({"finance", "accountant"})
+_BANK_KEYS = frozenset({"sheba", "bank_account", "iban", "card_number"})
+
+
+def hide_bank_details(value):
+    if isinstance(value, dict):
+        return {k: ("•••• " + v[-4:] if k in _BANK_KEYS and isinstance(v, str) and v else hide_bank_details(v)) for k, v in value.items()}
+    if isinstance(value, list):
+        return [hide_bank_details(v) for v in value]
+    return value
+
+
+def mask_response(response):
+    """after_request: a staff member outside finance gets every admin answer with bank numbers masked."""
+    from flask import g, json
+    access = getattr(g, "admin_access", None) or {}
+    if access.get("via") == "staff" and response.is_json and not response.direct_passthrough:
+        from app.core.deps import get_db
+        with get_db().read_transaction() as conn:
+            held = active_staff_roles(conn, g.current_user["id"])
+        if not BANK_ROLES & set(held):
+            data = response.get_json(silent=True)
+            if data is not None and (masked := hide_bank_details(data)) != data:
+                response.set_data(json.dumps(masked))
+    return response

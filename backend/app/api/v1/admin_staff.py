@@ -43,10 +43,17 @@ def _detail(conn, row) -> dict:
     return {
         "user": {k: row[k] for k in ("id", "email", "full_name", "role")} | {"is_active": bool(row["is_active"])},
         "staff_roles": staff_access.active_staff_roles(conn, uid),
+        "warnings": staff_access.conflicts(staff_access.active_staff_roles(conn, uid)),
         "super_admin": row["role"] == "admin",
         "mfa": mfa_service.status(conn, uid),
         "login_lockout": auth_service.lockout_status(conn, uid),
     }
+
+
+def staff_guide() -> list[dict]:
+    return [{"code": k, "label": v, "may": staff_access.ROLE_GUIDE[k][0], "may_not": staff_access.ROLE_GUIDE[k][1],
+             "conflicts": [{"with": b if a == k else a, "why": why} for a, b, why in staff_access.CONFLICTS if k in (a, b)]}
+            for k, v in staff_access.STAFF_ROLES.items()]
 
 
 @bp.get("/staff")
@@ -60,7 +67,7 @@ def staff_overview():
             "SELECT 1 FROM staff_role_assignments s WHERE s.user_id = u.id AND s.revoked_at IS NULL) "
             "ORDER BY u.full_name").fetchall()
         return jsonify({
-            "roles": [{"code": k, "label": v} for k, v in staff_access.STAFF_ROLES.items()],
+            "roles": staff_guide(),
             "super_admin_label": staff_access.SUPER_ADMIN_LABEL,
             "super_admins": [_detail(conn, r) for r in admins],
             "staff": [_detail(conn, r) for r in staff],
@@ -109,7 +116,8 @@ def staff_set_roles(uid: int):
         if wanted != current:
             audit_service.record(conn, action="user.staff_roles_changed", entity_type="user", entity_id=uid,
                                  actor_user_id=actor, ip_address=client_ip(),
-                                 metadata={"before": sorted(current), "after": sorted(wanted), "reason": reason})
+                                 metadata={"before": sorted(current), "after": sorted(wanted), "reason": reason,
+                                           "warnings": staff_access.conflicts(wanted)})
         return jsonify(_detail(conn, row))
 
 

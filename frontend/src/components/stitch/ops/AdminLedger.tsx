@@ -46,7 +46,7 @@ function StatusBars({ rows, label }: { rows: Count[]; label: (s: string) => stri
 }
 
 export default function AdminLedger() {
-  const canSeeBooks = useStaffCan("finance"); // the general ledger is finance-only on the server too
+  const canSeeBooks = useStaffCan("finance", "accountant", "tax", "observer"); // same teams as the server
   const { token } = useAuth();
   const [data, setData] = useState<Overview | null>(null), [error, setError] = useState(""), [busy, setBusy] = useState(false);
   const load = useCallback(async () => {

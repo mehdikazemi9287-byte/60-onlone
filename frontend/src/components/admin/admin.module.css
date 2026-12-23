@@ -32,3 +32,4 @@
 .navSearch{display:flex;align-items:center;gap:8px;margin:0 16px 6px;padding:0 12px;border:1px solid var(--dash-line-strong,#dcdfe1);border-radius:999px;color:var(--dash-muted,#6b7280)}
 .navSearch input{flex:1;min-width:0;min-height:38px;background:transparent;font-size:12.5px;outline:none}
 .navSearch:focus-within{border-color:var(--link)}
+.readonly{margin:0 0 16px;padding:10px 14px;border-radius:12px;background:#FFF4DC;color:#6B4E10;font-size:12.5px}
