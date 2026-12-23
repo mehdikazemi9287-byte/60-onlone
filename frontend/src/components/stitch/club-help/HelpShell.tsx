@@ -58,7 +58,7 @@ export async function HelpCmsPage({ active, cmsSlug, title, message, extra }: { 
     <div className="bg-mm-bg" dir="rtl">
       {/* Hero band */}
       <div className="bg-gradient-to-b from-[#EAF1F9] to-mm-bg">
-        <div className="mx-auto w-full max-w-[1360px] px-4 pb-6 pt-8 md:px-10 md:pb-10 md:pt-12">
+        <div className="mx-auto w-full max-w-[1280px] px-4 pb-6 pt-8 sm:px-6 lg:px-8 md:pb-10 md:pt-12">
           <p className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-mm-navy ring-1 ring-[#D7E2EE]">
             <BadgeCheck className="h-4 w-4 text-mm-blue" aria-hidden />مرکز راهنما، قوانین و ارتباط با شصت‌آنلاین
           </p>
@@ -67,7 +67,7 @@ export async function HelpCmsPage({ active, cmsSlug, title, message, extra }: { 
         </div>
       </div>
 
-      <div className="mx-auto grid w-full max-w-[1360px] gap-6 px-4 pb-12 md:px-10 lg:grid-cols-[280px_1fr] lg:items-start">
+      <div className="mx-auto grid w-full max-w-[1280px] gap-6 px-4 pb-12 sm:px-6 lg:px-8 lg:grid-cols-[280px_1fr] lg:items-start">
         {/* Section nav: horizontal pills on mobile, sticky side list on desktop */}
         <nav aria-label="بخش‌های راهنما و قوانین" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:sticky lg:top-32 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:rounded-2xl lg:bg-white lg:p-3 lg:shadow-[0_1px_6px_rgba(17,24,39,0.06)] lg:ring-1 lg:ring-[#E3E8EE]">
           {NAV.map((n, i) => {

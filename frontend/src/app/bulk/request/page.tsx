@@ -2,6 +2,7 @@
 import { HydrationNotice } from "@/components/HydrationNotice";
 import { useState, type FormEvent } from "react";
 import { apiRequest } from "@/lib/api";
+import { jalaliToIso } from "@/lib/jalali";
 import s from "../../org/portal.module.css";
 export default function Request() {
   const [sent, setSent] = useState(""),
@@ -13,6 +14,12 @@ export default function Request() {
     if (busy) return;
     const data = Object.fromEntries(new FormData(e.currentTarget));
     const phone = String(data.phone).trim();
+    const needDate = jalaliToIso(String(data.need_date));
+    if (!needDate) {
+      setError("تاریخ را به شمسی و به شکل ۱۴۰۵/۱۱/۱۵ وارد کنید.");
+      return;
+    }
+    data.need_date = needDate;
     setBusy(true);
     setError("");
     try {
@@ -88,8 +95,13 @@ export default function Request() {
                 />
               </label>
               <label>
-                تاریخ مورد نیاز (میلادی)
-                <input name="need_date" type="date" required />
+                تاریخ مورد نیاز (شمسی)
+                <input
+                  name="need_date"
+                  inputMode="numeric"
+                  placeholder="۱۴۰۵/۱۱/۱۵"
+                  required
+                />
               </label>
             </div>
             <label>

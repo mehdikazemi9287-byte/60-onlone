@@ -3,9 +3,9 @@
   --muted: #546771;
   --line: #e1e7ea;
   --accent: #ff6d41;
-  max-width: 1392px;
+  max-width: 1280px;
   margin: auto;
-  padding: 20px 24px 64px;
+  padding: 20px 32px 64px;
   color: var(--ink);
   font-size: 14px;
   direction: rtl;
