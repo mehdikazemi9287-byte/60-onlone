@@ -148,7 +148,8 @@ export async function publicHome() {
     body: "کالاها را جست‌وجو کنید و قیمت فروشندگان را مقایسه کنید.",
     label: "مشاهده دسته‌ها",
     link: "/category",
-    image: "/stitch/home/hero.webp",
+    // Real category photo (nuts): the stock hero.webp shows headphones and a smartwatch, which the shop does not sell yet.
+    image: cats.find((c) => c.slug === "nuts-local")?.image_url || "/stitch/home/campaign-grocery.webp",
   });
   if (slides.length === 1)
     slides.push({

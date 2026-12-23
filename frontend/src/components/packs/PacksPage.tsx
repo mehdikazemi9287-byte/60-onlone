@@ -1,6 +1,6 @@
 "use client";
 // «پک‌ها» page (/pack-builder), Stitch 2026-12-13: screens _17 (desktop, newest), _6 (previous desktop), _10 (mobile).
-// Structure: navy intro «پک‌های یلدا و خانوار» → «پک‌های آماده» (real published packs) → «پک‌ساز — پک خودت را بساز».
+// Structure: navy intro «پک‌های خانوار و مناسبتی» → «پک‌های آماده» (real published packs) → «پک‌ساز — پک خودت را بساز».
 // STATE AND LOGIC are carried over from PackStudio.tsx (kept, no longer routed here): draft/saved/pending handoff,
 // ?pack= / ?group= / ?mode= params, ready-pack selection + count, customize dialog, compare, budget builder with the
 // 60AI intent parser, org-only procurement box. The editor is PackBuilderStitch (same logic as PackBuilderInteractive).
@@ -127,11 +127,11 @@ function PacksPageBody() {
 
   const side = !!selected || !!saved?.items.length;
   return <div className="flex flex-col gap-8 pb-24 lg:pb-0" dir="rtl">
-    <Breadcrumb current="پک‌های یلدا و خانوار" />
+    <Breadcrumb current="پک‌های خانوار و مناسبتی" />
     <section aria-labelledby="pack-studio-title" className="flex flex-col gap-6 rounded-[18px] bg-[#0A2735] p-6 text-white md:flex-row md:items-center md:justify-between md:gap-8 md:p-8">
       <div className="flex max-w-2xl flex-col gap-2">
         <span className="inline-flex w-fit rounded-full bg-[#F2C14E] px-4 py-1 text-xs font-medium leading-4 text-[#0A2735]">انتخاب سریع یا چیدمان شخصی</span>
-        <h1 id="pack-studio-title" tabIndex={-1} className="text-[28px] font-extrabold leading-[38px] outline-none md:text-[36px] md:leading-[48px]">پک‌های یلدا و خانوار</h1>
+        <h1 id="pack-studio-title" tabIndex={-1} className="text-[28px] font-extrabold leading-[38px] outline-none md:text-[36px] md:leading-[48px]">پک‌های خانوار و مناسبتی</h1>
         <p className="text-sm leading-[22px] text-white/85">پک‌های چیده‌شده را انتخاب کنید، یا در «پک‌ساز» اقلام مورد نیازتان را کنار هم بگذارید و پک اختصاصی خودتان را بسازید.</p>
       </div>
       <a href="#custom-builder" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-[10px] bg-[#FF6D41] px-8 py-2 text-sm font-semibold leading-5 text-[#0A2735] transition-opacity duration-150 hover:opacity-90 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FF6D41]/30">پک خودت را بساز</a>
