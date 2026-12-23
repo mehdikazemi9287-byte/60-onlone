@@ -35,6 +35,8 @@ export async function generateMetadata({
     title: `خرید ${c.name_fa}`,
     description,
     alternates: { canonical },
+    // Only test goods so far: reachable, but not for search engines.
+    ...(c.test_only ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       title: `خرید ${c.name_fa}`,
       description,

@@ -138,6 +138,51 @@ class Infra(AppTestCase):
         pet = next(i for i in items if i["slug"] == "dept-pet")
         assert pet["product_count"] == 1 and pet["children"][0]["slug"] == "dept-pet--cat"
 
+    def test_test_goods_are_listed_but_never_sold_and_one_switch_hides_them(self):
+        from app.services import sale_eligibility, storefront_service, test_catalog
+
+        c = self.c
+        c.execute("INSERT INTO master_products(id,public_product_id,canonical_name_fa,category,specifications_json,provenance) VALUES(91,'t91','ساختگی (تست)','synthetic',?,'test')", (json.dumps({"رم": "۸"}, ensure_ascii=False),))
+        c.execute("INSERT INTO products(id,slug,sku,title_fa,brand_fa,category_id,base_price_minor,master_product_id,provenance) VALUES(91,'t91','t91','ساختگی (تست)','',?,0,91,'test')", (self.cid,))
+        self.product_row()
+        c.execute("INSERT INTO test_catalog(master_product_id,kind,price_minor) VALUES(91,'good',5000),(1,'price',7000)")
+        test_catalog.switch(c, True)
+        c.commit()
+        url = P + "/products?category=synthetic"
+        items = {i["id"]: i for i in self.client.get(url).get_json()["items"]}
+        assert items[91]["test_price_minor"] == 5000 and items[91]["test_good"] and not items[91]["purchasable"]
+        assert items[1]["price_minor"] == 100 and "test_price_minor" not in items[1]  # a real price always wins
+        assert self.client.get(url + "&min_price=4000").get_json()["total"] == 1
+        d = self.client.get("/api/v1/storefront/products/t91").get_json()
+        assert d["sale_blocker"] == "test_product" and d["cta"] == "coming_soon" and d["noindex"], d["cta"]
+        assert d["test_price_minor"] == 5000 and not d["price_minor"]
+        assert sale_eligibility.eligible_offer_conn(c, 91) is None or not sale_eligibility.eligible_offer_conn(c, 91)["id"]
+        assert not self.client.get(P + "/status/synthetic").get_json()["test_only"]
+        assert self.client.post("/api/v1/admin/infra/test-catalog", json={"enabled": False}).status_code in (401, 403)
+        r = self.client.post("/api/v1/admin/infra/test-catalog", json={"enabled": False}, headers=self.h)
+        assert r.status_code == 200 and not r.get_json()["enabled"], r.get_json()
+        items = self.client.get(url).get_json()["items"]
+        assert [i["id"] for i in items] == [1] and "test_price_minor" not in items[0]
+        assert c.execute("SELECT COUNT(*) FROM test_catalog").fetchone()[0] == 2
+        test_catalog.switch(c, True)
+        c.commit()
+        assert self.client.get(url).get_json()["total"] == 2
+
+    def test_test_goods_file_loads_once(self):
+        from app.core.deps import get_db
+        from scripts.load_test_catalog import load
+
+        self.c.commit()
+        with self.app.app_context():
+            n = load(get_db())
+            assert n["goods"] > 300 and n["enabled"], n
+            assert load(get_db()) is None  # once only
+        # Every test good says so in its name and none has a sellable offer.
+        assert not self.c.execute("SELECT COUNT(*) FROM products WHERE provenance='test' AND title_fa NOT LIKE '%(تست)'").fetchone()[0]
+        assert not self.c.execute("SELECT COUNT(*) FROM seller_offers so JOIN products p ON p.id=so.product_id WHERE p.provenance='test'").fetchone()[0]
+        shelf = self.client.get(P + "/test-shelf").get_json()["items"]
+        assert shelf and all(i["test_price_minor"] > 0 for i in shelf)
+
     def test_filters(self):
         self.product_row()
         self.product_row(2)
@@ -354,7 +399,7 @@ class Infra(AppTestCase):
         before = [
             tuple(r) for r in original.query("SELECT * FROM categories ORDER BY id")
         ]
-        assert upgrade(clone) == ["0100", "0101", "0102", "0103", "0104", "0105", "0106", "0107", "0108", "0109", "0110"]
+        assert upgrade(clone) == ["0100", "0101", "0102", "0103", "0104", "0105", "0106", "0107", "0108", "0109", "0110", "0111"]
         clone.execute("INSERT INTO buying_levels(name) VALUES('ساختگی')")
         for path in sorted(
             (Path(__file__).parents[1] / "rollback").glob("01*_infra*.sql"),

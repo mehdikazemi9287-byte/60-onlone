@@ -102,9 +102,11 @@ def visible_product_ids(conn):
     if ids is None:
         return None
     supplier_ids = read(conn).get("supplier_ids", [])
+    from app.services import test_catalog
+    tests = test_catalog.goods(conn)
     if not isinstance(supplier_ids, list) or not supplier_ids or any(type(i) is not int or i < 1 for i in supplier_ids):
-        return set()
+        return tests
     marks = ",".join("?" for _ in supplier_ids)
-    return {r["id"] for r in conn.execute(
+    return tests | {r["id"] for r in conn.execute(
         f"SELECT DISTINCT p.id,p.category_id FROM products p JOIN seller_offers so ON so.product_id=p.id WHERE so.supplier_id IN ({marks})", supplier_ids)
         if r["category_id"] in ids}

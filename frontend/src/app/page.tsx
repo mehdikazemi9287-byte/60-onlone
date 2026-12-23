@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {publicHome} from "@/lib/public-home";
 import {Market} from "@/components/home/Market";
+import { TestShelf } from "@/components/home/TestShelf";
 import { toPersianNum } from "@/lib/utils";
 import { BRAND_FA, LEGAL_NAME } from "@/lib/org-identity";
 
@@ -28,6 +29,7 @@ export default async function HomePage() {
   return (
     <>
       <Market initial={initial} />
+      <TestShelf />
       {/* Server-rendered intro: the page's single H1 and plain-text description of the store. */}
       <section className="bg-mm-bg" aria-labelledby="home-h1" dir="rtl">
         <div className="mx-auto w-full max-w-[1280px] px-4 pb-8 sm:px-6 md:pb-12 lg:px-8">

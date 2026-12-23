@@ -44,7 +44,7 @@ export const serverMenu = cache(async (): Promise<import("./storefront").TaxNode
 export const serverCategories = cache(async () => {
   const data = { items: await serverTaxonomy() };
   const out: { slug: string; name_fa: string; product_count: number; level: string }[] = [];
-  const walk = (n: import("./storefront").TaxNode) => { out.push({ slug: n.slug, name_fa: n.name_fa, product_count: n.product_count, level: n.level }); n.children.forEach(walk); };
+  const walk = (n: import("./storefront").TaxNode) => { if (!n.test_only) out.push({ slug: n.slug, name_fa: n.name_fa, product_count: n.product_count, level: n.level }); n.children.forEach(walk); };
   data.items.forEach(walk);
   return out;
 });

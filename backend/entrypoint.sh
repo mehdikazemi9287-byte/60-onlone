@@ -29,6 +29,9 @@ else
   echo "→ skipping seed (SEED_ON_START=${_SEED})"
 fi
 
+# Labelled test goods (owner order 2026-12-23): loaded once, never in production. A failure must not stop the site.
+python -m scripts.load_test_catalog || echo "→ test catalog not loaded"
+
 echo "→ starting API on :${PORT:-8000}"
 if [ "${_APP_ENV}" = "production" ] || [ "${_APP_ENV}" = "staging" ]; then
   # One process + threads: the in-memory rate limiter and OTP counters stay exact. Scale threads, not workers,

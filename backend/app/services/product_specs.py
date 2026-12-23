@@ -14,6 +14,8 @@ from app.services import text_norm as tn
 INTERNAL = {"unit", "package_quantity", "net_quantity", "تأمین‌کننده منبع"}
 # Identify one single product, so they are useful on its page but not as a filter.
 _NOT_FILTER = re.compile(r"^برند$|^رنگ$|^دسته|مدل|ابعاد|شماره|شابک|بارکد|کد |توضیح|اقلام همراه|طول سیم|عنوان|نام ")
+# Labels shoppers look for first, before labels that merely cover many products.
+_FIRST = re.compile(r"^رم$|^حافظهٔ? داخلی|پردازنده|اندازه|صفحه|ظرفیت|گنجایش|توان|جنس|طعم|سایز|نوع|وزن|حجم")
 MAX_LABELS, MAX_VALUES, MAX_LEN = 12, 40, 40
 _FA = str.maketrans("0123456789.", "۰۱۲۳۴۵۶۷۸۹٫")
 
@@ -66,6 +68,7 @@ def filter_values(specs, title: str) -> dict:
 def trim(facets: dict, selected) -> dict:
     """Keep the labels that cover the most products and are short enough to read; selected ones always stay."""
     specs = [k for k in facets if k.startswith("spec.")]
-    ranked = sorted((k for k in specs if len(facets[k]) <= MAX_VALUES), key=lambda k: -sum(facets[k].values()))
+    ranked = sorted((k for k in specs if len(facets[k]) <= MAX_VALUES), key=lambda k: (k not in ("spec.رم", "spec.حافظهٔ داخلی"),
+                                                                                 not _FIRST.search(k[5:]), -sum(facets[k].values())))
     keep = set(ranked[:MAX_LABELS]) | set(selected)
     return {k: v for k, v in facets.items() if not k.startswith("spec.") or k in keep}
