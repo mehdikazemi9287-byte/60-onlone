@@ -14,6 +14,8 @@ from app.services import text_norm as tn
 INTERNAL = {"unit", "package_quantity", "net_quantity", "تأمین‌کننده منبع"}
 # Identify one single product, so they are useful on its page but not as a filter.
 _NOT_FILTER = re.compile(r"^برند$|^رنگ$|^دسته|مدل|ابعاد|شماره|شابک|بارکد|کد |توضیح|اقلام همراه|طول سیم|عنوان|نام ")
+# Import field names such as «package_quantity_basis» or «source_unit» are for staff, not shoppers. «HDMI» or «USB-C» stay.
+_FIELD_NAME = re.compile(r"[a-z0-9]+(?:_[a-z0-9]+)+")
 # Labels shoppers look for first, before labels that merely cover many products.
 _FIRST = re.compile(r"^رم$|^حافظهٔ? داخلی|پردازنده|اندازه|صفحه|ظرفیت|گنجایش|توان|جنس|طعم|سایز|نوع|وزن|حجم")
 MAX_LABELS, MAX_VALUES, MAX_LEN = 12, 40, 40
@@ -39,6 +41,10 @@ def from_title(title: str) -> dict:
     return {}
 
 
+def for_staff_only(label: str) -> bool:
+    return bool(_FIELD_NAME.fullmatch(label.strip()))
+
+
 def merged(specs, title: str) -> dict:
     """Recorded specs first, in staff order; the size from the name only when no weight/volume is recorded."""
     if isinstance(specs, str):
@@ -56,7 +62,7 @@ def filter_values(specs, title: str) -> dict:
     """{"spec.<label>": value} usable as filters."""
     out = {}
     for k, v in merged(specs, title).items():
-        if k in INTERNAL or not isinstance(v, (str, int, float)) or isinstance(v, bool) or _NOT_FILTER.search(k):
+        if k in INTERNAL or not isinstance(v, (str, int, float)) or isinstance(v, bool) or _NOT_FILTER.search(k) or for_staff_only(k):
             continue
         # «۸ گیگابایت DDR4 (ارتقایافته از …)» filters as «۸ گیگابایت DDR4».
         v = re.sub(r"\s+", " ", re.sub(r"\([^)]*\)", "", str(v))).strip()
