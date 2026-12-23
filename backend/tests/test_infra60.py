@@ -101,7 +101,10 @@ class Infra(AppTestCase):
         )
 
     def test_size_is_read_from_a_name_only_when_it_is_unambiguous(self):
-        from app.services.product_specs import from_title
+        from app.services.product_specs import filter_values, from_title
+
+        raw = {"package_quantity_basis": "source_declared_carton_quantity", "source_unit": "عدد", "HDMI": "دارد"}
+        assert filter_values(raw, "x") == {"spec.HDMI": "دارد"}
 
         assert from_title("مغز گردو ۲۵۰گرم") == {"وزن": "۲۵۰ گرم"}
         assert from_title("برنج هاشمی 4.5 کیلوگرم") == {"وزن": "۴٫۵ کیلوگرم"}
