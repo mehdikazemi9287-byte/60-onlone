@@ -179,6 +179,8 @@ case "${1:-status}" in
     preflight; do_stage
     echo "== 4. record live, switch (fresh backup first, then migrations on the live DB)"
     record_live
+    # owner's VandaPay test gateway (approved 2026-12-23); a failure here never blocks the release
+    bash "$NEW/deploy/vandapay/connect.sh" || echo "  !! vandapay test gateway not configured; release continues without it"
     if ! bash "$UP" switch; then rollback_block; die "switch failed"; fi
     echo "== 5. live checks"
     if ! live_checks; then rollback_block; die "live check failed (site switched to $GIT_SHA)"; fi
