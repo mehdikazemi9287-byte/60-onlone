@@ -62,7 +62,7 @@ const SECTION_ROLES:Record<string,string[]>={
  "/admin/technical":["technical"],
  "/admin/audit":["technical"]};
 // The dashboard is everyone's; the observer opens every section a team has, read-only.
-const canSee=(href:string,a:AdminAccess)=>a.super_admin||href==="/admin"||(href in SECTION_ROLES&&a.staff_roles.includes("observer"))||(SECTION_ROLES[href]??[]).some(r=>a.staff_roles.includes(r));
+const canSee=(href:string,a:AdminAccess)=>!a.closed_pages?.includes(href)&&(a.super_admin||href==="/admin"||(href in SECTION_ROLES&&a.staff_roles.includes("observer"))||(SECTION_ROLES[href]??[]).some(r=>a.staff_roles.includes(r)));
 /** False when a staff member opens another team's address by hand. The server refuses the data anyway. */
 const mayOpen=(path:string,a:AdminAccess)=>{
  if(a.super_admin||["/admin","/admin/password","/admin/mfa"].includes(path))return true;
@@ -82,7 +82,7 @@ export function AdminShell({children}:{children:React.ReactNode}) {
  const desks=desksFor(access);
  const desk=desks.find(d=>d.code===deskCode)??desks[0]??MANAGEMENT;
  const managing=desk.code==="management";
- const nav:NavItem[]=!access?[]:managing?adminNavigation.filter(n=>canSee(n.href,access)):desk.items;
+ const nav:NavItem[]=!access?[]:managing?adminNavigation.filter(n=>canSee(n.href,access)):desk.items.filter(n=>!access.closed_pages?.includes(n.href));
  const selected=nav.find(n=>n.href===path)??nav.find(n=>n.href!=="/admin"&&path.startsWith(n.href+"/"));
  if(loading||(user&&!access&&!accessError))return <div className={s.gate} role="status">در حال بررسی حساب و دسترسی مدیریت…</div>;
  if(!user)return <div className={s.gate}><ShieldCheck size={36}/><h1>پیشخوان مدیریت 60Online</h1><p>برای ادامه با حساب مجاز مدیریت وارد شوید.</p><Link className={s.primary} href={"/staff?next="+encodeURIComponent(path)}>ورود همکاران</Link><Link href="/">بازگشت به فروشگاه</Link></div>;

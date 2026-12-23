@@ -15,7 +15,7 @@ from app.services import sale_eligibility as se
 
 
 # Only these groups can be switched off; orders, returns, money, support and staff work are always delivered.
-MUTABLE_KINDS = {"request_quote": "requests", "benefit_open": "benefits", "staff_group_locked": "benefits", "stock_available": "stock"}
+MUTABLE_KINDS = {"request_quote": "requests", "benefit_open": "benefits", "staff_group_locked": "benefits", "stock_available": "stock", "shop_new_product": "stock"}
 MUTABLE_GROUPS = ("requests", "benefits", "stock")
 
 

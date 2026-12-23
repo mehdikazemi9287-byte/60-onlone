@@ -5,7 +5,7 @@ granted/revoked here with a reason; every change is written to audit_logs in the
 """
 from __future__ import annotations
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, current_app, jsonify, request
 
 from app.core import staff_access
 from app.core.deps import client_ip, current_user, get_db, require_auth, still_authorized
@@ -109,6 +109,37 @@ def staff_password_link(uid: int):
         if not still_authorized(conn):
             raise PermissionError_("مجوز مدیریت دیگر فعال نیست")
         return jsonify(staff_account_service.reset(conn, actor=current_user()["id"], user_id=uid, ip=client_ip())), 201
+
+
+def _matrix(conn) -> dict:
+    rules = [(r.rule, m) for r in current_app.url_map.iter_rules() for m in (r.methods or ()) if m not in ("HEAD", "OPTIONS")]
+    return staff_access.matrix(conn, rules)
+
+
+@bp.get("/staff/matrix")
+@require_auth("admin")
+def staff_matrix():
+    with get_db().read_transaction() as conn:
+        return jsonify(_matrix(conn))
+
+
+@bp.put("/staff/matrix")
+@require_auth("admin")
+def staff_matrix_set():
+    d = _body()
+    role, area, level, reason = d.get("role"), d.get("area"), d.get("level"), _reason(d)
+    with get_db().write_transaction() as conn:
+        if not still_authorized(conn):
+            raise PermissionError_("مجوز مدیریت دیگر فعال نیست")
+        cell = next((r["cells"].get(area) for r in _matrix(conn)["roles"] if r["code"] == role and r["editable"]), None)
+        if cell is None or level not in staff_access.LEVELS or (level == "full" and cell["standard"] == "view"):
+            raise ValidationError("این تغییر ممکن نیست؛ جدول فقط دسترسی نقش را کم یا به حالت اصلی برمی‌گرداند")
+        conn.execute("DELETE FROM staff_role_limits WHERE role=? AND area=?", (role, area))
+        if level != cell["standard"]:
+            conn.execute("INSERT INTO staff_role_limits (role, area, level, updated_by) VALUES (?,?,?,?)", (role, area, level, current_user()["id"]))
+        audit_service.record(conn, action="staff.role_limit_changed", entity_type="staff_role", entity_id=role, actor_user_id=current_user()["id"],
+                             ip_address=client_ip(), metadata={"area": area, "from": cell["level"], "to": level, "reason": reason})
+        return jsonify(_matrix(conn))
 
 
 LOGIN_EVENTS = {"user.logged_in": "ورود موفق", "user.login_failed": "رمز اشتباه", "user.login_locked": "قفل شدن حساب",
