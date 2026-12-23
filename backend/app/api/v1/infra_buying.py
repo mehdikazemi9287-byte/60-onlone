@@ -14,11 +14,19 @@ buying.after_request(private)
 def level_create():
     with get_db().write_transaction() as c:
         assert_admin(c)
-        name = required(body(), "name")
-        c.execute(
-            "INSERT INTO buying_levels(name) VALUES(?) ON CONFLICT(name) DO NOTHING",
-            (name,),
-        )
+        d = body()
+        name = required(d, "name")
+        if d.get("min_qty") in (None, ""):
+            c.execute(
+                "INSERT INTO buying_levels(name) VALUES(?) ON CONFLICT(name) DO NOTHING",
+                (name,),
+            )
+        else:
+            c.execute(
+                """INSERT INTO buying_levels(name,min_qty) VALUES(?,?)
+                ON CONFLICT(name) DO UPDATE SET min_qty=excluded.min_qty""",
+                (name, number(d["min_qty"])),
+            )
         return {
             "id": c.execute(
                 "SELECT id FROM buying_levels WHERE name=?", (name,)
@@ -51,7 +59,7 @@ def grant():
         if d.get("membership"):
             mid = number(d["membership"])
             if not c.execute(
-                "SELECT id FROM organization_memberships WHERE id=? AND organization_id=? AND role='employee' AND status='active'",
+                "SELECT id FROM organization_memberships WHERE id=? AND organization_id=? AND role IN ('employee','procurement_agent') AND status='active'",
                 (mid, oid),
             ).fetchone():
                 raise ValidationError("عضویت نامعتبر")
@@ -84,10 +92,10 @@ def place():
         return buying_levels.order(
             c,
             current_user()["id"],
-            *(
-                number(d.get(k))
-                for k in ("organization", "level", "product", "quantity")
-            ),
+            number(d.get("organization")),
+            number(d["level"]) if d.get("level") else None,
+            number(d.get("product")),
+            number(d.get("quantity")),
             request.headers.get("Idempotency-Key", "")
         )
 
@@ -114,6 +122,7 @@ def me():
         return buying_levels.memberships(c, current_user()["id"])
 
 
+@buying.get("/<int:oid>/products", defaults={"level": None})
 @buying.get("/<int:oid>/<int:level>/products")
 @require_auth()
 def products(oid, level):
@@ -138,6 +147,100 @@ def orders(oid):
         )
 
 
+@buying.get("/<int:oid>/members")
+@require_auth()
+def members(oid):
+    with get_db().read_transaction() as c:
+        return buying_levels.members(c, current_user()["id"], oid)
+
+
+@buying.post("/<int:oid>/members/<int:membership>")
+@require_auth()
+def member_levels(oid, membership):
+    with get_db().write_transaction() as c:
+        return buying_levels.set_member_levels(
+            c, current_user()["id"], oid, membership, body().get("levels")
+        )
+
+
+@admin.get("/buying-orders")
+@require_auth("admin")
+def staff_orders():
+    with get_db().read_transaction() as c:
+        assert_admin(c)
+        return buying_levels.staff_orders(
+            c, request.args.get("status", ""), number(request.args.get("page", 1))
+        )
+
+
+@admin.post("/buying-orders/<int:order_id>")
+@require_auth("admin")
+def staff_move(order_id):
+    d = body()
+    with get_db().write_transaction() as c:
+        assert_admin(c)
+        return buying_levels.move_order(
+            c, current_user()["id"], order_id, d.get("status"), d.get("note")
+        )
+
+
+@admin.get("/buying-prices")
+@require_auth("admin")
+def price_table():
+    """Products with their price at every level, and which organization holds which level."""
+    page = number(request.args.get("page", 1))
+    with get_db().read_transaction() as c:
+        assert_admin(c)
+        where, args = "p.is_active=1", []
+        for word in request.args.get("q", "").strip()[:120].split():
+            needle = "%" + word.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%"
+            where += " AND (LOWER(p.title_fa) LIKE LOWER(?) ESCAPE '!' OR LOWER(p.sku) LIKE LOWER(?) ESCAPE '!')"
+            args += [needle, needle]
+        if request.args.get("priced") == "1":
+            where += " AND EXISTS (SELECT 1 FROM buying_prices b WHERE b.product_id=p.id)"
+        total = c.execute(f"SELECT COUNT(*) FROM products p WHERE {where}", args).fetchone()[0]
+        items = [
+            {**dict(r), "prices": {}}
+            for r in c.execute(
+                f"SELECT p.id,p.title_fa,p.sku FROM products p WHERE {where} ORDER BY p.id DESC LIMIT 25 OFFSET ?",
+                [*args, (page - 1) * 25],
+            )
+        ]
+        by_id = {i["id"]: i for i in items}
+        if by_id:
+            marks = ",".join("?" * len(by_id))
+            for r in c.execute(
+                f"SELECT product_id,level_id,amount_minor FROM buying_prices WHERE product_id IN ({marks})",
+                list(by_id),
+            ):
+                by_id[r["product_id"]]["prices"][str(r["level_id"])] = r["amount_minor"]
+        return {
+            "items": items,
+            "total": total,
+            "page": page,
+            "pages": (total + 24) // 25,
+            "levels": [
+                dict(r)
+                for r in c.execute("SELECT id,name,min_qty FROM buying_levels ORDER BY min_qty,id")
+            ],
+            "organizations": [
+                {
+                    **dict(o),
+                    "levels": [
+                        r["level_id"]
+                        for r in c.execute(
+                            "SELECT level_id FROM buying_access WHERE organization_id=? AND enabled=1",
+                            (o["id"],),
+                        )
+                    ],
+                }
+                for o in c.execute(
+                    "SELECT id,legal_name AS name FROM organizations WHERE status='active' ORDER BY legal_name"
+                ).fetchall()
+            ],
+        }
+
+
 @admin.get("/lead-options")
 @require_auth("admin")
 def lead_options():
@@ -155,14 +258,14 @@ def lead_options():
             "owners": rows(
                 "SELECT id,full_name AS name FROM users WHERE role='admin' AND is_active=1 ORDER BY full_name"
             ),
-            "levels": rows("SELECT id,name FROM buying_levels ORDER BY name"),
+            "levels": rows("SELECT id,name,min_qty FROM buying_levels ORDER BY min_qty,name"),
             "organizations": rows(
                 "SELECT id,legal_name AS name FROM organizations WHERE status='active' ORDER BY legal_name"
             ),
             "members": rows(
                 """SELECT m.id,m.organization_id,u.full_name AS name FROM organization_memberships m
             JOIN users u ON u.id=m.user_id JOIN organizations o ON o.id=m.organization_id
-            WHERE m.role='employee' AND m.status='active' AND u.is_active=1 AND o.status='active' ORDER BY u.full_name"""
+            WHERE m.role IN ('employee','procurement_agent') AND m.status='active' AND u.is_active=1 AND o.status='active' ORDER BY u.full_name"""
             ),
             "products": rows(
                 """SELECT id,title_fa AS name,sku FROM products WHERE is_active=1 AND

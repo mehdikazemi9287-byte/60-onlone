@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { apiRequest } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import s from "../../org/portal.module.css";
@@ -70,8 +71,6 @@ export default function Leads() {
   const { token } = useAuth();
   const [filter, change] = useState(""),
     [id, select] = useState(0),
-    [org, choose] = useState(0),
-    [q, search] = useState(""),
     [version, reload] = useState(0);
   const [data, set] = useState<{
       items: Lead[];
@@ -82,7 +81,7 @@ export default function Leads() {
     [error, fail] = useState(""),
     [busy, lock] = useState(false),
     [notice, show] = useState("");
-  const key = JSON.stringify([id, q, version]);
+  const key = JSON.stringify([id, version]);
   useEffect(() => {
     if (!token) return;
     let active = true;
@@ -90,7 +89,7 @@ export default function Leads() {
       apiRequest<T>("/admin/infra/" + url, { token });
     Promise.all([
       get<{ items: Lead[] }>("leads"),
-      get<Options>("lead-options?q=" + encodeURIComponent(q)),
+      get<Options>("lead-options"),
       id ? get<Detail>("leads/" + id) : undefined,
     ])
       .then(([list, options, detail]) => {
@@ -105,7 +104,7 @@ export default function Leads() {
     return () => {
       active = false;
     };
-  }, [id, key, q, token]);
+  }, [id, key, token]);
   function save(path: string) {
     return async (e: FormEvent<HTMLFormElement>) => {
       e.preventDefault();
@@ -118,11 +117,7 @@ export default function Leads() {
         await apiRequest("/admin/infra/" + path, {
           method: "POST",
           token,
-          body: JSON.stringify({
-            ...fields,
-            membership:
-              fields.membership === "0" ? undefined : fields.membership,
-          }),
+          body: JSON.stringify(fields),
         });
         show("ذخیره شد.");
         reload((v) => v + 1);
@@ -141,7 +136,6 @@ export default function Leads() {
     );
   const { items, options: o, detail } = data,
     l = detail?.lead;
-  const level = <Pick items={o.levels} name="level" title="سطح خرید" />;
   const submit = (
     <button className={s.primary} disabled={busy}>
       ذخیره
@@ -242,82 +236,13 @@ export default function Leads() {
           </section>
         )}
       </div>
-      <form className={s.panel} onSubmit={save("levels")}>
-        <label>
-          نام سطح خرید جدید
-          <input required name="name" />
-        </label>
-        {submit}
-      </form>
-      <div className={s.fields}>
-        <section className={s.panel}>
-          <h2>قیمت سطح</h2>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              search(String(new FormData(e.currentTarget).get("q") || ""));
-            }}
-          >
-            <label>
-              نام یا کد کالا
-              <input name="q" defaultValue={q} />
-            </label>
-            <button className={s.secondary}>جستجو</button>
-          </form>
-          <form onSubmit={save("prices")}>
-            {level}
-            <Pick items={o.products} name="product" title="کالا" />
-            <label>
-              قیمت (ریال)
-              <input type="number" name="amount_minor" required min={1} />
-            </label>
-            {submit}
-          </form>
-        </section>
-        <form className={s.panel} onSubmit={save("access")}>
-          <h2>دسترسی خرید</h2>
-          <label>
-            سازمان
-            <select
-              required
-              name="organization"
-              value={org || ""}
-              onChange={(e) => choose(+e.target.value)}
-            >
-              <option value="">انتخاب کنید</option>
-              {o.organizations.map((i) => (
-                <option key={i.id} value={i.id}>
-                  {i.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          {level}
-          <label>
-            دامنه دسترسی
-            <select key={org} name="membership" required defaultValue="">
-              <option value="">انتخاب کنید</option>
-              <option value="0">سطح سازمان</option>
-              {o.members
-                .filter((i) => i.organization_id === org)
-                .map((i) => (
-                  <option key={i.id} value={i.id}>
-                    کارمند · {i.name}
-                  </option>
-                ))}
-            </select>
-          </label>
-          <label>
-            عملیات
-            <select required name="enabled" defaultValue="">
-              <option value="">انتخاب کنید</option>
-              <option value="on">فعال</option>
-              <option value="off">غیرفعال</option>
-            </select>
-          </label>
-          {submit}
-        </form>
-      </div>
+      <p className={s.panel}>
+        پله‌های تعداد، قیمت و دسترسی سازمان‌ها در{" "}
+        <Link className="underline" href="/admin/org-pricing">
+          قیمت پلکانی سازمان‌ها
+        </Link>{" "}
+        تنظیم می‌شود.
+      </p>
     </div>
   );
 }
