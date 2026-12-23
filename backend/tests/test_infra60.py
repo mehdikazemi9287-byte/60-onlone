@@ -183,6 +183,28 @@ class Infra(AppTestCase):
         shelf = self.client.get(P + "/test-shelf").get_json()["items"]
         assert shelf and all(i["test_price_minor"] > 0 for i in shelf)
 
+    def test_test_prices_fill_only_matching_real_goods(self):
+        import json
+        from unittest import mock
+
+        from app.core.deps import get_db
+        from scripts import load_test_catalog as loader
+
+        self.product_row()
+        self.product_row(2)
+        mid = lambda i: self.c.execute("SELECT master_product_id FROM products WHERE id=?", (i,)).fetchone()[0]  # noqa: E731
+        name = self.c.execute("SELECT title_fa FROM products WHERE id=1").fetchone()[0]
+        self.c.commit()
+        path = mock.Mock(read_text=lambda **_: json.dumps([[1, name, 5000], [1, name, 9000], [2, "کالای دیگری", 7000], [99999, "x", 1]]))
+        with self.app.app_context(), mock.patch.object(loader, "PRICES", path):
+            assert loader.load_prices(get_db()) == 1
+            assert loader.load_prices(get_db()) == 0  # repeat adds nothing
+        got = self.c.execute("SELECT master_product_id, price_minor FROM test_catalog").fetchall()
+        assert [tuple(r) for r in got] == [(mid(1), 5000)]
+        assert self.c.execute("SELECT enabled FROM test_catalog_state").fetchone()[0] == 0  # switch untouched
+        rows = json.loads(loader.PRICES.read_text(encoding="utf-8"))
+        assert len(rows) > 1300 and all(p > 0 and p % 10000 == 0 for _, _, p in rows)
+
     def test_filters(self):
         self.product_row()
         self.product_row(2)

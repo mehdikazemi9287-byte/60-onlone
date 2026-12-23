@@ -6,7 +6,7 @@ export function TestTag({ label = "تست" }: { label?: string }) {
 }
 
 // Same colours as the departments in the shop menu (backend services/menu_tree.json).
-const COLORS: [string, string][] = [["supermarket", "#E8743B"], ["fresh", "#E8743B"], ["dept-local", "#7A8B3C"], ["handicrafts", "#7A8B3C"], ["mobile", "#2F6FDE"], ["laptop", "#5B5BD6"],
+const COLORS: [string, string][] = [["supermarket", "#E8743B"], ["fresh", "#E8743B"], ["protein", "#E8743B"], ["nuts", "#E8743B"], ["dept-local", "#7A8B3C"], ["handicrafts", "#7A8B3C"], ["mobile", "#2F6FDE"], ["laptop", "#5B5BD6"],
   ["dept-digital", "#0E8FA8"], ["network", "#0E8FA8"], ["small-appliances", "#C2513D"], ["home-kitchen", "#B7792B"], ["beauty", "#D2477F"], ["fashion", "#8A4FBF"], ["auto", "#4A5A68"],
   ["dept-tools", "#9A6B1F"], ["books", "#2E8B6A"], ["office", "#2E8B6A"], ["sports", "#2B8FB5"], ["mother", "#E08A2E"], ["dept-medical", "#1F9D8B"], ["dept-pet", "#A0693C"], ["dept-gold", "#C79A1E"], ["gift", "#C23B5A"]];
 
