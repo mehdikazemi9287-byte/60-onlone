@@ -4,4 +4,4 @@ import {usePathname} from "next/navigation";
 import {SiteHeader as Header} from "./SiteHeader";
 import {SiteFooter as Footer} from "./SiteFooter";
 import {VambiShell} from "@/components/vambi/VambiShell";
-export function PublicChrome({children}:{children:React.ReactNode}){const path=usePathname();if(path==="/vambi"||path.startsWith("/vambi/"))return <VambiShell>{children}</VambiShell>;if(path==="/admin"||path.startsWith("/admin/"))return <main className="flex-1">{children}</main>;return <><Header/><main className="flex-1">{children}</main><Footer/></>;}
+export function PublicChrome({children}:{children:React.ReactNode}){const path=usePathname();if(path==="/vambi"||path.startsWith("/vambi/"))return <VambiShell>{children}</VambiShell>;if(["/admin","/supplier","/staff"].some(p=>path===p||path.startsWith(p+"/")))return <main className="flex-1">{children}</main>;return <><Header/><main className="flex-1">{children}</main><Footer/></>;}

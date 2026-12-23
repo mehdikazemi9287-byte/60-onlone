@@ -3,10 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
-import { shops, HEALTH_LABEL, latinDigits, type Shop, type ShopApplication, type ShopBalance } from "@/lib/shops";
+import { shops, latinDigits, type Shop, type ShopApplication, type ShopBalance } from "@/lib/shops";
 import { ApiError } from "@/lib/api";
-import { formatPrice } from "@/lib/utils";
-import { SellerTools } from "@/components/seller/SellerTools";
 import { ArrowLeft, BadgeCheck, CheckCircle2, Percent, Store, Wallet } from "lucide-react";
 
 const EMPTY: ShopApplication = {
@@ -71,8 +69,8 @@ export default function SellPage() {
         <ul className="-mt-px grid gap-3 py-5 sm:grid-cols-3">
           {[
             { icon: BadgeCheck, t: "ساخت غرفه رایگان", d: "هزینهٔ ثبت ندارد" },
-            { icon: Percent, t: "کارمزد فقط از فروش", d: "پیش‌فرض: غرفه‌دار ۹٪، برند رسمی ۱۲٪، شریک ۶٪؛ فروش سازمانی ۵٪ (تأیید نرخ‌ها: [تعیین مالک])" },
-            { icon: Wallet, t: "تسویه", d: `قابل تسویه ${holdDays.toLocaleString("fa-IR")} روز بعد از تحویل سفارش؛ زمان واریز: [تعیین مالک]` },
+            { icon: Percent, t: "کارمزد فقط از فروش", d: "پیش‌فرض: غرفه‌دار ۹٪، برند رسمی ۱۲٪، شریک ۶٪؛ فروش سازمانی ۵٪" },
+            { icon: Wallet, t: "تسویه", d: `قابل تسویه ${holdDays.toLocaleString("fa-IR")} روز بعد از تحویل سفارش` },
           ].map(({ icon: Icon, t, d }) => (
             <li key={t} className="flex items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-[#E9EDF2]">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-honey-tint text-mm-navy"><Icon className="h-5 w-5" aria-hidden /></span>
@@ -85,7 +83,7 @@ export default function SellPage() {
             <ol className="space-y-3">
               {["ورود یا ثبت‌نام با شمارهٔ همراه (حسابی که عضو فعال یک سازمان است نمی‌تواند هم‌زمان غرفه‌دار باشد)",
                 "فرم غرفه: نوع فروشنده (غرفه‌دار، برند رسمی یا شریک)، مشخصات، آدرس غرفه و پذیرش قوانین؛ هر حساب فقط یک غرفه",
-                "بررسی درخواست و تأیید یا رد توسط کارشناس شصت‌آنلاین (مدت بررسی: [تعیین مالک])",
+                "بررسی درخواست و تأیید یا رد توسط کارشناس شصت‌آنلاین",
                 "بعد از تأیید: ثبت کالا، قیمت و موجودی در «مدیریت کالاها و قیمت‌ها»؛ قیمت و موجودی پس از هر تأیید ۲۴ ساعت معتبر است و باید دوباره تأیید شود",
                 "پذیرش و ارسال سفارش‌ها از پنل؛ سهم شما پس از تحویل در امانت می‌ماند و بعد از دورهٔ امانت قابل تسویه می‌شود (شبا لازم است)"].map((s, i) => (
                 <li key={s} className="flex items-start gap-3 text-sm leading-6 text-mm-text">
@@ -111,31 +109,7 @@ export default function SellPage() {
   if (mine === undefined) {
     return <div className="internal-page container-page py-20 text-center text-neutral-400">در حال بارگذاری…</div>;
   }
-  if (mine) {
-    const { shop, balance } = mine;
-    return (
-      <div className="internal-page container-page py-6 md:py-8 space-y-6">
-        <h1 className="text-xl md:text-2xl font-black text-neutral-900">غرفهٔ من: {shop.title}</h1>
-        {shop.onboarding_stage !== "approved" && (
-          <p className="rounded-xl bg-amber-50 p-4 text-amber-800">
-            {shop.onboarding_stage === "rejected" ? "درخواست غرفه رد شد. با پشتیبانی تماس بگیر." : "درخواست غرفه ثبت شده و در انتظار بررسی است."}
-          </p>
-        )}
-        <dl className="grid gap-4 sm:grid-cols-4">
-          <Stat label="قابل تسویه" value={formatPrice(balance.ready_minor)} />
-          <Stat label={`در امانت (${holdDays.toLocaleString("fa-IR")} روز بعد از تحویل)`} value={formatPrice(balance.held_minor)} />
-          <Stat label="تسویه‌شده" value={formatPrice(balance.settled_minor)} />
-          <Stat label="سلامت حساب" value={HEALTH_LABEL[shop.health_status ?? "good"]} />
-        </dl>
-        <p className="text-sm text-neutral-600">
-          کارمزد پایه: {((shop.commission_rate_bps ?? 0) / 100).toLocaleString("fa-IR")}٪ ·{" "}
-          {shop.url && <Link className="underline" href={shop.url}>دیدن صفحهٔ غرفه</Link>} ·{" "}
-          <Link className="underline" href="/supplier/offers">مدیریت کالاها و قیمت‌ها</Link>
-        </p>
-        {shop.onboarding_stage === "approved" && <SellerTools token={token} isBrand={shop.kind === "brand"} />}
-      </div>
-    );
-  }
+  if (mine) return <div className="internal-page container-page py-20 text-center"><p>غرفهٔ شما ساخته شده است.</p><Link href="/supplier/shop" className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-mm-navy px-6 font-bold text-white">ورود به پنل فروشنده</Link></div>;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -207,11 +181,3 @@ export default function SellPage() {
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-2xl border border-neutral-200 p-4">
-      <dt className="text-xs text-neutral-500">{label}</dt>
-      <dd className="mt-1 font-black text-neutral-900">{value}</dd>
-    </div>
-  );
-}

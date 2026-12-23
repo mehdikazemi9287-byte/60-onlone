@@ -5,10 +5,11 @@ import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "@/lib/api";
 import a from "./admin.module.css";
 import s from "@/components/content/content.module.css";
+import { StaffLink, staffLink } from "./StaffInvites";
 
 type Detail = {
   user: { id: number; email: string; full_name: string; role: string; is_active: boolean };
-  staff_roles: string[]; super_admin: boolean;
+  staff_roles: string[]; super_admin: boolean; has_staff_login?: boolean;
   mfa: { enrolled: boolean; activated_at: string | null; recovery_codes_remaining: number };
   login_lockout: { locked: boolean; locked_until: number | null; failed_count: number };
 };
@@ -16,6 +17,7 @@ export type RoleGuide = { code: string; label: string; may: string; may_not: str
 
 export function StaffAccessPanel({ token, userId, currentUserId }: { token: string; userId: number; currentUserId?: number }) {
   const [d, setD] = useState<Detail | null>(null), [roles, setRoles] = useState<string[]>([]);
+  const [link, setLink] = useState("");
   const [guide, setGuide] = useState<RoleGuide[]>([]);
   useEffect(() => { apiRequest<{ roles: RoleGuide[] }>("/admin/staff", { token }).then((r) => setGuide(r.roles)).catch((e) => setError((e as Error).message)); }, [token]);
   const [reason, setReason] = useState(""), [confirmed, setConfirmed] = useState(false);
@@ -53,9 +55,12 @@ export function StaffAccessPanel({ token, userId, currentUserId }: { token: stri
         onClick={() => act(() => apiRequest(`/admin/staff/users/${userId}/roles`, { token, method: "PUT", body: JSON.stringify({ roles, expected_roles: d.staff_roles, reason, confirm_scope: true }) }), "نقش‌های کارکنان با ثبت سابقه به‌روز شد.")}>ثبت نقش‌ها</button>}
       {d.login_lockout.locked && <button className={a.primary} disabled={!ok}
         onClick={() => act(() => apiRequest(`/admin/users/${userId}/unlock`, { token, method: "POST", body: JSON.stringify({ reason }) }), "قفل ورود برداشته شد.")}>باز کردن قفل ورود</button>}
+      {d.has_staff_login && !d.super_admin && !self && <button className={a.secondary} disabled={busy}
+        onClick={() => act(async () => { const r = await apiRequest<{ token: string }>(`/admin/staff/users/${userId}/password-link`, { token, method: "POST", body: "{}" }); setLink(staffLink(r.token)); }, "لینک ساخت رمز تازه آماده شد.")}>لینک رمز تازه</button>}
       {d.mfa.enrolled && !self && <button className={a.primary} disabled={!ok}
         onClick={() => act(() => apiRequest(`/admin/users/${userId}/mfa/reset`, { token, method: "POST", body: JSON.stringify({ reason, confirm_scope: true }) }), "ورود دومرحله‌ای بازنشانی شد؛ کاربر در ورود بعدی دوباره فعالش می‌کند.")}>بازنشانی ورود دومرحله‌ای</button>}
     </div>
+    {link && <StaffLink link={link} name={d.user.full_name} />}
     {error && <p className={s.message} role="alert">{error}</p>}{notice && <p className={s.message} role="status">{notice}</p>}
   </div>;
 }

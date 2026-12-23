@@ -80,6 +80,51 @@ def login():
     )
 
 
+@bp.post("/staff-invite")
+def staff_invite_preview():
+    """Who this link is for; the token travels in the body so it never reaches an access log."""
+    from app.services import staff_account_service
+    with get_db().read_transaction() as conn:
+        return jsonify(staff_account_service.preview(conn, _json_body().get("token")))
+
+
+@bp.post("/staff-invite/accept")
+def staff_invite_accept():
+    from app.services import staff_account_service
+    from app.services.revocation_service import invalidate_all_tokens_for_user
+    body = _json_body()
+    with get_db().write_transaction() as conn:
+        out = staff_account_service.accept(conn, token=body.get("token"), password=body.get("password"), ip=client_ip())
+    if out["is_reset"]:
+        invalidate_all_tokens_for_user(get_db(), user_id=out["user_id"])
+    return jsonify({"phone": out["phone"]})
+
+
+@bp.post("/password")
+@require_auth()
+def change_password():
+    """Signed-in user replaces their own password; every other open session of the account ends."""
+    from app.core.errors import ValidationError
+    from app.core.security import hash_password, verify_password
+    from app.services import audit_service, staff_account_service
+    from app.services.revocation_service import invalidate_all_tokens_for_user
+    body, uid = _json_body(), current_user()["id"]
+    new = staff_account_service.check_password(body.get("new_password"))
+    auth_service._check_lockout(get_db(), uid, int(__import__("time").time()))
+    row = get_db().query_one("SELECT password_hash FROM users WHERE id=?", (uid,))
+    s = get_settings()
+    if not isinstance(body.get("current_password"), str) or not verify_password(body["current_password"], row["password_hash"]):
+        with get_db().write_transaction() as conn:
+            auth_service._register_failure(conn, user_id=uid, now=int(__import__("time").time()), threshold=s.login_lockout_threshold,
+                                           base_seconds=s.login_lockout_seconds, max_seconds=s.login_lockout_max_seconds, ip_address=client_ip())
+        raise ValidationError("رمز فعلی درست نیست", details={"field": "current_password"})
+    with get_db().write_transaction() as conn:
+        conn.execute("UPDATE users SET password_hash=? WHERE id=?", (hash_password(new), uid))
+        audit_service.record(conn, action="user.password_changed", entity_type="user", entity_id=uid, actor_user_id=uid, ip_address=client_ip(), metadata={})
+    invalidate_all_tokens_for_user(get_db(), user_id=uid)
+    return jsonify({"changed": True})
+
+
 @bp.post("/logout")
 @require_auth()
 def logout():

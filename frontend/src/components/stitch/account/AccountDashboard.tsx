@@ -38,7 +38,7 @@ export default function AccountDashboard() {
 }
 
 function DashboardBody() {
-  const { user, token, loading, logout } = useAuth();
+  const { user, token, loading, logout, adminAccess } = useAuth();
   const access = useModeAccess(); // org entry only when the server grants an org buyer role
   const [loyalty, setLoyalty] = useState<Loyalty | null>(null);
   const [credit, setCredit] = useState<Credit | null>(null);
@@ -328,6 +328,7 @@ function DashboardBody() {
               {user.role === "supplier" && (
                 <Link href="/supplier" className="flex min-h-11 items-center gap-2 rounded-[14px] bg-[#F6F4EF] px-3 text-sm font-bold text-[#0A2735]"><Store className="h-4 w-4 text-petrol" aria-hidden="true" />پنل تأمین‌کننده</Link>
               )}
+              {user.role !== "admin" && adminAccess?.is_staff && <Link href="/admin" className="flex min-h-11 items-center gap-2 rounded-xl bg-warm-cream px-3 text-sm font-bold text-mm-text">میز کار همکاران</Link>}
               {user.role === "admin" && (
                 <>
                   <Link href="/admin" className="flex min-h-11 items-center gap-2 rounded-[14px] bg-[#F6F4EF] px-3 text-sm font-bold text-[#0A2735]"><Settings2 className="h-4 w-4 text-petrol" aria-hidden="true" />مدیریت کالا</Link>
