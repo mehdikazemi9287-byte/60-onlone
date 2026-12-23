@@ -1,6 +1,5 @@
 import { publicCache } from "@/lib/public-cache";
 import Link from "next/link";
-import Image from "next/image";
 import {
   ChevronLeft,
   LayoutGrid,
@@ -23,7 +22,8 @@ import {
   url,
   sorts,
 } from "./contracts";
-import { IconTile, TestTag } from "../TestTag";
+import { ProductPhoto } from "../ProductPhoto";
+import { TestTag } from "../TestTag";
 import s from "./catalog.module.css";
 
 const format = (v: number) => v.toLocaleString("fa-IR");
@@ -73,18 +73,12 @@ function Card({ item: p }: { item: Item }) {
   return (
     <article className={s.card}>
       <div className={s.photo}>
-        {!p.image_url && p.test_good && (
-          <IconTile slug={p.category_slug ?? ""} name={p.title_fa} />
-        )}
-        {p.image_url && (
-          <Image
-            unoptimized
-            width={300}
-            height={300}
-            src={p.image_url}
-            alt={p.title_fa}
-          />
-        )}
+        <ProductPhoto
+          src={p.image_url}
+          alt={p.title_fa}
+          slug={p.category_slug}
+          category={p.category_name_fa}
+        />
         {discount && <b>{discount}</b>}
       </div>
       <div className={s.info}>
