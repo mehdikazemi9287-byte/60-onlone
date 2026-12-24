@@ -12,9 +12,11 @@ to the backend registered on the Flask app via app.extensions["db"].
 from __future__ import annotations
 
 import abc
+import re
 import sqlite3
 import threading
 from contextlib import contextmanager
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Iterator, Sequence
 
@@ -164,13 +166,45 @@ Database = SQLiteBackend
 
 # ── PostgreSQL backend ─────────────────────────────────────────────────────────
 
-class _PgRow(dict):
-    """Dict-like row compatible with sqlite3.Row for column-name access."""
+class _PgRow:
+    """Same behaviour as sqlite3.Row: iteration and unpacking give values, access by position or column name
+    (case-insensitive), dict(row) and **row work through keys()."""
+
+    __slots__ = ("_names", "_values")
+
+    def __init__(self, names, values):
+        self._names = names
+        self._values = tuple(int(v) if v is True or v is False else v for v in values)  # SQLite has 0/1, no booleans
+
+    def keys(self) -> list[str]:
+        return list(self._names)
 
     def __getitem__(self, key):
-        if isinstance(key, int):
-            return list(self.values())[key]
-        return super().__getitem__(key)
+        if isinstance(key, (int, slice)):
+            return self._values[key]
+        try:
+            return self._values[self._names.index(key)]
+        except ValueError:
+            low = str(key).lower()
+            for name, value in zip(self._names, self._values):
+                if name.lower() == low:
+                    return value
+            raise IndexError(f"No item with that key: {key}") from None
+
+    def __iter__(self):
+        return iter(self._values)
+
+    def __len__(self) -> int:
+        return len(self._values)
+
+    def __eq__(self, other) -> bool:
+        return isinstance(other, _PgRow) and (self._names, self._values) == (other._names, other._values)
+
+    def __hash__(self) -> int:
+        return hash(self._values)
+
+    def __repr__(self) -> str:
+        return f"_PgRow({dict(self)!r})"
 
 
 def _adapt_sql(sql: str, params: Sequence[Any] | None = None) -> str:
@@ -399,13 +433,13 @@ class _PgCursorShim:
         if self._cur.description is None:
             return None
         cols = [d[0] for d in self._cur.description]
-        return _PgRow(zip(cols, row))
+        return _PgRow(cols, row)
 
     def fetchall(self) -> list[_PgRow]:
         if self._cur.description is None:
             return []
         cols = [d[0] for d in self._cur.description]
-        return [_PgRow(zip(cols, row)) for row in self._cur.fetchall()]
+        return [_PgRow(cols, row) for row in self._cur.fetchall()]
 
     def __iter__(self):
         return self
@@ -415,6 +449,21 @@ class _PgCursorShim:
         if row is None:
             raise StopIteration
         return row
+
+
+_DML_RE = re.compile(r'\s*(INSERT|UPDATE|DELETE)\b(?:\s+(?:OR\s+\w+\s+)?INTO)?\s+"?(\w+)"?', re.IGNORECASE)
+_PG_ID_SEQUENCES: dict[tuple[str, str], str | None] = {}
+
+
+def _pg_id_sequence(pg_conn, table: str) -> str | None:
+    key = (pg_conn.info.dbname, table.lower())
+    if key not in _PG_ID_SEQUENCES:
+        with pg_conn.cursor() as cur:
+            cur.execute("SELECT pg_get_serial_sequence(a.attrelid::regclass::text, 'id') FROM pg_attribute a "
+                        "WHERE a.attrelid = to_regclass(%s) AND a.attname = 'id' AND NOT a.attisdropped", (key[1],))
+            row = cur.fetchone()
+        _PG_ID_SEQUENCES[key] = row[0] if row else None
+    return _PG_ID_SEQUENCES[key]
 
 
 class _PgConnectionShim:
@@ -442,11 +491,16 @@ class _PgConnectionShim:
         # Pass params for placeholder-count validation inside _adapt_pg_sql.
         adapted = _adapt_pg_sql(sql, params if params else None)
         cur = self._conn.cursor()
+        # SQLite undoes only the failed statement; PostgreSQL would abort the whole transaction. A savepoint per
+        # write gives callers that catch an error and go on the same behaviour.
+        dml = _DML_RE.match(adapted)
         try:
-            cur.execute(adapted, params if params else None)
+            cur.execute(("SAVEPOINT stmt; " if dml else "") + adapted, params if params else None)
         except Exception as exc:
+            if dml:
+                with self._conn.cursor() as undo:
+                    undo.execute("ROLLBACK TO SAVEPOINT stmt; RELEASE SAVEPOINT stmt")
             # Callers catch sqlite3.IntegrityError (duplicate email, unique keys…): give them the same type on PG.
-            # The PG transaction is aborted afterwards, so callers must only raise from that handler (they all do).
             if type(exc).__name__ in ("IntegrityError", "UniqueViolation", "ForeignKeyViolation", "CheckViolation",
                                       "NotNullViolation") or exc.__class__.__mro__[1].__name__ == "IntegrityError":
                 raise sqlite3.IntegrityError(str(exc)) from exc
@@ -455,17 +509,15 @@ class _PgConnectionShim:
         # Track rowcount for total_changes compatibility (UPDATE/DELETE affected rows).
         self._last_rowcount = cur.rowcount if cur.rowcount >= 0 else 0
 
-        # Populate lastrowid for INSERT statements via lastval()
+        # lastrowid: the id sequence of the table just written. Writes are serialised (WRITE_LOCK_KEY), so the
+        # sequence's last value belongs to this insert. Tables without an id sequence give None, never an error.
         lastrowid: int | None = None
-        if adapted.strip().upper().startswith("INSERT"):
-            try:
-                id_cur = self._conn.cursor()
-                id_cur.execute("SELECT lastval()")
-                row = id_cur.fetchone()
-                lastrowid = int(row[0]) if row else None
-                id_cur.close()
-            except Exception:
-                lastrowid = None
+        if dml:
+            seq = _pg_id_sequence(self._conn, dml.group(2)) if dml.group(1).upper() == "INSERT" and cur.rowcount > 0 else None
+            with self._conn.cursor() as id_cur:
+                id_cur.execute("RELEASE SAVEPOINT stmt" + (f"; SELECT last_value FROM {seq}" if seq else ""))
+                if seq:
+                    lastrowid = int(id_cur.fetchone()[0])
 
         return _PgCursorShim(cur, lastrowid=lastrowid)
 
@@ -488,6 +540,13 @@ class _PgConnectionShim:
 
 
 def _adapt_pg_sql(sql: str, params: Sequence[Any] | None = None) -> str:
+    """Cached translation: it depends only on the statement and on how many parameters there are."""
+    shape = None if params is None else {} if isinstance(params, dict) else (None,) * len(params)
+    return _translate_pg_sql(sql, "named" if shape == {} else shape)
+
+
+@lru_cache(maxsize=4096)
+def _translate_pg_sql(sql: str, params: Any) -> str:
     """Translate SQLite-specific SQL to PostgreSQL syntax.
 
     Handles:
@@ -502,11 +561,19 @@ def _adapt_pg_sql(sql: str, params: Sequence[Any] | None = None) -> str:
     """
     import re as _re
 
-    # ? → %s via context-aware scanner (skips quoted strings, comments, etc.)
-    sql = _adapt_sql(sql, params)
+    if params == "named":  # sqlite3 named style, :name
+        sql = _re.sub(r"(?<![:\w]):([A-Za-z_]\w*)", r"%(\1)s", _adapt_sql(sql))
+    else:
+        # ? → %s via context-aware scanner (skips quoted strings, comments, etc.)
+        sql = _adapt_sql(sql, params)
 
-    # datetime('now') → to_char(timezone('UTC', NOW()), 'YYYY-MM-DD"T"HH24:MI:SS.US"+00:00"')
-    _dt_now = "to_char(timezone('UTC', NOW()), 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"+00:00\"')"
+    # The exact text SQLite writes: stored timestamps are compared as text and copied rows keep that shape.
+    _dt_now = "to_char(timezone('UTC', NOW()), 'YYYY-MM-DD HH24:MI:SS')"
+
+    def _strftime(m) -> str:
+        fmt = "".join(_STRFTIME.get(part, f'"{part}"' if part.isalpha() else part)
+                      for part in _re.findall(r"%%[A-Za-z]|[A-Za-z]+|[^%A-Za-z]+", m.group(1)))
+        return f"to_char(timezone('UTC', NOW()), '{fmt}')"
 
     # datetime('now', '-24 hours') and similar offsets → a UTC *timestamp*: every caller compares it with
     # datetime(col), which this adapter turns into col::timestamp (compare those, never raw text columns).
@@ -524,8 +591,8 @@ def _adapt_pg_sql(sql: str, params: Sequence[Any] | None = None) -> str:
 
     # strftime('%Y-%m-%dT%H:%M:%fZ', 'now') and variants → same UTC text
     sql = _re.sub(
-        r"strftime\(\s*'[^']+'\s*,\s*'now'\s*\)",
-        _dt_now,
+        r"strftime\(\s*'([^']+)'\s*,\s*'now'\s*\)",
+        _strftime,
         sql, flags=_re.IGNORECASE,
     )
 
@@ -562,7 +629,23 @@ def _adapt_pg_sql(sql: str, params: Sequence[Any] | None = None) -> str:
         sql, flags=_re.IGNORECASE,
     )
 
+    # NULL-safe comparison with a parameter: x IS ? / x IS NOT ?
+    sql = _re.sub(r"\bIS\s+NOT\s+%s", "IS DISTINCT FROM %s", sql, flags=_re.IGNORECASE)
+    sql = _re.sub(r"\bIS\s+%s", "IS NOT DISTINCT FROM %s", sql, flags=_re.IGNORECASE)
+    sql = _re.sub(r"\bjson_object\(", "json_build_object(", sql, flags=_re.IGNORECASE)
+    if "sqlite_master" in sql:
+        sql = _re.sub(r"\bsqlite_master\b", _PG_MASTER, sql)
+    sql = _re.sub(r"^\s*PRAGMA\s+table_info\(\s*[\"']?(\w+)[\"']?\s*\)\s*;?\s*$", _PG_TABLE_INFO, sql, flags=_re.IGNORECASE)
     return sql
+
+
+_STRFTIME = {"%%Y": "YYYY", "%%m": "MM", "%%d": "DD", "%%H": "HH24", "%%M": "MI", "%%S": "SS", "%%f": "SS.MS"}
+_PG_MASTER = ("(SELECT CASE c.relkind WHEN 'v' THEN 'view' WHEN 'i' THEN 'index' ELSE 'table' END AS type, "
+              "c.relname::text AS name FROM pg_class c WHERE c.relnamespace = 'public'::regnamespace "
+              "AND c.relkind IN ('r','p','v','i')) AS sqlite_master")
+_PG_TABLE_INFO = (r"SELECT ordinal_position - 1 AS cid, column_name::text AS name, upper(data_type::text) AS type, "
+                  r"CASE is_nullable WHEN 'NO' THEN 1 ELSE 0 END AS notnull, column_default::text AS dflt_value "
+                  r"FROM information_schema.columns WHERE table_schema='public' AND table_name=lower('\1') ORDER BY 1")
 
 
 def _pg_adapt_migration(sql: str) -> str:
@@ -679,7 +762,16 @@ class PostgreSQLBackend(DatabaseBackend):
 
     def _connect(self):
         import psycopg2
-        conn = psycopg2.connect(self._dsn)
+        from psycopg2.extensions import connection as pg_connection
+        backend = self
+
+        class Connection(pg_connection):
+            """Adds sqlite3's connection.execute(): a statement on its own, committed at once."""
+
+            def execute(self, sql: str, params: Sequence[Any] = ()):
+                return backend.execute(sql, params)
+
+        conn = psycopg2.connect(self._dsn, connection_factory=Connection)
         conn.autocommit = False
         return conn
 
@@ -701,7 +793,7 @@ class PostgreSQLBackend(DatabaseBackend):
         if cursor.description is None:
             return []
         cols = [d[0] for d in cursor.description]
-        return [_PgRow(zip(cols, row)) for row in cursor.fetchall()]
+        return [_PgRow(cols, row) for row in cursor.fetchall()]
 
     def _one(self, cursor) -> _PgRow | None:
         if cursor.description is None:
@@ -710,7 +802,7 @@ class PostgreSQLBackend(DatabaseBackend):
         if row is None:
             return None
         cols = [d[0] for d in cursor.description]
-        return _PgRow(zip(cols, row))
+        return _PgRow(cols, row)
 
     # Same contract as SQLiteBackend (BEGIN IMMEDIATE): write transactions are serialised. Services use
     # check-then-write patterns (balances, credit, stock, single-use codes) that rely on it, so every write
@@ -763,23 +855,50 @@ class PostgreSQLBackend(DatabaseBackend):
                 pass
             raise
 
-    def query(self, sql: str, params: Sequence[Any] = ()) -> list[_PgRow]:
+    @contextmanager
+    def _autocommit(self) -> Iterator[Any]:
+        """Outside a write transaction each call stands alone, as on SQLite: never leaves the thread's connection
+        idle in a transaction, or stuck in an aborted one after an error."""
         conn = self.connection
-        with conn.cursor() as cur:
-            cur.execute(_adapt_pg_sql(sql), params or None)
+        if getattr(self._local, "write_depth", 0):
+            yield conn
+            return
+        try:
+            yield conn
+            conn.commit()
+        except Exception:
+            if not conn.closed:
+                conn.rollback()
+            raise
+
+    @contextmanager
+    def _single(self) -> Iterator[Any]:
+        """One read on its own: true autocommit, so no extra BEGIN and COMMIT round trips."""
+        conn = self.connection
+        if getattr(self._local, "write_depth", 0) or conn.info.transaction_status != 0:  # 0 = idle
+            with self._autocommit():
+                yield conn
+            return
+        conn.autocommit = True
+        try:
+            yield conn
+        finally:
+            if not conn.closed:
+                conn.autocommit = False
+
+    def query(self, sql: str, params: Sequence[Any] = ()) -> list[_PgRow]:
+        with self._single() as conn, conn.cursor() as cur:
+            cur.execute(_adapt_pg_sql(sql, params or None), params or None)
             return self._rows(cur)
 
     def query_one(self, sql: str, params: Sequence[Any] = ()) -> _PgRow | None:
-        conn = self.connection
-        with conn.cursor() as cur:
-            cur.execute(_adapt_pg_sql(sql), params or None)
+        with self._single() as conn, conn.cursor() as cur:
+            cur.execute(_adapt_pg_sql(sql, params or None), params or None)
             return self._one(cur)
 
     def execute(self, sql: str, params: Sequence[Any] = ()):
-        conn = self.connection
-        with conn.cursor() as cur:
-            cur.execute(_adapt_pg_sql(sql), params or None)
-            return cur
+        with self._autocommit() as conn:
+            return _PgConnectionShim(conn).execute(sql, params)
 
     def executescript(self, sql: str) -> None:
         """Execute a multi-statement migration script on PostgreSQL.

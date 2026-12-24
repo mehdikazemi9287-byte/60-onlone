@@ -151,10 +151,12 @@ def book_visit(conn: sqlite3.Connection, *, user_id: int, data: dict, now: _dt.d
         raise ValidationError("مدت مراجعه نامعتبر است")
     stamp = _iso(start)
     end = _iso(start + _dt.timedelta(minutes=duration))
-    clash = conn.execute(
-        "SELECT 1 FROM visit_appointments WHERE location_id=? AND status IN ('requested','confirmed') "
-        "AND starts_at < ? AND strftime('%Y-%m-%dT%H:%M:%S.000Z', datetime(starts_at, '+' || duration_min || ' minutes')) > ?",
-        (loc_id, end, stamp)).fetchone()
+    earliest = _iso(start - _dt.timedelta(minutes=180))  # longest visit; overlap is decided here, not in SQL
+    booked = conn.execute(
+        "SELECT starts_at, duration_min FROM visit_appointments WHERE location_id=? "
+        "AND status IN ('requested','confirmed') AND starts_at < ? AND starts_at > ?", (loc_id, end, earliest)).fetchall()
+    clash = any(_dt.datetime.fromisoformat(r["starts_at"].replace("Z", "+00:00"))
+                + _dt.timedelta(minutes=int(r["duration_min"])) > start for r in booked)
     if clash:
         raise ConflictError("این زمان قبلاً رزرو شده است؛ زمان دیگری انتخاب کنید", code="slot_taken")
     org = data.get("organization_id")

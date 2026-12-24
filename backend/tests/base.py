@@ -21,6 +21,40 @@ from scripts.seed import seed  # noqa: E402
 TEST_SECRET = "test-secret-not-used-outside-tests-0123456789abcdef"
 
 
+# TEST_PG_URL=postgresql://user@host:port/postgres runs the same tests on a throwaway PostgreSQL server.
+# Every test gets its own database, cloned from a template that is migrated (and seeded) once per process.
+PG_TEST_URL = os.environ.get("TEST_PG_URL", "").strip()
+_PG_TEMPLATES: dict[bool, str] = {}
+
+
+def _pg_admin(sql: str) -> None:
+    import psycopg2
+
+    conn = psycopg2.connect(PG_TEST_URL)
+    conn.autocommit = True
+    try:
+        conn.cursor().execute(sql)
+    finally:
+        conn.close()
+
+
+def _pg_database(seeded: bool):
+    from app.core.db import make_backend
+    from app.core.migrator import upgrade
+
+    base = PG_TEST_URL.rsplit("/", 1)[0]
+    if seeded not in _PG_TEMPLATES:
+        name = f"t60_tpl_{uuid.uuid4().hex[:12]}"
+        _pg_admin(f"CREATE DATABASE {name}")
+        tpl = make_backend(f"{base}/{name}")
+        seed(tpl) if seeded else upgrade(tpl)
+        tpl.close()
+        _PG_TEMPLATES[seeded] = name
+    name = f"t60_{uuid.uuid4().hex[:16]}"
+    _pg_admin(f"CREATE DATABASE {name} TEMPLATE {_PG_TEMPLATES[seeded]}")
+    return name, make_backend(f"{base}/{name}")
+
+
 class AppTestCase(unittest.TestCase):
     """Boots the real app against a throwaway on-disk SQLite database."""
 
@@ -44,8 +78,13 @@ class AppTestCase(unittest.TestCase):
         )
         payment_registry.reset_for_tests()
         credit_registry.reset_for_tests()
-        self.db = Database(db_path)
-        if self.seed_data:
+        if PG_TEST_URL:
+            self.db_name, self.db = _pg_database(self.seed_data)
+        else:
+            self.db = Database(db_path)
+        if self._pg_ready():
+            pass
+        elif self.seed_data:
             seed(self.db)
         else:
             from app.core.migrator import upgrade
@@ -56,7 +95,13 @@ class AppTestCase(unittest.TestCase):
 
     def tearDown(self) -> None:
         self.db.close()
+        if PG_TEST_URL:
+            _pg_admin(f'DROP DATABASE IF EXISTS "{self.db_name}" WITH (FORCE)')  # this test's own throwaway copy
         shutil.rmtree(self.tmpdir, ignore_errors=True)
+
+    @staticmethod
+    def _pg_ready() -> bool:
+        return bool(PG_TEST_URL)  # the PostgreSQL copy is already migrated (and seeded)
 
     # -- helpers -----------------------------------------------------------
     def register(self, email: str | None = None, password: str = "Passw0rd!23", **extra):
