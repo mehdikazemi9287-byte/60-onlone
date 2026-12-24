@@ -1,8 +1,11 @@
 import { categoryIcon } from "@/components/layout/categoryIcon";
 
-/** Marks test goods and test prices (backend services/test_catalog). */
-export function TestTag({ label = "تست" }: { label?: string }) {
-  return <span className="inline-flex shrink-0 items-center rounded-full bg-[#F2C14E] px-2 py-0.5 text-[11px] font-bold leading-4 text-[#0A2735]">{label}</span>;
+/** Test goods are purple everywhere, so staff can tell them from real goods at a glance. */
+export const TEST_COLOR = "#7C3AED";
+
+/** Marks test goods (purple) and test prices of real goods (yellow); see backend services/test_catalog. */
+export function TestTag({ label = "تست", good = false }: { label?: string; good?: boolean }) {
+  return <span className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[11px] font-bold leading-4 ${good ? "bg-[#7C3AED] !text-white" : "bg-[#F2C14E] text-[#0A2735]"}`}>{label}</span>;
 }
 
 // Same colours as the departments in the shop menu (backend services/menu_tree.json).

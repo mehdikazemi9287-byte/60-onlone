@@ -186,6 +186,23 @@ class Infra(AppTestCase):
         shelf = self.client.get(P + "/test-shelf").get_json()["items"]
         assert shelf and all(i["test_price_minor"] > 0 for i in shelf)
 
+    def test_extra_test_goods_fill_empty_shelves_and_follow_the_switch(self):
+        import json
+
+        from app.core.deps import get_db
+        from scripts import load_test_catalog as loader
+
+        rows = json.loads(loader.EXTRA.read_text(encoding="utf-8"))
+        assert all(r[0].startswith("test-") and r[2].endswith("(تست)") and r[4] > 0 for r in rows)
+        self.c.execute("INSERT OR IGNORE INTO categories(slug,name_fa,level) VALUES('dept-pet--fish','آبزیان','category')")
+        self.c.commit()
+        known = {r[0] for r in self.c.execute("SELECT slug FROM categories")}
+        with self.app.app_context():
+            assert loader.load_extra(get_db()) == sum(r[1] in known for r in rows) >= 2
+            assert loader.load_extra(get_db()) == 0  # repeat adds nothing
+        got = self.c.execute("SELECT is_active, base_price_minor, provenance FROM products WHERE slug LIKE 'test-%'").fetchall()
+        assert {tuple(r) for r in got} == {(0, 0, "test")}  # the switch is off here, so they stay hidden
+
     def test_test_prices_fill_only_matching_real_goods(self):
         import json
         from unittest import mock
