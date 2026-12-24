@@ -174,7 +174,9 @@ retention() {  # owner rule 2026-12-03: after a successful live switch keep only
 
 case "${1:-status}" in
   stage)
-    preflight; do_stage ;;
+    preflight; do_stage
+    # PostgreSQL move, rehearsal on the stage COPY only (owner approval 2026-12-24); its result never fails the stage
+    bash "$NEW/deploy/pg-rehearsal.sh" || echo "  !! PostgreSQL rehearsal did not pass (live site and stage untouched)" ;;
   full)
     preflight; do_stage
     echo "== 4. record live, switch (fresh backup first, then migrations on the live DB)"

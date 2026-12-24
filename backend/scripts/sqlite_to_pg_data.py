@@ -217,6 +217,8 @@ def run(sqlite_path: str, dsn: str, *, commit: bool, say=print) -> dict:
 
         if commit:
             pg.commit()
+            cur.execute("ANALYZE")  # planner statistics for the freshly loaded tables
+            pg.commit()
         else:
             pg.rollback()
         return {"tables": len(tables), "rows": total, "archived": left, "committed": commit}

@@ -16,6 +16,7 @@ import re
 import sqlite3
 import threading
 from contextlib import contextmanager
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Iterator, Sequence
 
@@ -539,6 +540,13 @@ class _PgConnectionShim:
 
 
 def _adapt_pg_sql(sql: str, params: Sequence[Any] | None = None) -> str:
+    """Cached translation: it depends only on the statement and on how many parameters there are."""
+    shape = None if params is None else {} if isinstance(params, dict) else (None,) * len(params)
+    return _translate_pg_sql(sql, "named" if shape == {} else shape)
+
+
+@lru_cache(maxsize=4096)
+def _translate_pg_sql(sql: str, params: Any) -> str:
     """Translate SQLite-specific SQL to PostgreSQL syntax.
 
     Handles:
@@ -553,7 +561,7 @@ def _adapt_pg_sql(sql: str, params: Sequence[Any] | None = None) -> str:
     """
     import re as _re
 
-    if isinstance(params, dict):  # sqlite3 named style, :name
+    if params == "named":  # sqlite3 named style, :name
         sql = _re.sub(r"(?<![:\w]):([A-Za-z_]\w*)", r"%(\1)s", _adapt_sql(sql))
     else:
         # ? → %s via context-aware scanner (skips quoted strings, comments, etc.)
@@ -863,14 +871,29 @@ class PostgreSQLBackend(DatabaseBackend):
                 conn.rollback()
             raise
 
+    @contextmanager
+    def _single(self) -> Iterator[Any]:
+        """One read on its own: true autocommit, so no extra BEGIN and COMMIT round trips."""
+        conn = self.connection
+        if getattr(self._local, "write_depth", 0) or conn.info.transaction_status != 0:  # 0 = idle
+            with self._autocommit():
+                yield conn
+            return
+        conn.autocommit = True
+        try:
+            yield conn
+        finally:
+            if not conn.closed:
+                conn.autocommit = False
+
     def query(self, sql: str, params: Sequence[Any] = ()) -> list[_PgRow]:
-        with self._autocommit() as conn, conn.cursor() as cur:
-            cur.execute(_adapt_pg_sql(sql), params or None)
+        with self._single() as conn, conn.cursor() as cur:
+            cur.execute(_adapt_pg_sql(sql, params or None), params or None)
             return self._rows(cur)
 
     def query_one(self, sql: str, params: Sequence[Any] = ()) -> _PgRow | None:
-        with self._autocommit() as conn, conn.cursor() as cur:
-            cur.execute(_adapt_pg_sql(sql), params or None)
+        with self._single() as conn, conn.cursor() as cur:
+            cur.execute(_adapt_pg_sql(sql, params or None), params or None)
             return self._one(cur)
 
     def execute(self, sql: str, params: Sequence[Any] = ()):

@@ -588,7 +588,7 @@ def _count(values) -> list[dict]:
     for v in values:
         counts[v] = counts.get(v, 0) + 1
     out = []
-    for k, n in sorted(counts.items(), key=lambda kv: -kv[1]):
+    for k, n in sorted(counts.items(), key=lambda kv: (-kv[1], str(kv[0]))):
         out.append({"slug": k[0], "name_fa": k[1], "count": n} if isinstance(k, tuple) else {"value": k, "count": n})
     return out
 
@@ -634,7 +634,7 @@ def brands(conn) -> list[dict]:
     logos = {r["brand_name"]: r["logo_url"] for r in conn.execute("SELECT brand_name, logo_url FROM brand_logos WHERE logo_url IS NOT NULL")}
     return sorted(({"name": b["name"], "product_count": len(b["families"]), "image_url": b["image_url"], "logo_url": logos.get(b["name"])}
                    for b in out.values()),
-                  key=lambda b: -b["product_count"])
+                  key=lambda b: (-b["product_count"], b["name"]))
 
 
 def product(conn, slug: str, *, viewer_org_ids: tuple = (), viewer=None) -> dict:
