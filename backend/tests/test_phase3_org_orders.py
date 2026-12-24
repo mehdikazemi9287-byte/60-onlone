@@ -74,6 +74,28 @@ class Phase3Base(AppTestCase):
 
 
 class OrgOrderTests(Phase3Base):
+    def test_organization_tier_on_conversion(self):
+        # Synthetic tier in the isolated test database.
+        pr_id, item = self._approved_pr(qty=3)
+        with self.db.write_transaction() as c:
+            c.execute("UPDATE suppliers SET user_id=? WHERE id=?", (self.emp_uid, self.supplier_id))
+            c.execute("INSERT INTO offer_price_tiers (offer_id, channel, min_qty, unit_price_minor, confirmed_at) "
+                      "VALUES (?, 'organization', 3, ?, CURRENT_TIMESTAMP)", (self.offer_id, PRICE // 2))
+        response = self._convert(self._body(pr_id, item))
+        self.assertEqual(response.status_code, 201, response.get_json())
+        order = response.get_json()["order"]
+        self._convert(self._body(pr_id, item))
+        self.assertEqual(order["subtotal_minor"], 3 * (PRICE // 2))
+        from app.services.enterprise_procurement_service import list_cases
+        with self.db.read_transaction() as c:
+            self.assertEqual(c.execute("SELECT COUNT(*) FROM user_notifications WHERE user_id=? AND link='/supplier'",
+                                       (self.emp_uid,)).fetchone()[0], 1)
+            cases = list_cases(c, organization_id=self.org_id, actor_user_id=self.emp_uid, platform=True)
+            case = next(row for row in cases["items"] if row["id"] == pr_id)
+            self.assertEqual(case["paid_order_number"], order["order_number"])
+            self.assertEqual(c.execute("SELECT COUNT(*) FROM user_notifications WHERE link=?",
+                                       ("/org?order=" + order["order_number"],)).fetchone()[0], 1)
+
     def test_conversion_reserves_stock_deducts_credit_and_replays(self):
         pr_id, item = self._approved_pr(qty=3)
         before = self._available_credit()
@@ -91,6 +113,11 @@ class OrgOrderTests(Phase3Base):
         # PO reference reaches the invoice
         inv = self.client.get(f"/api/v1/orgs/{self.org_id}/orders/{order['id']}/invoice", headers=self.org_admin_h)
         self.assertEqual(inv.get_json()["invoice"]["po_reference"], "PO-1405-77")
+        # Stitch 26 list summary: real line count / quantity / first title from order_items
+        listed = self.client.get(f"/api/v1/orgs/{self.org_id}/orders", headers=self.org_admin_h).get_json()["items"]
+        row = next(x for x in listed if x["id"] == order["id"])
+        self.assertEqual((row["line_count"], row["item_quantity"]), (1, 3))
+        self.assertTrue(row["first_item_title"])
         # idempotent replay: same order, nothing reserved twice
         again = self._convert(self._body(pr_id, item, po_reference="PO-1405-77"))
         self.assertEqual(again.status_code, 200)

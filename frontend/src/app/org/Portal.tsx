@@ -1,0 +1,441 @@
+"use client";
+import { HydrationNotice } from "@/components/HydrationNotice";
+import { useEffect, useState, useRef, type FormEvent } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { Building2, PackageCheck, Search } from "lucide-react";
+import { OtpForm } from "@/components/stitch/auth/LoginForms";
+import { useAuth } from "@/lib/auth-context";
+import { useAccountContexts, useSelectedOrganization } from "@/lib/account-contexts";
+import { apiRequest, ApiError } from "@/lib/api";
+import { formatPrice, toPersianNum as fa } from "@/lib/utils";
+import s from "./portal.module.css";
+
+type Named = { id: number; name: string };
+type Org = Named & {
+  role: "organization_admin" | "procurement_agent" | "employee";
+  levels: (Named & { min_qty: number })[];
+};
+type Tier = { level: number; name: string; min_qty: number; amount_minor: number };
+type Product = {
+  id: number;
+  title_fa: string;
+  image_url: string | null;
+  sku: string;
+  tiers: Tier[];
+  currency: string;
+  quantity_available: number | null;
+};
+type Order = Pick<Product, "id" | "title_fa" | "currency"> & {
+  amount_minor: number;
+  status: keyof typeof states;
+  staff_note: string | null;
+  quantity: number;
+  level_name: string;
+  created_at: string;
+};
+type Paged<T> = { items: T[]; page: number; total: number; pages: number };
+const states = {
+  new: "ثبت شد؛ در انتظار تماس کارشناس",
+  confirmed: "تأیید شد",
+  shipped: "ارسال شد",
+  delivered: "تحویل شد",
+  cancelled: "لغو شد",
+};
+const roles = {
+  organization_admin: "مدیر سازمان",
+  procurement_agent: "مأمور خرید",
+  employee: "کارمند",
+};
+const bulk = (
+  <Link className="font-bold underline" href="/bulk/request">
+    ثبت درخواست عمده
+  </Link>
+);
+function usePrivate<T>(token: string, path: string) {
+  const [value, setValue] = useState<{
+    path: string;
+    data?: T;
+    status?: number;
+  }>();
+  const [attempt, retry] = useState(0);
+  useEffect(() => {
+    let live = true;
+    apiRequest<T>("/buying/" + path, { token })
+      .then((data) => {
+        if (live) setValue({ path, data });
+      })
+      .catch((e) => {
+        if (live)
+          setValue({ path, status: e instanceof ApiError ? e.status : 500 });
+      });
+    return () => {
+      live = false;
+    };
+  }, [path, token, attempt]);
+  const current = value?.path === path ? value : null;
+  const message =
+    current?.status === 403 ? (
+      <div className={s.note}>
+        عضویت فعال با سطح خرید مجاز پیدا نشد. برای بررسی دسترسی با مدیر سازمان
+        تماس بگیرید. {bulk}
+      </div>
+    ) : current?.status ? (
+      <div className={s.error} role="alert">
+        دریافت اطلاعات انجام نشد.{" "}
+        <button
+          onClick={() => {
+            setValue(undefined);
+            retry((a) => a + 1);
+          }}
+        >
+          تلاش دوباره
+        </button>
+      </div>
+    ) : (
+      <p className={s.note} role="status">
+        در حال دریافت اطلاعات…
+      </p>
+    );
+  return { data: current?.data, message };
+}
+export default function Portal() {
+  const { user, token, loading } = useAuth();
+  return (
+    <div className={s.frame}>
+      <HydrationNotice />
+      {!loading && token && user ? (
+        <Account key={user.id} token={token} />
+      ) : (
+        <div className={s.gate}>
+          <section className={s.intro}>
+            <div className={s.symbol}>
+              <Building2 size={30} />
+            </div>
+            <h1>درگاه خرید سازمانی</h1>
+            <p>
+              با شماره موبایل ثبت‌شده در سازمان وارد شوید تا کالاهای مجاز را
+              ببینید و سفارش‌های خود را پیگیری کنید.
+            </p>
+            <div>
+              برای مراسم یا خرید عمده درخواست دارید؟
+              <br />
+              {bulk} ←
+            </div>
+          </section>
+          <section className={s.login}>
+            <h2>ورود با شماره موبایل</h2>
+            <OtpForm onDone={() => {}} />
+          </section>
+        </div>
+      )}
+    </div>
+  );
+}
+function Account({ token }: { token: string }) {
+  const { data, message } = usePrivate<{ items: Org[] }>(token, "me");
+  const [id, choose] = useState(0);
+  // Inside the organization panel its own selector decides; the page must not show another organization's prices.
+  const panels = useAccountContexts().data?.org_panels ?? [];
+  const panel = useSelectedOrganization(panels).selected;
+  if (!data) return message;
+  const org = panels.length
+    ? data.items.find((o) => String(o.id) === panel)
+    : (data.items.find((o) => o.id === id) ?? data.items[0]);
+  if (!org)
+    return (
+      <p className={s.note}>
+        برای این سازمان هنوز سطح خریدی فعال نشده است. {bulk}
+      </p>
+    );
+  return (
+    <>
+      <header className={s.banner}>
+        <div>
+          <h1>{org.name}</h1>
+          <p>
+            {roles[org.role]} · {org.levels.map((l) => l.name).join("، ")}
+          </p>
+        </div>
+      </header>
+      {!panels.length && data.items.length > 1 && (
+        <div className={s.panel}>
+          <label>
+            سازمان
+            <select value={org.id} onChange={(e) => choose(+e.target.value)}>
+              {data.items.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
+      {org.levels.length ? (
+        <Workspace key={org.id} token={token} org={org} />
+      ) : (
+        <History key={org.id} token={token} oid={org.id} />
+      )}
+    </>
+  );
+}
+function Workspace({ org, token }: { org: Org; token: string }) {
+  const [orders, tab] = useState(false);
+  const [receipt, save] = useState<number>();
+  return (
+    <>
+      <div className={s.tabs}>
+        <button aria-pressed={!orders} onClick={() => tab(false)}>
+          کالاها
+        </button>
+        <button aria-pressed={orders} onClick={() => tab(true)}>
+          سفارش‌ها
+        </button>
+      </div>
+      {receipt && (
+        <div role="status" className={s.success}>
+          <PackageCheck className="inline" /> سفارش شماره {fa(receipt)} ثبت شد.{" "}
+          <button className="underline" onClick={() => tab(true)}>
+            مشاهده سفارش‌ها
+          </button>
+        </div>
+      )}
+      {orders ? (
+        <History token={token} oid={org.id} />
+      ) : (
+        <Products token={token} oid={org.id} receipt={save} />
+      )}
+    </>
+  );
+}
+function Pages({
+  page,
+  pages,
+  go,
+}: {
+  page: number;
+  pages: number;
+  go: (n: number) => void;
+}) {
+  return pages > 1 ? (
+    <nav className={s.pager}>
+      <button disabled={page <= 1} onClick={() => go(page - 1)}>
+        قبلی
+      </button>
+      {fa(page)} از {fa(pages)}
+      <button disabled={page >= pages} onClick={() => go(page + 1)}>
+        بعدی
+      </button>
+    </nav>
+  ) : null;
+}
+function History({ token, oid }: { token: string; oid: number }) {
+  const [page, go] = useState(1);
+  const { data, message } = usePrivate<Paged<Order>>(
+    token,
+    oid + "/orders?page=" + page,
+  );
+  if (!data) return message;
+  return (
+    <div className={s.panel}>
+      {!data.items.length && <p>سفارشی ثبت نشده است.</p>}
+      {data.items.map((o) => (
+        <article key={o.id} className={s.row}>
+          <h3>
+            سفارش {fa(o.id)} · {o.title_fa}
+          </h3>
+          <div className={s.line}>
+            <span>
+              {o.level_name} · {fa(o.quantity)} عدد · قیمت واحد{" "}
+              {formatPrice(o.amount_minor, o.currency)}
+            </span>
+            <time>{new Date(o.created_at).toLocaleDateString("fa-IR")}</time>
+          </div>
+          <p>
+            <b>{states[o.status] ?? o.status}</b>
+            {o.staff_note && " · " + o.staff_note}
+          </p>
+        </article>
+      ))}
+      <Pages page={page} pages={data.pages} go={go} />
+    </div>
+  );
+}
+type Context = {
+  token: string;
+  oid: number;
+  receipt: (id: number) => void;
+};
+function Products(ctx: Context) {
+  const [page, go] = useState(1),
+    [q, search] = useState(""),
+    [category, choose] = useState("");
+  const { data, message } = usePrivate<
+    Paged<Product> & { categories: { slug: string; name_fa: string }[] }
+  >(
+    ctx.token,
+    ctx.oid +
+      "/products?" +
+      new URLSearchParams({ q, category, page: String(page) }),
+  );
+  return (
+    <>
+      <form
+        className={s.panel}
+        onSubmit={(e) => {
+          e.preventDefault();
+          search(String(new FormData(e.currentTarget).get("q") || ""));
+          go(1);
+        }}
+      >
+        <div className={s.fields}>
+          <label>
+            جستجوی کالا
+            <div className="flex gap-2">
+              <input name="q" maxLength={150} placeholder="نام یا کد کالا" />
+              <button aria-label="جستجو" className={s.secondary}>
+                <Search size={20} />
+              </button>
+            </div>
+          </label>
+          <label>
+            دسته
+            <select
+              disabled={!data}
+              value={category}
+              onChange={(e) => {
+                choose(e.target.value);
+                go(1);
+              }}
+            >
+              <option value="">همه دسته‌ها</option>
+              {data?.categories.map((c) => (
+                <option key={c.slug} value={c.slug}>
+                  {c.name_fa}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </form>
+      {!data ? (
+        message
+      ) : !data.items.length ? (
+        <p className={s.note}>کالایی با این شرایط یافت نشد.</p>
+      ) : (
+        <>
+          <div className={s.grid}>
+            {data.items.map((p) => (
+              <Purchase key={p.id} {...ctx} p={p} />
+            ))}
+          </div>
+          <Pages page={page} pages={data.pages} go={go} />
+        </>
+      )}
+    </>
+  );
+}
+function Purchase({ p, oid, token, receipt }: Context & { p: Product }) {
+  const least = p.tiers[0]?.min_qty ?? 1;
+  const [qty, setQty] = useState(String(least));
+  // Shown only as a preview: the server works out the price from the quantity again.
+  const active = [...p.tiers].reverse().find((t) => t.min_qty <= Number(qty));
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
+  const key = useRef<{ qty: number; value: string } | null>(null);
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (busy) return;
+    const quantity = Number(new FormData(e.currentTarget).get("quantity"));
+    setBusy(true);
+    setError("");
+    try {
+      if (key.current?.qty !== quantity)
+        key.current = { qty: quantity, value: crypto.randomUUID() };
+      const result = await apiRequest<{ order_id: number }>("/buying/orders", {
+        token,
+        method: "POST",
+        headers: { "Idempotency-Key": key.current.value },
+        body: JSON.stringify({
+          organization: oid,
+          product: p.id,
+          quantity,
+        }),
+      });
+      key.current = null;
+      receipt(result.order_id);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (cause) {
+      setError(
+        cause instanceof ApiError && cause.status === 422 ? cause.message : "ثبت سفارش تأیید نشد. برای بررسی، سفارش‌ها را ببینید یا دوباره تلاش کنید.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <article className={s.item}>
+      {p.image_url && (
+        <Image
+          unoptimized
+          width={300}
+          height={180}
+          src={p.image_url}
+          alt={p.title_fa}
+        />
+      )}
+      <h3>{p.title_fa}</h3>
+      <span>
+        {p.sku} ·{" "}
+        {p.quantity_available == null
+          ? "موجودی اعلام نشده"
+          : p.quantity_available
+            ? "موجودی " + fa(p.quantity_available)
+            : "تأمین پس از سفارش"}
+      </span>
+      <table className={s.tiers}>
+        <caption>قیمت هر عدد بر اساس تعداد</caption>
+        <tbody>
+          {p.tiers.map((t, i) => (
+            <tr key={t.level} data-active={t === active || undefined}>
+              <th scope="row">
+                {p.tiers[i + 1]
+                  ? fa(t.min_qty) + " تا " + fa(p.tiers[i + 1].min_qty - 1)
+                  : fa(t.min_qty) + " به بالا"}
+              </th>
+              <td>{formatPrice(t.amount_minor, p.currency)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <strong>
+        {active && Number.isInteger(Number(qty))
+          ? "جمع: " + formatPrice(active.amount_minor * Number(qty), p.currency)
+          : "حداقل " + fa(least) + " عدد"}
+      </strong>
+      <form onSubmit={submit}>
+        <label>
+          تعداد
+          <input
+            required
+            type="number"
+            name="quantity"
+            min={least}
+            max={1000000}
+            value={qty}
+            onChange={(e) => setQty(e.target.value)}
+          />
+        </label>
+        <button className={s.primary} disabled={busy || !active}>
+          {busy ? "در حال ثبت…" : "ثبت سفارش"}
+        </button>
+      </form>
+      {error && (
+        <p role="alert" className={s.error}>
+          {error}
+        </p>
+      )}
+    </article>
+  );
+}

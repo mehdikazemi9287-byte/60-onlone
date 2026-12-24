@@ -117,6 +117,8 @@ def list_brands(conn) -> list[dict]:
 
 
 def brand_page(conn, supplier_id: int) -> dict:
+    # Public brand page: retail-channel offers only — organization-only offers carry wholesale prices.
+    from app.services import product_channel_policy as _policy
     if not is_official(conn, supplier_id):
         raise NotFoundError("برند رسمی یافت نشد")
     brand = next((b for b in list_brands(conn) if b["id"] == supplier_id), None)
@@ -129,7 +131,8 @@ def brand_page(conn, supplier_id: int) -> dict:
                   w.expected_ship_date, w.deposit_bps, w.unit_price_minor AS preorder_price_minor, w.ends_at
            FROM seller_offers o JOIN products p ON p.id=o.product_id
            LEFT JOIN offer_preorder_windows w ON w.offer_id=o.id AND w.status='open' AND w.starts_at<=? AND w.ends_at>=?
-           WHERE o.supplier_id=? AND o.status='active' AND p.is_active=1 ORDER BY o.id LIMIT 200""",
+           WHERE o.supplier_id=? AND o.status='active' AND p.is_active=1
+             AND """ + _policy.offer_sql("o.product_id", "o.channel", "retail") + """ ORDER BY o.id LIMIT 200""",
         (now, now, supplier_id)).fetchall()
     products = [{"offer_id": r["offer_id"], "slug": r["slug"], "title": r["title_fa"],
                  "price_minor": r["selling_price_minor"] if r["pricing_mode"] == "fixed" else None,

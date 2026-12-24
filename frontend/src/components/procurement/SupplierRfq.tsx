@@ -3,6 +3,7 @@
 // Supplier portal: invited RFQs and the versioned quote builder. Submitting
 // again creates a new revision; earlier revisions stay in the history.
 
+import { unitLabel } from "@/lib/procurement/unit-label";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, Check, ClipboardList, History, Lock, MapPin, Send, X } from "lucide-react";
@@ -237,7 +238,7 @@ export function SupplierQuoteBuilder({ rfqId }: { rfqId: string }) {
               const l = lines[i.id] ?? { unit: "", qty: "", discount: "", date: "", alt: "", notes: "" };
               return (
                 <div key={i.id} className={s.lineCard}>
-                  <div className={s.spread}><b>{itemName(i)}</b><Chip>نیاز: {n(i.quantity)} {i.unit}</Chip></div>
+                  <div className={s.spread}><b>{itemName(i)}</b><Chip>نیاز: {n(i.quantity)} {unitLabel(i.unit)}</Chip></div>
                   {(i.target_specification || i.acceptable_alternative || i.notes) && (
                     <div className={s.small} style={{ color: "var(--ink2)", display: "grid", gap: 2 }}>
                       {i.target_specification && <span>مشخصات موردنیاز: <b>{i.target_specification}</b></span>}

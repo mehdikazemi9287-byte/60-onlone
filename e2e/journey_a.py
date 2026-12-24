@@ -1,6 +1,6 @@
 """Journey A: consumer/household on mobile: browse -> product -> cart -> checkout -> withdrawal."""
 import re, sys
-sys.path.insert(0, "/tmp/e2e")
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
 from common import *
 
 EMAIL, PW = "demo@60online.ir", "Demo!2345"
@@ -11,9 +11,7 @@ with sync_playwright() as p:
     step("login demo (UI)", login_ui(page, EMAIL, PW))
     token = page.evaluate("() => localStorage.getItem('60online_token')")
     # clear cart via API for idempotent reruns
-    s, cart = api("GET", "/cart", token=token)
-    for it in (cart or {}).get("items", []) if s == 200 else []:
-        api("DELETE", f"/cart/items/{it.get('id') or it.get('item_id')}", token=token)
+    api("DELETE", "/cart", token=token)  # DELETE /cart/items/<id> takes a product_id; clear the whole cart instead
 
     visit(page, "/search?q=" + "لپ", "search")
     visit(page, "/category/office", "category office")
@@ -44,14 +42,17 @@ with sync_playwright() as p:
         for i in range(min(inputs.count(), len(vals))):
             if not inputs.nth(i).input_value():
                 inputs.nth(i).fill(vals[i])
-        for _ in range(3):
-            if page.locator("input[type=checkbox]").count():
+        # Step 1 also has a checkbox («save to address book»), so look for the terms checkbox specifically.
+        terms_cb = "label:has(a:text('شرایط خرید')) input[type=checkbox]"
+        for _ in range(4):
+            if page.locator(terms_cb).count():
                 break
             nxt = page.get_by_role("button", name=re.compile("^ادامه"))
             if nxt.count() == 0:
                 break
-            nxt.first.click(); page.wait_for_timeout(1200)
-        cb = page.locator("input[type=checkbox]")
+            nxt.first.click(); page.wait_for_timeout(1500)
+        shot(page, "A_checkout_confirm")
+        cb = page.locator(terms_cb)
         step("terms checkbox shown", cb.count() > 0, "")
         place = page.get_by_role("button", name=re.compile("ثبت سفارش|پرداخت"))
         place_btn = place.last

@@ -25,6 +25,10 @@ EXEMPT_FA = {"perishable": "کالای فاسدشدنی", "custom_made": "کال
              "hygiene": "کالای بهداشتی بازشده", "digital": "کالای دیجیتال تحویل‌شده"}
 
 
+def _fa(n) -> str:
+    """Customer-facing Persian text uses Persian digits (۷ not 7)."""
+    return str(n).translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹"))
+
 def _now() -> _dt.datetime:
     return _dt.datetime.now(_dt.timezone.utc)
 
@@ -91,9 +95,9 @@ def withdrawal_window(conn: sqlite3.Connection, *, user_id: int, order_number: s
         "items": [{"product_id": r["product_id"], "title_fa": r["title_fa"], "quantity": r["quantity"],
                    "eligible": r["withdrawal_exempt_reason"] is None,
                    "exempt_reason_fa": EXEMPT_FA.get(r["withdrawal_exempt_reason"])} for r in items],
-        "notice_fa": f"می‌توانید تا {WITHDRAWAL_WORKING_DAYS} روز کاری بعد از تحویل، بدون ذکر دلیل از خرید انصراف دهید. "
+        "notice_fa": f"می‌توانید تا {_fa(WITHDRAWAL_WORKING_DAYS)} روز کاری بعد از تحویل، بدون ذکر دلیل از خرید انصراف دهید. "
                      "هزینهٔ بازگرداندن کالا با خریدار است و مبلغ حداکثر ظرف "
-                     f"{refund_due_days()} روز پس از ثبت انصراف برمی‌گردد.",
+                     f"{_fa(refund_due_days())} روز پس از ثبت انصراف برمی‌گردد.",
     }
 
 

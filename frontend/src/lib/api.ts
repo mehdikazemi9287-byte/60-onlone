@@ -1,3 +1,4 @@
+import { coalesceRead, deadline, invalidatePendingReads } from "./request-performance";
 /**
  * API client — thin wrapper around fetch, connects to the Flask backend.
  * Browser requests are same-origin by default and proxied by Next.js to Flask.
@@ -17,6 +18,8 @@ class ApiError extends Error {
   }
 }
 
+const SHOPPING_MODE_PATHS = /^\/(cart|checkout)\b|^\/me\/proformas$|^\/me\/recurring\/\d+\/runs\/\d+\/to-cart$/;
+
 async function request<T>(
   path: string,
   options: RequestInit & { token?: string } = {},
@@ -27,41 +30,59 @@ async function request<T>(
   if (!token && typeof window !== "undefined" && /^\/(storefront|products|shops|stores|brands|categories|offers|vambi)\b/.test(path)) {
     try { token = window.localStorage.getItem("60online_token") ?? undefined; } catch {}
   }
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    ...(rest.headers as Record<string, string>),
-  };
+  const requestHeaders = new Headers({ "Content-Type": "application/json" });
+  if (token) requestHeaders.set("Authorization", `Bearer ${token}`);
+  new Headers(rest.headers).forEach((value, name) => requestHeaders.set(name, value));
+  const headers = Object.fromEntries(requestHeaders.entries());
   // Users with several supplier accounts pick one; the API verifies membership.
   if (path.startsWith("/supplier") && typeof window !== "undefined") {
     try { const sid = window.localStorage.getItem("60online_supplier"); if (sid) headers["X-Supplier-Id"] = sid; } catch {}
   }
-
-  const res = await fetch(`${BASE}/api/v1${path}`, { ...rest, headers });
-
-  if (!res.ok) {
-    if (res.status===401 && token && typeof window!=="undefined") window.dispatchEvent(new CustomEvent("60online:session-invalid",{detail:token}));
-    // Real backend error shape: {"error": {"code": "...", "message": "...", "details": {...}}}
-    let code = "UNKNOWN";
-    let message = res.statusText;
-    let details: Record<string, string> | undefined;
-    try {
-      const body = await res.json();
-      const err = body.error;
-      if (err && typeof err === "object") {
-        code = err.code ?? code;
-        message = err.message ?? message;
-        details = err.details;
-      } else if (typeof err === "string") {
-        code = err;
-        message = body.message ?? message;
-      }
-    } catch {}
-    throw new ApiError(res.status, code, message, details);
+  // Each shopping mode has its own cart (backend migration 0084). Cart, checkout, pro-forma and recurring
+  // "to cart" calls name the active mode; the server checks the user may use it. No header = personal.
+  if (typeof window !== "undefined" && !headers["X-Shopping-Mode"] && SHOPPING_MODE_PATHS.test(path)) {
+    try { const m = window.localStorage.getItem("60online_shopping_mode"); if (m === "staff" || m === "org") headers["X-Shopping-Mode"] = m; } catch {}
   }
 
-  if (res.status === 204) return undefined as T;
-  return res.json() as Promise<T>;
+  const method = (rest.method ?? "GET").toUpperCase();
+  if (method !== "GET" && method !== "HEAD") invalidatePendingReads();
+  const execute = async (): Promise<T> => {
+    const timing = deadline(rest.signal);
+    try {
+      const res = await fetch(`${BASE}/api/v1${path}`, { ...rest, headers, cache: "no-store", signal: timing.signal });
+
+      if (!res.ok) {
+        if (res.status===401 && token && typeof window!=="undefined") window.dispatchEvent(new CustomEvent("60online:session-invalid",{detail:token}));
+        // Real backend error shape: {"error": {"code": "...", "message": "...", "details": {...}}}
+        let code = "UNKNOWN";
+        let message = res.statusText;
+        let details: Record<string, string> | undefined;
+        try {
+          const body = await res.json();
+          const err = body.error;
+          if (err && typeof err === "object") {
+            code = err.code ?? code;
+            message = err.message ?? message;
+            details = err.details;
+          } else if (typeof err === "string") {
+            code = err;
+            message = body.message ?? message;
+          }
+        } catch {}
+        throw new ApiError(res.status, code, message, details);
+      }
+
+      if (res.status === 204) return undefined as T;
+      return await res.json() as T;
+    } finally {
+      timing.dispose();
+      if (method !== "GET" && method !== "HEAD") invalidatePendingReads();
+    }
+  };
+  // Caller-owned cancellation stays independent; server requests never share user data.
+  if (typeof window === "undefined" || method !== "GET" || rest.signal || rest.body) return execute();
+  const key = JSON.stringify([`${BASE}/api/v1${path}`, headers, rest.credentials, rest.mode, rest.redirect]);
+  return coalesceRead(key, execute);
 }
 
 /** Random idempotency key for a checkout attempt. */
@@ -84,6 +105,33 @@ export interface AuthUser {
   phone?: string | null;
   role: string;
 }
+
+/** Admin-shell access from GET /auth/me (backend app/core/staff_access.py + mfa_service). */
+export interface AdminAccess {
+  super_admin: boolean;
+  staff_roles: string[];
+  is_staff: boolean;
+  mfa_required: boolean;
+  mfa_enrolled: boolean;
+  mfa_verified: boolean;
+  recovery_codes_remaining: number;
+  /** Pages the owner switched off for this person's roles (role matrix). */
+  closed_pages?: string[];
+}
+
+type StepUp = { access_token: string; token_type: string; expires_in: number; user: AuthUser };
+
+export const mfa = {
+  status: (token: string) => request<{ admin_access: AdminAccess }>("/auth/mfa/status", { token }),
+  enrollStart: (token: string) =>
+    request<{ secret: string; otpauth_uri: string; digits: number; period: number }>("/auth/mfa/enroll/start", { method: "POST", token }),
+  enrollConfirm: (token: string, code: string) =>
+    request<StepUp & { recovery_codes: string[] }>("/auth/mfa/enroll/confirm", { method: "POST", token, body: JSON.stringify({ code }) }),
+  verify: (token: string, body: { code?: string; recovery_code?: string }) =>
+    request<StepUp & { method: string; recovery_codes_remaining: number }>("/auth/mfa/verify", { method: "POST", token, body: JSON.stringify(body) }),
+  regenerateRecoveryCodes: (token: string) =>
+    request<{ recovery_codes: string[] }>("/auth/mfa/recovery-codes", { method: "POST", token }),
+};
 
 export const auth = {
   register: (
@@ -114,7 +162,7 @@ export const auth = {
   logout: (token: string) =>
     request<{ message: string }>("/auth/logout", { method: "POST", token }),
 
-  me: (token: string) => request<{ user: AuthUser }>("/auth/me", { token }),
+  me: (token: string) => request<{ user: AuthUser; admin_access?: AdminAccess }>("/auth/me", { token }),
 
   otpRequest: (phone: string) =>
     request<{ sent: boolean; expires_in_seconds: number; resend_in_seconds: number }>("/auth/otp/request", {
@@ -140,7 +188,7 @@ export const auth = {
 type BackendProductRow = {
   variant_count?: number;
   variant_labels?: string[];
-  availability?: "purchasable" | "quote" | "no_offer";
+  availability?: "purchasable" | "quote" | "no_offer" | "coming_soon";
   family_slug?: string | null;
   price_from?: boolean;
   master_product_id?: number | null;
@@ -285,6 +333,8 @@ export const categories = {
     return out;
   },
   tree: () => request<{ items: import("./storefront").TaxNode[] }>("/storefront/taxonomy").then((r) => r.items),
+  /** The whole shop menu, including «به‌زودی» categories. */
+  menu: () => request<{ items: import("./storefront").TaxNode[] }>("/catalog/infra/departments").then((r) => r.items),
 };
 
 // ── Cart ─────────────────────────────────────────────────────────────────────
@@ -400,6 +450,16 @@ export const checkout = {
   welfare: (token: string) =>
     request<{ available: boolean; allowed_minor: number; remaining_minor: number }>("/checkout/welfare", { token }),
 
+  // Discount code «کد تخفیف»: only the code is sent; the amount always comes back in the next /checkout/quote.
+  applyDiscountCode: (token: string, code: string) =>
+    request<{ code: string; applied: boolean }>("/cart/discount-code", { token, method: "POST", body: JSON.stringify({ code }) }),
+  removeDiscountCode: (token: string) =>
+    request<{ applied: boolean }>("/cart/discount-code", { token, method: "DELETE" }),
+
+  // Personal wallet (کیف پول ۶۰آنلاین): balance the checkout may use; personal shopping mode only.
+  wallet: (token: string) =>
+    request<{ available: boolean; balance_minor: number; currency: string; reason: string | null }>("/checkout/wallet", { token }),
+
   place: (
     token: string,
     idempotencyKey: string,
@@ -410,13 +470,17 @@ export const checkout = {
     use_welfare?: boolean,
     proforma_number?: string,
     redeem_coins?: number,
+    address_id?: number,
+    use_wallet?: boolean,
   ) =>
     request<CheckoutPlaced>("/checkout", {
       method: "POST",
       token,
-      body: JSON.stringify({ shipping_address, payment_method, ...(accepted_terms_version ? { accepted_terms_version } : {}),
+      // A saved address is sent by id; the server resolves it (owner-scoped) instead of trusting the typed copy.
+      body: JSON.stringify({ ...(address_id ? { address_id } : { shipping_address }), payment_method, ...(accepted_terms_version ? { accepted_terms_version } : {}),
         ...(payment_provider ? { payment_provider } : {}), ...(use_welfare ? { use_welfare: true } : {}),
-        ...(proforma_number ? { proforma_number } : {}), ...(redeem_coins && redeem_coins > 0 ? { redeem_coins } : {}) }),
+        ...(proforma_number ? { proforma_number } : {}), ...(redeem_coins && redeem_coins > 0 ? { redeem_coins } : {}),
+        ...(use_wallet ? { use_wallet: true } : {}) }),
       headers: { "Idempotency-Key": idempotencyKey },
     }),
 };
@@ -424,9 +488,9 @@ export const checkout = {
 // ── Orders ───────────────────────────────────────────────────────────────────
 
 export const orders = {
-  list: (token: string, page = 1, pageSize = 10) =>
+  list: (token: string, page = 1, pageSize = 10, mode?: "personal" | "staff" | "org") =>
     request<{ items: import("./types").Order[]; total: number; page: number }>(
-      `/orders?page=${page}&page_size=${pageSize}`,
+      `/orders?page=${page}&page_size=${pageSize}${mode ? `&shopping_mode=${mode}` : ""}`,
       { token },
     ),
 
@@ -434,7 +498,55 @@ export const orders = {
     request<{
       order: import("./types").Order;
       fulfillment_orders: import("./types").FulfillmentOrder[];
+      cancellation?: import("./types").OrderCancellationStatus;
     }>(`/orders/${orderNumber}`, { token }),
+
+  /** Customer cancellation before shipment; repeating it returns the first result. */
+  cancel: (token: string, orderNumber: string, reason?: string) =>
+    request<{ order: import("./types").Order; cancellation: import("./types").OrderCancellation; already_cancelled: boolean }>(
+      `/orders/${encodeURIComponent(orderNumber)}/cancel`,
+      { method: "POST", token, body: JSON.stringify(reason ? { reason } : {}) },
+    ),
+};
+
+// ── Address book (/me/addresses, owner-scoped) ───────────────────────────────
+
+export const addresses = {
+  list: (token: string) => request<{ items: import("./types").SavedAddress[]; max: number }>("/me/addresses", { token }),
+  create: (token: string, body: import("./types").SavedAddressInput) =>
+    request<{ address: import("./types").SavedAddress }>("/me/addresses", { method: "POST", token, body: JSON.stringify(body) }),
+  update: (token: string, id: number, body: Partial<import("./types").SavedAddressInput>) =>
+    request<{ address: import("./types").SavedAddress }>(`/me/addresses/${id}`, { method: "PATCH", token, body: JSON.stringify(body) }),
+  setDefault: (token: string, id: number) =>
+    request<{ address: import("./types").SavedAddress }>(`/me/addresses/${id}/default`, { method: "POST", token }),
+  remove: (token: string, id: number) =>
+    request<{ items: import("./types").SavedAddress[] }>(`/me/addresses/${id}`, { method: "DELETE", token }),
+};
+
+// ── Personal wallet, bank cards / Sheba (migration 0095) ─────────────────────
+// Amounts are IRR minor units (server-authoritative). Card numbers are never sent: only the last 4 digits.
+
+export const wallet = {
+  get: (token: string) => request<import("./types").WalletSummary>("/me/wallet", { token }),
+  transactions: (token: string, page = 1) =>
+    request<import("./types").WalletTransactionPage>(`/me/wallet/transactions?page=${page}&page_size=20`, { token }),
+  topup: (token: string, idempotencyKey: string, amount_minor: number) =>
+    request<{ topup: import("./types").WalletTopup; payment_redirect?: PaymentRedirect }>(
+      "/me/wallet/topups", { method: "POST", token, body: JSON.stringify({ amount_minor }), headers: { "Idempotency-Key": idempotencyKey } }),
+  withdrawals: (token: string) => request<{ items: import("./types").WalletWithdrawal[] }>("/me/wallet/withdrawals", { token }),
+  requestWithdrawal: (token: string, idempotencyKey: string, amount_minor: number, bank_account_id: number) =>
+    request<{ withdrawal: import("./types").WalletWithdrawal }>("/me/wallet/withdrawals", {
+      method: "POST", token, body: JSON.stringify({ amount_minor, bank_account_id }), headers: { "Idempotency-Key": idempotencyKey } }),
+};
+
+export const bankAccounts = {
+  list: (token: string) => request<{ items: import("./types").BankAccount[]; max: number }>("/me/bank-accounts", { token }),
+  create: (token: string, body: import("./types").BankAccountInput) =>
+    request<{ bank_account: import("./types").BankAccount }>("/me/bank-accounts", { method: "POST", token, body: JSON.stringify(body) }),
+  setDefault: (token: string, id: number) =>
+    request<{ bank_account: import("./types").BankAccount }>(`/me/bank-accounts/${id}/default`, { method: "POST", token }),
+  archive: (token: string, id: number) =>
+    request<{ items: import("./types").BankAccount[] }>(`/me/bank-accounts/${id}/archive`, { method: "POST", token }),
 };
 
 // ── Organization ─────────────────────────────────────────────────────────────

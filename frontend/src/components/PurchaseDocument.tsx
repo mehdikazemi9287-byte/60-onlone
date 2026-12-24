@@ -1,4 +1,5 @@
 "use client";
+import { unitLabel } from "@/lib/procurement/unit-label";
 import { useState } from "react";
 import { apiRequest } from "@/lib/api";
 type PO = {
@@ -74,7 +75,7 @@ export default function PurchaseDocument({
                   "کالای مرجع شماره " + i.master_product_id}
               </p>
               <p>
-                تعداد: {i.quantity} {i.unit} · قیمت واحد:{" "}
+                تعداد: {i.quantity} {unitLabel(i.unit)} · قیمت واحد:{" "}
                 {money(i.unit_price_minor)}
               </p>
               <p>

@@ -14,7 +14,29 @@ from app.core.errors import ConflictError, NotFoundError, PermissionError_, Vali
 from app.services import sale_eligibility as se
 
 
+# Only these groups can be switched off; orders, returns, money, support and staff work are always delivered.
+MUTABLE_KINDS = {"request_quote": "requests", "benefit_open": "benefits", "staff_group_locked": "benefits", "stock_available": "stock", "shop_new_product": "stock"}
+MUTABLE_GROUPS = ("requests", "benefits", "stock")
+
+
+def notification_settings(conn, user_id: int) -> dict:
+    off = {r["grp"] for r in conn.execute("SELECT grp FROM notification_mutes WHERE user_id=?", (user_id,))}
+    return {g: g not in off for g in MUTABLE_GROUPS}
+
+
+def set_notification_group(conn, user_id: int, group, enabled) -> dict:
+    if group not in MUTABLE_GROUPS or not isinstance(enabled, bool):
+        raise ValidationError("نوع پیام نامعتبر است")
+    conn.execute("DELETE FROM notification_mutes WHERE user_id=? AND grp=?", (user_id, group))
+    if not enabled:
+        conn.execute("INSERT INTO notification_mutes (user_id, grp) VALUES (?,?)", (user_id, group))
+    return notification_settings(conn, user_id)
+
+
 def notify(conn, user_id: int, kind: str, title: str, body: str | None = None, link: str | None = None) -> None:
+    group = MUTABLE_KINDS.get(kind)
+    if group and conn.execute("SELECT 1 FROM notification_mutes WHERE user_id=? AND grp=?", (user_id, group)).fetchone():
+        return
     conn.execute("INSERT INTO user_notifications (user_id, kind, title, body, link) VALUES (?,?,?,?,?)",
                  (user_id, kind, title[:200], (body or "")[:1000] or None, link))
 
@@ -89,6 +111,8 @@ def _return_view(conn, row) -> dict:
     d["status_fa"] = RETURN_FA[d["status"]]
     d["events"] = [dict(r) for r in conn.execute("""SELECT e.status, e.note, e.created_at, u.full_name AS actor FROM order_return_events e
                                                     JOIN users u ON u.id=e.actor_user_id WHERE e.return_id=? ORDER BY e.id""", (d["id"],))]
+    pref = conn.execute("SELECT refund_method, pickup_date, pickup_slot FROM order_return_preferences WHERE return_id=?", (d["id"],)).fetchone()
+    d["preference"] = dict(pref) if pref else None
     o = conn.execute("SELECT order_number, total_minor FROM orders WHERE id=?", (d["order_id"],)).fetchone()
     d["order_number"], d["order_total_minor"] = o["order_number"], o["total_minor"]
     if d.get("refund_amount_minor"):  # what the bank must actually return after the welfare wallet is refilled
@@ -101,6 +125,32 @@ def _order(conn, user_id: int, order_number: str):
     if not o:
         raise NotFoundError("سفارش یافت نشد")
     return o
+
+
+PICKUP_SLOTS = ("morning", "afternoon", "evening")
+PICKUP_DAYS_AHEAD = 14
+
+
+def _return_preference(data: dict) -> tuple | None:
+    """What the customer would like (Stitch 018). A wish for the operator, never a promise and never a money rule."""
+    p = data.get("preference")
+    if p is None:
+        return None
+    if not isinstance(p, dict):
+        raise ValidationError("شیوهٔ بازگشت نامعتبر است")
+    method, day, slot = p.get("refund_method"), p.get("pickup_date") or None, p.get("pickup_slot") or None
+    if method not in (None, "original", "wallet") or slot not in (None, *PICKUP_SLOTS) or bool(day) != bool(slot):
+        raise ValidationError("شیوهٔ بازگشت وجه یا زمان جمع‌آوری نامعتبر است")
+    if day:
+        from datetime import date, datetime, timedelta, timezone
+        today = datetime.now(timezone(timedelta(hours=3, minutes=30))).date()  # Iran, no daylight saving
+        try:
+            ahead = (date.fromisoformat(day) - today).days
+        except (TypeError, ValueError):
+            raise ValidationError("روز جمع‌آوری نامعتبر است")
+        if not 1 <= ahead <= PICKUP_DAYS_AHEAD:
+            raise ValidationError(f"روز جمع‌آوری باید از فردا تا {PICKUP_DAYS_AHEAD} روز دیگر باشد")
+    return (method, day, slot) if method or day else None
 
 
 def request_return(conn, *, user_id: int, order_number: str, data: dict) -> dict:
@@ -128,8 +178,11 @@ def request_return(conn, *, user_id: int, order_number: str, data: dict) -> dict
         items.append({"product_id": pid, "title_fa": ordered[pid]["title_fa"], "quantity": qty})
     if not items:
         raise ValidationError("حداقل یک قلم برای مرجوعی انتخاب کنید")
+    preference = _return_preference(data)
     rid = conn.execute("INSERT INTO order_return_requests (order_id, user_id, items_json, reason) VALUES (?,?,?,?)",
                        (o["id"], user_id, json.dumps(items, ensure_ascii=False), reason.strip())).lastrowid
+    if preference:
+        conn.execute("INSERT INTO order_return_preferences (return_id, refund_method, pickup_date, pickup_slot) VALUES (?,?,?,?)", (rid, *preference))
     conn.execute("INSERT INTO order_return_events (return_id, actor_user_id, status, note) VALUES (?,?,?,?)", (rid, user_id, "requested", reason.strip()))
     return _return_view(conn, conn.execute("SELECT * FROM order_return_requests WHERE id=?", (rid,)).fetchone())
 
@@ -170,8 +223,11 @@ def admin_transition(conn, *, actor: int, return_id: int, action: str, data: dic
     if action == "reject" and not note:
         raise ValidationError("علت رد الزامی است")
     amount = ref = None
+    to_wallet = action == "refund" and data.get("destination") == "wallet"
     if action == "refund":
         amount, ref = data.get("amount_minor"), (data.get("reference") or "").strip()
+        if to_wallet:  # personal wallet (migration 0095): the reference is ours, no bank transfer happens
+            ref = f"wallet:return:{return_id}"
         order = conn.execute("SELECT id, total_minor FROM orders WHERE id=?", (r["order_id"],)).fetchone()
         prior = conn.execute("SELECT COALESCE(SUM(refund_amount_minor),0) FROM order_return_requests WHERE order_id=? AND status='refunded'",
                              (r["order_id"],)).fetchone()[0]
@@ -181,13 +237,16 @@ def admin_transition(conn, *, actor: int, return_id: int, action: str, data: dic
             raise ValidationError("مرجع بانکی بازپرداخت الزامی است")
         if not gateway_settled:
             from app.services.gateway_refund_service import gateway_payment
+            if to_wallet and gateway_payment(conn, int(r["order_id"])) is not None:
+                raise ConflictError("سفارش پرداخت‌شده با ونداپی فقط از طریق ونداپی بازپرداخت می‌شود، نه به کیف پول.",
+                                    code="gateway_refund_required")
             if gateway_payment(conn, int(r["order_id"])) is not None and data.get("manual_override") is not True:
                 # VandaPay-paid: the refund goes back through VandaPay (each funding leg to its source).
                 raise ConflictError("این سفارش با ونداپی پرداخت شده؛ بازپرداخت از طریق ونداپی انجام می‌شود. "
                                     "برای ثبت دستی (پس از بررسی)، manual_override=true بفرستید.",
                                     code="gateway_refund_required")
         split = refund_split(conn, return_id=return_id, amount=amount)
-        if split["welfare_minor"] and data.get("bank_amount_minor") != split["bank_minor"]:
+        if split["welfare_minor"] and not to_wallet and data.get("bank_amount_minor") != split["bank_minor"]:
             raise ConflictError(f"بخشی از این بازپرداخت ({split['welfare_minor']:,} ریال) به کیف پول رفاهی برمی‌گردد؛ "
                                 f"واریز بانکی باید {split['bank_minor']:,} ریال باشد. مبلغ واریز بانکی را تأیید کنید",
                                 code="refund_split_mismatch")
@@ -203,6 +262,16 @@ def admin_transition(conn, *, actor: int, return_id: int, action: str, data: dic
         refunded = conn.execute("SELECT COALESCE(SUM(refund_amount_minor),0) FROM order_return_requests WHERE order_id=? AND status='refunded'",
                                 (r["order_id"],)).fetchone()[0]
         _restore_welfare(conn, order_id=r["order_id"], return_id=return_id, amount=amount)
+        if to_wallet:
+            from app.services import wallet_service
+            wallet_part = split["bank_minor"]  # the welfare share (if any) went back to the welfare wallet above
+            if wallet_part > 0:
+                o = conn.execute("SELECT order_number, currency FROM orders WHERE id=?", (r["order_id"],)).fetchone()
+                wallet_service.refund_return_to_wallet(
+                    conn, return_id=return_id, user_id=int(r["user_id"]), order_id=int(r["order_id"]),
+                    order_number=o["order_number"], amount_minor=wallet_part, actor_user_id=actor,
+                    currency=o["currency"])
+                conn.execute("UPDATE order_return_requests SET wallet_refund_minor=? WHERE id=?", (wallet_part, return_id))
         if refunded >= total:
             conn.execute("UPDATE orders SET status='refunded' WHERE id=?", (r["order_id"],))
     view = _return_view(conn, conn.execute("SELECT * FROM order_return_requests WHERE id=?", (return_id,)).fetchone())
@@ -299,13 +368,13 @@ def create_program(conn, *, org: int, actor: int, data: dict) -> dict:
     slugs = data.get("pack_slugs") or []
     ids = [r["id"] for s in slugs if (r := conn.execute("SELECT id FROM packs WHERE slug=? AND status='published'", (s,)).fetchone())]
     if len(ids) != len(slugs):
-        raise ValidationError("فقط پک‌های منتشرشده قابل انتخاب است")
+        raise ValidationError("فقط پک‌های آماده‌ی منتشرشده قابل انتخاب است")
     if mode == "fixed_pack" and len(ids) != 1:
-        raise ValidationError("برنامه پک ثابت دقیقاً یک پک لازم دارد")
+        raise ValidationError("برنامه پک آماده‌ی ثابت دقیقاً یک پک آماده لازم دارد")
     if mode == "pack_choice" and not 2 <= len(ids) <= 6:
-        raise ValidationError("برنامه انتخاب پک ۲ تا ۶ پک لازم دارد")
+        raise ValidationError("برنامه انتخاب پک آماده ۲ تا ۶ پک آماده لازم دارد")
     if mode == "credit" and ids:
-        raise ValidationError("برنامه اعتباری پک ندارد؛ از تخصیص اعتبار سازمان استفاده می‌شود")
+        raise ValidationError("برنامه اعتباری پک آماده ندارد؛ از تخصیص اعتبار سازمان استفاده می‌شود")
     pid = conn.execute("""INSERT INTO benefit_programs (organization_id, title, mode, pack_ids_json, note, closes_at, created_by_user_id)
                           VALUES (?,?,?,?,?,?,?)""", (org, title.strip(), mode, json.dumps(ids), (data.get("note") or "")[:1000] or None,
                                                        data.get("closes_at"), actor)).lastrowid
@@ -357,12 +426,12 @@ def select(conn, *, user_id: int, program_id: int, pack_slug: str | None) -> dic
     if p["status"] != "open":
         raise ConflictError("مهلت انتخاب این برنامه باز نیست")
     if p["mode"] == "credit":
-        raise ConflictError("برنامه اعتباری انتخاب پک ندارد")
+        raise ConflictError("برنامه اعتباری انتخاب پک آماده ندارد")
     ids = json.loads(p["pack_ids_json"])
     pack = conn.execute("SELECT id FROM packs WHERE slug=?", (pack_slug,)).fetchone() if pack_slug else None
     pack_id = ids[0] if p["mode"] == "fixed_pack" else (pack["id"] if pack else None)
     if pack_id not in ids:
-        raise ValidationError("پک انتخابی در این برنامه نیست")
+        raise ValidationError("پک آماده‌ی انتخابی در این برنامه نیست")
     conn.execute("""INSERT INTO benefit_selections (program_id, user_id, pack_id, status) VALUES (?,?,?,'selected')
                     ON CONFLICT(program_id, user_id) DO UPDATE SET pack_id=excluded.pack_id, status='selected',
                     updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')""", (program_id, user_id, pack_id))

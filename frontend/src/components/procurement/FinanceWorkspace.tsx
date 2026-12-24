@@ -58,7 +58,7 @@ export default function FinanceWorkspace() {
   if (d) {
     if (tab === "overview") body = <>
       <div className={s.kpis}>
-        {[["سقف اعتبار", d.credit.limit_minor != null ? money(d.credit.limit_minor, cur) : "تعریف نشده", Landmark],
+        {[["سقف اعتبار (سیاست پرداخت)", d.credit.limit_minor != null ? money(d.credit.limit_minor, cur) : "در سیاست پرداخت تعریف نشده", Landmark],
           ["مصرف اعتبار", money(d.credit.used_minor, cur), Wallet],
           ["مانده اعتبار", d.credit.remaining_minor != null ? money(d.credit.remaining_minor, cur) : "—", Wallet],
           ["مطالبات در جریان", money(d.receivable_minor, cur), Receipt]].map(([k, v, Icon]) => {
@@ -66,6 +66,7 @@ export default function FinanceWorkspace() {
           return <div key={k as string} className={s.kpi}><small><I /> {k as string}</small><strong className={s.num} style={{ fontSize: 20 }}>{v as string}</strong></div>;
         })}
       </div>
+      <p className={s.small} style={{ color: "var(--muted)", marginTop: 6 }}>این ارقام فقط مربوط به خریدهای پرونده‌ای طبق سیاست پرداخت است. قرارداد اعتبار و صورت‌حساب هفتگی سازمان در <Link href="/organization/credit">اعتبار و صورت‌حساب هفتگی</Link> است.</p>
       <div className={s.kpis} style={{ marginTop: 10 }}>
         {[["در انتظار تأیید مالی", d.pending_approvals.length, "approvals"], ["سررسید گذشته", d.overdue.length, "collection"],
           ["آماده تسویه", d.payables.filter((p) => p.state === "ready").length, "payables"], ["مغایرت تطبیق", d.reconciliation.filter((r) => r.state === "mismatch").length, "reconciliation"]].map(([k, v, t]) => (

@@ -1,6 +1,7 @@
 "use client";
 import { scopedDraftKey, pendingDraftKey } from "@/lib/client-draft-storage";
 import { useAuth } from "@/lib/auth-context";
+import { useModeAccess } from "@/lib/shopping-mode";
 // The single Pack Builder (/pack-builder). Redesigned 2026-11-17 to the approved Google Stitch look
 // (screens 62 desktop / 63 mobile, content of 55, customize popup 60): mint hero with 60AI input, 4-step
 // stepper, three build methods, occasion filters, uniform pack cards, sticky summary, collapsed
@@ -24,13 +25,13 @@ import { storefront, type PackDetail } from "@/lib/storefront";
 import { toPersianNum } from "@/lib/utils";
 
 type Method = "template" | "budget" | "scratch";
-const STEPS: [string, string][] = [["انتخاب روش", "پک آماده، بودجه یا دستی"], ["ساخت پک", "تغییر اقلام و تعداد"], ["بررسی", "قیمت، موجودی و تعداد"], ["خرید / استعلام", "سبد خرید یا پیش‌فاکتور"]];
+const STEPS: [string, string][] = [["انتخاب روش ساخت", "پک آماده، بودجه یا دستی"], ["چیدمان و سفارشی‌سازی", "تغییر اقلام و تعداد"], ["بازبینی و لجستیک", "قیمت، موجودی و ارسال"], ["استعلام و پیش‌فاکتور رسمی", "سبد خرید یا پیش‌فاکتور"]];
 
 const text = (p: PackDetail) => `${p.title_fa} ${p.purpose_fa} ${p.occasion ?? ""} ${p.kind_fa}`;
 const has = (re: RegExp) => (p: PackDetail) => re.test(text(p));
 // Occasion filters (Stitch 55/62). Matching is on real pack fields only; an empty group shows an honest empty state.
 const GROUPS: [string, string, (p: PackDetail) => boolean][] = [
-  ["", "همه پک‌ها", () => true],
+  ["", "همه پک‌های آماده", () => true],
   ["livelihood", "معیشتی و ارزاق", (p) => p.kind === "livelihood" || (p.audience === "household" && p.kind !== "occasion")],
   ["occasion", "مناسبت‌ها و نذورات", (p) => p.kind === "occasion" || !!p.occasion || has(/نذر|محرم|افطار/)(p)],
   ["cultural", "فرهنگی و مدارس", has(/فرهنگ|کتاب|مدرس|تحصیل|نوشت.?افزار|تحریر/)],
@@ -42,9 +43,9 @@ const GROUPS: [string, string, (p: PackDetail) => boolean][] = [
 // Older links used these group keys.
 const GROUP_ALIASES: Record<string, string> = { home: "livelihood", gift: "work" };
 const METHODS = [
-  ["template", "پک‌های آماده", Package, "ترکیب‌های منتشرشده را انتخاب و شخصی‌سازی کنید", "مشاهده پک‌ها"],
-  ["budget", "بر اساس بودجه", WalletCards, "سقف هزینه هر پک و تعداد پک‌ها را مشخص کنید", "شروع برآورد"],
-  ["scratch", "انتخاب دستی", SlidersHorizontal, "اقلام دلخواه را از کاتالوگ واقعی کنار هم بچینید", "ورود به کاتالوگ"],
+  ["template", "پک‌های آماده‌ی سازمانی", Package, "ترکیب‌های منتشرشده برای مناسبت‌ها و تیراژهای مختلف؛ انتخاب و شخصی‌سازی کنید", "مشاهده و انتخاب پک آماده"],
+  ["budget", "ساخت بر اساس بودجه", WalletCards, "سقف هزینهٔ هر پک آماده و تعداد پرسنل را بدهید؛ ترکیب پیشنهادی از کاتالوگ واقعی ساخته می‌شود", "شروع برآورد بودجه"],
+  ["scratch", "انتخاب دستی اقلام", SlidersHorizontal, "اقلام دلخواه را از کاتالوگ واقعی کالاها کنار هم بچینید", "ورود به کاتالوگ کالاها"],
 ] as const;
 
 export function Steps({ active }: { active: number }) {
@@ -70,6 +71,9 @@ function PackStudioBody() {
   const [customizing, setCustomizing] = useState<PackDetail | null>(null);
   const [preset, setPreset] = useState<BudgetPreset | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  // D-2026-11-29-2: organizational extras (ستاد/logistics/charity procurement box, «قیمت سازمانی» badge) only for
+  // an active purchasing role.
+  const orgBuyer = useModeAccess().org;
   const readDraft = (raw: string | null): PackDraft | null => { try { const d = JSON.parse(raw ?? "null"); return d && Array.isArray(d.items) && d.items.every((i: { slug?: string; quantity?: number }) => typeof i.slug === "string" && Number.isInteger(i.quantity) && Number(i.quantity) > 0) ? {items: d.items, count: Number.isInteger(d.count) && d.count > 0 && d.count <= 100000 ? d.count : 1} : null; } catch { return null; } };
   const fromPack = (p: PackDetail, n?: number): PackDraft => ({ count: n ?? Math.max(1, p.min_order_qty), items: p.items.filter(i => i.slug).map(i => ({ slug: i.slug!, title: i.title_fa, quantity: i.quantity, imageUrl: i.image_url, priceMinor: null })) });
   useEffect(() => {
@@ -85,7 +89,7 @@ function PackStudioBody() {
       // "شخصی‌سازی این پک" from a ready-pack page: open that pack's real items in the editor.
       if (stored?.items.length) setSaved(stored);
       storefront.pack(packSlug).then(r => { const next = fromPack(r.pack); if (!next.items.length) return; if (stored?.items.length) { setDraft(stored); setPending(next); } else setDraft(next); })
-        .catch(() => setError("دریافت این پک ناموفق بود؛ از فهرست پک‌ها انتخاب کنید."));
+        .catch(() => setError("دریافت این پک آماده ناموفق بود؛ از فهرست پک‌های آماده انتخاب کنید."));
       return;
     }
     // A saved draft is offered ("ادامه پک ذخیره‌شده"), not forced open, so the redesigned landing stays visible.
@@ -118,8 +122,8 @@ function PackStudioBody() {
     return <div className="space-y-6" dir="rtl">
       <Steps active={step} />
       <header className={`${card} flex flex-col gap-1 p-5 md:p-6`}>
-        <h1 id="pack-studio-title" tabIndex={-1} className="text-xl font-extrabold text-[#112D46] outline-none md:text-2xl">{reviewing ? "بررسی نهایی پک" : "پک دلخواه شما"}</h1>
-        <p className="line-clamp-1 text-sm text-[#6B7280]">{reviewing ? "اقلام، تعداد و مبلغ را بررسی کنید؛ برای اقلام فاقد قیمت درخواست استعلام ثبت می‌شود." : "حذف، افزودن و تغییر تعداد اقلام؛ همه در همین پک."}</p>
+        <h1 id="pack-studio-title" tabIndex={-1} className="text-xl font-extrabold text-[#112D46] outline-none md:text-2xl">{reviewing ? "بررسی نهایی پک آماده" : "پک آماده‌ی دلخواه شما"}</h1>
+        <p className="line-clamp-1 text-sm text-[#6B7280]">{reviewing ? "اقلام، تعداد و مبلغ را بررسی کنید؛ برای اقلام فاقد قیمت درخواست استعلام ثبت می‌شود." : "حذف، افزودن و تغییر تعداد اقلام؛ همه در همین پک آماده."}</p>
       </header>
       {pending && <PendingAlert pending={pending} onReplace={() => { setDraft(pending); setSaved(null); setPending(null); try { localStorage.removeItem(pendingDraftKey("60o_pack_builder_draft")); } catch { /* unavailable storage */ } setRevision(x => x+1); }} onKeep={() => { setPending(null); try { localStorage.removeItem(pendingDraftKey("60o_pack_builder_draft")); } catch { /* unavailable storage */ } }} />}
       <PackBuilderInteractive key={revision} draft={draft} onBack={back} onStep={setStep} />
@@ -134,15 +138,15 @@ function PackStudioBody() {
     {pending && <PendingAlert pending={pending} onReplace={() => { setDraft(pending); setSaved(null); setPending(null); try { localStorage.removeItem(pendingDraftKey("60o_pack_builder_draft")); } catch { /* unavailable storage */ } setRevision(x => x+1); }} onKeep={() => { setPending(null); try { localStorage.removeItem(pendingDraftKey("60o_pack_builder_draft")); } catch { /* unavailable storage */ } if (saved?.items.length) setDraft(saved); }} />}
 
     <section aria-labelledby="methods-title">
-      <h2 id="methods-title" className={sectionTitle}>روش ساخت پک</h2>
-      <p className={sectionSub}>از پک آماده شروع کنید، با بودجه پیشنهاد بگیرید یا اقلام را خودتان بچینید.</p>
-      <div className="mt-4 grid grid-cols-3 gap-2 md:gap-5" role="tablist" aria-label="روش ساخت پک">
+      <h2 id="methods-title" className="sr-only">روش ساخت پک آماده</h2>
+      <div className="grid grid-cols-3 gap-2 md:gap-5" role="tablist" aria-label="روش ساخت پک آماده">
         {METHODS.map(([key, label, Icon, description, cta], index) => {
           const on = method === key;
           return <button key={key} type="button" role="tab" aria-label={label} aria-selected={on} tabIndex={on ? 0 : -1}
             onKeyDown={e => { const move = e.key === "ArrowRight" ? -1 : e.key === "ArrowLeft" ? 1 : 0; if (move || e.key === "Home" || e.key === "End") { e.preventDefault(); const next = e.key === "Home" ? 0 : e.key === "End" ? 2 : (index + move + 3) % 3; const buttons = e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('button[role="tab"]'); buttons?.[next]?.focus(); buttons?.[next]?.click(); } }}
             onClick={() => chooseMethod(key)}
-            className={`group flex min-h-24 flex-col items-start rounded-xl border bg-white p-3 text-right transition md:min-h-40 md:p-5 ${on ? "border-[#034EA2] shadow-[0_0_0_1px_#034EA2,0_8px_24px_rgba(3,78,162,0.08)]" : "border-[#E5E7EB] shadow-[0_1px_2px_rgba(17,24,39,0.04)] hover:border-[#C7D2E0]"}`}>
+            className={`group relative flex min-h-24 flex-col items-start rounded-xl border bg-white p-3 text-right transition md:min-h-40 md:p-5 ${on ? "border-[#034EA2] shadow-[0_0_0_1px_#034EA2,0_8px_24px_rgba(3,78,162,0.08)]" : "border-[#E5E7EB] shadow-[0_1px_2px_rgba(17,24,39,0.04)] hover:border-[#C7D2E0]"}`}>
+            {index === 0 && <span className="absolute -top-2.5 left-3 rounded-full bg-[#034EA2] px-2 py-0.5 text-[10px] font-bold text-white md:left-4">روش پیشنهادی</span>}
             <span className={`flex h-9 w-9 items-center justify-center rounded-lg md:h-11 md:w-11 ${on ? "bg-[#034EA2] text-white" : "bg-[#F3F6FA] text-[#034EA2]"}`}><Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden /></span>
             <b className="mt-2 text-xs font-extrabold text-[#112D46] md:mt-4 md:text-base">{label}</b>
             <span className="mt-1 hidden text-xs leading-6 text-[#6B7280] md:block">{description}</span>
@@ -156,27 +160,28 @@ function PackStudioBody() {
       <div className="flex min-w-0 flex-col gap-8 lg:col-span-8">
         {method === "template" && <section aria-labelledby="packs-title" className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-2">
-            <div><h2 id="packs-title" className={sectionTitle}>پک‌های آماده</h2><p className={sectionSub}>پک‌های منتشرشده از کالاهای واقعی کاتالوگ؛ برای استعلام انتخاب یا شخصی‌سازی کنید.</p></div>
-            {saved?.items.length ? <button type="button" onClick={() => setDraft(saved)} className="min-h-9 text-xs font-bold text-[#034EA2] hover:underline lg:hidden">ادامه پک ذخیره‌شده ({toPersianNum(saved.items.length)} نوع کالا)</button> : null}
+            <div><h2 id="packs-title" className={sectionTitle}>پک‌های آماده</h2><p className={sectionSub}>پک‌های آماده‌ی منتشرشده از کالاهای واقعی کاتالوگ؛ برای استعلام انتخاب یا شخصی‌سازی کنید.</p></div>
+            {saved?.items.length ? <button type="button" onClick={() => setDraft(saved)} className="min-h-9 text-xs font-bold text-[#034EA2] hover:underline lg:hidden">ادامه پک آماده‌ی ذخیره‌شده ({toPersianNum(saved.items.length)} نوع کالا)</button> : null}
           </div>
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0" role="group" aria-label="دسته‌بندی پک‌ها">
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:rounded-xl md:border md:border-[#E5E7EB] md:bg-white md:p-2" role="group" aria-label="دسته‌بندی پک‌های آماده">
             {GROUPS.map(([k, l]) => { const on = group === k; return <button key={k || "all"} type="button" aria-pressed={on} onClick={() => setGroup(k)}
               className={`min-h-9 shrink-0 rounded-lg px-3.5 text-xs font-bold transition ${on ? "bg-[#034EA2] text-white" : "border border-[#E5E7EB] bg-white text-[#4B5563] hover:text-[#111827]"}`}>{l}{packs ? ` (${toPersianNum(counts[k] ?? 0)})` : ""}</button>; })}
           </div>
+          {shown && shown.length > 0 && <p className="text-xs text-[#6B7280]">نمایش {toPersianNum(shown.length)} پک آماده‌ی منتشرشده برای استعلام و صدور پیش‌فاکتور</p>}
           {error && <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-800">{error}<button type="button" className="inline-flex min-h-9 items-center gap-1 font-bold underline" onClick={() => {setError("");setRevision(x => x+1);}}><RefreshCw className="h-4 w-4" aria-hidden /> تلاش دوباره</button></div>}
-          {shown === null ? !error && <div role="status" aria-label="در حال دریافت پک‌ها" className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map(i => <div key={i} className={`${card} h-[420px] animate-pulse`} />)}</div>
-            : !shown.length ? <div className={`${card} p-8 text-center`}><Package className="mx-auto h-8 w-8 text-[#9CA3AF]" strokeWidth={1.25} aria-hidden /><p className="mt-3 text-sm text-[#4B5563]">پکی در این دسته منتشر نشده است.</p><p className="mt-1 text-xs text-[#6B7280]">دسته دیگری را ببینید، با بودجه پیشنهاد بگیرید یا پک را دستی بسازید.</p>
+          {shown === null ? !error && <div role="status" aria-label="در حال دریافت پک‌های آماده" className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map(i => <div key={i} className={`${card} h-[420px] animate-pulse`} />)}</div>
+            : !shown.length ? <div className={`${card} p-8 text-center`}><Package className="mx-auto h-8 w-8 text-[#9CA3AF]" strokeWidth={1.25} aria-hidden /><p className="mt-3 text-sm text-[#4B5563]">پک آماده‌ای در این دسته منتشر نشده است.</p><p className="mt-1 text-xs text-[#6B7280]">دسته دیگری را ببینید، با بودجه پیشنهاد بگیرید یا پک آماده را دستی بسازید.</p>
                 <div className="mt-4 flex flex-wrap justify-center gap-2"><button type="button" className={btnSecondary} onClick={() => chooseMethod("budget")}>بر اساس بودجه</button><button type="button" className={btnSecondary} onClick={() => chooseMethod("scratch")}>انتخاب دستی</button></div></div>
             : <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{shown.map(p => <PackGridCard key={p.slug} p={p} good={good} used={used} selected={selected?.slug === p.slug}
-                onSelect={() => select(p)} onCustomize={() => setCustomizing(p)} compare={{ picked: picked.includes(p.slug), onPick: () => toggle(p.slug) }} />)}</div>}
-          {picked.length >= 2 ? <Link href={`/packs/compare?slugs=${picked.join(",")}`} className={btnPrimary}><Scale className="h-4 w-4" aria-hidden /> مقایسه {toPersianNum(picked.length)} پک</Link>
-            : picked.length === 1 ? <p className="text-xs text-[#6B7280]">برای مقایسه حداقل یک پک دیگر انتخاب کنید (حداکثر ۴).</p> : null}
+                orgBuyer={orgBuyer} onSelect={() => select(p)} onCustomize={() => setCustomizing(p)} compare={{ picked: picked.includes(p.slug), onPick: () => toggle(p.slug) }} />)}</div>}
+          {picked.length >= 2 ? <Link href={`/packs/compare?slugs=${picked.join(",")}`} className={btnPrimary}><Scale className="h-4 w-4" aria-hidden /> مقایسه {toPersianNum(picked.length)} پک آماده</Link>
+            : picked.length === 1 ? <p className="text-xs text-[#6B7280]">برای مقایسه حداقل یک پک آماده‌ی دیگر انتخاب کنید (حداکثر ۴).</p> : null}
         </section>}
         {method === "budget" && <section aria-labelledby="budget-title" className="space-y-4">
-          <div><h2 id="budget-title" className={sectionTitle}>پک متناسب با بودجه شما</h2><p className={sectionSub}>ترکیب پیشنهادی از کالاهای واقعی کاتالوگ ساخته می‌شود و قابل ویرایش است.</p></div>
+          <div><h2 id="budget-title" className={sectionTitle}>پک آماده‌ی متناسب با بودجه شما</h2><p className={sectionSub}>ترکیب پیشنهادی از کالاهای واقعی کاتالوگ ساخته می‌شود و قابل ویرایش است.</p></div>
           <BudgetBuilder preset={preset} onOpen={(items, n) => open({ items, count: n })} />
         </section>}
-        <ProcurementServices pack={selected} count={count} onCharity={() => { setMethod("budget"); setPreset({ nonce: Date.now(), people: null, budgetToman: null, occasion: "charity" }); contentRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />
+        {orgBuyer && <ProcurementServices pack={selected} count={count} onCharity={() => { setMethod("budget"); setPreset({ nonce: Date.now(), people: null, budgetToman: null, occasion: "charity" }); contentRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />}
       </div>
       <div className="lg:col-span-4 lg:self-stretch">
         <PackSummaryPanel pack={selected} count={count} setCount={setCount} onContinue={continueSelected} onClear={() => setSelected(null)}
@@ -190,7 +195,7 @@ function PackStudioBody() {
 
 function PendingAlert({ pending, onReplace, onKeep }: { pending: PackDraft; onReplace: () => void; onKeep: () => void }) {
   return <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-    <p className="text-sm text-[#111827]">یک پک ذخیره‌شده دارید. ترکیب جدید ({toPersianNum(pending.items.length)} نوع کالا) جایگزین آن شود؟</p>
-    <div className="mt-3 flex flex-wrap gap-3"><button type="button" className={btnPrimary} onClick={onReplace}>جایگزینی پک</button><button type="button" className={btnSecondary} onClick={onKeep}>حفظ پک فعلی</button></div>
+    <p className="text-sm text-[#111827]">یک پک آماده‌ی ذخیره‌شده دارید. ترکیب جدید ({toPersianNum(pending.items.length)} نوع کالا) جایگزین آن شود؟</p>
+    <div className="mt-3 flex flex-wrap gap-3"><button type="button" className={btnPrimary} onClick={onReplace}>جایگزینی پک آماده</button><button type="button" className={btnSecondary} onClick={onKeep}>حفظ پک آماده‌ی فعلی</button></div>
   </div>;
 }

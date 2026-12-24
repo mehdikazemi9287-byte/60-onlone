@@ -11,6 +11,12 @@ from tests.base import AppTestCase  # noqa: E402
 
 
 class CatalogTest(AppTestCase):
+    def setUp(self):
+        super().setUp()
+        # Legacy seeded fixtures include digital products; inquiry-only categories are tested separately
+        # (tests/test_inquiry_category_policy.py).
+        self.app.config["INQUIRY_ONLY_CATEGORY_SLUGS"] = "off"
+
     def test_health(self):
         response = self.client.get("/api/v1/health")
         self.assertEqual(response.status_code, 200)

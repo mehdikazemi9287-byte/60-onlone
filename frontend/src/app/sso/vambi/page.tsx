@@ -22,7 +22,7 @@ export default function SsoVambiPage() {
 function who(user: AuthUser): string {
   if (user.full_name?.trim()) return user.full_name.trim();
   const p = user.phone ?? "";
-  return p.length >= 8 ? `${p.slice(0, 4)}•••${p.slice(-4)}` : "شصت آنلاین";
+  return p.length >= 8 ? `${p.slice(0, 4)}•••${p.slice(-4)}` : "شصت‌آنلاین";
 }
 
 function SsoVambi() {
@@ -52,7 +52,7 @@ function SsoVambi() {
       setBusy(false);
       if (e instanceof ApiError && e.status === 401) { router.replace(`/login?next=${encodeURIComponent(self)}`); return; }
       setError(e instanceof ApiError && e.code === "sso_origin_not_allowed"
-        ? "این سایت اجازهٔ ورود با حساب شصت آنلاین رو نداره."
+        ? "این سایت اجازهٔ ورود با حساب شصت‌آنلاین رو نداره."
         : e instanceof ApiError ? e.message : "ورود انجام نشد. یه بار دیگه امتحان کن.");
     }
   };
@@ -63,7 +63,7 @@ function SsoVambi() {
   return (
     <div className="flex min-h-[calc(100vh-160px)] items-center justify-center px-4 py-12">
       <div className="card w-full max-w-md p-7 text-center md:p-8">
-        <h1 className="text-lg font-bold text-neutral-900">ورود با حساب شصت آنلاین</h1>
+        <h1 className="text-lg font-bold text-neutral-900">ورود با حساب شصت‌آنلاین</h1>
         {incomplete || !host ? (
           <p role="alert" className="mt-3 text-sm text-red-700">لینک ورود ناقصه. از وامبی دوباره روی «ورود» بزن.</p>
         ) : loading || !user ? (
@@ -80,7 +80,7 @@ function SsoVambi() {
           </>
         )}
         {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
-        <Link href="/" className="mt-5 inline-block text-sm font-bold text-primary-600 underline">نه، برگرد به شصت آنلاین</Link>
+        <Link href="/" className="mt-5 inline-block text-sm font-bold text-primary-600 underline">نه، برگرد به شصت‌آنلاین</Link>
       </div>
     </div>
   );

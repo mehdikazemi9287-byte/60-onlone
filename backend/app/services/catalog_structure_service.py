@@ -85,6 +85,37 @@ RULES = {
     ],
     "mobile": [("tablet", "تبلت", ["tab"], []), ("phone", "گوشی موبایل", ["galaxy", "گوشی"], [])],
     "network": [("router", "روتر", ["mikrotik", "روتر"], [])],
+    # Keys match the subcategory nodes that already exist in production. Order matters: first match wins.
+    "books-stationery": [
+        ("accessories", "لوازم جانبی", ["جامدادی"], []),  # before pencils: «جامدادی» contains «مداد»
+        ("slime", "اسلایم", ["اسلایم"], []),
+        ("clay", "خمیربازی و خمیر شنی", ["خمیر", "مجسمه سازی"], []),
+        ("face-paint", "رنگ صورت", ["رنگ صورت"], []),
+        ("finger-paint", "رنگ انگشتی", ["رنگ انگشتی"], []),
+        ("pastel", "پاستل و مداد شمعی", ["پاستل", "مداد شمعی", "کرایون"], []),
+        ("markers", "ماژیک", ["ماژیک"], []),
+        ("pens", "خودکار", ["خودکار", "روان نویس"], []),
+        ("pencils", "مداد و مداد رنگی", ["مداد"], []),
+        ("gouache", "گواش", ["گواش"], []),
+        ("watercolor", "آبرنگ", ["آبرنگ"], []),
+        # After the art supplies: «پاستل کیفی» and «مداد لیوانی» describe packaging, not a bag or a cup.
+        ("accessories", "لوازم جانبی", ["کیف", "قمقمه", "ظرف غذا", "لیوان", "کاور", "روپوش", "پیش بند"], []),
+        ("misc", "سایر لوازم", ["رول نقاشی", "کاغذ", "پازل", "جایزه", "ست خلاقیت", "ست نقاشی", "دفتر", "استند"], []),
+        ("glue-ruler", "چسب و ابزار رسم", ["چسب", "خط کش", "گونیا", "نقاله", "شابلون", "غلط گیر", "قیچی", "تراش", "پاک کن", "ژله ای"], []),
+    ],
+    "home-kitchen": [
+        ("laundry", "مایع و پودر لباسشویی", ["لباسشویی"], []),
+        ("surface-cleaners", "پاک‌کننده و شیشه‌شوی", ["پاک کننده", "شیشه شوی"], []),
+        ("dishwashing", "ظرفشویی", ["ظرفشویی"], []),
+    ],
+    "beauty-health": [
+        ("hand-wash", "مایع دستشویی", ["مایع دستشویی"], []),
+        ("hair-care", "سشوار و لوازم برقی مو", ["سشوار", "اتو مو", "ماشین اصلاح"], []),
+    ],
+    "small-appliances": [
+        ("kitchen", "لوازم برقی آشپزخانه", ["کتری", "چای ساز", "قهوه ساز", "مخلوط کن", "سرخ کن", "توستر", "آبمیوه گیری"], []),
+        ("care", "لوازم برقی شخصی و نظافت", ["سشوار", "جارو", "اتو بخار"], []),
+    ],
 }
 
 _RAW_MEASURE = re.compile(r"[\d۰-۹٠-٩]+(?:[.٫][\d۰-۹٠-٩]+)?\s*(?:کیلو\s?گرم(?:ی)?|کیلویی|کیلو|گرم(?:ی)?|میلی\s?لیتر(?:ی)?|میلی‌لیتر(?:ی)?|لیتر(?:ی)?|اینچ(?:ی)?|kg|gr|ml|L\b|inch)", re.I)
@@ -162,6 +193,11 @@ def _node(conn, slug, name, parent_id, level, sort=0) -> int:
                         (slug, name, parent_id, sort, level)).lastrowid
 
 
+def _shelf_nodes(conn) -> dict[str, int]:
+    """Every node a product may sit on: a category or anything below it, never a department."""
+    return {r["slug"]: r["id"] for r in conn.execute("SELECT id, slug FROM categories WHERE level<>'department'")}
+
+
 def family_group_key(row) -> str:
     return f"{tn.normalize(row['brand'])}|{row['category']}|{tn.strip_measures(row['canonical_name_fa'])}"
 
@@ -197,6 +233,7 @@ def apply(conn, create_skus: bool = True, *, group_keys: frozenset[str] | None =
     stats = {"departments": 0, "subcategories": 0, "product_types": 0, "families": 0, "multi_variant_families": 0,
              "variants": 0, "skus_created": 0}
     cats = {r["slug"]: r["id"] for r in conn.execute("SELECT id, slug FROM categories WHERE level='category'")}
+    nodes = _shelf_nodes(conn)
     if group_keys is None:
         for i, (slug, name, members) in enumerate(DEPARTMENTS):
             dept = _node(conn, slug, name, None, "department", i)
@@ -212,7 +249,7 @@ def apply(conn, create_skus: bool = True, *, group_keys: frozenset[str] | None =
         if group_keys is not None and key not in group_keys:
             continue
         cat_id = cats.get(row["category"])
-        leaf = cat_id
+        leaf = cat_id or nodes.get(row["category"])  # importers may file a product directly under a subcategory
         sub, typ = _classify(row["category"], row["canonical_name_fa"])
         if cat_id and sub:
             s_id = _node(conn, f"{row['category']}--{sub[0]}", sub[1], cat_id, "subcategory")
@@ -255,7 +292,7 @@ def apply(conn, create_skus: bool = True, *, group_keys: frozenset[str] | None =
                          (fam_id, json.dumps(attrs, ensure_ascii=False, sort_keys=True), variant_label(attrs), r["id"]))
             stats["variants"] += 1
             if create_skus:
-                stats["skus_created"] += _ensure_sku(conn, r, cats)
+                stats["skus_created"] += _ensure_sku(conn, r, nodes)
     return stats
 
 
@@ -280,10 +317,23 @@ def _ensure_sku(conn, row, cats) -> int:
 
 def review_queue(conn) -> list[dict]:
     """Real variants and why each is or is not publishable (brand, image, precise size/model, category)."""
+    tree = {r["id"]: r for r in conn.execute("SELECT id, slug, name_fa, parent_id, level FROM categories")}
+    by_slug = {r["slug"]: r["id"] for r in tree.values()}
+
+    def path(cid):
+        names, seen = [], set()
+        while cid in tree and cid not in seen:
+            seen.add(cid)
+            names.insert(0, {"slug": tree[cid]["slug"], "name_fa": tree[cid]["name_fa"]})
+            cid = tree[cid]["parent_id"]
+        return names
+
     out = []
     for r in conn.execute("""SELECT m.id, m.canonical_name_fa, m.brand, m.category, m.image_urls_json, m.variant_label, m.status,
-                                    p.id AS sku_id, p.slug, p.is_active
+                                    p.id AS sku_id, p.sku, p.slug, p.is_active, f.category_id AS shelf_id, cp.is_visible AS published
                              FROM master_products m LEFT JOIN products p ON p.master_product_id=m.id
+                             LEFT JOIN product_families f ON f.id=m.family_id
+                             LEFT JOIN catalog_publications cp ON cp.master_product_id=m.id
                              WHERE m.provenance='real' ORDER BY p.is_active, m.id"""):
         problems = []
         if not (r["brand"] or "").strip():
@@ -298,10 +348,14 @@ def review_queue(conn) -> list[dict]:
             problems.append("مرجع ادغام‌شده قابل انتشار نیست")
         if not r["variant_label"]:
             problems.append("اندازه/مدل مشخص نیست")
-        if not r["sku_id"] and not conn.execute("SELECT 1 FROM categories WHERE slug=? AND level='category'", (r["category"],)).fetchone():
+        own = tree.get(by_slug.get(r["category"]))
+        if not r["sku_id"] and (own is None or own["level"] == "department"):
             problems.append("دسته نامعتبر")
         out.append({"master_product_id": r["id"], "title_fa": r["canonical_name_fa"], "brand": r["brand"], "category": r["category"],
-                    "slug": r["slug"], "visible": bool(r["is_active"]), "problems": problems,
+                    "category_path": path(r["shelf_id"] or by_slug.get(r["category"])), "sku": r["sku"],
+                    "image_url": next((i for i in images if isinstance(i, str) and i.strip()), None) if isinstance(images, list) else None,
+                    "slug": r["slug"], "visible": bool(r["is_active"] if r["sku_id"] else r["published"]),  # the storefront lists published rows without a SKU too
+                    "problems": problems,
                     "publishable": not [p for p in problems if p != "اندازه/مدل مشخص نیست"]})
     return out
 

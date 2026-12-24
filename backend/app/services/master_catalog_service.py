@@ -179,15 +179,17 @@ def search_master_products(
         where.append("status = ?")
         params.append(status)
     if q and q.strip():
-        needle = "%" + q.strip() + "%"
-        where.append(
-            "(canonical_name_fa LIKE ? OR canonical_name_en LIKE ? "
-            "OR brand LIKE ? OR model LIKE ?)"
-        )
-        params.extend([needle, needle, needle, needle])
+        for word in q.split():  # every word must match somewhere, in any order
+            needle = "%" + word + "%"
+            where.append(
+                "(canonical_name_fa LIKE ? OR canonical_name_en LIKE ? "
+                "OR brand LIKE ? OR model LIKE ?)"
+            )
+            params.extend([needle, needle, needle, needle])
     if category:
-        where.append("category = ?")
-        params.append(category)
+        # A category also lists what importers filed directly under its subcategories (slug «parent--child»).
+        where.append("(category = ? OR substr(category, 1, ?) = ?)")
+        params.extend([category, len(category) + 2, category + "--"])
     if brand:
         where.append("brand = ?")
         params.append(brand)

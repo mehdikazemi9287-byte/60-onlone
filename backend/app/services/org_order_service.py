@@ -532,6 +532,19 @@ def assert_offer_sellable(conn, offer, *, channel: str, check_price: bool = True
                             details={"offer_id": offer["id"]})
     from app.services.product_channel_policy import require_sku
     require_sku(conn, int(offer["product_id"]), channel)
+    from app.services import sale_category_policy
+    if not sale_category_policy.product_allowed(conn, int(offer["product_id"])):
+        raise ConflictError(f"«{title}» فعلاً در فهرست فروش نیست", code="category_not_on_sale",
+                            details={"offer_id": offer["id"]})
+    if check_price:
+        # Listed price of an inquiry-only category is not a sale price; an awarded supplier quote
+        # (check_price=False) is the inquiry outcome and stays allowed.
+        from app.services import inquiry_category_policy as inquiry
+        if inquiry.product_inquiry_only(conn, int(offer["product_id"])):
+            raise ConflictError(f"«{title}» استعلامی است؛ از مسیر استعلام قیمت سفارش دهید", code=inquiry.CODE,
+                                details={"offer_id": offer["id"]})
+    from app.services import launch_policy
+    launch_policy.require_supplier(conn, int(offer["supplier_id"]))
 
 
 def plan_item(offer, *, quantity: int, selling_price_minor: int) -> dict:
@@ -587,6 +600,9 @@ def create_order_rows(conn, *, user_id: int, organization_id: int | None, actor_
          address["recipient_name"], address["recipient_phone"], address["province"], address["city"],
          address["line1"], address["postal_code"], organization_id, credit_minor, cash_minor, intent_id, _sql_now()))
     order_id = int(cur.lastrowid)
+    # Separate worlds: an organization order belongs to the org panel ('org'), never the employee's staff/personal
+    # lists (a NULL mode with organization_id is read as 'staff' by order_service.list_orders).
+    conn.execute("UPDATE orders SET shopping_mode=? WHERE id=?", ("org" if organization_id else "personal", order_id))
     items = {}
     for l in lines:
         qty, unit = int(l["quantity"]), int(l["unit_price_minor"])
@@ -608,7 +624,7 @@ def finalize_paid(conn, *, order_id: int, actor_user_id: int, provider: str, pro
     credit_minor, cash_minor = int(order["credit_minor"]), int(order["cash_minor"])
     entries = []
     if cash_minor > 0:
-        entries.append(ledger_service.Entry(ledger_service.ACCOUNT_PSP_CLEARING, "debit", cash_minor))
+        entries.append(ledger_service.Entry(ledger_service.cash_clearing_account(provider), "debit", cash_minor))
     if credit_minor > 0:
         entries.append(ledger_service.Entry(ledger_service.ACCOUNT_ORG_RECEIVABLE, "debit", credit_minor))
     entries.append(ledger_service.Entry(ledger_service.ACCOUNT_SALES_REVENUE, "credit", int(order["subtotal_minor"])))
@@ -636,6 +652,9 @@ def finalize_paid(conn, *, order_id: int, actor_user_id: int, provider: str, pro
                          metadata={"order_number": order["order_number"], "total_minor": int(order["total_minor"]),
                                    "credit_minor": credit_minor, "cash_minor": cash_minor,
                                    "organization_id": order["organization_id"], "provider": provider})
+    from app.services.commerce_ops_service import notify
+    notify(conn, order["user_id"], "order_status", f"سفارش {order['order_number']} پرداخت شد",
+           link=f"/org?order={order['order_number']}")
     return fo_ids
 
 
@@ -728,8 +747,11 @@ def _lines_from_offers(conn, pr_row, pr_items: list, raw_lines) -> tuple[list[di
                                   details={"purchase_request_item_id": pri, "offer_id": offer_id})
         from app.services.freshness_service import enforce_freshness_for_checkout
         enforce_freshness_for_checkout(conn, offer_id)
+        from app.services import sale_eligibility
         lines.append({"offer": offer, "pr_item_ids": [pri], "quantity": int(item["quantity"]),
-                      "unit_price_minor": int(offer["selling_price_minor"]), "vat_bps": None})
+                      "unit_price_minor": sale_eligibility.unit_price(
+                          conn, offer, int(item["quantity"]), "organization", pr_row["organization_id"]),
+                      "vat_bps": None})
     return lines, 0, None
 
 
@@ -1144,7 +1166,15 @@ def list_org_orders(conn, *, organization_id: int, actor_user_id: int) -> list[d
                                   o.cash_minor, s.po_reference, s.payment_method, s.cash_status, s.purchase_request_id
                            FROM orders o LEFT JOIN order_sources s ON s.order_id=o.id
                            WHERE o.organization_id=? ORDER BY o.id DESC LIMIT 500""", (organization_id,)).fetchall()
-    return [dict(r) for r in rows]
+    out = [dict(r) for r in rows]
+    # Stitch 26 «آخرین سفارش‌ها»: per-order line summary (read-only; same reader scope as the order itself).
+    for d in out:
+        lines = conn.execute("SELECT title_fa, quantity FROM order_items WHERE order_id=? ORDER BY id",
+                             (d["id"],)).fetchall()
+        d["line_count"] = len(lines)
+        d["item_quantity"] = sum(int(x["quantity"] or 0) for x in lines)
+        d["first_item_title"] = lines[0]["title_fa"] if lines else None
+    return out
 
 
 def invoice(conn, *, organization_id: int, order_id: int, actor_user_id: int) -> dict:

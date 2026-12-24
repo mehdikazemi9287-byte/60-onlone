@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
+import { useStaffCan } from "@/lib/admin-access";
 import { downloadAuthed } from "@/lib/commerce";
 import { formatPrice, toPersianNum } from "@/lib/utils";
 
@@ -17,6 +18,7 @@ const btn = "rounded-lg bg-[#0A2735] px-3 py-1.5 text-sm font-bold text-white di
 
 export default function AffiliatePayoutsAdmin() {
   const { token } = useAuth();
+  const canPay = useStaffCan("finance");
   const [p, setP] = useState<Preview | null>(null);
   const [open, setOpen] = useState<{ id: number; payouts: Payout[] } | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -37,7 +39,7 @@ export default function AffiliatePayoutsAdmin() {
           {p.unverified.map((u) => (
             <li key={u.affiliate_id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-neutral-50 p-2">
               <span>{u.user_name} · کد {u.code} · <span dir="ltr">{u.sheba}</span> · {u.holder}</span>
-              <button className={btn} onClick={() => act(() => apiRequest(`/admin/affiliates/${u.affiliate_id}/verify-sheba`, { token, method: "POST", body: JSON.stringify({ sheba: u.sheba }) }))}>تأیید شبا</button>
+              <button disabled={!canPay} className={btn} onClick={() => act(() => apiRequest(`/admin/affiliates/${u.affiliate_id}/verify-sheba`, { token, method: "POST", body: JSON.stringify({ sheba: u.sheba }) }))}>تأیید شبا</button>
             </li>
           ))}
         </ul>
@@ -46,7 +48,7 @@ export default function AffiliatePayoutsAdmin() {
       <div className="rounded-xl bg-white p-4 ring-1 ring-neutral-200">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-bold">آمادهٔ واریز: {toPersianNum(p.ready.length)} نفر · {formatPrice(p.ready_total_minor)}</h2>
-          <button className={btn} disabled={!p.ready.length} onClick={() => act(async () => { const b = await apiRequest<{ id: number }>("/admin/affiliate-payouts/batches", { token, method: "POST" }); await showBatch(b.id); })}>ساخت دستهٔ واریز</button>
+          <button className={btn} disabled={!canPay || !p.ready.length} onClick={() => act(async () => { const b = await apiRequest<{ id: number }>("/admin/affiliate-payouts/batches", { token, method: "POST" }); await showBatch(b.id); })}>ساخت دستهٔ واریز</button>
         </div>
         <p className="text-xs text-neutral-500">حداقل مبلغ واریز: {formatPrice(p.min_payout_minor)}</p>
         {p.waiting.length > 0 && <p className="mt-2 text-sm text-neutral-600">منتظر: {p.waiting.map((w) => `${w.code} (${REASON_FA[w.reason ?? ""] ?? w.reason}، ${formatPrice(w.amount_minor)})`).join("، ")}</p>}
@@ -74,8 +76,8 @@ export default function AffiliatePayoutsAdmin() {
                   <td className="p-2">{x.code} · {x.holder}</td><td className="tabular-nums">{formatPrice(x.amount_minor)}</td>
                   <td dir="ltr" className="text-xs">{x.sheba}</td><td>{STATUS_FA[x.status]}{x.bank_reference ? ` · ${x.bank_reference}` : ""}</td>
                   <td className="space-x-1">{x.status === "pending" && <>
-                    <button className={btn} onClick={() => { const r = window.prompt("شمارهٔ پیگیری بانک"); if (r) void act(async () => { await apiRequest(`/admin/affiliate-payouts/${x.id}/paid`, { token, method: "POST", body: JSON.stringify({ bank_reference: r }) }); await showBatch(open.id); }); }}>واریز شد</button>
-                    <button className="rounded-lg px-3 py-1.5 text-sm ring-1 ring-neutral-300" onClick={() => { const r = window.prompt("دلیل ناموفق بودن") ?? ""; void act(async () => { await apiRequest(`/admin/affiliate-payouts/${x.id}/failed`, { token, method: "POST", body: JSON.stringify({ reason: r }) }); await showBatch(open.id); }); }}>ناموفق</button>
+                    <button disabled={!canPay} className={btn} onClick={() => { const r = window.prompt("شمارهٔ پیگیری بانک"); if (r) void act(async () => { await apiRequest(`/admin/affiliate-payouts/${x.id}/paid`, { token, method: "POST", body: JSON.stringify({ bank_reference: r }) }); await showBatch(open.id); }); }}>واریز شد</button>
+                    <button disabled={!canPay} className="rounded-lg px-3 py-1.5 text-sm ring-1 ring-neutral-300" onClick={() => { const r = window.prompt("دلیل ناموفق بودن") ?? ""; void act(async () => { await apiRequest(`/admin/affiliate-payouts/${x.id}/failed`, { token, method: "POST", body: JSON.stringify({ reason: r }) }); await showBatch(open.id); }); }}>ناموفق</button>
                   </>}</td>
                 </tr>
               ))}

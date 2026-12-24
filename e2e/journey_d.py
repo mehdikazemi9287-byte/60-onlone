@@ -1,6 +1,6 @@
 """Journey D: organization admin / employee on desktop: /organization pages render, no crashes."""
 import sys
-sys.path.insert(0, "/tmp/e2e")
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
 from common import *
 
 PAGES = ["/organization", "/organization/b2b-orders", "/organization/statement", "/organization/credit",

@@ -146,11 +146,15 @@ def _transition(
             set_clauses.append(f"{col} = ?")
             params.append(val)
 
-    params.append(fulfillment_order_id)
-    conn.execute(
-        f"UPDATE fulfillment_orders SET {', '.join(set_clauses)} WHERE id = ?",
+    params.extend([fulfillment_order_id, from_status])
+    # Compare-and-set on the status read above: on a backend without BEGIN IMMEDIATE (PostgreSQL, READ
+    # COMMITTED) a concurrent transition (e.g. customer cancel vs. supplier mark-ready) must not be overwritten.
+    changed = conn.execute(
+        f"UPDATE fulfillment_orders SET {', '.join(set_clauses)} WHERE id = ? AND status = ?",
         params,
     )
+    if changed.rowcount != 1:
+        raise ConflictError("وضعیت سفارش تأمین همزمان تغییر کرد؛ دوباره تلاش کنید", code="fulfillment_state_changed")
 
     # Append to state log
     conn.execute(
@@ -609,6 +613,15 @@ def confirm_fulfillment_orders_from_plan(
 
         created_ids.append(fo_id)
 
+    from app.services.commerce_ops_service import notify
+    for supplier_id in {sid for sid, _ in groups}:
+        recipients = conn.execute(
+            """SELECT user_id FROM supplier_users WHERE supplier_id=? AND status='active'
+               UNION SELECT user_id FROM suppliers s WHERE id=? AND user_id IS NOT NULL
+               AND NOT EXISTS (SELECT 1 FROM supplier_users x WHERE x.supplier_id=s.id AND x.user_id=s.user_id)""",
+            (supplier_id, supplier_id))
+        for recipient in recipients:
+            notify(conn, recipient["user_id"], "order_status", "سفارش تازه برای آماده‌سازی دارید", link="/supplier")
     return created_ids
 
 

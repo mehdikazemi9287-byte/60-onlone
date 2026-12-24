@@ -17,6 +17,7 @@ from flask import Blueprint, jsonify, request
 
 from app.core.deps import current_user, get_db, require_auth
 from app.core.errors import ConflictError, NotFoundError, PermissionError_, ValidationError
+from app.core.staff_access import hold_published
 from app.services import catalog_quality_service as cq
 from app.services import catalog_schema_service as cs
 from app.services.access_admin_service import current_supplier_id
@@ -493,6 +494,7 @@ def product_values_put(mid: int):
     d = _body()
     values = d.get("attributes", d)
     with get_db().write_transaction() as conn:
+        hold_published(conn, [mid])
         out = cs.set_values(conn, mid, values, source="admin", category_id=_int(d, "category_id", 1))
         out["quality"] = cq.master_quality(conn, mid)
         return jsonify(out)

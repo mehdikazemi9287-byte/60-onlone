@@ -110,7 +110,7 @@ export function parseQuery(raw: string, knownBrands: string[]): ParsedQuery {
     budgetMin = parseAmount(m[1], m[2]); budgetMax = parseAmount(m[3], m[4]);
   } else if ((m = low.match(new RegExp(amt + "\\s*تا\\s*" + amt + "\\s*(تومان|تومن)?")))) {
     budgetMin = parseAmount(m[1], m[2]); budgetMax = parseAmount(m[3], m[4]);
-  } else if ((m = low.match(new RegExp("(زیر|کمتر از|تا|حداکثر|زیرِ)\\s*" + amt)))) {
+  } else if ((m = low.match(new RegExp("(زیر|کمتر از|تا|حداکثر|زیرِ|بودجه|بودجهٔ|بودجه‌ی)\\s*" + amt)))) {
     budgetMax = parseAmount(m[2], m[3]);
   } else if ((m = low.match(new RegExp("(بالای|بیشتر از|از|حداقل)\\s*" + amt)))) {
     budgetMin = parseAmount(m[2], m[3]);
@@ -373,7 +373,6 @@ export function buildPackDraft(
   groups = groups.filter((g) => !c.removeGroups.includes(g));
   if (!groups.length) groups = ["protein-fresh", "supermarket", "fresh-dairy-frozen", "nuts-local"]; // معیشتی default
 
-  const catName = (s: string) => categories.find((x) => x.slug === s)?.name_fa ?? s;
   const inGroups = products.filter((p) => groups.includes(p.category_slug));
   const priced = inGroups.filter((p) => p.price != null && (p.price as number) > 0);
   const unpriced = inGroups.filter((p) => p.price == null);
@@ -392,9 +391,10 @@ export function buildPackDraft(
   let items: PackDraftItem[] = [];
   let needsPriceConfirmation = false;
 
-  const grpLabels = groups.map(catName).join("، ");
-  explanation.push(`دسته‌های در نظر گرفته‌شده: ${grpLabels}.`);
-  if (c.purposeLabel) explanation.push(`نوع پک: ${c.purposeLabel}${c.tier ? ` (${c.tier === "economic" ? "اقتصادی" : c.tier === "premium" ? "باکیفیت" : "متعادل"})` : ""}.`);
+  // Only real category names reach the customer; an internal slug missing from the catalog is never shown raw.
+  const grpLabels = groups.map((g) => categories.find((x) => x.slug === g)?.name_fa).filter(Boolean).join("، ");
+  if (grpLabels) explanation.push(`دسته‌های در نظر گرفته‌شده: ${grpLabels}.`);
+  if (c.purposeLabel) explanation.push(`نوع پک آماده: ${c.purposeLabel}${c.tier ? ` (${c.tier === "economic" ? "اقتصادی" : c.tier === "premium" ? "باکیفیت" : "متعادل"})` : ""}.`);
   if (c.recipientCount) explanation.push(`تعداد نفرات: ${c.recipientCount}.`);
   if (effPerPerson) explanation.push(`بودجه هر نفر: حدود ${effPerPerson.toLocaleString("fa-IR")} تومان.`);
   if (effTotal) explanation.push(`بودجه کل: حدود ${effTotal.toLocaleString("fa-IR")} تومان.`);
@@ -410,7 +410,7 @@ export function buildPackDraft(
       priceMinor: p.price_minor, quantity: qty, imageUrl: p.image_url,
     }));
     const perPersonMinor = items.reduce((s, i) => s + (i.priceMinor as number), 0);
-    explanation.push(`پک بر اساس ${items.length} قلم کالای دارای قیمت رسمی ساخته شد؛ جمع هر نفر ${Math.round(perPersonMinor / 10).toLocaleString("fa-IR")} تومان.`);
+    explanation.push(`پک آماده بر اساس ${items.length} قلم کالای دارای قیمت رسمی ساخته شد؛ جمع هر نفر ${Math.round(perPersonMinor / 10).toLocaleString("fa-IR")} تومان.`);
     if (unpriced.length) explanation.push(`${unpriced.length} کالای دیگر این دسته‌ها هنوز قیمت رسمی ندارند و در محاسبه‌ی بودجه نیامده‌اند.`);
   } else {
     // Honest inquiry draft — real products, no fake total.
@@ -421,15 +421,15 @@ export function buildPackDraft(
       priceMinor: p.price_minor, quantity: qty, imageUrl: p.image_url,
     }));
     if (!priced.length && inGroups.length) {
-      explanation.push("هیچ‌کدام از کالاهای این دسته‌ها در حال حاضر قیمت رسمی ندارند؛ پک به‌صورت «استعلامی» ساخته شد و جمع دقیق آن پس از تأیید قیمت مشخص می‌شود.");
+      explanation.push("هیچ‌کدام از کالاهای این دسته‌ها در حال حاضر قیمت رسمی ندارند؛ پک آماده به‌صورت «استعلامی» ساخته شد و جمع دقیق آن پس از تأیید قیمت مشخص می‌شود.");
     } else if (!inGroups.length) {
       explanation.push("در این دسته‌ها کالایی در کاتالوگ یافت نشد.");
       followUps.push("کدام دسته‌ها مدنظرتان است؟ (مثلاً آجیل، برنج و روغن، لبنیات)");
     } else {
-      explanation.push("برای ساخت خودکار پک نیازمند بودجه‌ی هر نفر و چند قلم کالای دارای قیمت رسمی هستیم.");
+      explanation.push("برای ساخت خودکار پک آماده نیازمند بودجه‌ی هر نفر و چند قلم کالای دارای قیمت رسمی هستیم.");
     }
     if (!effPerPerson && !effTotal) followUps.push("بودجه‌ی کل یا بودجه‌ی هر نفر چقدر است؟");
-    if (!c.recipientCount) followUps.push("پک برای چند نفر می‌خواهید؟");
+    if (!c.recipientCount) followUps.push("پک آماده برای چند نفر می‌خواهید؟");
   }
 
   const pricedCount = items.filter((i) => i.priceMinor != null).length;

@@ -19,3 +19,31 @@
 .shortcuts>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .shortcuts a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:54px;padding:12px;border:1px solid var(--dash-line,#ecedee);border-radius:10px;background:var(--dash-surface,#fff);font-size:13px}
 @media(max-width:600px){.entryLinks{display:grid;grid-template-columns:1fr;width:100%}.entryLinks a{justify-content:space-between}.dashboardContext{width:100%}.queueFilters{display:none}.queueFilterMobile{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:12px}.queueFilterMobile select{min-width:0;flex:1;min-height:44px;border:1px solid var(--dash-line,#ecedee);border-radius:10px;padding:8px;background:var(--dash-bg,#F7F7F5)}.shortcuts>div{grid-template-columns:1fr;gap:12px}}
+
+/* Stitch dark 02: active nav item is the #004E72 action blue (not an inverted light pill) */
+:global(html[data-theme="dark"]) .sidebar nav .active{background:#004E72;color:#E8EEF1;box-shadow:inset 0 0 0 1px rgb(31 79 168/.5)}
+:global(html[data-theme="dark"]) .primary{background:#004E72;color:#fff}
+/* Mobile: the closed off-canvas sidebar must not widen the page (horizontal scroll at 390px) nor take focus */
+@media(max-width:900px){.sidebar{visibility:hidden;transition:transform .2s,visibility .2s}.sidebar.open{visibility:visible}}
+
+/* Grouped navigation */
+.navGroup{margin:14px 12px 4px;font-size:11px;font-weight:800;color:var(--dash-muted,#6b7280)}
+.sidebar nav a{padding-block:8px;margin-block:1px}
+.navSearch{display:flex;align-items:center;gap:8px;margin:0 16px 6px;padding:0 12px;border:1px solid var(--dash-line-strong,#dcdfe1);border-radius:999px;color:var(--dash-muted,#6b7280)}
+.navSearch input{flex:1;min-width:0;min-height:38px;background:transparent;font-size:12.5px;outline:none}
+.navSearch:focus-within{border-color:var(--link)}
+.readonly{margin:0 0 16px;padding:10px 14px;border-radius:12px;background:#FFF4DC;color:#6B4E10;font-size:12.5px}
+
+/* Team shells: --desk is the team's own colour */
+.shell .sidebar{border-top:4px solid var(--desk,#0A2735)}
+.shell .sidebar nav .active{background:var(--desk,#0A2735);color:#fff}
+.deskName{color:var(--desk,#0A2735)!important;font-weight:800}
+:global(html[data-theme="dark"]) .deskName{color:inherit!important}
+.deskPick{display:flex;align-items:center;gap:8px;margin:0 16px 10px;font-size:12px;font-weight:700}
+.deskPick select{flex:1;min-width:0;min-height:40px;border:1px solid var(--dash-line-strong,#dcdfe1);border-radius:10px;background:var(--dash-surface,#fff);padding:0 10px}
+.navFold{margin:2px 0}
+.navFold summary{cursor:pointer;margin:0 12px;padding:9px 4px;font-size:12.5px;font-weight:800;color:var(--ink);list-style-position:inside}
+.navFold[open] summary{color:var(--desk,#0A2735)}
+:global(html[data-theme="dark"]) .navFold[open] summary{color:inherit}
+.denied{display:flex;flex-direction:column;align-items:center;gap:12px;padding:72px 20px;text-align:center}
+.denied h1{font-size:20px;font-weight:800}

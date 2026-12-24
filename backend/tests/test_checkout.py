@@ -70,10 +70,10 @@ class CheckoutTest(AppTestCase):
         self.assertEqual(detail["items"][0]["quantity"], 2)
 
     def test_stock_is_decremented_by_the_order(self):
-        before = self.product("appliance-kettle-2l")["quantity_available"]
+        before = self.stock_by_slug("appliance-kettle-2l")
         self.add(self.kettle["id"], 3)
         self.assertEqual(self.checkout(self.headers).status_code, 201)
-        after = self.product("appliance-kettle-2l")["quantity_available"]
+        after = self.stock_by_slug("appliance-kettle-2l")
         self.assertEqual(after, before - 3)
 
     def test_cart_is_emptied_after_checkout(self):
@@ -106,12 +106,12 @@ class CheckoutTest(AppTestCase):
         self.assertEqual(self.db.query_one("SELECT COUNT(*) n FROM orders")["n"], 1)
 
     def test_replay_does_not_double_charge_or_double_decrement(self):
-        before = self.product("appliance-kettle-2l")["quantity_available"]
+        before = self.stock_by_slug("appliance-kettle-2l")
         self.add(self.kettle["id"], 2)
         key = uuid.uuid4().hex
         self.checkout(self.headers, key=key)
         self.checkout(self.headers, key=key)
-        self.assertEqual(self.product("appliance-kettle-2l")["quantity_available"], before - 2)
+        self.assertEqual(self.stock_by_slug("appliance-kettle-2l"), before - 2)
         self.assertEqual(self.db.query_one("SELECT COUNT(*) n FROM payments")["n"], 1)
         with self.db.read_transaction() as conn:
             debits, credits = ledger_service.trial_balance(conn)
@@ -201,7 +201,7 @@ class CheckoutTest(AppTestCase):
                 "UPDATE products SET base_price_minor = ? WHERE id = ?",
                 (20_000_012, self.kettle["id"]),
             )
-        before_stock = self.product("appliance-kettle-2l")["quantity_available"]
+        before_stock = self.stock_by_slug("appliance-kettle-2l")
         self.add(self.kettle["id"], 1)
         response = self.checkout(self.headers)
         self.assertEqual(response.status_code, 402)
@@ -210,7 +210,7 @@ class CheckoutTest(AppTestCase):
         self.assertEqual(self.db.query_one("SELECT COUNT(*) n FROM orders")["n"], 0)
         self.assertEqual(self.db.query_one("SELECT COUNT(*) n FROM payments")["n"], 0)
         self.assertEqual(self.db.query_one("SELECT COUNT(*) n FROM ledger_entries")["n"], 0)
-        self.assertEqual(self.product("appliance-kettle-2l")["quantity_available"], before_stock)
+        self.assertEqual(self.stock_by_slug("appliance-kettle-2l"), before_stock)
         # the cart survives so the customer can retry
         self.assertEqual(
             self.client.get("/api/v1/cart", headers=self.headers).get_json()["item_count"], 1
@@ -237,10 +237,10 @@ class CheckoutTest(AppTestCase):
         self.add(paper["id"], 2)
         self.add(self.kettle["id"], 2)
         self.set_stock(self.kettle["id"], 1)  # second line will fail
-        paper_before = self.product("office-paper-a4-carton")["quantity_available"]
+        paper_before = self.stock_by_slug("office-paper-a4-carton")
         self.assertEqual(self.checkout(self.headers).status_code, 409)
         self.assertEqual(
-            self.product("office-paper-a4-carton")["quantity_available"], paper_before
+            self.stock_by_slug("office-paper-a4-carton"), paper_before
         )
 
     # ------------------------------------------------------------ ownership

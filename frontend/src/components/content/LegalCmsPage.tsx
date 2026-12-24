@@ -7,7 +7,7 @@ import { LEGAL_COMING_SOON, legalPage } from "@/lib/legal-pages";
 export async function legalMetadata(path: string): Promise<Metadata> {
   const p = legalPage(path);
   const d = await publishedContent(p.cmsSlug);
-  const meta = contentMetadata(d && d.kind === "page" ? d : null, p.title, p.canonical);
+  const meta = contentMetadata(d && d.kind === "page" ? d : null, p.title, p.canonical, `${p.title} در فروشگاه اینترنتی شصت‌آنلاین.`);
   // Nothing published yet: keep the placeholder out of search results.
   return d && d.kind === "page" ? meta : { ...meta, robots: { index: false, follow: true } };
 }

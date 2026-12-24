@@ -101,7 +101,7 @@ def reports():
 DEFAULT_SETTINGS={'support_email':'','support_phone':'','business_timezone':'UTC','order_contact_note':''}
 def settings_value(c):
  r=c.execute('SELECT * FROM admin_store_settings WHERE id=1').fetchone()
- return {'values':json.loads(r['value_json']),'row_version':r['row_version'],'updated_at':r['updated_at']} if r else {'values':DEFAULT_SETTINGS,'row_version':0,'updated_at':None}
+ return {'values':{k:v for k,v in json.loads(r['value_json']).items() if k in DEFAULT_SETTINGS},'row_version':r['row_version'],'updated_at':r['updated_at']} if r else {'values':DEFAULT_SETTINGS,'row_version':0,'updated_at':None}
 
 @bp.get('/settings')
 @require_auth('admin')
@@ -123,10 +123,13 @@ def settings_save():
   assert_admin(c)
   old=settings_value(c)
   if type(d.get('expected_version')) is not int or d['expected_version']!=old['row_version']:raise ConflictError('تنظیمات تغییر کرده است؛ آخرین نسخه را دریافت کنید')
+  stored=c.execute('SELECT value_json FROM admin_store_settings WHERE id=1').fetchone()
+  existing=json.loads(stored['value_json']) if stored else {}
+  if 'launch_policy' in existing:v['launch_policy']=existing['launch_policy']
   encoded=json.dumps(v,ensure_ascii=False);stamp=now();actor=current_user()['id']
   if old['row_version']:c.execute('UPDATE admin_store_settings SET value_json=?,row_version=row_version+1,updated_by=?,updated_at=? WHERE id=1',(encoded,actor,stamp))
   else:c.execute('INSERT INTO admin_store_settings(id,value_json,updated_by,updated_at) VALUES (1,?,?,?)',(encoded,actor,stamp))
-  c.execute('INSERT INTO admin_setting_events(actor_user_id,before_json,after_json,created_at) VALUES (?,?,?,?)',(actor,json.dumps(old['values'],ensure_ascii=False),encoded,stamp))
+  c.execute('INSERT INTO admin_setting_events(actor_user_id,before_json,after_json,created_at) VALUES (?,?,?,?)',(actor,json.dumps(existing or old['values'],ensure_ascii=False),encoded,stamp))
   return jsonify(settings_value(c))
 
 @bp.get('/organizations/<int:oid>/contracts')
@@ -230,3 +233,32 @@ def offer_history(oid):
   rows=c.execute('SELECT id,old_price_minor,new_price_minor,changed_by_supplier_id,changed_at FROM offer_price_history WHERE offer_id=? ORDER BY id DESC LIMIT ? OFFSET ?',(oid,size,off)).fetchall()
   from app.services.product_channel_policy import offer_fields
   return jsonify({'offer':{**minor_fields(offer),**offer_fields(c,offer['product_id'],offer['channel'])},'items':[minor_fields(r) for r in rows],'total':total,'page':p,'page_size':size,'price_write_owner':'supplier'})
+
+@bp.get('/launch-policy')
+@require_auth('admin')
+def launch_policy_get():
+ from app.services import launch_policy
+ with get_db().read_transaction() as c:
+  return jsonify({'policy':launch_policy.read(c),'row_version':settings_value(c)['row_version'],
+                  'categories':[dict(r) for r in c.execute("SELECT id,slug,name_fa,parent_id FROM categories ORDER BY name_fa")],
+                  'suppliers':[dict(r) for r in c.execute("SELECT id,display_name FROM suppliers WHERE status='active' AND provenance='real' ORDER BY display_name")]})
+
+@bp.put('/launch-policy')
+@require_auth('admin')
+def launch_policy_save():
+ from app.services import launch_policy
+ d=body()
+ if d.get('confirmed') is not True:raise ValidationError('تأیید تغییر محدودهٔ فروش لازم است')
+ with get_db().write_transaction() as c:
+  assert_admin(c)
+  old=settings_value(c)
+  if type(d.get('expected_version')) is not int or d['expected_version']!=old['row_version']:raise ConflictError('تنظیمات تغییر کرده است؛ صفحه را تازه کنید')
+  value=launch_policy.validate(c,d.get('policy'))
+  row=c.execute('SELECT value_json FROM admin_store_settings WHERE id=1').fetchone()
+  values=json.loads(row['value_json']) if row else dict(DEFAULT_SETTINGS)
+  before=json.dumps(values,ensure_ascii=False);values['launch_policy']=value
+  encoded=json.dumps(values,ensure_ascii=False);stamp=now();actor=current_user()['id']
+  if old['row_version']:c.execute('UPDATE admin_store_settings SET value_json=?,row_version=row_version+1,updated_by=?,updated_at=? WHERE id=1',(encoded,actor,stamp))
+  else:c.execute('INSERT INTO admin_store_settings(id,value_json,updated_by,updated_at) VALUES(1,?,?,?)',(encoded,actor,stamp))
+  c.execute('INSERT INTO admin_setting_events(actor_user_id,before_json,after_json,created_at) VALUES(?,?,?,?)',(actor,before,encoded,stamp))
+  return jsonify({'policy':value,'row_version':old['row_version']+1})

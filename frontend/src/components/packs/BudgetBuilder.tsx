@@ -19,7 +19,7 @@ type Option = { key: string; label_fa: string; items: Line[]; item_count: number
 const PRIMARY_OCCASIONS = ["livelihood", "ramadan", "nowruz", "yalda", "religious", "charity", "cultural", "stationery"];
 const COUNT_PRESETS = [50, 100, 250, 500, 1000];
 const BUDGET_PRESETS_TOMAN = [1000000, 2000000, 3000000, 5000000];
-const OCCASIONS: [string, string][] = [["livelihood", "معیشتی"], ["ramadan", "رمضان"], ["nowruz", "نوروز"], ["yalda", "یلدا"], ["religious", "مذهبی و نذری"], ["charity", "خیریه"], ["cultural", "فرهنگی (کتاب)"], ["stationery", "لوازم‌التحریر"], ["hospitality", "پذیرایی سازمانی"], ["office", "تجهیزات اداری"], ["women_day", "روز زن"], ["men_day", "روز مرد"], ["management_gift", "هدایای مدیریتی"], ["employee_gift", "هدایای کارکنان"], ["welfare", "پک رفاهی"]];
+export const OCCASIONS: [string, string][] = [["livelihood", "معیشتی"], ["ramadan", "رمضان"], ["nowruz", "نوروز"], ["yalda", "یلدا"], ["religious", "مذهبی و نذری"], ["charity", "خیریه"], ["cultural", "فرهنگی (کتاب)"], ["stationery", "لوازم‌التحریر"], ["hospitality", "پذیرایی سازمانی"], ["office", "تجهیزات اداری"], ["women_day", "روز زن"], ["men_day", "روز مرد"], ["management_gift", "هدایای مدیریتی"], ["employee_gift", "هدایای کارکنان"], ["welfare", "پک آماده‌ی رفاهی"]];
 const OCCASION_KEYS = new Set(OCCASIONS.map(([k]) => k));
 
 /** Prefill from the hero 60AI input; `nonce` changes on every submit so the same text can be re-run. */
@@ -63,11 +63,11 @@ export function BudgetBuilder({ onOpen, preset }: { onOpen: (items: { slug: stri
 
   const label = "grid gap-1.5 text-xs font-bold text-[#374151]";
   return (
-    <section className="space-y-5" dir="rtl" aria-label="پیشنهاد پک بر اساس بودجه">
+    <section className="space-y-5" dir="rtl" aria-label="پیشنهاد پک آماده بر اساس بودجه">
       <div className={`${card} p-4 md:p-6`}>
         <div className="space-y-4">
-          <div><p className="mb-2 text-xs font-bold text-[#6B7280]">نوع پک</p>
-            <div role="group" aria-label="نوع پک" className="flex flex-wrap gap-2">{OCCASIONS.filter(([k]) => PRIMARY_OCCASIONS.includes(k)).map(([k, v]) => <button key={k} type="button" aria-pressed={occasion === k} onClick={() => setOccasion(k)} className={chip(occasion === k)}>{v}</button>)}</div></div>
+          <div><p className="mb-2 text-xs font-bold text-[#6B7280]">نوع پک آماده</p>
+            <div role="group" aria-label="نوع پک آماده" className="flex flex-wrap gap-2">{OCCASIONS.filter(([k]) => PRIMARY_OCCASIONS.includes(k)).map(([k, v]) => <button key={k} type="button" aria-pressed={occasion === k} onClick={() => setOccasion(k)} className={chip(occasion === k)}>{v}</button>)}</div></div>
           <div className="grid gap-4 md:grid-cols-2">
             <div><p className="mb-2 text-xs font-bold text-[#6B7280]">تعداد پک</p>
               <div className="flex flex-wrap gap-2">{COUNT_PRESETS.map(n => <button key={n} type="button" aria-pressed={peopleCount === n} onClick={() => setPeople(String(n))} className={chip(peopleCount === n)}>{toPersianNum(n)}</button>)}</div></div>
@@ -78,7 +78,7 @@ export function BudgetBuilder({ onOpen, preset }: { onOpen: (items: { slug: stri
         <div className="mt-5 grid gap-3 border-t border-[#F3F4F6] pt-5 sm:grid-cols-2 lg:grid-cols-3">
           <label className={label}>بودجه هر پک (تومان)<input className={inp} inputMode="numeric" value={budget} onChange={(e) => setBudget(e.target.value)} /></label>
           <label className={label}>تعداد پک<input className={inp} type="text" inputMode="numeric" role="spinbutton" aria-valuemin={1} aria-valuemax={100000} aria-valuenow={peopleCount??undefined} value={people} onChange={(e) => setPeople(e.target.value)} /></label>
-          <label className={label}>نوع پک<select className={inp} value={occasion} onChange={(e) => setOccasion(e.target.value)}>{OCCASIONS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+          <label className={label}>نوع پک آماده<select className={inp} value={occasion} onChange={(e) => setOccasion(e.target.value)}>{OCCASIONS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
           <label className={label}>دسته ترجیحی — اختیاری<select className={inp} value={category} onChange={e => setCategory(e.target.value)}><option value="">متناسب با کاربرد</option>{categories.map(c => <option key={c.slug} value={c.slug}>{c.name_fa}</option>)}</select></label>
           <label className={label}>برند ترجیحی — اختیاری<input className={inp} value={brands} onChange={(e) => setBrands(e.target.value)} /></label>
           <label className={label}>موارد ممنوع (نام کالا یا برند) — اختیاری<input className={inp} value={excluded} onChange={(e) => setExcluded(e.target.value)} /></label>
@@ -86,7 +86,7 @@ export function BudgetBuilder({ onOpen, preset }: { onOpen: (items: { slug: stri
         <div className="mt-5 flex flex-col gap-3 border-t border-[#F3F4F6] pt-5 sm:flex-row sm:items-center sm:justify-between">
           {validBudget ? <div><p className="text-base font-extrabold text-[#112D46] md:text-lg">{toPersianNum(peopleCount!)} × {formatPrice(budgetMinor!)} = {formatPrice(plannedMinor!)}</p><p className="text-[11px] text-[#6B7280]">سقف بودجه شما؛ مبلغ نهایی پس از مشخص شدن قیمت اقلام</p></div>
             : <p className="text-xs text-[#6B7280]">تعداد پک و بودجه هر پک را مشخص کنید.</p>}
-          <button type="button" onClick={run} disabled={busy || !validBudget} className={`${btnPrimary} sm:min-w-44`}>{busy ? "در حال ساخت…" : "پیشنهاد پک"}</button>
+          <button type="button" onClick={run} disabled={busy || !validBudget} className={`${btnPrimary} sm:min-w-44`}>{busy ? "در حال ساخت…" : "پیشنهاد پک آماده"}</button>
         </div>
       </div>
       {err && <p role="alert" className="flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 p-3 text-sm text-red-800"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{err}</p>}
@@ -109,7 +109,7 @@ export function BudgetBuilder({ onOpen, preset }: { onOpen: (items: { slug: stri
             {o.priced && <p className="text-[11px] leading-5 text-[#6B7280]">برآورد برای انتخاب ترکیب است؛ قیمت نهایی، موجودی و شرایط مالی در استعلام تأیید می‌شود.</p>}
             {o.trimmed_for_budget.length > 0 && <p className="text-[11px] text-[#6B7280]">برای رعایت بودجه حذف شد: {o.trimmed_for_budget.join("، ")}</p>}
             <button type="button" disabled={!o.items.length} onClick={() => onOpen(o.items.map((i) => ({ slug: i.slug, title: i.title_fa, quantity: i.quantity, imageUrl: i.image_url, priceMinor: i.unit_price_minor })), res.people)}
-              className={`${btnPrimary} w-full sm:w-auto`}>انتخاب و ویرایش پک</button>
+              className={`${btnPrimary} w-full sm:w-auto`}>انتخاب و ویرایش پک آماده</button>
           </div>
         </article>))}</div>}
     </section>

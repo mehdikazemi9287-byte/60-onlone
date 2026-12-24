@@ -10,6 +10,7 @@ import warnings
 from pathlib import Path
 from flask import Blueprint, current_app, jsonify, request, send_file
 from app.core.deps import current_user, get_db, require_auth
+from app.core.staff_access import hold_published
 from app.core.errors import ConflictError, NotFoundError, ValidationError
 from app.api.v1.admin_content import body, now, text, assert_admin
 
@@ -30,6 +31,7 @@ def event(c,aid,action,reason,master=None):
  c.execute('INSERT INTO media_events(asset_id,actor_user_id,master_product_id,action,reason,created_at) VALUES (?,?,?,?,?,?)',(aid,current_user()['id'],master,action,reason,now()))
 def exact_version(d,r):
  if type(d.get('expected_version')) is not int or d['expected_version']!=r['row_version']:raise ConflictError('رسانه تغییر کرده است؛ آخرین نسخه را دریافت کنید')
+FORMATS=('PNG','JPEG','WEBP')
 def decode_image(encoded):
  from PIL import Image,ImageOps,UnidentifiedImageError
  if not isinstance(encoded,str) or len(encoded)>((MAX_BYTES+2)//3)*4:raise ValidationError('حداکثر حجم تصویر دو مگابایت است')
@@ -39,16 +41,18 @@ def decode_image(encoded):
  try:
   with warnings.catch_warnings():
    warnings.simplefilter('error',Image.DecompressionBombWarning)
-   with Image.open(io.BytesIO(raw)) as check:
-    if check.format not in ('PNG','JPEG','WEBP') or getattr(check,'n_frames',1)!=1 or check.width*check.height>MAX_PIXELS:raise ValidationError('فقط تصویر ثابت PNG، JPEG یا WebP تا ۱۶ مگاپیکسل مجاز است')
+   # only these decoders ever see the file; the rest of Pillow's readers (TIFF, PSD, …) are never tried
+   with Image.open(io.BytesIO(raw),formats=FORMATS) as check:
+    if check.format not in FORMATS or getattr(check,'n_frames',1)!=1 or check.width*check.height>MAX_PIXELS:raise ValidationError('فقط تصویر ثابت PNG، JPEG یا WebP تا ۱۶ مگاپیکسل مجاز است')
     check.verify()
-   with Image.open(io.BytesIO(raw)) as source:
+   with Image.open(io.BytesIO(raw),formats=FORMATS) as source:
     im=ImageOps.exif_transpose(source).convert('RGBA' if source.mode in ('RGBA','LA') or 'transparency' in source.info else 'RGB')
     im.thumbnail((2400,2400))
     width,height=im.size
     full=io.BytesIO();im.save(full,format='WEBP',quality=92,method=4)
     im.thumbnail((220,220));thumb=io.BytesIO();im.save(thumb,format='WEBP',quality=80)
- except (UnidentifiedImageError,OSError,ValueError,Image.DecompressionBombError,Image.DecompressionBombWarning):raise ValidationError('تصویر قابل پردازش نیست')
+ except UnidentifiedImageError:raise ValidationError('فقط تصویر ثابت PNG، JPEG یا WebP تا ۱۶ مگاپیکسل مجاز است')
+ except (OSError,ValueError,Image.DecompressionBombError,Image.DecompressionBombWarning):raise ValidationError('تصویر قابل پردازش نیست')
  return raw,full.getvalue(),'data:image/webp;base64,'+base64.b64encode(thumb.getvalue()).decode(),width,height
 
 @bp.get('/admin/media')
@@ -68,24 +72,28 @@ def listing():
   rows=c.execute('SELECT * FROM media_assets '+where+' ORDER BY created_at DESC,id LIMIT 24 OFFSET ?',(*args,(p-1)*24)).fetchall()
   return jsonify({'items':[view(r) for r in rows],'total':total,'page':p,'page_size':24,'storage_configured':bool(current_app.config.get('MEDIA_ROOT') or os.environ.get('MEDIA_ROOT'))})
 
+def store(c,encoded,name,alt,source):
+ """Save one private image (or reuse the identical file); returns (row, duplicate). The caller holds the write transaction."""
+ folder=root();raw,data,thumb,width,height=decode_image(encoded);digest=hashlib.sha256(data).hexdigest()
+ old=c.execute('SELECT * FROM media_assets WHERE checksum=?',(digest,)).fetchone()
+ if old:return dict(old),True
+ aid=str(uuid.uuid4());filename=aid+'.webp';folder.mkdir(parents=True,exist_ok=True,mode=0o700);original=folder/(aid+'.original');target=folder/filename
+ try:
+  original.write_bytes(raw);os.chmod(original,0o600);target.write_bytes(data);stamp=now()
+  c.execute('INSERT INTO media_assets(id,checksum,original_checksum,filename,original_name,mime_type,width,height,size_bytes,alt_text,source_reference,thumbnail_data_uri,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(aid,digest,hashlib.sha256(raw).hexdigest(),filename,name,'image/webp',width,height,len(data),alt,source,thumb,current_user()['id'],stamp,stamp))
+  event(c,aid,'uploaded','ثبت فایل با منبع و متن جایگزین')
+ except Exception:
+  original.unlink(missing_ok=True);target.unlink(missing_ok=True);raise
+ return asset(c,aid),False
+
 @bp.post('/admin/media')
 @require_auth('admin')
 def upload():
- d=body();folder=root();alt=text(d.get('alt_text',''),300);source=text(d.get('source_reference',''),1000);name=text(d.get('name','تصویر'),250)
+ d=body();alt=text(d.get('alt_text',''),300);source=text(d.get('source_reference',''),1000);name=text(d.get('name','تصویر'),250)
  if not alt or not source:raise ValidationError('متن جایگزین و مرجع منبع لازم است')
- raw,data,thumb,width,height=decode_image(d.get('data_base64'));digest=hashlib.sha256(data).hexdigest()
  with get_db().write_transaction() as c:
-  assert_admin(c)
-  old=c.execute('SELECT * FROM media_assets WHERE checksum=?',(digest,)).fetchone()
-  if old:return jsonify({'asset':view(old),'duplicate':True})
-  aid=str(uuid.uuid4());filename=aid+'.webp';folder.mkdir(parents=True,exist_ok=True,mode=0o700);original=folder/(aid+'.original');target=folder/filename
-  try:
-   original.write_bytes(raw);os.chmod(original,0o600);target.write_bytes(data);stamp=now()
-   c.execute('INSERT INTO media_assets(id,checksum,original_checksum,filename,original_name,mime_type,width,height,size_bytes,alt_text,source_reference,thumbnail_data_uri,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(aid,digest,hashlib.sha256(raw).hexdigest(),filename,name,'image/webp',width,height,len(data),alt,source,thumb,current_user()['id'],stamp,stamp))
-   event(c,aid,'uploaded','ثبت فایل با منبع و متن جایگزین')
-  except Exception:
-   original.unlink(missing_ok=True);target.unlink(missing_ok=True);raise
-  return jsonify({'asset':view(asset(c,aid)),'duplicate':False}),201
+  assert_admin(c);r,duplicate=store(c,d.get('data_base64'),name,alt,source)
+  return jsonify({'asset':view(r),'duplicate':duplicate}),200 if duplicate else 201
 
 @bp.patch('/admin/media/<aid>')
 @require_auth('admin')
@@ -117,7 +125,8 @@ def transition(aid,action):
    url='/api/v1/media/'+aid
    used=c.execute('SELECT 1 FROM cms_pages p JOIN cms_revisions r ON r.id=p.published_revision_id WHERE instr(r.content_json,?)>0',(url,)).fetchone()
    masters=c.execute('SELECT 1 FROM master_products WHERE instr(image_urls_json,?)>0',(url,)).fetchone()
-   if used or masters:raise ConflictError('رسانه در محتوای منتشرشده یا کاتالوگ استفاده می‌شود؛ ابتدا کاربرد آن را تغییر دهید')
+   covers=c.execute('SELECT 1 FROM packs WHERE image_url=? UNION ALL SELECT 1 FROM categories WHERE image_url=? UNION ALL SELECT 1 FROM brand_logos WHERE logo_url=?',(url,url,url)).fetchone()
+   if used or masters or covers:raise ConflictError('رسانه در محتوای منتشرشده یا کاتالوگ استفاده می‌شود؛ ابتدا کاربرد آن را تغییر دهید')
    c.execute("UPDATE media_assets SET status='archived',row_version=row_version+1,updated_at=? WHERE id=?",(now(),aid));event(c,aid,'archived',reason)
   else:raise ValidationError('اقدام رسانه نامعتبر است')
   return jsonify({'asset':view(asset(c,aid))})
@@ -129,7 +138,7 @@ def attach(aid):
  if type(mid) is not int or mid<1 or d.get('confirm_identity') is not True or not reason:raise ValidationError('شناسه کالا، تأیید تطابق تصویر و دلیل لازم است')
  with get_db().write_transaction() as c:
   assert_admin(c)
-  r=asset(c,aid)
+  hold_published(c,[mid]);r=asset(c,aid)
   if r['status']!='public':raise ConflictError('تصویر ابتدا باید برای نمایش عمومی تأیید شود')
   master=c.execute('SELECT image_urls_json,status,provenance,updated_at FROM master_products WHERE id=?',(mid,)).fetchone()
   if not master:raise NotFoundError('کالای مرجع یافت نشد')

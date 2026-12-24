@@ -46,7 +46,8 @@ def _iso(raw: str | None) -> str | None:
 
 def _catalog(conn) -> tuple[list, dict]:
     data = sf._load(conn)
-    skus = [s for s in data["skus"] if s.id > 0 and s.slug]
+    # Organization-only items are not part of the public (retail) catalog an outside aggregator may index.
+    skus = [s for s in data["skus"] if s.id > 0 and s.slug and "retail" in sf.policy.channels(s.supply_channel)]
     return skus, data["cats"]
 
 
@@ -162,7 +163,9 @@ def basalam_export(conn, supplier_id: int, *, base_url: str) -> dict:
                   p.id AS product_id, p.slug, p.sku, p.category_id, m.id AS master_id, m.canonical_name_fa, m.brand,
                   m.description_fa, m.image_urls_json
            FROM seller_offers o JOIN products p ON p.id=o.product_id LEFT JOIN master_products m ON m.id=p.master_product_id
-           WHERE o.supplier_id=? AND o.status IN ('active','out_of_stock') ORDER BY o.id LIMIT 5000""", (supplier_id,)).fetchall()
+           WHERE o.supplier_id=? AND o.status IN ('active','out_of_stock')
+             AND """ + sf.policy.offer_sql("o.product_id", "o.channel", "retail") + """
+           ORDER BY o.id LIMIT 5000""", (supplier_id,)).fetchall()
     import json as _json
     items, unmapped = [], set()
     for r in rows:

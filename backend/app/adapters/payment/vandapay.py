@@ -44,10 +44,12 @@ import json
 import logging
 import os
 import re
+import ssl
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
 from typing import Callable
 
 from app.adapters.payment.base import (
@@ -61,6 +63,7 @@ log = logging.getLogger(__name__)
 NAME = "vandapay"
 LABEL = "پرداخت با ونداپی"
 DEFAULT_API_BASE = "https://api.vandapay.ir/api/v1"
+TRIAL_CA_FILE = Path(__file__).with_name("certs") / "vandapay-trial-ca.crt"  # public certificate, valid to 2027-05-20
 SIGNATURE_HEADER = "VandaPay-Signature"
 WEBHOOK_TOLERANCE_SECONDS = 300
 # Set by checkout from the DB (never by the browser): the VandaPay intent id we opened.
@@ -211,12 +214,13 @@ class VandaPayAPIError(GatewayError):
         self.code = code
 
 
-def _urllib_transport(method: str, url: str, headers: dict, body: bytes | None) -> tuple[int, dict]:
+def _urllib_transport(method: str, url: str, headers: dict, body: bytes | None,
+                      context: ssl.SSLContext | None = None) -> tuple[int, dict]:
     if not url.startswith("https://"):
         raise GatewayError("VandaPay API URL must be https")
     req = urllib.request.Request(url, data=body, method=method, headers=headers)
     try:
-        with urllib.request.urlopen(req, timeout=20) as resp:  # noqa: S310 - https enforced above
+        with urllib.request.urlopen(req, timeout=20, context=context) as resp:  # noqa: S310 - https enforced above
             status, raw = resp.status, resp.read()
     except urllib.error.HTTPError as exc:
         status, raw = exc.code, (exc.read() or b"")
@@ -227,6 +231,20 @@ def _urllib_transport(method: str, url: str, headers: dict, body: bytes | None) 
     except (ValueError, UnicodeDecodeError):
         parsed = {}
     return status, parsed if isinstance(parsed, dict) else {}
+
+
+def trial_ca_transport() -> Transport:
+    """HTTPS that trusts ONLY the bundled public CA of VandaPay's trial server (no public CA, no skipped checks)."""
+    context = ssl.create_default_context(cafile=str(TRIAL_CA_FILE))
+
+    def send(method: str, url: str, headers: dict, body: bytes | None) -> tuple[int, dict]:
+        return _urllib_transport(method, url, headers, body, context)
+
+    return send
+
+
+def _flag(environ, name: str) -> bool:
+    return str(environ.get(name, "0")).strip().lower() in ("1", "true", "yes", "on")
 
 
 def key_mode(secret_key: str) -> str:
@@ -244,8 +262,16 @@ class VandaPayProvider(RedirectPaymentProvider):
     def __init__(self, secret_key: str, *, webhook_secret: str, api_base: str = DEFAULT_API_BASE,
                  currency: str = "IRR", transport: Transport | None = None, category_map: dict | None = None,
                  order_category: str = DEFAULT_ORDER_CATEGORY,
-                 default_item_category: str = DEFAULT_ITEM_CATEGORY) -> None:
+                 default_item_category: str = DEFAULT_ITEM_CATEGORY,
+                 test_user_ids: frozenset = frozenset(), sandbox_only: bool = False) -> None:
         self.mode = key_mode(secret_key or "")
+        # Owner's always-on test gateway: with test_user_ids only those users see/use VandaPay.
+        # sandbox_only (test key on the production site): a verified test payment is given back and
+        # NO order is created, so test money never becomes a real order or a ledger entry.
+        self.test_user_ids = frozenset(int(u) for u in test_user_ids)
+        self.sandbox_only = bool(sandbox_only)
+        if self.sandbox_only and (self.mode != "test" or not self.test_user_ids):
+            raise ValueError("sandbox_only needs a sk_test_ key and VANDAPAY_TEST_USER_IDS")
         for code in (order_category, default_item_category):
             if not _CATEGORY_RE.match(code or ""):
                 raise ValueError(f"invalid VandaPay category code {code!r}")
@@ -398,6 +424,15 @@ class VandaPayProvider(RedirectPaymentProvider):
         return self.check_paid(ref, expected_amount_minor=expected_amount_minor, currency=currency,
                                metadata_match={"invoice_id": invoice_id})
 
+    def available_to(self, user_id) -> bool:
+        """Whether this user may see/use VandaPay (everyone unless a test allowlist is set)."""
+        if not self.test_user_ids:
+            return True
+        try:
+            return int(user_id) in self.test_user_ids
+        except (TypeError, ValueError):
+            return False
+
     # --------------------------------------------------------------- reverse
     def reverse(self, callback: dict) -> bool:
         """Give back a payment we cannot honour. Only ever acts on the intent id stored by us."""
@@ -527,7 +562,9 @@ def enabled_from_env(environ=os.environ, *, app_env: str | None = None,
 
     Needs VANDAPAY_SECRET_KEY and VANDAPAY_WEBHOOK_SECRET; VANDAPAY_API_BASE (https) is optional;
     VANDAPAY_ENABLED=0 switches it off. sk_live_ is refused unless APP_ENV=production, and sk_test_ is
-    refused in production unless DEMO_MODE=1 (test money must never create real orders).
+    refused in production unless DEMO_MODE=1 (test money must never create real orders) — or, for the
+    owner's always-available test gateway, VANDAPAY_TEST_USER_IDS is set: then only those users see it and
+    a verified test payment is refunded without creating an order (``sandbox_only``).
     """
     if str(environ.get("VANDAPAY_ENABLED", "1")).strip().lower() in ("0", "false", "no", "off"):
         return None
@@ -545,8 +582,30 @@ def enabled_from_env(environ=os.environ, *, app_env: str | None = None,
     if mode == "live" and env != "production":
         log.error("VandaPay disabled: sk_live_ key refused outside APP_ENV=production")
         return None
+    try:
+        test_user_ids = parse_test_user_ids(environ.get("VANDAPAY_TEST_USER_IDS"))
+    except ValueError as exc:
+        log.error("VandaPay disabled: %s", exc)
+        return None
+    sandbox_only = False
     if mode == "test" and env == "production" and not demo_mode:
-        log.error("VandaPay disabled: sk_test_ key refused in production (set DEMO_MODE=1 for a demo server)")
+        if not test_user_ids:
+            log.error("VandaPay disabled: sk_test_ key refused in production (set DEMO_MODE=1 for a demo server, "
+                      "or VANDAPAY_TEST_USER_IDS for the owner's test-only gateway)")
+            return None
+        sandbox_only = True  # owner's test gateway on the live site: no order, payment given back
+    if _flag(environ, "VANDAPAY_SANDBOX_ONLY"):
+        # The live 60online stack runs with APP_ENV=staging, so the rule above does not protect it.
+        if mode != "test" or not test_user_ids:
+            log.error("VandaPay disabled: VANDAPAY_SANDBOX_ONLY needs a sk_test_ key and VANDAPAY_TEST_USER_IDS")
+            return None
+        sandbox_only = True
+    trial_ca = _flag(environ, "VANDAPAY_TRIAL_CA")
+    if trial_ca and mode != "test":
+        log.error("VandaPay disabled: VANDAPAY_TRIAL_CA is only for a sk_test_ key")
+        return None
+    if mode == "live" and test_user_ids:
+        log.error("VandaPay disabled: VANDAPAY_TEST_USER_IDS is only for a sk_test_ key")
         return None
     if not base.startswith("https://"):
         log.error("VandaPay disabled: VANDAPAY_API_BASE must be https")
@@ -554,13 +613,23 @@ def enabled_from_env(environ=os.environ, *, app_env: str | None = None,
     try:
         category_map = parse_category_map(environ.get("VANDAPAY_CATEGORY_MAP"))
         return VandaPayProvider(key, webhook_secret=secret, api_base=base,
+                                transport=trial_ca_transport() if trial_ca else None,
                                 currency=environ.get("CURRENCY", "IRR"), category_map=category_map,
                                 order_category=(environ.get("VANDAPAY_ORDER_CATEGORY") or DEFAULT_ORDER_CATEGORY).strip(),
                                 default_item_category=(environ.get("VANDAPAY_DEFAULT_ITEM_CATEGORY")
-                                                       or DEFAULT_ITEM_CATEGORY).strip())
-    except ValueError as exc:
+                                                       or DEFAULT_ITEM_CATEGORY).strip(),
+                                test_user_ids=test_user_ids, sandbox_only=sandbox_only)
+    except (ValueError, OSError) as exc:  # OSError: missing/unreadable trial CA (ssl.SSLError included)
         log.error("VandaPay disabled: %s", exc)
         return None
+
+
+def parse_test_user_ids(raw: str | None) -> frozenset:
+    """``VANDAPAY_TEST_USER_IDS``: comma-separated positive user ids (empty = no allowlist)."""
+    parts = [p.strip() for p in (raw or "").split(",") if p.strip()]
+    if not all(p.isdigit() and 0 < int(p) < 10**12 for p in parts):
+        raise ValueError("VANDAPAY_TEST_USER_IDS must be comma-separated user ids")
+    return frozenset(int(p) for p in parts)
 
 
 def org_cash_enabled(environ=os.environ) -> bool:

@@ -1,0 +1,21 @@
+stitch_screen,route,status_before,fixed_2026_12_04,remaining,reason
+65/66 homepage,/,partial (intentional differences: circle categories; offers rail; per-category rails; brand tiles),"section order = Stitch: promo strip, dark hero with tag + 2 CTAs + trust chips, 2 stacked side cards (light/dark), 8-tile category grid (3x2 mobile), red-to-navy offers band 4-up grid / mobile rows, packs card section with fact box + price + one button, tabbed «کالاهای منتخب» 5-col grid / mobile rows, booth cards with 3-fact row; brand tiles and extra rails removed",no discount %/strike price/countdown; no «پرفروش» wording; no ratings; side card «خرید اعتباری ونداپی» replaced by 60AI; «ارسال به»/support phone not shown,API has no discount/sales-rank/rating/credit-plan data; no published phone number in repo
+64 mode switch,header,done,none,switch only for users the server grants >1 mode,decision D-2026-11-29-2 (guests personal-only); header untouched
+74/75 search & category,/search /category /category/[slug],done (wave 1),none,Stitch promo/«ارسال فوری» blocks absent,no data
+73/76 auth,/login /register /forgot-password /join/[code],done (wave 1),none,—,—
+08/12 product,/products/[id],done (wave 1),none,thumbnail strip/spec grid only when data exists; Stitch org/bulk blocks not on personal page,data-driven; personal vs org separation
+11 cart,/cart,done (wave 1),none,Stitch coupon/«سود سازمان» rows absent,no coupon API for personal; org copy not shown to personal users
+24/29 checkout (personal),/checkout,done (wave 1) + 2px mobile overflow in stepper,stepper items min-w-0 (no horizontal overflow at 390),Stitch B2B invoice / org credit blocks not in personal mode,personal vs org worlds kept separate
+79 account dashboard,/account,done (wave 1),none,order tabs/«تکرار سفارش»/saved cards from Stitch not all present,no saved-card API; reorder not in API
+90/91 orders & tracking,/orders /orders/[n],done (wave 1),none,live map / driver card / ETA,no live-tracking data
+77 returns,/orders/[n] + /help/returns,done (wave 2),none,—,—
+78 reviews (customer),/orders/[n]/review + product page,done (wave 3),none,—,—
+89 wishlist + addresses,/wishlist /me/addresses,done (wave 1),none,—,—
+92 notifications,/notifications,done (wave 1),none,—,—
+70 wallet,/wallet,done (wave 1; personal wallet «به‌زودی»),none,personal wallet balance,no personal wallet API
+95 60club,/60club,done (wave 1 + guest gate),none,—,—
+96 60coin,/60coin,done (wave 1; wheel «به‌زودی»),none,spin wheel,no API
+94 help/terms/privacy/contact,/help/* /terms /privacy /contact,done (wave 1),none,—,—
+88 offline/PWA,/offline,done (wave 1),none,—,—
+93 shop/brand booth,/shops/[slug],partial (no item photos; no fact row/tabs),"backend: public shop items return image_url (first catalog photo or null) + test; page: Stitch 93 fact row (active items, kind, status, place) and section tabs",satisfaction %/order count/response time/return rate; follow/share/contact-sales buttons; in-booth search & sort; add-to-cart on booth cards,no such data/APIs (rating_x10 is an internal admin score — deliberately not shown); shop item payload has no product id for cart
+—,/yalda /brands /sell /careers /assistant,consistent with mm design language,none,—,/yalda link /category/nuts-local 404 only in the isolated seed (live slug)

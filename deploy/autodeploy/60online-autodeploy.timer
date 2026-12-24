@@ -1,0 +1,12 @@
+# Runs the agent 3 minutes after the previous run finished (never two runs at once; the agent also holds a flock).
+[Unit]
+Description=60Online auto-deploy check every 3 minutes
+
+[Timer]
+OnActiveSec=1min
+OnBootSec=3min
+OnUnitInactiveSec=3min
+AccuracySec=20s
+
+[Install]
+WantedBy=timers.target

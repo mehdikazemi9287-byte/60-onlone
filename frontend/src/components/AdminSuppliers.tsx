@@ -2,7 +2,12 @@
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
+import { useCanUseAdmin } from "@/lib/admin-access";
 import { apiRequest } from "@/lib/api";
+import { statusFa, supplierTypeFa } from "@/lib/admin-labels";
+import c from "./content/content.module.css";
+import a from "./admin/admin.module.css";
+import t from "./admin/panel.module.css";
 type Supplier = {
   id: number;
   display_name: string;
@@ -13,6 +18,7 @@ type Supplier = {
 };
 export default function AdminSuppliers() {
   const { user, token, loading } = useAuth();
+  const canAdmin = useCanUseAdmin(user?.role);
   const [rows, setRows] = useState<Supplier[]>([]),
     [page, setPage] = useState(1),
     [reload, setReload] = useState(0),
@@ -25,7 +31,7 @@ export default function AdminSuppliers() {
     [type, setType] = useState(""),
     [source, setSource] = useState("");
   useEffect(() => {
-    if (!token || user?.role !== "admin") return;
+    if (!token || !canAdmin) return;
     let active = true;
     setBusy(true);
     setError("");
@@ -45,7 +51,7 @@ export default function AdminSuppliers() {
     return () => {
       active = false;
     };
-  }, [token, user?.role, page, reload]);
+  }, [token, canAdmin, page, reload]);
   async function create(e: FormEvent) {
     e.preventDefault();
     if (busy) return;
@@ -86,59 +92,69 @@ export default function AdminSuppliers() {
         <Link href="/login?next=%2Fadmin%2Fsuppliers">ورود به حساب مدیر</Link>
       </main>
     );
-  if (user.role !== "admin")
+  if (!canAdmin)
     return <p className="p-8">دسترسی مدیریت لازم است.</p>;
   return (
-    <main className="container-page py-8 space-y-6">
-      <h1 className="text-2xl font-bold">مدیریت تأمین‌کنندگان</h1>
-      <nav className="flex flex-wrap gap-5">
-        <Link href="/admin">مخزن کالا</Link>
-        <Link href="/crm">پیگیری مشتریان</Link>
-        <Link href="/admin/catalog/sources">منابع PDF و کالاهای آریا / پویا</Link>
-      </nav>
-      <p>
-        وجود نام یا وضعیت در سامانه به‌تنهایی مدرک قرارداد، قیمت معتبر یا آمادگی
-        تحویل نیست.
-      </p>
-      {error && <p role="alert">{error}</p>}
-      {notice && <p role="status">{notice}</p>}
+    <section className={c.editor}>
+      <header className={c.toolbar}>
+        <div><h1>تأمین‌کنندگان</h1><p>ثبت نام تأمین‌کننده به معنی قرارداد، قیمت معتبر یا آمادگی تحویل نیست.</p></div>
+        <div><Link className={a.secondary} href="/admin/offers">قیمت و موجودی</Link><Link className={a.secondary} href="/admin/catalog/sources">فایل‌های کاتالوگ</Link></div>
+      </header>
+      {error && <p role="alert" className={c.message}>{error}</p>}
+      {notice && <p role="status" className={c.message}>{notice}</p>}
+      <div className={c.panel}>
+        {busy && <p role="status">در حال دریافت…</p>}
+        {!busy && !rows.length && !error && <p>تأمین‌کننده‌ای در این صفحه نیست.</p>}
+        {rows.length > 0 && <div className={t.scroll}><table className={t.table}>
+          <thead><tr><th>تأمین‌کننده</th><th>نوع فعالیت</th><th>وضعیت</th><th>مرحلهٔ پذیرش</th><th /></tr></thead>
+          <tbody>{rows.map((s) => (
+            <tr key={s.id}>
+              <td><b>{s.display_name}</b><span className={t.sub}>{s.legal_name}</span></td>
+              <td>{supplierTypeFa(s.supplier_type)}</td>
+              <td><span className={`${t.chip} ${s.status === "active" ? t.ok : t.warn}`}>{statusFa(s.status)}</span></td>
+              <td><span className={`${t.chip} ${s.onboarding_stage === "approved" ? t.ok : t.warn}`}>{s.onboarding_stage ? statusFa(s.onboarding_stage) : "ثبت نشده"}</span></td>
+              <td><div className={t.actions}><Link href={`/admin/suppliers/${s.id}`}>پرونده و محصولات</Link></div></td>
+            </tr>))}</tbody>
+        </table></div>}
+        {(page > 1 || rows.length === 25) && <nav className={t.pager} aria-label="صفحه‌ها">
+          <button className={a.secondary} disabled={busy || page <= 1} onClick={() => setPage((p) => p - 1)}>قبلی</button>
+          <span>صفحهٔ {page.toLocaleString("fa-IR")}</span>
+          <button className={a.secondary} disabled={busy || rows.length < 25} onClick={() => setPage((p) => p + 1)}>بعدی</button>
+        </nav>}
+      </div>
+      <details className={`${c.panel} ${t.fold}`}><summary>ثبت تأمین‌کنندهٔ جدید</summary>
       <form onSubmit={create}>
-        <fieldset disabled={busy} className="border rounded-2xl p-5 space-y-4">
-          <legend className="font-bold">ثبت اولیه با مدرک موجود</legend>
-          <label className="block">
+        <fieldset disabled={busy} className={t.formGrid}>
+          <label>
             نام حقوقی
             <input
-              className="block border rounded-xl p-3 w-full"
               required
               maxLength={200}
               value={legal}
               onChange={(e) => setLegal(e.target.value)}
             />
           </label>
-          <label className="block">
+          <label>
             نام نمایشی
             <input
-              className="block border rounded-xl p-3 w-full"
               required
               maxLength={200}
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
           </label>
-          <label className="block">
+          <label>
             شناسه ملی واقعی
             <input
-              className="block border rounded-xl p-3 w-full"
               required
               maxLength={50}
               value={national}
               onChange={(e) => setNational(e.target.value)}
             />
           </label>
-          <label className="block">
+          <label>
             نوع فعالیت
             <select
-              className="block border rounded-xl p-3 w-full"
               required
               value={type}
               onChange={(e) => setType(e.target.value)}
@@ -151,10 +167,9 @@ export default function AdminSuppliers() {
               <option value="local_shop">فروشگاه محلی</option>
             </select>
           </label>
-          <label className="block">
+          <label className={t.wide}>
             منشأ اطلاعات و وضعیت بررسی
             <textarea
-              className="block border rounded-xl p-3 w-full"
               required
               minLength={20}
               maxLength={2000}
@@ -162,40 +177,10 @@ export default function AdminSuppliers() {
               onChange={(e) => setSource(e.target.value)}
             />
           </label>
-          <button className="btn-primary">ثبت در انتظار بررسی</button>
+          <button className={`${a.primary} mt-4 justify-self-start`}>ثبت در انتظار بررسی</button>
         </fieldset>
       </form>
-      <section className="space-y-3">
-        <h2 className="text-xl font-bold">رکوردهای موجود</h2>
-        {busy && <p>در حال دریافت…</p>}
-        {!busy && !rows.length && !error && <p>رکوردی در این صفحه نیست.</p>}
-        {rows.map((s) => (
-          <article key={s.id} className="border rounded-xl p-4 space-y-2">
-            <h3 className="font-bold">{s.display_name}</h3>
-            <Link className="btn-primary inline-flex" href={`/admin/suppliers/${s.id}`}>پرونده، محصولات و منابع</Link>
-            <p>{s.legal_name}</p>
-            <p>
-              شناسه سامانه: {s.id} · وضعیت ثبت‌شده: {s.status}
-            </p>
-            <p>مرحله پذیرش ثبت‌شده: {s.onboarding_stage || "ثبت نشده"}</p>
-          </article>
-        ))}
-      </section>
-      <nav className="flex justify-between">
-        <button
-          disabled={busy || page <= 1}
-          onClick={() => setPage((p) => p - 1)}
-        >
-          صفحه قبل
-        </button>
-        <span>{page}</span>
-        <button
-          disabled={busy || rows.length < 25}
-          onClick={() => setPage((p) => p + 1)}
-        >
-          صفحه بعد
-        </button>
-      </nav>
-    </main>
+      </details>
+    </section>
   );
 }

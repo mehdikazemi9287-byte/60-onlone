@@ -1,0 +1,346 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+
+  # ── Backend: SQLite path (fast, no external deps) ─────────────────────────
+  backend-tests:
+    name: Backend Tests (Python / SQLite)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Syntax check
+        run: python -m compileall -q app tests
+
+      - name: Migration clean-room check (FK + integrity + idempotency)
+        env:
+          APP_ENV: test
+          SECRET_KEY: ci-test-secret-key-not-used-in-production-xxxx
+        run: |
+          python -c "
+          import tempfile, os, sys
+          sys.path.insert(0, '.')
+          from app.core.config import Settings
+          from app.main import create_app
+          from app.core.migrator import upgrade, current_version
+
+          tmpdir = tempfile.mkdtemp()
+          settings = Settings(
+              secret_key='ci-test-secret-key-not-used-in-production-xxxx',
+              database_url=f'sqlite:///{tmpdir}/ci.db',
+              app_env='test',
+              jwt_algorithm='HS256',
+              access_token_ttl_seconds=3600,
+              currency='IRR', currency_exponent=0,
+              payment_provider='mock', credit_provider='mock',
+              cors_origins=('http://localhost:3000',),
+          )
+          app = create_app(settings=settings)
+          with app.app_context():
+              from app.core.db import _get_db
+              db = _get_db()
+              first = upgrade(db)
+              with db.read_transaction() as conn:
+                  fk = conn.execute('PRAGMA foreign_key_check').fetchall()
+                  integrity = conn.execute('PRAGMA integrity_check').fetchall()
+              head = current_version(db)
+              second = upgrade(db)
+              assert len(fk) == 0, f'FK violations: {fk}'
+              assert integrity[0][0] == 'ok', f'Integrity: {integrity}'
+              assert second == [], f'Non-idempotent migrations: {second}'
+              print(f'Migrations: {len(first)} applied, head={head}, FK=0, idempotent=OK')
+          "
+
+      - name: Run backend tests
+        env:
+          APP_ENV: test
+        # No pipe — let unittest exit code propagate directly.
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+
+  # ── Backend: PostgreSQL path ───────────────────────────────────────────────
+  backend-postgresql:
+    name: Backend Tests (Python / PostgreSQL)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ci_user
+          POSTGRES_PASSWORD: ci_pass
+          POSTGRES_DB: ci_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U ci_user -d ci_db"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies (including psycopg2)
+        run: |
+          pip install -r requirements.txt
+          pip install -r requirements-pg.txt
+
+      - name: Verify DatabaseBackend ABC and PostgreSQLBackend
+        env:
+          APP_ENV: test
+          DATABASE_URL: postgresql://ci_user:ci_pass@localhost:5432/ci_db
+        run: |
+          python -c "
+          from app.core.db import DatabaseBackend, SQLiteBackend, PostgreSQLBackend, make_backend
+          import inspect
+          assert inspect.isabstract(DatabaseBackend), 'DatabaseBackend must be ABC'
+          assert issubclass(SQLiteBackend, DatabaseBackend)
+          assert issubclass(PostgreSQLBackend, DatabaseBackend)
+          b = make_backend('postgresql://ci_user:ci_pass@localhost:5432/ci_db')
+          assert isinstance(b, PostgreSQLBackend)
+          # Verify connectivity: run a trivial query
+          with b.write_transaction() as conn:
+              cur = conn.cursor()
+              cur.execute('SELECT 1 AS n')
+              row = cur.fetchone()
+          assert row[0] == 1, f'Expected 1, got {row}'
+          b.close()
+          print('PostgreSQLBackend: connectivity OK, ABC contract verified')
+          "
+
+      - name: Run database backend tests
+        env:
+          APP_ENV: test
+        run: python -m unittest tests.test_phase8_database_backend -v
+
+      - name: Run full migrations on PostgreSQL
+        env:
+          APP_ENV: test
+          DATABASE_URL: postgresql://ci_user:ci_pass@localhost:5432/ci_db
+          SECRET_KEY: ci-test-secret-key-not-used-in-production-xxxx
+        run: |
+          python -c "
+          import sys
+          sys.path.insert(0, '.')
+          from app.core.db import make_backend
+          from app.core.migrator import upgrade, current_version
+
+          db = make_backend('postgresql://ci_user:ci_pass@localhost:5432/ci_db')
+          applied = upgrade(db)
+          head = current_version(db)
+          second = upgrade(db)
+          assert second == [], f'Non-idempotent PG migrations: {second}'
+          print(f'PostgreSQL migrations: {len(applied)} applied, head={head}, idempotent=OK')
+          db.close()
+          "
+
+      - name: Run PostgreSQL migration + business-flow tests
+        env:
+          APP_ENV: test
+          DATABASE_URL: postgresql://ci_user:ci_pass@localhost:5432/ci_db
+          SECRET_KEY: ci-test-secret-key-not-used-in-production-xxxx
+        run: python -m unittest tests.test_phase8_postgresql_migrations -v
+
+  # ── Frontend ───────────────────────────────────────────────────────────────
+  frontend-tests:
+    name: Frontend Tests (Node)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run frontend tests
+        run: node --test tests/*.test.js
+
+      - name: Frontend build
+        run: node build.js
+
+  # ── Security and supply chain ──────────────────────────────────────────────
+  security-check:
+    name: Security — secrets, dependencies, supply chain
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # full history required for secret scanning
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check no utcnow() in app/
+        run: |
+          count=$(grep -r "utcnow()" app/ --include="*.py" | wc -l)
+          if [ "$count" -gt 0 ]; then
+            echo "ERROR: Found $count utcnow() calls — replace with datetime.now(timezone.utc)"
+            grep -rn "utcnow()" app/ --include="*.py"
+            exit 1
+          fi
+          echo "OK: no utcnow() calls found"
+
+      - name: Check requirements.txt pinned (main)
+        run: |
+          if grep -E "^[a-zA-Z]" requirements.txt | grep -v "==" ; then
+            echo "ERROR: unpinned dependency in requirements.txt"
+            exit 1
+          fi
+          echo "OK: all core dependencies pinned"
+
+      - name: Check requirements-pg.txt pinned (PostgreSQL)
+        run: |
+          if grep -E "^[a-zA-Z]" requirements-pg.txt | grep -v "==" ; then
+            echo "ERROR: unpinned dependency in requirements-pg.txt"
+            exit 1
+          fi
+          echo "OK: all PostgreSQL dependencies pinned"
+
+      - name: Check no hardcoded demo credentials in app/
+        run: |
+          # Refuse any string that looks like a real credential committed to app/ source.
+          # We match known demo patterns only (per spec: no value-based scanning).
+          bad=0
+          for pattern in \
+            "demo_password" \
+            "test_secret_key" \
+            "changeme" \
+            "hardcoded_secret" \
+            "admin:admin" \
+            "password123" \
+            "supersecret"
+          do
+            count=$(grep -ri "$pattern" app/ --include="*.py" | wc -l)
+            if [ "$count" -gt 0 ]; then
+              echo "ERROR: Found demo/hardcoded credential pattern '$pattern' in app/"
+              grep -rn "$pattern" app/ --include="*.py"
+              bad=1
+            fi
+          done
+          if [ "$bad" -eq 1 ]; then exit 1; fi
+          echo "OK: no demo credentials found in app/"
+
+      - name: Check no mock providers can auto-activate in production
+        run: |
+          # production config guard: PAYMENT_PROVIDER=mock must fail closed in production
+          python -c "
+          from app.core.config import ConfigError, load_settings
+          import os
+          # Simulate production without DEMO_MODE — must raise
+          env_backup = {}
+          test_env = {
+              'APP_ENV': 'production',
+              'SECRET_KEY': 'f3a9b2c1d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1',
+              'DATABASE_URL': 'sqlite:///./data/test.db',
+              'PAYMENT_PROVIDER': 'mock',
+              'DEMO_MODE': '',
+          }
+          for k, v in test_env.items():
+              env_backup[k] = os.environ.get(k)
+              if v:
+                  os.environ[k] = v
+              else:
+                  os.environ.pop(k, None)
+          try:
+              load_settings()
+              raise AssertionError('Should have raised ConfigError for mock provider in production')
+          except ConfigError:
+              pass
+          finally:
+              for k, v in env_backup.items():
+                  if v is None:
+                      os.environ.pop(k, None)
+                  else:
+                      os.environ[k] = v
+          print('OK: mock providers are rejected in production without DEMO_MODE')
+          "
+
+      - name: Secret scan (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Dependency vulnerability scan (pip-audit)
+        run: |
+          pip install pip-audit --quiet
+          # Fail CI on any actionable vulnerability — no || true.
+          pip-audit -r requirements.txt --format=text
+
+      - name: Generate SBOM (CycloneDX)
+        run: |
+          pip install cyclonedx-bom --quiet
+          # Fail CI if SBOM generation fails — no || true.
+          cyclonedx-py requirements requirements.txt --outfile ../sbom.json --format json
+
+      - name: Verify SBOM is non-empty
+        run: |
+          # Confirm sbom.json exists and contains at least one component entry.
+          python3 -c "
+          import json, sys, os
+          path = os.path.join('..', 'sbom.json')
+          if not os.path.exists(path):
+              print('ERROR: sbom.json does not exist')
+              sys.exit(1)
+          size = os.path.getsize(path)
+          if size == 0:
+              print('ERROR: sbom.json is empty (0 bytes)')
+              sys.exit(1)
+          with open(path) as f:
+              data = json.load(f)
+          components = data.get('components', [])
+          if not components:
+              print(f'ERROR: sbom.json has no components listed (keys: {list(data.keys())})')
+              sys.exit(1)
+          print(f'OK: sbom.json is valid, {len(components)} component(s) listed')
+          "
+
+      - name: Upload SBOM artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sbom
+          path: sbom.json
+          retention-days: 90

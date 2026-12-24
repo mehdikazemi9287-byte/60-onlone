@@ -16,6 +16,8 @@ Readiness correctness (Blocker 5):
 from __future__ import annotations
 
 import logging
+import os
+import re
 
 from flask import Blueprint, current_app, jsonify, request
 
@@ -54,6 +56,16 @@ def _runtime_modes() -> dict:
     }
 
 
+_SHA_RE = re.compile(r"^[0-9a-f]{7,40}$")
+
+
+def _build_sha() -> str:
+    """Git commit the running container was deployed from (env GIT_SHA, set by
+    deploy/sqlite-upgrade.sh). Anything that is not a hex commit id reads "unknown"."""
+    value = (os.environ.get("GIT_SHA") or "").strip().lower()
+    return value if _SHA_RE.match(value) else "unknown"
+
+
 @bp.get("/health")
 def health():
     """Combined health check — backward compatible."""
@@ -67,6 +79,7 @@ def health():
                 "database": "reachable",
                 "schema_version": schema_version,
                 **_runtime_modes(),
+                "build_sha": _build_sha(),
             }
         )
     except Exception:

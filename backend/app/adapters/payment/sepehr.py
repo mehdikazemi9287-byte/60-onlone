@@ -121,6 +121,9 @@ class SepehrPaymentProvider(RedirectPaymentProvider):
         except (TypeError, ValueError):
             return None
 
+    def callback_reference(self, callback: dict) -> str | None:
+        return str(_ci(callback, "digitalreceipt") or "").strip() or None
+
     def _failed(self, reason: str, amount_minor: int, currency: str, ref: str = "") -> PaymentResult:
         return PaymentResult(status=PaymentStatus.FAILED, provider=self.name, provider_ref=ref,
                              amount_minor=amount_minor, currency=currency, failure_reason=reason)

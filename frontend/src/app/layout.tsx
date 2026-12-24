@@ -1,3 +1,4 @@
+import { NavProgress } from "@/components/layout/NavProgress";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -6,6 +7,9 @@ import { Toaster } from "@/components/ui/Toaster";
 import { AuthProvider } from "@/lib/auth-context";
 import { PwaClient } from "@/components/pwa/PwaClient";
 import { RefCapture } from "@/components/affiliate/RefCapture";
+import { GSC_VERIFICATION } from "@/lib/seo";
+import { organizationJsonLd } from "@/lib/org-identity";
+import { ChunkReloadGuard } from "@/components/system/ChunkReloadGuard";
 
 // Self-hosted (SIL OFL, rastikerdar/vazirmatn v33.0.3): Google Fonts is unreliable from Iran and blocks builds offline.
 const vazirmatn = localFont({
@@ -18,12 +22,13 @@ const vazirmatn = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL("https://60online.ir"),
   // No site-wide canonical here: each indexable page declares its own, so pages never inherit "/".
+  // Persian brand in every page title (pages give only their own keyword-first title).
   title: {
-    default: "60Online | بازار جامع خرید ایران",
-    template: "%s | 60Online",
+    default: "شصت‌آنلاین | بازار جامع خرید ایران",
+    template: "%s | شصت‌آنلاین",
   },
   description:
-    "60Online بازار جامع ایرانی برای کالای دیجیتال، لوازم خانگی، سوپرمارکت، اداری و تحریر، سلامت و زیبایی و خرید سازمانی — با پک‌ساز هوشمند و باشگاه 60Club.",
+    "60Online بازار جامع ایرانی برای کالای دیجیتال، لوازم خانگی، سوپرمارکت، اداری و تحریر، سلامت و زیبایی و خرید سازمانی — با بخش «پکت رو خودت بچین» و باشگاه 60Club.",
   keywords: ["خرید اینترنتی", "کالای دیجیتال", "لوازم خانگی", "سوپرمارکت", "خرید سازمانی", "60Online"],
   authors: [{ name: "60Online" }],
   manifest: "/manifest.webmanifest",
@@ -35,7 +40,10 @@ export const metadata: Metadata = {
     description: "کالای دیجیتال، لوازم خانگی، سوپرمارکت و خرید سازمانی در یک پلتفرم هوشمند",
     locale: "fa_IR",
     type: "website",
+    siteName: "شصت‌آنلاین",
   },
+  // Search Console ownership tag: only rendered when NEXT_PUBLIC_GSC_VERIFICATION is set for the build.
+  ...(GSC_VERIFICATION ? { verification: { google: GSC_VERIFICATION } } : {}),
 };
 
 export const viewport: Viewport = {
@@ -63,7 +71,8 @@ export default function RootLayout({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@graph": [
-                { "@type": "Organization", "@id": "https://60online.ir/#org", name: "شصت‌آنلاین", alternateName: "60Online", url: "https://60online.ir" },
+                // Organization/OnlineStore with legal name and both brand names (owner 2026-12-13): lib/org-identity.ts
+                organizationJsonLd(),
                 { "@type": "WebSite", "@id": "https://60online.ir/#website", url: "https://60online.ir", name: "شصت‌آنلاین", inLanguage: "fa-IR", publisher: { "@id": "https://60online.ir/#org" }, potentialAction: { "@type": "SearchAction", target: "https://60online.ir/search?q={search_term_string}", "query-input": "required name=search_term_string" } }
               ]
             }).replace(/</g, "\\u003c"),
@@ -76,6 +85,8 @@ export default function RootLayout({
           <PwaClient />
           <RefCapture />
         </AuthProvider>
+        <NavProgress />
+        <ChunkReloadGuard />
       </body>
     </html>
   );

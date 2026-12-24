@@ -17,7 +17,7 @@ import json
 from flask import Blueprint, g, jsonify, request
 
 from app.core.deps import get_db, require_auth
-from app.core.errors import NotFoundError, ValidationError
+from app.core.errors import NotFoundError, PermissionError_, ValidationError
 from app.services import fulfillment_service, supplier_catalog_import_service, supplier_service
 
 bp = Blueprint("suppliers", __name__)
@@ -297,6 +297,41 @@ def supplier_catalog_import():
     return jsonify(summary), 201
 
 
+@bp.post("/api/v1/supplier/catalog/file-import")
+@require_auth()
+def supplier_file_import():
+    from app.services import supplier_file_import as files
+    db = get_db()
+    sup = _get_supplier_or_404(g.current_user["id"], db)
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or type(body.get("dry_run")) is not bool:
+        raise ValidationError("نوع پیش‌نمایش باید مشخص باشد")
+    if not body["dry_run"] and body.get("confirmed") is not True:
+        raise ValidationError("تأیید ثبت فایل الزامی است")
+    rows = files.parse(body.get("filename"), body.get("content_base64"))
+    location_id = _int(body.get("supplier_location_id"), "supplier_location_id")
+    with db.write_transaction() as conn:
+        conn.execute("SAVEPOINT supplier_file_preview")
+        try:
+            result = supplier_catalog_import_service.import_catalog_batch(
+                conn, supplier_id=sup["id"], supplier_location_id=location_id,
+                submitted_by_user_id=g.current_user["id"], rows=rows)
+            result["rows"] = [{"line": rows[i]["_source_line"], "status": r["match_status"], "error": r["error_message"]}
+                              for i, r in enumerate(conn.execute(
+                                  "SELECT match_status,error_message FROM supplier_catalog_import_rows WHERE batch_id=? ORDER BY id",
+                                  (result["batch_id"],)).fetchall())]
+            if body["dry_run"]:
+                conn.execute("ROLLBACK TO SAVEPOINT supplier_file_preview")
+                result["batch_id"] = None
+            else:
+                from app.services import catalog_structure_service
+                result["structure"] = catalog_structure_service.apply(conn, create_skus=False)
+        finally:
+            conn.execute("RELEASE SAVEPOINT supplier_file_preview")
+    result["dry_run"] = body["dry_run"]
+    return jsonify(result), 200 if body["dry_run"] else 201
+
+
 # =========================================================================
 # ADMIN — /api/v1/admin/suppliers/*
 # =========================================================================
@@ -313,6 +348,9 @@ def admin_create_supplier():
         from app.api.v1.admin_content import assert_admin
         from app.api.v1.admin_supplier_profile import audit
         assert_admin(conn)
+        if body.get("user_id") is not None and (getattr(g, "admin_access", None) or {}).get("via") != "super_admin":
+            # Linking a login to a supplier is access control (staff_access): super-admin only.
+            raise PermissionError_("اتصال حساب کاربری به تأمین‌کننده فقط با مدیر ارشد است")
         for field in ("legal_name", "display_name", "national_id", "supplier_type", "status"):
             if field in body and not isinstance(body[field], str):
                 raise ValidationError("متن مشخصات تأمین‌کننده نامعتبر است")

@@ -72,8 +72,8 @@ def list_connectors():
     with db.read_transaction() as conn:
         rows = conn.execute(
             """
-            SELECT id, name, connector_type, supplier_id, is_active,
-                   config_json, last_synced_at, created_at, updated_at
+            SELECT id, name, connector_type, supplier_id, status, (status = 'active') AS is_active,
+                   config_json, last_sync_at AS last_synced_at, created_at, updated_at
             FROM connector_accounts
             WHERE (:supplier_id IS NULL OR supplier_id = :supplier_id)
               AND (:admin = 1 OR supplier_id IN (
@@ -98,8 +98,8 @@ def get_connector(account_id: int):
     with db.read_transaction() as conn:
         row = conn.execute(
             """
-            SELECT id, name, connector_type, supplier_id, is_active,
-                   config_json, last_synced_at, created_at, updated_at
+            SELECT id, name, connector_type, supplier_id, status, (status = 'active') AS is_active,
+                   config_json, last_sync_at AS last_synced_at, created_at, updated_at
             FROM connector_accounts
             WHERE id = ?
             """,

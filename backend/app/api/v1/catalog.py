@@ -19,6 +19,11 @@ def _int_arg(name: str, default: int) -> int:
         raise ValidationError(f"پارامتر {name} باید عدد باشد") from exc
 
 
+def _exact_stock() -> bool:
+    from app.services import price_entitlement
+    return price_entitlement.from_request().wholesale
+
+
 @bp.get("/categories")
 def categories():
     return jsonify({"items": catalog_service.list_categories(get_db())})
@@ -36,6 +41,7 @@ def products():
             page=_int_arg("page", 1),
             page_size=_int_arg("page_size", catalog_service.DEFAULT_PAGE_SIZE),
             sort=request.args.get("sort", "newest"),
+            exact_stock=_exact_stock(),
         )
     )
 
@@ -46,7 +52,7 @@ def product_detail(slug: str):
     return jsonify(
         {
             "product": catalog_service.get_product_by_slug(
-                get_db(), slug, exponent=settings.currency_exponent
+                get_db(), slug, exponent=settings.currency_exponent, exact_stock=_exact_stock()
             )
         }
     )
@@ -62,5 +68,5 @@ def product_offers(slug: str):
     db = get_db()
     product = catalog_service.get_product_by_slug(db, slug, exponent=settings.currency_exponent)
     with db.read_transaction() as conn:
-        summary = offer_pricing_service.get_offer_summary(conn, product_id=product["id"])
+        summary = offer_pricing_service.public_offer_summary(conn, product_id=product["id"])
     return jsonify(summary)

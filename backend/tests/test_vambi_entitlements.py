@@ -97,7 +97,9 @@ class VambiEntitlementsTest(AppTestCase):
     def test_revoked_membership_and_suspended_org_reduce_context(self):
         mid = self.member(self.org, self.uid, "procurement_agent")
         self.member(self.shop, self.uid)
-        self.assertEqual(self.ctx()["org_ids"], [self.org, self.shop])
+        c0 = self.ctx()
+        # shop membership is a plain employee: a member, but no wholesale/contract price entitlement (2026-11-29)
+        self.assertEqual((c0["org_ids"], c0["member_org_ids"]), ([self.org], [self.org, self.shop]))
         with self.db.write_transaction() as conn:
             conn.execute("UPDATE organization_memberships SET status='inactive' WHERE id=?", (mid,))
             conn.execute("UPDATE organizations SET status='suspended' WHERE id=?", (self.shop,))

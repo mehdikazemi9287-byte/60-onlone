@@ -4,6 +4,7 @@
 // (supplier quote selected by the organization). It is not an invoice and
 // records no payment; payment terms follow the organization's approved policy.
 
+import { unitLabel } from "@/lib/procurement/unit-label";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -74,7 +75,7 @@ export default function Proforma({ id }: { id: string }) {
                 <tr key={it.id}>
                   <td className={s.num}>{n(k + 1)}</td>
                   <td>{ws.items[k]?.name ?? it.free_text_description ?? "—"}</td>
-                  <td className={s.num}>{n(it.quantity)} {it.unit}</td>
+                  <td className={s.num}>{n(it.quantity)} {unitLabel(it.unit)}</td>
                   <td className={s.num}>{money(it.unit_price_minor_snapshot, cur)}</td>
                   <td className={s.num}>{money(it.total_minor_snapshot, cur)}</td>
                 </tr>

@@ -15,6 +15,11 @@ from app.api.v1 import credit as credit_api
 from app.api.v1 import health as health_api
 from app.api.v1 import logistics as logistics_api
 from app.api.v1 import orders as orders_api
+from app.api.v1 import addresses as addresses_api
+from app.api.v1 import wallet as wallet_api
+from app.api.v1 import admin_discount_codes as admin_discount_codes_api
+from app.api.v1 import reviews as reviews_api
+from app.api.v1 import support_tickets as support_tickets_api
 from app.api.v1 import organizations as organizations_api
 from app.api.v1 import settlement as settlement_api
 from app.api.v1 import suppliers as suppliers_api
@@ -25,10 +30,13 @@ from app.api.v1 import admin_product_content as admin_product_content_api
 from app.api.v1 import admin_product_identity as admin_product_identity_api
 from app.api.v1 import admin_taxonomy as admin_taxonomy_api
 from app.api.v1 import admin_console as admin_console_api
+from app.api.v1 import admin_ledger as admin_ledger_api
 from app.api.v1 import admin_media as admin_media_api
 from app.api.v1 import admin_content as admin_content_api
 from app.api.v1 import admin_dashboard as admin_dashboard_api
+from app.api.v1 import seller_products as seller_products_api
 from app.api.v1 import access_admin as access_admin_api
+from app.api.v1 import admin_staff as admin_staff_api
 from app.api.v1 import marketplace as marketplace_api
 from app.api.v1 import commerce_ops as commerce_ops_api
 from app.api.v1 import organization_operations as organization_operations_api
@@ -74,8 +82,15 @@ from app.api.v1 import price_feeds as price_feeds_api
 from app.api.v1 import vambi as vambi_api
 from app.api.v1 import vambi_feed as vambi_feed_api
 from app.api.v1 import federated_issuer as federated_issuer_api
+from app.api.v1 import orgcat as orgcat_api
+from app.api.v1 import retail_network as retail_network_api
 from app.api.v1 import b2b as b2b_api
 from app.api.v1 import admin_partner_api, finance_exports as finance_exports_api, logistics_v2 as logistics_v2_api
+from app.api.v1 import logistics_docs as logistics_docs_api
+from app.api.v1 import careers as careers_api
+from app.api.v1 import bulk_orders as bulk_orders_api
+from app.api.v1 import org_money as org_money_api
+from app.api.v1 import site_ops as site_ops_api
 from app.core.config import Settings, load_settings
 from app.core.db import Database, DatabaseBackend, make_backend
 from app.core.errors import ApiError
@@ -85,6 +100,8 @@ from app.core.metrics import InMemoryMetricsCollector, NoOpMetricsCollector
 from app.core.rate_limiter import FailClosedRateLimiter, InMemoryRateLimiter, NoOpRateLimiter
 
 logger = logging.getLogger("60online")
+
+_REQUEST_ID = __import__("re").compile(r"[A-Za-z0-9._:-]{1,128}")
 
 
 def create_app(
@@ -107,6 +124,9 @@ def create_app(
 
     app = Flask(__name__)
     app.config["JSON_SORT_KEYS"] = False
+    # Hard cap on every request body, also for chunked uploads without Content-Length (Werkzeug stops
+    # reading and Flask answers 413). _enforce_request_size below lowers it per path.
+    app.config["MAX_CONTENT_LENGTH"] = settings.max_request_bytes
     app.config["TEST_SALES_OVERRIDE"] = settings.app_env == "test"
     app.extensions["settings"] = settings
     app.extensions["db"] = database
@@ -136,8 +156,16 @@ def create_app(
         _payment_registry.register(_vandapay)
         app.extensions["vandapay_provider"] = _vandapay.name
 
+    from app.core.staff_access import mask_response
+    app.after_request(mask_response)
+
     @app.after_request
     def _private_cache_control(response):
+        if request.path.startswith(("/api/v1/buying/", "/api/v1/admin/infra/", "/api/v1/event-leads")):
+            response.headers["Cache-Control"]="private, no-store"
+            response.headers["Pragma"]="no-cache"
+            response.vary.add("Authorization")
+            return response
         if request.headers.get("Authorization") or request.path.startswith("/api/v1/admin/"):
             response.headers["Cache-Control"]="no-store"
             response.headers["Pragma"]="no-cache"
@@ -161,12 +189,25 @@ def create_app(
         rate_limiter = NoOpRateLimiter()
     app.extensions["rate_limiter"] = rate_limiter
 
+    from app.api.v1.infra import bp as infra_bp
+    from app.api.v1.infra_admin import admin as infra_admin
+    from app.api.v1.infra_leads import leads
+    from app.api.v1.infra_buying import buying
     for blueprint in (
+        infra_bp,
+        infra_admin,
+        leads,
+        buying,
         health_api.bp,
         auth_api.bp,
         catalog_api.bp,
         cart_api.bp,
         orders_api.bp,
+        addresses_api.bp,
+        wallet_api.bp,
+        admin_discount_codes_api.bp,
+        reviews_api.bp,
+        support_tickets_api.bp,
         credit_api.bp,
         organizations_api.bp,
         suppliers_api.bp,
@@ -174,7 +215,9 @@ def create_app(
         procurement_api.bp,
         enterprise_procurement_api.bp,
         access_admin_api.bp,
+        admin_staff_api.bp,
         admin_dashboard_api.bp,
+        seller_products_api.bp,
         admin_supplier_profile.bp,
         admin_image_review.bp,
         saved_pack_drafts.bp,
@@ -182,6 +225,7 @@ def create_app(
         admin_content_api.bp,
         admin_media_api.bp,
         admin_console_api.bp,
+        admin_ledger_api.bp,
         admin_taxonomy_api.bp,
         admin_product_content_api.bp,
         admin_product_identity_api.bp,
@@ -223,6 +267,7 @@ def create_app(
         admin_partner_api.bp,
         finance_exports_api.bp,
         logistics_v2_api.bp,
+        logistics_docs_api.bp,
         consumer_rights_api.bp,
         in_person_api.bp,
         seller_direct_api.bp,
@@ -234,6 +279,12 @@ def create_app(
         vambi_feed_api.sso_bp,
         b2b_api.bp,
         federated_issuer_api.bp,
+        orgcat_api.bp,
+        retail_network_api.bp,
+        careers_api.bp,
+        bulk_orders_api.bp,
+        org_money_api.bp,
+        site_ops_api.bp,
     ):
         app.register_blueprint(blueprint)
 
@@ -242,7 +293,9 @@ def create_app(
     def _stamp_request():
         import uuid
 
-        g.request_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
+        # Echoed in a response header and in logs: accept only a short token, otherwise make our own.
+        supplied = request.headers.get("X-Request-ID") or ""
+        g.request_id = supplied if _REQUEST_ID.fullmatch(supplied) else str(uuid.uuid4())
         g.request_start = time.monotonic()
 
     # ---- Rate limiting ---------------------------------------------------
@@ -252,7 +305,12 @@ def create_app(
         if limiter is None:
             return
         from app.core.deps import client_ip
+        from app.core.internal_peers import is_exempt_peer
 
+        # The Next.js renderer calls the API for every visitor from one container address; a per-visitor budget
+        # on that address throttled page rendering for everyone (live /sitemap.xml 500). Direct TCP peer only.
+        if is_exempt_peer(request.remote_addr):
+            return
         ip = client_ip() or "unknown"
         key = f"ip:{ip}"
         if not limiter.is_allowed(key):
@@ -276,10 +334,16 @@ def create_app(
             ct = request.content_type or ""
             # Order documents / delivery evidence are the only multipart uploads.
             upload = request.method == "POST" and request.path.endswith("/documents") and ct.startswith("multipart/form-data")
+            # Bulk-order spreadsheet (Stitch 182/183): parsed in memory, never stored (bulk_sheet_service).
+            upload = upload or (request.method == "POST" and (request.path == "/api/v1/bulk-orders/parse-sheet" or (
+                request.path.startswith("/api/v1/bulk-orders/") and request.path.endswith("/destinations")))
+                                and ct.startswith("multipart/form-data"))
             # The bank posts the customer's browser back as an ordinary HTML form.
             bank_return = (request.method == "POST" and request.path.startswith("/api/v1/payments/")
-                           and request.path.endswith("/callback")
+                           and (request.path.endswith("/callback") or request.path.endswith("/wallet-callback"))
                            and ct.startswith("application/x-www-form-urlencoded"))
+            if request.endpoint == "infra.category" and request.mimetype == "application/x-www-form-urlencoded":
+                return None
             if not ct.startswith("application/json") and not upload and not bank_return:
                 return (
                     jsonify(
@@ -297,14 +361,25 @@ def create_app(
     _IMPORT_SIZE_LIMIT = 10 * 1024 * 1024  # 10 MB
     _DEFAULT_SIZE_LIMIT = 1 * 1024 * 1024  # 1 MB
     _DOCUMENT_SIZE_LIMIT = 6 * 1024 * 1024  # 5 MB file + multipart overhead
+    # Admin media upload: a 2 MB image travels as base64 in JSON (~2.7 MB); the 1 MB default refused it.
+    _MEDIA_SIZE_LIMIT = 3 * 1024 * 1024
+    _REVIEW_SIZE_LIMIT = 9 * 1024 * 1024  # up to three 2 MB photos as base64
 
     @app.before_request
     def _enforce_request_size():
+        limit = _IMPORT_SIZE_LIMIT if "/import" in request.path else (
+            _DOCUMENT_SIZE_LIMIT if request.path.endswith("/documents") else
+            _DOCUMENT_SIZE_LIMIT if request.path.startswith("/api/v1/supplier/products") else  # up to four photos
+            _REVIEW_SIZE_LIMIT if request.path.startswith("/api/v1/me/reviews/") else
+            _MEDIA_SIZE_LIMIT if request.path == "/api/v1/admin/media" or request.path.endswith(("/payment-notices", "/proofs", "/destinations", "/deliver", "/certificates")) or "/admin/product-info/" in request.path else _DEFAULT_SIZE_LIMIT)
+        if request.endpoint == "infra_admin.values":
+            limit = _MEDIA_SIZE_LIMIT
+        limit = min(limit, settings.max_request_bytes)
+        # Per-request cap for bodies read as a stream (no/false Content-Length): Flask 3.1 raises 413.
+        request.max_content_length = limit
         cl = request.content_length
         if cl is None:
             return
-        limit = _IMPORT_SIZE_LIMIT if "/import" in request.path else (
-            _DOCUMENT_SIZE_LIMIT if request.path.endswith("/documents") else _DEFAULT_SIZE_LIMIT)
         if cl > limit:
             return (
                 jsonify(
@@ -318,6 +393,11 @@ def create_app(
                 413,
             )
 
+    @app.errorhandler(413)
+    def _payload_too_large(_exc):
+        return jsonify({"error": {"code": "payload_too_large",
+                                  "message": "حجم درخواست بیش از حد مجاز است"}}), 413
+
     # ---- CORS (explicit allowlist, no wildcard with credentials) ----------
     @app.after_request
     def apply_cors(response):
@@ -326,7 +406,7 @@ def create_app(
             response.headers["Access-Control-Allow-Origin"] = origin
             response.headers["Vary"] = "Origin"
             response.headers["Access-Control-Allow-Headers"] = (
-                "Authorization, Content-Type, Idempotency-Key, X-Request-ID, X-Supplier-Id"
+                "Authorization, Content-Type, Idempotency-Key, X-Request-ID, X-Supplier-Id, X-Shopping-Mode"
             )
             response.headers["Access-Control-Allow-Methods"] = "GET, POST, PATCH, DELETE, OPTIONS"
             response.headers["Access-Control-Max-Age"] = "600"
@@ -396,6 +476,13 @@ def create_app(
     @app.errorhandler(Exception)
     def handle_unexpected(exc: Exception):
         logger.exception("unhandled error: %s", exc)
+        try:  # the technical desk sees it; a failure here must never replace the real answer
+            from app.services import site_ops_service
+
+            with app.extensions["db"].write_transaction() as conn:
+                site_ops_service.record_error(conn, exc, request.method, request.url_rule.rule if request.url_rule else "?")
+        except Exception:
+            logger.exception("could not record the error")
         return (
             jsonify({"error": {"code": "internal_error", "message": "خطای داخلی سرور"}}),
             500,

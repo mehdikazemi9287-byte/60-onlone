@@ -38,6 +38,9 @@ from app.core.errors import NotFoundError, ValidationError, PermissionError_
 from app.core.db import write_transaction
 from datetime import datetime, timezone
 
+import logging
+log = logging.getLogger("60online.accounting")
+
 bp = Blueprint("accounting_connectors", __name__, url_prefix="/api/v1")
 
 # Fields that must never appear in API responses
@@ -324,7 +327,8 @@ def export_invoice(connector_id: int):
     except NotFoundError as exc:
         return jsonify({"error": {"code": "not_found", "message": str(exc)}}), 404
     except Exception as exc:
-        return jsonify({"error": {"code": "export_error", "message": str(exc)}}), 500
+        log.exception("accounting export failed")
+        return jsonify({"error": {"code": "export_error", "message": "خطای داخلی در خروجی حسابداری"}}), 500
     return jsonify(result)
 
 
@@ -356,7 +360,8 @@ def export_payment(connector_id: int):
     except NotFoundError as exc:
         return jsonify({"error": {"code": "not_found", "message": str(exc)}}), 404
     except Exception as exc:
-        return jsonify({"error": {"code": "export_error", "message": str(exc)}}), 500
+        log.exception("accounting export failed")
+        return jsonify({"error": {"code": "export_error", "message": "خطای داخلی در خروجی حسابداری"}}), 500
     return jsonify(result)
 
 

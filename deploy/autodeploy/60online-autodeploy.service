@@ -1,0 +1,12 @@
+# 60Online auto-deploy agent — see docs/runbooks/autodeploy-fa.md (installed by deploy/autodeploy/install.sh)
+[Unit]
+Description=60Online auto-deploy: pull deploy/stage and deploy/production from GitHub and release approved commits
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/60online-autodeploy
+# a full release (build + stage + switch) can take a while; release.sh has its own 2h timeout
+TimeoutStartSec=3h
+Nice=5

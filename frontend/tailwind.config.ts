@@ -104,6 +104,18 @@ const config: Config = {
         // ── Mega-market homepage (owner-approved 2026-11-19, Stitch screens 65/66) ──
         // Honey yellow is an emphasis accent only (primary CTAs, badges, timers, assistant FAB).
         honey: { DEFAULT: "#E9B949", hover: "#D4A43A", tint: "#FFF6DC" },
+        // ── Stitch 2026-12-07 harmonized warm palette (wave 1, customer pages) ──
+        // New tokens only; no existing token changed (homepage unaffected).
+        // warm-* = section/page backgrounds, cta = orange for discounts and the main buy CTA,
+        // sun = soft muted yellow accent (hints, «سفارش عمده» link boxes).
+        warm: { cream: "#FAF6F0", beige: "#F3ECE1", peach: "#FDF1EC", sand: "#F8F1E5", sage: "#EFF6F0", rose: "#FDF0F0" },
+        cta: { DEFAULT: "#C8501E", hover: "#A83D12" },
+        sun: { DEFAULT: "#F5D77F", soft: "#FEF9E7" },
+        // ── Stitch _5/_9 homepage tokens (2026-12-13), namespaced «st» so no existing token changes ──
+        st: {
+          navy: "#0A2735", orange: "#FF6D41", blue: "#004E72", yellow: "#F2C14E", bg: "#F6F4EF",
+          muted: "#304A59", border: "#E4E2DD", tint: "#F2F1EC", peach: "#FFDBD1", error: "#BA1A1A",
+        },
         mm: {
           blue: "#034EA2",
           navy: "#112D46",
@@ -138,6 +150,16 @@ const config: Config = {
         "4xl": ["2.25rem", { lineHeight: "2.5rem" }],
         "5xl": ["3rem", { lineHeight: "1" }],
         "6xl": ["3.75rem", { lineHeight: "1" }],
+        // Stitch _5/_9 type scale (homepage)
+        "st-display": ["36px", { lineHeight: "48px", fontWeight: "800" }],
+        "st-display-m": ["28px", { lineHeight: "38px", fontWeight: "800" }],
+        "st-h-lg": ["24px", { lineHeight: "34px", fontWeight: "700" }],
+        "st-h-md": ["18px", { lineHeight: "28px", fontWeight: "700" }],
+        "st-title": ["15px", { lineHeight: "24px", fontWeight: "600" }],
+        "st-body": ["14px", { lineHeight: "22px", fontWeight: "400" }],
+        "st-body-sm": ["12px", { lineHeight: "20px", fontWeight: "400" }],
+        "st-label-lg": ["14px", { lineHeight: "20px", fontWeight: "600" }],
+        "st-label-sm": ["12px", { lineHeight: "16px", fontWeight: "500" }],
       },
 
       // ── Spacing / layout ───────────────────────────────────────────────────
@@ -152,6 +174,8 @@ const config: Config = {
         "2xl": "20px",
         "3xl": "24px",
         full: "9999px",
+        // Stitch _5/_9 radii (homepage)
+        "st-sm": "6px", st: "10px", "st-md": "14px", "st-lg": "18px",
       },
 
       // ── Shadows ────────────────────────────────────────────────────────────

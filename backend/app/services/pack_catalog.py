@@ -126,17 +126,18 @@ def apply(conn) -> dict:
             else:
                 report["missing_items"].append(f"{slug}: {name}")
         row = conn.execute("SELECT id FROM packs WHERE slug=?", (slug,)).fetchone()
-        values = (title, kind, tier, occasion, audience, purpose, hh, packaging, subst, custom, sort)
+        values = (kind, tier, occasion, audience, hh, packaging, subst, custom, sort)
         if row:
             pack_id = row["id"]
-            conn.execute("""UPDATE packs SET title_fa=?, kind=?, tier=?, occasion=?, audience=?, purpose_fa=?, household_size=?,
+            # Existing display text may be edited. Only the history-backed migration renames it.
+            conn.execute("""UPDATE packs SET kind=?, tier=?, occasion=?, audience=?, household_size=?,
                             packaging_fa=?, substitution_policy=?, customizable=?, sort_order=?,
                             updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?""", (*values, pack_id))
             conn.execute("DELETE FROM pack_items WHERE pack_id=?", (pack_id,))
         else:
-            pack_id = conn.execute("""INSERT INTO packs (title_fa, kind, tier, occasion, audience, purpose_fa, household_size,
+            pack_id = conn.execute("""INSERT INTO packs (title_fa, purpose_fa, kind, tier, occasion, audience, household_size,
                                       packaging_fa, substitution_policy, customizable, sort_order, slug, status, provenance)
-                                      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'draft','real')""", (*values, slug)).lastrowid
+                                      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'draft','real')""", (title, purpose, *values, slug)).lastrowid
         for i, (mid, qty, req) in enumerate(resolved):
             conn.execute("INSERT INTO pack_items (pack_id, master_product_id, quantity, required, sort_order) VALUES (?,?,?,?,?)",
                          (pack_id, mid, qty, req, i))

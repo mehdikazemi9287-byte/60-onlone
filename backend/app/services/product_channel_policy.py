@@ -23,6 +23,8 @@ def effective(c,pid,declared):
  result=set(channels(declared)) & set(channels(p['supply_channel']))
  return 'both' if len(result)==2 else next(iter(result)) if result else None
 def require_master(c,mid,channel):
+ from app.services import launch_policy
+ launch_policy.require_master(c,mid)
  if mid is None:return
  if type(mid) is not int or mid<1:raise ValidationError('شناسه کالا نامعتبر است')
  p=master_policy(c,mid)
@@ -30,6 +32,8 @@ def require_master(c,mid,channel):
  if p['status']!='active' or channel not in channels(p['supply_channel']):
   raise ConflictError('وضعیت یا نوع عرضه کالا این عملیات را مجاز نمی‌کند',code='product_channel_unavailable',details={'master_product_id':mid,'channel':channel})
 def require_sku(c,pid,channel):
+ from app.services import launch_policy
+ launch_policy.require_product(c,pid)
  p=sku_policy(c,pid)
  if not p or p['status']!='active' or channel not in channels(p['supply_channel']):
   raise ConflictError('این کالا در کانال انتخاب‌شده فعال نیست',code='product_channel_unavailable',details={'product_id':pid,'channel':channel})

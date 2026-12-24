@@ -43,7 +43,7 @@ export type ApprovalRule = { id: number; name: string; min_total_minor: number; 
   decision: "auto_approve" | "require_approvals"; required_approvals: number; approver_role: string | null; is_active: boolean };
 export type PreferredSeller = { id: number; supplier_id: number | null; category_id: number | null; note: string | null; created_at: string };
 
-export const ORDER_STATUS_FA: Record<string, string> = { pending: "در انتظار پرداخت", paid: "پرداخت‌شده", processing: "در حال آماده‌سازی",
+export const ORDER_STATUS_FA: Record<string, string> = { pending: "در انتظار پرداخت", paid: "پرداخت‌شده", fulfilling: "در حال آماده‌سازی و ارسال", processing: "در حال آماده‌سازی",
   shipped: "ارسال‌شده", delivered: "تحویل‌شده", cancelled: "لغوشده", refunded: "بازپرداخت‌شده" };
 export const FINANCE_ROLES = ["organization_admin", "organization_finance"];
 

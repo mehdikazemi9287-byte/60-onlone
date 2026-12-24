@@ -25,6 +25,7 @@ from app.core.db import DatabaseBackend
 
 MIGRATIONS_DIR = Path(__file__).resolve().parents[2] / "migrations"
 MIGRATIONS_PG_DIR = Path(__file__).resolve().parents[2] / "migrations_postgresql"
+PG_COMPAT_FILE = Path(__file__).with_name("pg_compat.sql")
 
 _NAME_RE = re.compile(r"^(\d{4})_([a-z0-9_]+)\.sql$")
 
@@ -318,7 +319,21 @@ def upgrade(db: DatabaseBackend, directory: Path | None = None) -> list[str]:
             _apply_migration_sqlite(db, sql, version, name, checksum, now)
 
         newly_applied.append(version)
+    if newly_applied and _is_postgres(db) and directory == MIGRATIONS_PG_DIR:
+        _apply_pg_compat(db)
     return newly_applied
+
+
+def _apply_pg_compat(db: DatabaseBackend) -> None:
+    """Idempotent PostgreSQL helpers (JSON functions, timestamp defaults) after the schema is up to date."""
+    conn = db.connection
+    try:
+        with conn.cursor() as cur:
+            cur.execute(PG_COMPAT_FILE.read_text(encoding="utf-8"))
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
 
 
 def current_version(db: DatabaseBackend) -> str | None:

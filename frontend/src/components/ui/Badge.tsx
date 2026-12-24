@@ -70,10 +70,12 @@ export function OrderStatusBadge({ status }: { status: string }) {
   const map: Record<string, { label: string; variant: Variant }> = {
     pending:    { label: "در انتظار پرداخت",  variant: "warning" },
     paid:       { label: "پرداخت شده",         variant: "primary" },
+    fulfilling: { label: "در حال آماده‌سازی و ارسال", variant: "primary" },
     processing: { label: "در حال پردازش",     variant: "primary" },
     shipped:    { label: "ارسال شده",          variant: "secondary" },
     delivered:  { label: "تحویل داده شده",    variant: "success" },
     cancelled:  { label: "لغو شده",            variant: "danger" },
+    refunded:   { label: "بازپرداخت شده",      variant: "danger" },
   };
   const { label, variant } = map[status] ?? { label: status, variant: "neutral" as Variant };
   return <Badge variant={variant} dot>{label}</Badge>;

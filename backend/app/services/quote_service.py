@@ -25,7 +25,7 @@ from datetime import datetime, timezone
 from app.core.db import Database
 from app.core.errors import ConflictError, ValidationError
 from app.core.money import format_minor
-from app.services import cart_service, credit_rules, loyalty_service
+from app.services import cart_service, credit_rules, loyalty_service, shopping_mode
 from app.services.credit_rules import CartLine, CreditContext
 from app.services.tax_service import calculate_line_tax_with_conn
 
@@ -69,24 +69,16 @@ def _period_consumed(conn: sqlite3.Connection, allocation_id: int) -> int:
     return int(row["n"])
 
 
-def _user_organization_id(conn: sqlite3.Connection, user_id: int) -> int | None:
-    """Return the organization_id for the user's active org membership, or None."""
-    row = conn.execute(
-        """
-        SELECT organization_id FROM organization_memberships
-        WHERE user_id = ? AND status = 'active'
-        LIMIT 1
-        """,
-        (user_id,),
-    ).fetchone()
-    return int(row["organization_id"]) if row else None
-
-
 def build_quote(
     conn: sqlite3.Connection, *, user_id: int, exponent: int = 0, now: datetime | None = None,
-    redeem_coins: int = 0,
+    redeem_coins: int = 0, mode: str = shopping_mode.PERSONAL,
 ) -> dict:
-    """Compute the funding breakdown for the caller's current cart.
+    """Compute the funding breakdown for the caller's cart of one shopping mode.
+
+    Shopping mode (migration 0084, ``shopping_mode`` module): the quote reads only that mode's cart, the
+    caller must be allowed to use the mode, and organization credit is evaluated only for the ``staff``
+    cart (employer money is a staff benefit). In ``personal`` mode no organization is used for the VAT
+    exemption either: a personal purchase is not the organization's purchase.
 
     Runs inside whatever transaction the caller owns, so checkout and the
     preview endpoint see exactly the same numbers.
@@ -94,7 +86,8 @@ def build_quote(
     Money equation (v6 + 60Coin redemption):
         redeem_discount_minor = min(redeem_coins * 10_000, subtotal_minor,
                                      subtotal_minor * 50%)   (see loyalty_service caps)
-        discounted_subtotal   = subtotal_minor - redeem_discount_minor
+        code_discount_minor   = discount code on what is left (discount_code_service, flag-gated)
+        discounted_subtotal   = subtotal_minor - redeem_discount_minor - recurring - code_discount_minor
         taxable_base_minor    = discounted_subtotal + shipping_fee_minor   (shipping is VAT-chargeable)
         tax_minor             = taxable_base_minor * rate_bps // 10000
         total_minor           = discounted_subtotal + shipping_fee_minor + tax_minor
@@ -112,7 +105,9 @@ def build_quote(
     from app.services.credit_service import allocation_state
 
     now = now or datetime.now(timezone.utc)
-    cart = cart_service.read_cart(conn, user_id, exponent)
+    mode = shopping_mode.parse(mode)
+    shopping_mode.require(conn, user_id, mode)
+    cart = cart_service.read_cart(conn, user_id, exponent, mode)
     lines = _cart_lines(conn, cart["items"])
 
     gross_subtotal_minor = int(cart["subtotal_minor"])
@@ -138,13 +133,20 @@ def build_quote(
     redeem_discount_minor = redeem_coins * loyalty_service.REDEEM_MINOR_PER_COIN
     # Subscribe & Save: a confirmed recurring run, while the cart is exactly its list (platform-funded).
     recurring_run_id, recurring_discount_minor = None, 0
-    cart_row = conn.execute("SELECT id FROM carts WHERE user_id=? AND status='active'", (user_id,)).fetchone()
-    if cart_row is not None and cart["items"]:
+    cart_row_id = cart_service.active_cart_id(conn, user_id, mode)
+    if cart_row_id is not None and cart["items"]:
         from app.services import recurring_service
         recurring_run_id, recurring_discount_minor = recurring_service.discount_for_cart(
-            conn, user_id=user_id, cart_id=int(cart_row["id"]), lines=cart["items"])
+            conn, user_id=user_id, cart_id=cart_row_id, lines=cart["items"])
         recurring_discount_minor = min(recurring_discount_minor, gross_subtotal_minor - redeem_discount_minor)
     subtotal_minor = gross_subtotal_minor - redeem_discount_minor - recurring_discount_minor
+
+    # Discount code «کد تخفیف» (migration 0099, DISCOUNT_CODES_ENABLED): personal mode only, on what is left of the
+    # merchandise subtotal after 60Coin / recurring discounts, BEFORE VAT. Shipping is never discounted.
+    from app.services import discount_code_service
+    applied_code = discount_code_service.for_cart(conn, user_id=user_id, mode=mode, base_minor=subtotal_minor, now=now)
+    code_discount_minor = int(applied_code["discount_minor"]) if applied_code else 0
+    subtotal_minor -= code_discount_minor
 
     # ── VAT calculation ────────────────────────────────────────────────────────
     # Taxable base is the (discount-adjusted) merchandise subtotal PLUS shipping
@@ -152,7 +154,9 @@ def build_quote(
     # the whole base). We need the organization for exemption checking — use
     # the user's active membership (if any) so employees buying on behalf of
     # their org get the correct exemption applied at quote time.
-    org_id = _user_organization_id(conn, user_id)
+    # Review 2026-11-22: the exemption follows the organization this mode is entitled to (active org, right role),
+    # not just any active membership row (a suspended organization or a non-buyer role carried it before).
+    org_id = shopping_mode.tax_organization_id(conn, user_id, mode)
     today_str = now.strftime("%Y-%m-%d")
 
     taxable_base_minor = subtotal_minor + shipping_minor
@@ -192,6 +196,11 @@ def build_quote(
         "recurring_run_id": recurring_run_id,
         "recurring_discount_minor": recurring_discount_minor,
         "recurring_discount": format_minor(recurring_discount_minor, exponent),
+        # Discount code snapshot (None when the flag is off or no code is applied)
+        "discount_codes_enabled": discount_code_service.enabled() and mode == shopping_mode.PERSONAL,
+        "discount_code": applied_code,
+        "code_discount_minor": code_discount_minor,
+        "code_discount": format_minor(code_discount_minor, exponent),
         # credit / cash split
         "has_organization_credit": False,
         "organization": None,
@@ -206,9 +215,10 @@ def build_quote(
         "final_payable_minor": total_minor,
         "restrictions": [],
         "payment_method": "card",
+        "shopping_mode": mode,
     }
 
-    if total_minor <= 0:
+    if total_minor <= 0 or not shopping_mode.employer_funding_allowed(mode):
         return quote
 
     # Candidate allocations: active membership, ordered so the one expiring
@@ -316,6 +326,7 @@ def build_quote(
     return quote
 
 
-def get_quote(db: Database, *, user_id: int, exponent: int = 0, redeem_coins: int = 0) -> dict:
+def get_quote(db: Database, *, user_id: int, exponent: int = 0, redeem_coins: int = 0,
+              mode: str = shopping_mode.PERSONAL) -> dict:
     with db.read_transaction() as conn:
-        return build_quote(conn, user_id=user_id, exponent=exponent, redeem_coins=redeem_coins)
+        return build_quote(conn, user_id=user_id, exponent=exponent, redeem_coins=redeem_coins, mode=mode)

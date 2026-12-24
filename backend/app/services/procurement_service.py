@@ -536,6 +536,12 @@ def approve_purchase_request(
         raise ConflictError(f"درخواست در وضعیت '{row['status']}' قابل بررسی نیست")
     if action not in ("approve", "reject"):
         raise ValidationError("اقدام باید 'approve' یا 'reject' باشد")
+    # Nobody approves their own request while the organization has another approver; a one-person buyer still can.
+    if action == "approve" and row["requester_user_id"] == actor_user_id and conn.execute(
+            "SELECT 1 FROM organization_memberships m JOIN users u ON u.id=m.user_id WHERE m.organization_id=? AND m.user_id!=? "
+            "AND m.status='active' AND u.is_active=1 AND (m.role='organization_admin' OR m.procurement_role='approver') LIMIT 1",
+            (organization_id, actor_user_id)).fetchone():
+        raise PermissionError_("درخواست خودتان را نمی‌توانید تأیید کنید؛ تأییدکنندهٔ دیگری در سازمان هست", code="self_approval")
 
     new_status = "approved" if action == "approve" else "rejected"
     now = _now()

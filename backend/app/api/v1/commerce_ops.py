@@ -32,6 +32,21 @@ def read_notifications():
         return jsonify(ops.notifications(conn, current_user()["id"]))
 
 
+@bp.get("/me/notification-settings")
+@require_auth()
+def notification_settings():
+    with get_db().read_transaction() as conn:
+        return jsonify({"groups": ops.notification_settings(conn, current_user()["id"])})
+
+
+@bp.put("/me/notification-settings")
+@require_auth()
+def notification_settings_update():
+    d = _body()
+    with get_db().write_transaction() as conn:
+        return jsonify({"groups": ops.set_notification_group(conn, current_user()["id"], d.get("group"), d.get("enabled"))})
+
+
 @bp.get("/orders/<order_number>/returns")
 @require_auth()
 def order_returns(order_number: str):
@@ -120,6 +135,16 @@ def org_benefit_request(org_id: int, program_id: int):
     with get_db().write_transaction() as conn:
         return _idempotent(conn, lambda: jsonify(ops.to_purchase_request(conn, org=org_id, actor=current_user()["id"], program_id=program_id,
                                                                         destination=data.get("destination"))))
+
+
+@bp.get("/me/shopping-access")
+@require_auth()
+def my_shopping_access():
+    """Which shopping modes and panels the signed-in user may use (D-2026-11-29-2). Read-only; the cart,
+    quote and checkout endpoints enforce the same rule on every write."""
+    from app.services import shopping_mode
+    with get_db().read_transaction() as conn:
+        return jsonify(shopping_mode.entitlements(conn, current_user()["id"]))
 
 
 @bp.get("/me/benefits")

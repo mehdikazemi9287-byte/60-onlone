@@ -194,7 +194,7 @@ def export_csv(conn, *, batch_id: int, actor_user_id: int) -> str:
     for p in conn.execute("SELECT reference, sheba, holder, amount_minor FROM affiliate_payouts WHERE batch_id=? AND status='pending' "
                           "ORDER BY id", (batch_id,)):
         w.writerow([safe_cell(p["reference"]), safe_cell(p["sheba"]), safe_cell(p["holder"]), p["amount_minor"],
-                    safe_cell("پورسانت همکاری در فروش شصت آنلاین")])
+                    safe_cell("پورسانت همکاری در فروش شصت‌آنلاین")])
     conn.execute("UPDATE affiliate_payout_batches SET status=CASE WHEN status='open' THEN 'exported' ELSE status END, "
                  "exported_at=COALESCE(exported_at, ?) WHERE id=?", (_now(), batch_id))
     audit_service.record(conn, action="affiliate.payout_batch_exported", entity_type="affiliate_payout_batch",

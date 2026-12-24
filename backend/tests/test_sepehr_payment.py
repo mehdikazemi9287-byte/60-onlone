@@ -57,6 +57,7 @@ class SepehrTestBase(AppTestCase):
         payment_registry.register(SepehrPaymentProvider(TERMINAL, http_post=self.bank))
         self.token, self.headers = self.new_customer()
         self.kettle = self.product("appliance-kettle-2l")
+        self.kettle_stock = self.stock_by_slug("appliance-kettle-2l")
         self.assertEqual(self.add_to_cart(self.headers, self.kettle["id"], 2).status_code, 201)
 
     # ----------------------------------------------------------- helpers
@@ -96,8 +97,8 @@ class SepehrCheckoutTest(SepehrTestBase):
         self.assertEqual(token_call["callbackURL"], "https://60online.test/api/v1/payments/sepehr/callback")
         self.assertEqual(self.order_count(), 0)
         self.assertEqual(self.intent(body["payment_intent_id"])["status"], "authorized")
-        stock = self.product("appliance-kettle-2l")["quantity_available"]
-        self.assertEqual(stock, self.kettle["quantity_available"] - 2)
+        stock = self.stock_by_slug("appliance-kettle-2l")
+        self.assertEqual(stock, self.kettle_stock - 2)
 
     def test_successful_payment_creates_one_paid_order_even_if_callback_repeats(self):
         intent_id = self.start().get_json()["payment_intent_id"]
@@ -129,7 +130,7 @@ class SepehrCheckoutTest(SepehrTestBase):
         self.assertEqual(query["payment"], ["failed"])
         self.assertEqual(self.intent(intent_id)["status"], "failed")
         self.assertNotIn("Advice", self.bank.ops())
-        self.assertEqual(self.product("appliance-kettle-2l")["quantity_available"], self.kettle["quantity_available"])
+        self.assertEqual(self.stock_by_slug("appliance-kettle-2l"), self.kettle_stock)
         self.assertEqual(self.order_count(), 0)
         self.assertEqual(self.start().status_code, 402)  # same key replays the stored failure
 
@@ -168,7 +169,7 @@ class SepehrCheckoutTest(SepehrTestBase):
         res = self.start()
         self.assertEqual(res.status_code, 402)
         self.assertEqual(res.get_json()["error"]["code"], "payment_gateway_unavailable")
-        self.assertEqual(self.product("appliance-kettle-2l")["quantity_available"], self.kettle["quantity_available"])
+        self.assertEqual(self.stock_by_slug("appliance-kettle-2l"), self.kettle_stock)
 
     def test_callback_for_unknown_invoice_is_reversed(self):
         res = self.callback(999999)
@@ -202,7 +203,7 @@ class AbandonedBankVisitTest(SepehrTestBase):
         self.age(intent_id, 31)
         self.assertEqual(checkout_service.release_abandoned_redirects(self.db), 1)
         self.assertEqual(self.intent(intent_id)["status"], "failed")
-        self.assertEqual(self.product("appliance-kettle-2l")["quantity_available"], self.kettle["quantity_available"])
+        self.assertEqual(self.stock_by_slug("appliance-kettle-2l"), self.kettle_stock)
         res = self.callback(intent_id)
         self.assertEqual(parse_qs(urlparse(res.headers["Location"]).query)["reason"], ["payment_expired"])
         self.assertIn("Rollback", self.bank.ops())

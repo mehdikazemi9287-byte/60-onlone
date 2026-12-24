@@ -4,6 +4,7 @@
 // total, fastest delivery, full coverage); the decision stays with the user
 // and the selection is recorded with its reason in the audit trail.
 
+import { unitLabel } from "@/lib/procurement/unit-label";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -172,7 +173,7 @@ export default function QuoteComparison({ requestId, rfqId }: { requestId: strin
                   <tbody>
                     {data.rfq_items.map((it) => (
                       <tr key={it.id}>
-                        <th scope="row">{itemName(it.id)} <span className={s.muted}>({n(it.quantity)} {it.unit})</span></th>
+                        <th scope="row">{itemName(it.id)} <span className={s.muted}>({n(it.quantity)} {unitLabel(it.unit)})</span></th>
                         {data.quotes.map((q) => {
                           const qi = q.items.find((x) => x.rfq_item_id === it.id);
                           return <td key={q.quote_id} className={s.num}>{qi ? <>

@@ -13,6 +13,7 @@ import secrets
 
 from app.core.errors import ConflictError, NotFoundError, ValidationError
 from app.services import sale_eligibility as se
+from app.services import sale_category_policy as scp
 from app.services import product_channel_policy as policy
 
 
@@ -60,6 +61,8 @@ def create(conn, *, request_id: int, actor: int, data: dict) -> dict:
         if not p or not p["is_active"] or p["provenance"] not in se.allowed_provenance():
             raise ValidationError("کالای پیشنهاد باید کالای فعال فروشگاه باشد")
         policy.require_sku(conn,p["id"],"retail")
+        if not scp.product_allowed(conn, p["id"]):
+            raise ConflictError("این کالا فعلاً در فهرست فروش نیست", code="category_not_on_sale", details={"slug": p["slug"]})
         qty, unit = _int(ln.get("quantity"), "تعداد", 1), _int(ln.get("unit_price_minor"), "قیمت واحد", 1)
         lines.append({"product_id": p["id"], "slug": p["slug"], "sku": p["sku"], "title_fa": p["title_fa"], "quantity": qty,
                       "unit_price_minor": unit, "line_total_minor": unit * qty})
@@ -109,6 +112,8 @@ def accept(conn, *, user_id: int, request_id: int, quote_id: int, address: dict)
         p = conn.execute("SELECT is_active, provenance FROM products WHERE id=?", (ln["product_id"],)).fetchone()
         if not p or not p["is_active"] or p["provenance"] not in se.allowed_provenance():
             raise ConflictError(f"«{ln['title_fa']}» دیگر در فروشگاه فعال نیست؛ پیشنهاد باید به‌روز شود", code="quote_line_unavailable")
+        if not scp.product_allowed(conn, ln["product_id"]):
+            raise ConflictError(f"«{ln['title_fa']}» فعلاً در فهرست فروش نیست", code="category_not_on_sale")
     a = validate_address(address or {})
     number = "Q" + _now().strftime("%y%m%d") + secrets.token_hex(3).upper()
     oid = conn.execute("""INSERT INTO orders (order_number, user_id, status, subtotal_minor, shipping_fee_minor, tax_minor, total_minor, currency,

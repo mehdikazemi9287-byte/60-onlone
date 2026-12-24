@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC, DST = ROOT / "migrations", ROOT / "migrations_postgresql"
 
-TS = "to_char(timezone('UTC', now()), 'YYYY-MM-DD\"T\"HH24:MI:SS\"+00:00\"')"
+TS = "to_char(timezone('UTC', now()), 'YYYY-MM-DD HH24:MI:SS')"
 TS_MS = "to_char(timezone('UTC', now()), 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"')"
 
 

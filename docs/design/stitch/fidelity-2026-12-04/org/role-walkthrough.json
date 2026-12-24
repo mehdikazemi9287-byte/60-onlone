@@ -1,0 +1,537 @@
+[
+ [
+  "API guest GET /orgs/1/orders denied",
+  true,
+  "401"
+ ],
+ [
+  "API guest GET /orgs/1/credit-contract denied",
+  true,
+  "401"
+ ],
+ [
+  "API guest GET /orgs/1/statements denied",
+  true,
+  "401"
+ ],
+ [
+  "API personal GET /orgs/1/orders denied",
+  true,
+  "403"
+ ],
+ [
+  "API personal GET /orgs/1/credit-contract denied",
+  true,
+  "404"
+ ],
+ [
+  "API personal GET /orgs/1/statements denied",
+  true,
+  "404"
+ ],
+ [
+  "API alice GET /orgs/1/orders denied",
+  true,
+  "403"
+ ],
+ [
+  "API alice GET /orgs/1/credit-contract denied",
+  true,
+  "403"
+ ],
+ [
+  "API alice GET /orgs/1/statements denied",
+  true,
+  "403"
+ ],
+ [
+  "API supplier GET /orgs/1/orders denied",
+  true,
+  "403"
+ ],
+ [
+  "API supplier GET /orgs/1/credit-contract denied",
+  true,
+  "404"
+ ],
+ [
+  "API supplier GET /orgs/1/statements denied",
+  true,
+  "404"
+ ],
+ [
+  "API admin_org GET /orgs/1/orders allowed",
+  true,
+  "200"
+ ],
+ [
+  "API admin_org GET /organizations/1 allowed",
+  true,
+  "200"
+ ],
+ [
+  "API admin_org GET /orgs/1/credit-contract allowed",
+  true,
+  "200"
+ ],
+ [
+  "[guest 1440] /pack-builder",
+  true,
+  "ok"
+ ],
+ [
+  "[guest 1440] /packs/catalogs",
+  true,
+  "ok"
+ ],
+ [
+  "[guest 1440] /business",
+  true,
+  "ok"
+ ],
+ [
+  "[guest 1440] /benefits",
+  true,
+  "ok"
+ ],
+ [
+  "[guest 1440] /benefits/group",
+  true,
+  "ok"
+ ],
+ [
+  "[guest 1440] /org",
+  true,
+  "ok"
+ ],
+ [
+  "[guest 1440] /organization/credit",
+  true,
+  "ok"
+ ],
+ [
+  "[guest 1440] /organization/supply-contracts",
+  true,
+  "ok"
+ ],
+ [
+  "[guest 1440] /me/proformas",
+  true,
+  "ok"
+ ],
+ [
+  "[guest 390] /pack-builder",
+  true,
+  "ok"
+ ],
+ [
+  "[guest 390] /packs/catalogs",
+  true,
+  "ok"
+ ],
+ [
+  "[guest 390] /business",
+  true,
+  "ok"
+ ],
+ [
+  "[guest 390] /benefits",
+  true,
+  "ok"
+ ],
+ [
+  "[guest 390] /benefits/group",
+  true,
+  "ok"
+ ],
+ [
+  "[guest 390] /org",
+  true,
+  "ok"
+ ],
+ [
+  "[guest 390] /organization/credit",
+  true,
+  "ok"
+ ],
+ [
+  "[guest 390] /organization/supply-contracts",
+  true,
+  "ok"
+ ],
+ [
+  "[guest 390] /me/proformas",
+  true,
+  "ok"
+ ],
+ [
+  "[personal 1440] /pack-builder",
+  true,
+  "ok"
+ ],
+ [
+  "[personal 1440] /packs/catalogs",
+  true,
+  "ok"
+ ],
+ [
+  "[personal 1440] /business",
+  true,
+  "ok"
+ ],
+ [
+  "[personal 1440] /benefits",
+  true,
+  "ok"
+ ],
+ [
+  "[personal 1440] /benefits/group",
+  true,
+  "ok"
+ ],
+ [
+  "[personal 1440] /org",
+  true,
+  "ok"
+ ],
+ [
+  "[personal 1440] /organization/credit",
+  true,
+  "ok"
+ ],
+ [
+  "[personal 1440] /organization/finance",
+  true,
+  "ok"
+ ],
+ [
+  "[personal 1440] /organization/supply-contracts",
+  true,
+  "ok"
+ ],
+ [
+  "[personal 1440] /me/proformas",
+  true,
+  "ok"
+ ],
+ [
+  "[personal 390] /pack-builder",
+  true,
+  "ok"
+ ],
+ [
+  "[personal 390] /packs/catalogs",
+  true,
+  "ok"
+ ],
+ [
+  "[personal 390] /business",
+  true,
+  "ok"
+ ],
+ [
+  "[personal 390] /benefits",
+  true,
+  "ok"
+ ],
+ [
+  "[personal 390] /benefits/group",
+  true,
+  "ok"
+ ],
+ [
+  "[personal 390] /org",
+  true,
+  "ok"
+ ],
+ [
+  "[personal 390] /organization/credit",
+  true,
+  "ok"
+ ],
+ [
+  "[personal 390] /organization/finance",
+  true,
+  "ok"
+ ],
+ [
+  "[personal 390] /organization/supply-contracts",
+  true,
+  "ok"
+ ],
+ [
+  "[personal 390] /me/proformas",
+  true,
+  "ok"
+ ],
+ [
+  "[alice 1440] /pack-builder",
+  true,
+  "ok"
+ ],
+ [
+  "[alice 1440] /benefits",
+  true,
+  "ok"
+ ],
+ [
+  "[alice 1440] /benefits/group",
+  true,
+  "ok"
+ ],
+ [
+  "[alice 1440] /benefits/group?id=1",
+  true,
+  "ok"
+ ],
+ [
+  "[alice 1440] /org",
+  true,
+  "ok"
+ ],
+ [
+  "[alice 1440] /organization/credit",
+  true,
+  "ok"
+ ],
+ [
+  "[alice 1440] /checkout",
+  true,
+  "ok"
+ ],
+ [
+  "[alice 390] /pack-builder",
+  true,
+  "ok"
+ ],
+ [
+  "[alice 390] /benefits",
+  true,
+  "ok"
+ ],
+ [
+  "[alice 390] /benefits/group",
+  true,
+  "ok"
+ ],
+ [
+  "[alice 390] /benefits/group?id=1",
+  true,
+  "ok"
+ ],
+ [
+  "[alice 390] /org",
+  true,
+  "ok"
+ ],
+ [
+  "[alice 390] /organization/credit",
+  true,
+  "ok"
+ ],
+ [
+  "[alice 390] /checkout",
+  true,
+  "ok"
+ ],
+ [
+  "[admin_org 1440] /pack-builder",
+  true,
+  "ok"
+ ],
+ [
+  "[admin_org 1440] /business",
+  true,
+  "ok"
+ ],
+ [
+  "[admin_org 1440] /org",
+  true,
+  "ok"
+ ],
+ [
+  "[admin_org 1440] /organization",
+  true,
+  "ok"
+ ],
+ [
+  "[admin_org 1440] /organization/credit",
+  true,
+  "ok"
+ ],
+ [
+  "[admin_org 1440] /organization/finance",
+  true,
+  "ok"
+ ],
+ [
+  "[admin_org 1440] /organization/supply-contracts",
+  true,
+  "ok"
+ ],
+ [
+  "[admin_org 1440] /organization/supply-contracts/1/print",
+  true,
+  "ok"
+ ],
+ [
+  "[admin_org 1440] /me/proformas",
+  true,
+  "ok"
+ ],
+ [
+  "[admin_org 1440] /me/proformas/PF-261204-0C5E23",
+  true,
+  "ok"
+ ],
+ [
+  "[admin_org 1440] /me/proformas/PF-261204-0C5E23/contract",
+  true,
+  "ok"
+ ],
+ [
+  "[admin_org 1440] /me/proformas/PF-261204-0C5E23/setad",
+  true,
+  "ok"
+ ],
+ [
+  "[admin_org 1440] /packs/catalogs?q=%DB%8C%D9%84%D8%AF%D8%A7&year=%DB%B1%DB%B4%DB%B0%DB%B5",
+  true,
+  "ok"
+ ],
+ [
+  "[admin_org 390] /pack-builder",
+  true,
+  "ok"
+ ],
+ [
+  "[admin_org 390] /business",
+  true,
+  "ok"
+ ],
+ [
+  "[admin_org 390] /org",
+  true,
+  "ok"
+ ],
+ [
+  "[admin_org 390] /organization",
+  true,
+  "ok"
+ ],
+ [
+  "[admin_org 390] /organization/credit",
+  true,
+  "ok"
+ ],
+ [
+  "[admin_org 390] /organization/finance",
+  true,
+  "ok"
+ ],
+ [
+  "[admin_org 390] /organization/supply-contracts",
+  true,
+  "ok"
+ ],
+ [
+  "[admin_org 390] /organization/supply-contracts/1/print",
+  true,
+  "ok"
+ ],
+ [
+  "[admin_org 390] /me/proformas",
+  true,
+  "ok"
+ ],
+ [
+  "[admin_org 390] /me/proformas/PF-261204-0C5E23",
+  true,
+  "ok"
+ ],
+ [
+  "[admin_org 390] /me/proformas/PF-261204-0C5E23/contract",
+  true,
+  "ok"
+ ],
+ [
+  "[admin_org 390] /me/proformas/PF-261204-0C5E23/setad",
+  true,
+  "ok"
+ ],
+ [
+  "[admin_org 390] /packs/catalogs?q=%DB%8C%D9%84%D8%AF%D8%A7&year=%DB%B1%DB%B4%DB%B0%DB%B5",
+  true,
+  "ok"
+ ],
+ [
+  "[admin 1440] /admin/b2b",
+  true,
+  "ok"
+ ],
+ [
+  "[admin 1440] /admin/packs/catalogs",
+  true,
+  "ok"
+ ],
+ [
+  "[admin 390] /admin/b2b",
+  true,
+  "ok"
+ ],
+ [
+  "[admin 390] /admin/packs/catalogs",
+  true,
+  "ok"
+ ],
+ [
+  "business summary counts rows/units",
+  true,
+  "خلاصهٔ درخواست استعلام\nپیش‌نویس\nتعداد ردیف‌های سفارشی\n۲ قلم کالا\nبرآورد حجم کل\n۱,۵۰۰ واحد\nحوزهٔ فعالیت\nدستگاه دولتی / ار"
+ ],
+ [
+  "business application submitted",
+  true,
+  ""
+ ],
+ [
+  "admin sees RFQ rows + sector",
+  true,
+  "{'sector': 'government', 'payment_preference': 'credit', 'rfq_items_json': '[{\"description\": \"[آزمایشی] کاغذ A4\", \"quantity\": 1200, \"unit\": \"عدد\", \"due_date\": \"2027-01-05\"}, {\"description\": \"[آزمایشی]"
+ ],
+ [
+  "admin /admin/b2b shows RFQ items",
+  true,
+  ""
+ ],
+ [
+  "/org supply toggle pauses/resumes via API",
+  true,
+  "false->true"
+ ],
+ [
+  "/org orders tab filter works",
+  true,
+  ""
+ ],
+ [
+  "/org → order history link",
+  true,
+  "http://127.0.0.1:3031/organization/b2b-orders"
+ ],
+ [
+  "proformas ZIP download",
+  true,
+  "proformas-2026-12-04.zip"
+ ],
+ [
+  "supply filter monthly → empty",
+  true,
+  ""
+ ],
+ [
+  "group order: add pack to my share",
+  false,
+  ""
+ ]
+]

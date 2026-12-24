@@ -5,7 +5,7 @@
 //   GET  /admin/moadian/documents[?status&issuer_type], GET …/<id>, POST …/<id>/mark-submitted
 // Amounts in the payload are ريال (minor units). Nothing is sent to INTA from here: signing/transport are not wired.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FileCheck2, Printer, Receipt, Search, X } from "lucide-react";
+import { Download, FileCheck2, Printer, Receipt, Search, X } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { cn, toPersianNum } from "@/lib/utils";
@@ -31,6 +31,22 @@ const SETM: Record<number, string> = { 1: "نقدی", 2: "نسیه", 3: "نقد 
 const rial = (v: number | null | undefined) => v == null ? "—" : toPersianNum(Math.round(v).toLocaleString("en-US"));
 const faDate = (ms: number) => { try { return new Intl.DateTimeFormat("fa-IR", { dateStyle: "long" }).format(new Date(ms)); } catch { return toPersianNum(ms); } };
 const DOC_TYPE: Record<string, string> = { seller_sale: "فروش فروشنده", platform_commission: "کارمزد پلتفرم" };
+
+function saveFile(name: string, type: string, body: string) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([body], { type })); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function downloadPayload(shown: Shown) {
+  const name = shown.kind === "doc" ? `moadian-${shown.data.taxid}.json` : `moadian-preview-${shown.source_ref.replace(/[^\w.-]+/g, "_")}.json`;
+  saveFile(name, "application/json", JSON.stringify(shown.data.payload, null, 2));
+}
+/** Export the listed documents (already loaded from GET /admin/moadian/documents) as CSV; amounts in ریال. */
+function exportCsv(docs: Doc[]) {
+  const head = ["taxid", "doc_type", "issuer_type", "issuer_supplier_id", "source_ref", "serial", "tbill_rial", "status", "submission_reference", "created_at"];
+  const rows = docs.map((d) => [d.taxid, d.doc_type, d.issuer_type, d.issuer_supplier_id ?? "", d.source_ref, d.serial, d.tbill_minor, d.status, d.submission_reference ?? "", d.created_at]);
+  const csv = "\uFEFF" + [head, ...rows].map((r) => r.map((v) => `"${(typeof v === "string" && /^[=+\-@\t\r]/.test(v) ? "'" + v : String(v)).replace(/"/g, '""')}"`).join(",")).join("\n");
+  saveFile(`moadian-documents-${new Date().toISOString().slice(0, 10)}.csv`, "text/csv;charset=utf-8", csv);
+}
 
 function StatusBadge({ s }: { s: string }) {
   const [label, cls] = STATUS[s] ?? [s, "bg-canvas-sunken text-ink-soft"];
@@ -92,6 +108,7 @@ export function InvoiceModal({ shown, onClose, onChanged }: { shown: Shown; onCl
               <h2 id="inv-title" className="text-base font-extrabold text-ink md:text-lg">پیش‌نمایش صورتحساب الکترونیکی</h2></div>
           </div>
           <div className="flex items-center gap-2 print:hidden"><StatusBadge s={status} />
+            <button type="button" onClick={() => downloadPayload(shown)} className="hidden h-10 items-center gap-1.5 rounded-full border border-line-strong px-3 text-xs font-bold text-ink hover:border-ink md:flex" title="دادهٔ ساخت‌یافتهٔ صورتحساب (JSON)؛ خروجی XML کارپوشه پشتیبانی نمی‌شود"><Download className="h-4 w-4" />JSON</button>
             <button type="button" onClick={() => window.print()} className="hidden h-10 w-10 items-center justify-center rounded-full border border-line-strong text-ink hover:border-ink md:flex" aria-label="چاپ"><Printer className="h-4 w-4" /></button>
             <button type="button" onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-full bg-canvas-sunken text-ink" aria-label="بستن پیش‌نمایش"><X className="h-4 w-4" /></button></div>
         </div>
@@ -138,6 +155,7 @@ export function InvoiceModal({ shown, onClose, onChanged }: { shown: Shown; onCl
               <div className="flex justify-between border-t border-line-strong pt-3 text-base font-extrabold text-ink"><dt>مبلغ کل صورتحساب</dt><dd>{rial(h.tbill)} <small className="text-xs font-normal text-ink-muted">ریال</small></dd></div>
             </dl>
           </section>
+          <p className="rounded-2xl border border-line bg-canvas p-3 text-[11px] leading-6 text-ink-muted"><b className="text-ink">الزامات قانونی:</b> این پیش‌نمایش برای کنترل پیش از ارسال است. ارسال رسمی به سامانهٔ مودیان (ماده ۱۶۹ مکرر قانون مالیات‌های مستقیم) با امضای الکترونیکی صادرکننده و خارج از این صفحه انجام می‌شود.</p>
           {msg && <p role={msg.ok ? "status" : "alert"} className={cn("rounded-xl p-3 text-sm", msg.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-700")}>{msg.text}</p>}
         </div>
 
@@ -200,6 +218,13 @@ export function MoadianConsole() {
           <p className="mt-1 max-w-2xl text-sm text-ink-muted">هر فروشنده صورتحساب کالای خود را صادر می‌کند و شصت‌آنلاین فقط کارمزد خدماتش را. امضا و ارسال به سامانه از این صفحه انجام نمی‌شود؛ پس از ارسال، شمارهٔ پیگیری را ثبت کنید.</p></div>
       </div>
 
+      {docs && docs.length > 0 && <dl className="grid grid-cols-2 gap-3 md:grid-cols-5" aria-label="خلاصهٔ صورتحساب‌های فهرست">
+        {([["تعداد در فهرست", toPersianNum(docs.length)], ...(["built", "submitted", "accepted", "rejected"] as const).map((k) => [STATUS[k][0], toPersianNum(docs.filter((d) => d.status === k).length)])] as [string, string][]).map(([k, v]) =>
+          <div key={k} className="rounded-2xl border border-line bg-white p-4"><dt className="text-[11px] text-ink-faint">{k}</dt><dd className="mt-1 text-xl font-extrabold text-ink">{v}</dd></div>)}
+        <div className="col-span-2 rounded-2xl bg-ink p-4 text-white md:col-span-5"><dt className="text-[11px] text-white/70">جمع مبلغ صورتحساب‌های فهرست (ریال، شامل مالیات)</dt>
+          <dd className="mt-1 text-xl font-extrabold tabular-nums">{rial(docs.reduce((a, d) => a + (d.tbill_minor || 0), 0))}</dd></div>
+      </dl>}
+
       <form onSubmit={preview} className="rounded-2xl border border-line bg-white p-4 md:p-5">
         <label htmlFor="src" className="mb-2 block text-sm font-bold text-ink">پیش‌نمایش صورتحساب از منبع</label>
         <div className="flex flex-wrap gap-2">
@@ -214,10 +239,11 @@ export function MoadianConsole() {
       <section className="rounded-2xl border border-line bg-white" aria-labelledby="docs-h">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line p-4 md:px-5">
           <h2 id="docs-h" className="text-[15px] font-bold text-ink">صورتحساب‌های ساخته‌شده</h2>
-          <div className="flex gap-2">
-            <select aria-label="وضعیت" value={status} onChange={(e) => setStatus(e.target.value)} className="form-input !min-h-10 !py-1.5 text-sm">
+          <div className="flex flex-wrap gap-2">
+            <button type="button" disabled={!docs?.length} onClick={() => docs && exportCsv(docs)} className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-line-strong px-3.5 text-xs font-bold text-ink disabled:opacity-40"><Download className="h-4 w-4" />خروجی CSV</button>
+            <select aria-label="وضعیت" value={status} onChange={(e) => setStatus(e.target.value)} className="form-input !min-h-10 !w-auto !py-1.5 text-sm">
               <option value="">همهٔ وضعیت‌ها</option>{["built", "submitted", "accepted", "rejected"].map((s) => <option key={s} value={s}>{STATUS[s][0]}</option>)}</select>
-            <select aria-label="صادرکننده" value={issuer} onChange={(e) => setIssuer(e.target.value)} className="form-input !min-h-10 !py-1.5 text-sm">
+            <select aria-label="صادرکننده" value={issuer} onChange={(e) => setIssuer(e.target.value)} className="form-input !min-h-10 !w-auto !py-1.5 text-sm">
               <option value="">همهٔ صادرکنندگان</option><option value="seller">فروشندگان</option><option value="platform">شصت‌آنلاین</option></select>
           </div>
         </div>

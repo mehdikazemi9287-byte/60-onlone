@@ -30,6 +30,19 @@ PROVIDERS = {
     "tara": ("اعتبار تارا", "TARA"),
     "digipay": ("اعتبار دیجی‌پی", "DIGIPAY"),
     "snapppay": ("اسنپ‌پی (اقساطی)", "SNAPPPAY"),
+    # Owner request 2026-12-13. No public merchant API was found for either; the generic wire below is
+    # provisional until the signed merchant document is mapped in FIELD_MAPS (docs/reports/gateways-injast-vamipay.md).
+    "injast": ("پرداخت با اینجاست", "INJAST"),
+    "vamipay": ("پرداخت اقساطی با وامی‌پی", "VAMIPAY"),
+}
+
+# Providers with their own on/off flag (<PREFIX>_ENABLED=1, default off) in addition to credentials.
+FLAGGED_PROVIDERS = frozenset({"injast", "vamipay"})
+# Offered for the personal shopping mode only (owner rule: personal price); checkout refuses other modes.
+PERSONAL_ONLY_PROVIDERS = frozenset({"injast", "vamipay"})
+NOTES = {
+    "injast": "پرداخت در صفحهٔ اینجاست؛ اعتبار و شرایط آن با خود اینجاست است.",
+    "vamipay": "خرید اقساطی در صفحهٔ وامی‌پی؛ اعتبار، اقساط و کارمزد با خود وامی‌پی است.",
 }
 
 # Provisional: replace with the field names in each signed merchant API document.
@@ -84,6 +97,12 @@ class ExternalCreditProvider(RedirectPaymentProvider):
             raise GatewayError(f"{self.name} refused the purchase: {res.get('message') or 'no token'}")
         return RedirectInstruction(url=url, method="GET", fields={}, provider=self.name, provider_ref=str(token))
 
+    reference_bound_to_session = True  # the callback token must be the one issued for this intent
+
+    def callback_reference(self, callback: dict) -> str | None:
+        token = callback.get(self._f("token")) or callback.get("token")
+        return str(token).strip() if token else None
+
     def verify(self, callback: dict, *, expected_amount_minor: int, currency: str) -> PaymentResult:
         token = callback.get(self._f("token")) or callback.get("token")
         if not token:
@@ -129,10 +148,21 @@ class ExternalCreditProvider(RedirectPaymentProvider):
             return None
 
 
+def _flag_on(environ, prefix: str) -> bool:
+    return str(environ.get(f"{prefix}_ENABLED", "")).strip().lower() in ("1", "true", "yes", "on")
+
+
 def enabled_from_env(environ=os.environ) -> list[ExternalCreditProvider]:
-    """Providers listed in EXTERNAL_CREDIT_PROVIDERS that have all three credentials set."""
+    """Providers listed in EXTERNAL_CREDIT_PROVIDERS that have all three credentials set.
+
+    Injast / Vamipay are switched by their own flag (INJAST_ENABLED / VAMIPAY_ENABLED, default off) instead of
+    the list, and still need all three credentials with an https base.
+    """
     out = []
-    for name in [n.strip() for n in environ.get("EXTERNAL_CREDIT_PROVIDERS", "").split(",") if n.strip()]:
+    names = [n.strip() for n in environ.get("EXTERNAL_CREDIT_PROVIDERS", "").split(",") if n.strip()]
+    names = [n for n in names if n not in FLAGGED_PROVIDERS]
+    names += [n for n in sorted(FLAGGED_PROVIDERS) if _flag_on(environ, PROVIDERS[n][1])]
+    for name in names:
         if name not in PROVIDERS:
             continue
         prefix = PROVIDERS[name][1]

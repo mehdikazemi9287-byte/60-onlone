@@ -11,6 +11,7 @@ x-backend: &backend
     MEDIA_ROOT: /data/media
     DOCUMENT_STORAGE_DIR: /data/documents
     TRUSTED_PROXY_HOPS: "1"          # Caddy is the only proxy in front of the API
+    RATE_LIMIT_EXEMPT_HOSTS: frontend  # Next.js renderer (direct TCP peer only): not throttled as one visitor
   volumes:
     - media:/data/media
     - documents:/data/documents
@@ -63,6 +64,7 @@ services:
     environment:
       NODE_ENV: production
       BACKEND_INTERNAL_URL: http://backend:8000   # server-side rendering talks to Flask directly
+      VAMBI_REDIRECT_ENABLED: ${VAMBI_REDIRECT_ENABLED:-false}
       VAMBI_HOSTS: ${VAMBI_DOMAIN:-vambi.ir},www.${VAMBI_DOMAIN:-vambi.ir}
     restart: unless-stopped
     depends_on:

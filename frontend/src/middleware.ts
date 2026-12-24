@@ -9,6 +9,16 @@ export function middleware(req: NextRequest) {
   if (AGGREGATOR.test(req.headers.get("user-agent") ?? "")) return new NextResponse("Forbidden", { status: 403 });
   // vambi.ir serves the Vambi search front; other paths (login, products) stay shared with the ecosystem.
   const host = (req.headers.get("host") ?? "").toLowerCase().split(":")[0];
+  if (
+    process.env.VAMBI_REDIRECT_ENABLED === "true" &&
+    (host === "60online.ir" || host === "www.60online.ir") &&
+    ["/vambi", "/vambi/"].includes(req.nextUrl.pathname) &&
+    (req.method === "GET" || req.method === "HEAD")
+  ) {
+    const target = new URL("https://vambi.ir/");
+    target.search = req.nextUrl.search;
+    return NextResponse.redirect(target, 301);
+  }
   if (VAMBI_HOSTS.includes(host) && req.nextUrl.pathname === "/") {
     const url = req.nextUrl.clone();
     url.pathname = "/vambi";

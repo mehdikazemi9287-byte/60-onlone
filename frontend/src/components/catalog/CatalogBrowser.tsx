@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
+import { CatalogSkeleton } from "./CatalogSkeleton";
 import { catalog, categories } from "@/lib/api";
 import { ProductGrid } from "@/components/product/ProductCard";
 import type { Product } from "@/lib/types";
@@ -63,7 +64,7 @@ export function CatalogBrowser({ categorySlug }: { categorySlug?: string }) {
   return (
     <div className="internal-page container-page py-8" dir="rtl">
       <nav className="mb-5 flex flex-wrap gap-4 text-sm">
-        <Link href="/">خانه</Link><Link href="/category">دسته‌بندی‌ها</Link><Link href="/pack-builder">پک‌ها</Link><Link href="/requests">درخواست‌های من</Link>
+        <Link href="/">خانه</Link><Link href="/category">دسته‌بندی‌ها</Link><Link href="/pack-builder">پک‌های آماده</Link><Link href="/requests">درخواست‌های من</Link>
       </nav>
       <h1 className="mb-5 text-2xl font-bold text-brand-navy">{name || (q ? `نتایج «${q}»` : "جستجوی کالا")}</h1>
       <form className="mb-4 flex flex-wrap gap-3" onSubmit={(e) => { e.preventDefault(); change({ q: query, page: "1", sort: "" }); }}>
@@ -101,7 +102,7 @@ export function CatalogBrowser({ categorySlug }: { categorySlug?: string }) {
       <div className="min-w-0">
       <p className="mb-4 text-sm" aria-live="polite">{loading ? "در حال دریافت…" : toPersianNum(total) + " محصول"}</p>
       {error ? <p role="alert" className="rounded-xl bg-red-50 p-5 text-red-800">{error}</p>
-        : loading ? <div className="min-h-64 animate-pulse rounded-xl bg-neutral-100" />
+        : loading ? <CatalogSkeleton />
         : items.length ? <ProductGrid products={items} cols={3} />
         : <div className="card p-8 text-center text-neutral-600">{avail ? "در حال حاضر کالای قابل خرید آنلاین در این بخش نیست؛ فیلتر را بردارید تا کالاهای قابل استعلام را ببینید." : "کالایی برای این جستجو یافت نشد. املای دیگری را امتحان کنید یا درخواست تأمین ثبت کنید."}
             <div className="mt-3"><Link href={`/requests/new${q ? `?q=${encodeURIComponent(q)}` : ""}`} className="font-bold text-brand-blue">ثبت درخواست تأمین کالا</Link></div></div>}
@@ -113,8 +114,8 @@ export function CatalogBrowser({ categorySlug }: { categorySlug?: string }) {
         </nav>
       )}
       {!loading && packs.length > 0 && (
-        <section className="mt-10" aria-label="پک‌های مرتبط">
-          <h2 className="mb-3 text-lg font-black text-brand-navy">پک‌هایی که این کالا را دارند</h2>
+        <section className="mt-10" aria-label="پک‌های آماده‌ی مرتبط">
+          <h2 className="mb-3 text-lg font-black text-brand-navy">پک‌های آماده‌ای که این کالا را دارند</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{packs.map((p) => (
             <Link key={p.slug} href={`/packs/${p.slug}`} className="card p-4 hover:border-brand-blue">
               <span className="text-[11px] font-bold text-neutral-500">{p.kind_fa}{p.tier_fa ? ` · ${p.tier_fa}` : ""}</span>

@@ -501,6 +501,14 @@ def seed(db: Database) -> dict:
 
 def main() -> int:
     settings = load_settings()
+    # The sample accounts below have passwords published in this repository: only local development/test
+    # databases may receive them. A shared server (staging/production) needs ALLOW_SAMPLE_SEED=1 explicitly
+    # and production never.
+    import os
+    if settings.app_env not in ("development", "test") and (
+            settings.app_env == "production" or os.environ.get("ALLOW_SAMPLE_SEED") != "1"):
+        print(f"seed skipped: APP_ENV={settings.app_env} (sample data is for development/test only)")
+        return 0
     db = make_backend(settings.database_url)
     created = seed(db)
     totals = {
