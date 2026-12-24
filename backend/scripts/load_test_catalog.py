@@ -20,6 +20,7 @@ from app.core.migrator import _split_pg_statements  # noqa: E402
 from app.services import test_catalog, text_norm  # noqa: E402
 
 DATA = Path(test_catalog.__file__).with_name("test_catalog.sql")
+EXTRA = Path(test_catalog.__file__).with_name("test_goods_extra.json")
 PRICES = Path(test_catalog.__file__).with_name("test_prices.json")
 
 
@@ -30,6 +31,29 @@ def load(db) -> dict | None:
         for statement in _split_pg_statements(DATA.read_text(encoding="utf-8")):
             conn.execute(statement)
         return test_catalog.switch(conn, True)
+
+
+def load_extra(db) -> int:
+    """Add test goods for shelves that are still empty (owner order 2026-12-24). Row: [code, category, name, brand, rial, specs].
+
+    Only missing codes are added. While the test catalog is switched off, new goods stay hidden too.
+    """
+    with db.write_transaction() as conn:
+        on, added = int(test_catalog.enabled(conn)), 0
+        for code, slug, name, brand, price, specs in json.loads(EXTRA.read_text(encoding="utf-8")):
+            category = conn.execute("SELECT id FROM categories WHERE slug=?", (slug,)).fetchone()
+            if not category or conn.execute("SELECT 1 FROM master_products WHERE public_product_id=?", (code,)).fetchone():
+                continue
+            conn.execute(
+                "INSERT INTO master_products (public_product_id, canonical_name_fa, brand, category, specifications_json, status, provenance) "
+                "VALUES (?,?,?,?,?,'active','test')", (code, name, brand, slug, json.dumps(specs, ensure_ascii=False)))
+            mid = conn.execute("SELECT id FROM master_products WHERE public_product_id=?", (code,)).fetchone()["id"]
+            conn.execute(
+                "INSERT INTO products (slug, sku, title_fa, brand_fa, category_id, base_price_minor, master_product_id, provenance, is_active) "
+                "VALUES (?,?,?,?,?,0,?,'test',?)", (code, code, name, brand or "", category["id"], mid, on))
+            conn.execute("INSERT INTO test_catalog (master_product_id, kind, price_minor) VALUES (?,'good',?)", (mid, price))
+            added += 1
+        return added
 
 
 def _same(listed: str, *names: str | None) -> bool:
@@ -68,7 +92,7 @@ def main() -> int:
         print("test catalog: skipped (only on the staging-mode site)")
         return 0
     db = make_backend(load_settings().database_url)
-    print("test catalog:", load(db) or "already loaded", "| test prices added:", load_prices(db))
+    print("test catalog:", load(db) or "already loaded", "| test goods added:", load_extra(db), "| test prices added:", load_prices(db))
     return 0
 
 

@@ -14,7 +14,7 @@ export async function TestShelf() {
     <section dir="rtl" aria-labelledby="test-shelf" className="bg-mm-bg">
       <div className="mx-auto w-full max-w-[1280px] px-4 pb-6 sm:px-6 lg:px-8">
         <div className="mb-3 flex items-center gap-2">
-          <h2 id="test-shelf" className="text-lg font-black text-mm-text">از هر دسته یک کالا</h2><TestTag label="کالاهای تست" />
+          <h2 id="test-shelf" className="text-lg font-black text-mm-text">از هر دسته یک کالا</h2><TestTag good label="کالاهای تست" />
         </div>
         <ul className="flex snap-x gap-3 overflow-x-auto pb-3">
           {items.map((p) => (
