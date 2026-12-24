@@ -1,5 +1,5 @@
 import base64, csv, io, re, zipfile
-from flask import Blueprint
+from flask import Blueprint, request
 from app.api.v1.admin_content import assert_admin, body, text
 from app.core.deps import get_db, require_auth
 from app.core.staff_access import hold_published
@@ -166,6 +166,23 @@ def listing_details():
             ),
         )
     return {"saved": True}
+
+
+@admin.route("/test-catalog", methods=["GET", "POST"])
+@require_auth("admin")
+def test_catalog_switch():
+    """The one switch for test goods and test prices: {"enabled": false} hides them all, nothing is deleted."""
+    from app.services import test_catalog
+
+    if request.method == "GET":
+        with get_db().read_transaction() as c:
+            return test_catalog.status(c)
+    on = body().get("enabled")
+    if type(on) is not bool:
+        raise ValidationError("enabled باید true یا false باشد")
+    with get_db().write_transaction() as c:
+        assert_admin(c)
+        return test_catalog.switch(c, on)
 
 
 @admin.after_request

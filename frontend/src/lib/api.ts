@@ -115,6 +115,8 @@ export interface AdminAccess {
   mfa_enrolled: boolean;
   mfa_verified: boolean;
   recovery_codes_remaining: number;
+  /** Pages the owner switched off for this person's roles (role matrix). */
+  closed_pages?: string[];
 }
 
 type StepUp = { access_token: string; token_type: string; expires_in: number; user: AuthUser };
@@ -331,6 +333,8 @@ export const categories = {
     return out;
   },
   tree: () => request<{ items: import("./storefront").TaxNode[] }>("/storefront/taxonomy").then((r) => r.items),
+  /** The whole shop menu, including «به‌زودی» categories. */
+  menu: () => request<{ items: import("./storefront").TaxNode[] }>("/catalog/infra/departments").then((r) => r.items),
 };
 
 // ── Cart ─────────────────────────────────────────────────────────────────────

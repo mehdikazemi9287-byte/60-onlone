@@ -128,7 +128,7 @@ def _grant_staff_access(allowed: set[str]) -> bool:
         return False
     with get_db().read_transaction() as conn:
         held = set(staff_access.active_staff_roles(conn, g.current_user["id"]))
-    roles = sorted(held & permitted)
+        roles = sorted(staff_access.within_limits(conn, held & permitted, rule, request.method))
     if not roles:
         return False
     g.admin_access = {"via": "staff", "roles": roles}

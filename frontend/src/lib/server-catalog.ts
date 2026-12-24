@@ -35,10 +35,16 @@ export const serverTaxonomy = cache(async (): Promise<import("./storefront").Tax
   if (!res.ok) throw new Error("دریافت دسته‌ها ناموفق بود");
   return ((await res.json()) as { items: import("./storefront").TaxNode[] }).items;
 });
+/** The shop menu (all departments, «به‌زودی» included). */
+export const serverMenu = cache(async (): Promise<import("./storefront").TaxNode[]> => {
+  const res = await fetch(origin + "/api/v1/catalog/infra/departments", { cache: "no-store", signal: AbortSignal.timeout(10000) });
+  if (!res.ok) throw new Error("دریافت منو ناموفق بود");
+  return ((await res.json()) as { items: import("./storefront").TaxNode[] }).items;
+});
 export const serverCategories = cache(async () => {
   const data = { items: await serverTaxonomy() };
   const out: { slug: string; name_fa: string; product_count: number; level: string }[] = [];
-  const walk = (n: import("./storefront").TaxNode) => { out.push({ slug: n.slug, name_fa: n.name_fa, product_count: n.product_count, level: n.level }); n.children.forEach(walk); };
+  const walk = (n: import("./storefront").TaxNode) => { if (!n.test_only) out.push({ slug: n.slug, name_fa: n.name_fa, product_count: n.product_count, level: n.level }); n.children.forEach(walk); };
   data.items.forEach(walk);
   return out;
 });
@@ -88,6 +94,13 @@ export const serverShop = cache(async (slug: string): Promise<{ shop: import("./
   if (res.status === 404) return null;
   if (!res.ok) throw new Error("دریافت اطلاعات غرفه ناموفق بود");
   return res.json();
+});
+/** Booth extras; null when unavailable, so the goods list still renders. */
+export const serverBooth = cache(async (slug: string): Promise<import("./shops").Booth | null> => {
+  try {
+    const res = await fetch(origin + "/api/v1/shops/" + encodeURIComponent(slug) + "/booth", { cache: "no-store", signal: AbortSignal.timeout(6000) });
+    return res.ok ? res.json() : null;
+  } catch { return null; }
 });
 export const serverPack = cache(async (slug: string): Promise<import("./storefront").PackDetail | null> => {
   const res = await fetch(origin + "/api/v1/storefront/packs/" + encodeURIComponent(slug), { cache: "no-store", signal: AbortSignal.timeout(10000) });

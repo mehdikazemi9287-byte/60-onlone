@@ -79,6 +79,135 @@ class Infra(AppTestCase):
         self.product_row()
         assert self.client.get(url).get_json()["status"] == "active"
 
+    def test_recorded_specs_and_name_sizes_become_category_filters(self):
+        self.product_row()
+        self.product_row(2)
+        self.c.execute(
+            "UPDATE master_products SET specifications_json=? WHERE id=1",
+            (json.dumps({"رم": "۸ گیگابایت (ساختگی)", "مدل": "X1"}, ensure_ascii=False),),
+        )
+        self.c.execute("UPDATE products SET title_fa='ساختگی 250گرم' WHERE id=2")
+        r = self.client.get(P + "/products?category=synthetic").get_json()
+        assert r["facets"]["spec.رم"] == {"۸ گیگابایت": 1}, r["facets"]
+        assert r["facets"]["spec.وزن"] == {"۲۵۰ گرم": 1}, r["facets"]
+        assert "spec.مدل" not in r["facets"]
+        one = self.client.get(
+            P + "/products", query_string={"category": "synthetic", "spec.رم": "۸ گیگابایت"}
+        ).get_json()
+        assert [i["id"] for i in one["items"]] == [1]
+        assert not any(
+            k.startswith("spec.")
+            for k in self.client.get(P + "/products").get_json()["facets"]
+        )
+
+    def test_size_is_read_from_a_name_only_when_it_is_unambiguous(self):
+        from app.services.product_specs import filter_values, from_title
+
+        raw = {"package_quantity_basis": "source_declared_carton_quantity", "source_unit": "عدد", "HDMI": "دارد"}
+        assert filter_values(raw, "x") == {"spec.HDMI": "دارد"}
+
+        assert from_title("مغز گردو ۲۵۰گرم") == {"وزن": "۲۵۰ گرم"}
+        assert from_title("برنج هاشمی 4.5 کیلوگرم") == {"وزن": "۴٫۵ کیلوگرم"}
+        assert from_title("دلستر 1 لیتری") == {"حجم": "۱ لیتر"}
+        for name in ("بیسکویت 50 گرم 12 عددی", "پک 250 گرم و 1 لیتر", "چای سیلان"):
+            assert from_title(name) == {}, name
+
+    def test_departments_menu_lists_every_group_and_marks_empty_ones(self):
+        import re
+        from app.core import migrator
+        from app.services import menu_tree
+
+        self.c.execute(
+            "INSERT OR IGNORE INTO categories(slug,name_fa,level) VALUES('supermarket','ساختگی','category')"
+        )
+        path = next(m[2] for m in migrator.discover() if m[0] == "0110")
+        sql = path.read_text(encoding="utf-8")
+        self.c.executescript(sql)
+        count = self.c.execute("SELECT COUNT(*) FROM categories").fetchone()[0]
+        self.c.executescript(sql)
+        assert self.c.execute("SELECT COUNT(*) FROM categories").fetchone()[0] == count
+        assert (migrator.MIGRATIONS_PG_DIR / path.name).read_text(encoding="utf-8") == sql
+        pet = {s for s in re.findall(r"'(dept-pet--[a-z]+)'", sql)}
+        items = self.client.get(P + "/departments").get_json()["items"]
+        by = {i["slug"]: i for i in items}
+        assert {c["slug"] for c in by["dept-pet"]["children"]} == pet
+        assert by["dept-pet"]["status"] == "coming_soon"
+        assert self.client.get(P + "/category/dept-pet--cat").status_code == 200
+        assert {i["slug"] for i in items} <= {d["slug"] for d in menu_tree.spec()}
+        cid = self.c.execute("SELECT id FROM categories WHERE slug='dept-pet--cat'").fetchone()[0]
+        self.product_row()
+        self.c.execute("UPDATE products SET category_id=? WHERE id=1", (cid,))
+        items = self.client.get(P + "/departments").get_json()["items"]
+        pet = next(i for i in items if i["slug"] == "dept-pet")
+        assert pet["product_count"] == 1 and pet["children"][0]["slug"] == "dept-pet--cat"
+
+    def test_test_goods_are_listed_but_never_sold_and_one_switch_hides_them(self):
+        from app.services import sale_eligibility, storefront_service, test_catalog
+
+        c = self.c
+        c.execute("INSERT INTO master_products(id,public_product_id,canonical_name_fa,category,specifications_json,provenance) VALUES(91,'t91','ساختگی (تست)','synthetic',?,'test')", (json.dumps({"رم": "۸"}, ensure_ascii=False),))
+        c.execute("INSERT INTO products(id,slug,sku,title_fa,brand_fa,category_id,base_price_minor,master_product_id,provenance) VALUES(91,'t91','t91','ساختگی (تست)','',?,0,91,'test')", (self.cid,))
+        self.product_row()
+        c.execute("INSERT INTO test_catalog(master_product_id,kind,price_minor) VALUES(91,'good',5000),(1,'price',7000)")
+        test_catalog.switch(c, True)
+        c.commit()
+        url = P + "/products?category=synthetic"
+        items = {i["id"]: i for i in self.client.get(url).get_json()["items"]}
+        assert items[91]["test_price_minor"] == 5000 and items[91]["test_good"] and not items[91]["purchasable"]
+        assert items[1]["price_minor"] == 100 and "test_price_minor" not in items[1]  # a real price always wins
+        assert self.client.get(url + "&min_price=4000").get_json()["total"] == 1
+        d = self.client.get("/api/v1/storefront/products/t91").get_json()
+        assert d["sale_blocker"] == "test_product" and d["cta"] == "coming_soon" and d["noindex"], d["cta"]
+        assert d["test_price_minor"] == 5000 and not d["price_minor"]
+        assert sale_eligibility.eligible_offer_conn(c, 91) is None or not sale_eligibility.eligible_offer_conn(c, 91)["id"]
+        assert not self.client.get(P + "/status/synthetic").get_json()["test_only"]
+        assert self.client.post("/api/v1/admin/infra/test-catalog", json={"enabled": False}).status_code in (401, 403)
+        r = self.client.post("/api/v1/admin/infra/test-catalog", json={"enabled": False}, headers=self.h)
+        assert r.status_code == 200 and not r.get_json()["enabled"], r.get_json()
+        items = self.client.get(url).get_json()["items"]
+        assert [i["id"] for i in items] == [1] and "test_price_minor" not in items[0]
+        assert c.execute("SELECT COUNT(*) FROM test_catalog").fetchone()[0] == 2
+        test_catalog.switch(c, True)
+        c.commit()
+        assert self.client.get(url).get_json()["total"] == 2
+
+    def test_test_goods_file_loads_once(self):
+        from app.core.deps import get_db
+        from scripts.load_test_catalog import load
+
+        self.c.commit()
+        with self.app.app_context():
+            n = load(get_db())
+            assert n["goods"] > 300 and n["enabled"], n
+            assert load(get_db()) is None  # once only
+        # Every test good says so in its name and none has a sellable offer.
+        assert not self.c.execute("SELECT COUNT(*) FROM products WHERE provenance='test' AND title_fa NOT LIKE '%(تست)'").fetchone()[0]
+        assert not self.c.execute("SELECT COUNT(*) FROM seller_offers so JOIN products p ON p.id=so.product_id WHERE p.provenance='test'").fetchone()[0]
+        shelf = self.client.get(P + "/test-shelf").get_json()["items"]
+        assert shelf and all(i["test_price_minor"] > 0 for i in shelf)
+
+    def test_test_prices_fill_only_matching_real_goods(self):
+        import json
+        from unittest import mock
+
+        from app.core.deps import get_db
+        from scripts import load_test_catalog as loader
+
+        self.product_row()
+        self.product_row(2)
+        mid = lambda i: self.c.execute("SELECT master_product_id FROM products WHERE id=?", (i,)).fetchone()[0]  # noqa: E731
+        name = self.c.execute("SELECT title_fa FROM products WHERE id=1").fetchone()[0]
+        self.c.commit()
+        path = mock.Mock(read_text=lambda **_: json.dumps([[1, name, 5000], [1, name, 9000], [2, "کالای دیگری", 7000], [99999, "x", 1]]))
+        with self.app.app_context(), mock.patch.object(loader, "PRICES", path):
+            assert loader.load_prices(get_db()) == 1
+            assert loader.load_prices(get_db()) == 0  # repeat adds nothing
+        got = self.c.execute("SELECT master_product_id, price_minor FROM test_catalog").fetchall()
+        assert [tuple(r) for r in got] == [(mid(1), 5000)]
+        assert self.c.execute("SELECT enabled FROM test_catalog_state").fetchone()[0] == 0  # switch untouched
+        rows = json.loads(loader.PRICES.read_text(encoding="utf-8"))
+        assert len(rows) > 1300 and all(p > 0 and p % 10000 == 0 for _, _, p in rows)
+
     def test_filters(self):
         self.product_row()
         self.product_row(2)
@@ -295,7 +424,7 @@ class Infra(AppTestCase):
         before = [
             tuple(r) for r in original.query("SELECT * FROM categories ORDER BY id")
         ]
-        assert upgrade(clone) == ["0100", "0101", "0102", "0103", "0104", "0105", "0106", "0107", "0108", "0109"]
+        assert upgrade(clone) == ["0100", "0101", "0102", "0103", "0104", "0105", "0106", "0107", "0108", "0109", "0110", "0111", "0112", "0113", "0114", "0115"]
         clone.execute("INSERT INTO buying_levels(name) VALUES('ساختگی')")
         for path in sorted(
             (Path(__file__).parents[1] / "rollback").glob("01*_infra*.sql"),
@@ -304,7 +433,7 @@ class Infra(AppTestCase):
             clone.executescript(path.read_text())
         for db in (original, clone):
             assert [
-                tuple(r) for r in db.query("SELECT * FROM categories ORDER BY id")
+                tuple(r) for r in db.query("SELECT * FROM categories WHERE COALESCE(seed_source,'')<>'menu20261223' ORDER BY id")
             ] == before
             assert not db.query("PRAGMA foreign_key_check")
         assert clone.query_one("SELECT name FROM archived_buying_levels")[0] == "ساختگی"

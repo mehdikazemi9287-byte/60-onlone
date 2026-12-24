@@ -4,7 +4,7 @@ from pathlib import Path
 from flask import Blueprint, request, render_template_string
 from app.core.deps import get_db, get_settings
 from app.core.errors import NotFoundError, ValidationError
-from app.services import catalog_service, otp_service, text_norm
+from app.services import catalog_service, otp_service, product_specs, test_catalog, text_norm
 
 bp = Blueprint("infra", __name__, url_prefix="/api/v1/catalog/infra")
 
@@ -126,6 +126,48 @@ def menu():
     return {"items": tree(publications())[0]}
 
 
+def _specs(recorded, p, test):
+    raw = recorded.get(p["master_product_id"]) if p["id"] > 0 else None
+    return raw if raw and raw != "{}" else (test or {}).get("specs")
+
+
+@bp.get("/test-shelf")
+def test_shelf():
+    """One test good per department for the home page; empty when the switch is off."""
+    with get_db().read_transaction() as c:
+        tests = test_catalog.rows(c)
+    if not tests:
+        return {"items": []}
+    items = {p["category_slug"]: p for p in visible() if tests.get(p["master_product_id"], {}).get("kind") == "good"}
+    from app.services import menu_tree
+
+    out = []
+    for d in menu_tree.spec():
+        hit = next((s for s in sorted(menu_tree._slugs(d) - {None}) if s in items), None)
+        if hit:
+            p = items.pop(hit)
+            out.append({"slug": p["slug"], "title_fa": p["title_fa"], "category_slug": hit, "department": d["name"],
+                        "color": d["color"], "test_price_minor": tests[p["master_product_id"]]["price_minor"]})
+    return {"items": out}
+
+
+@bp.get("/departments")
+def departments():
+    from app.services import menu_tree, storefront_service
+
+    images = {}
+
+    def collect(rows):
+        for n in rows:
+            images[n["slug"]] = n["cover_image_url"] or n["image_url"]
+            collect(n["children"])
+
+    with get_db().read_transaction() as c:
+        collect(storefront_service.taxonomy(c))
+    roots, nodes = tree(publications())
+    return {"items": menu_tree.build(roots, {k: n for k, n in nodes.items() if "status" in n}, images)}
+
+
 @bp.route("/category/<slug>", methods=["GET", "POST"])
 def category(slug):
     n = find(tree(publications())[1], slug)
@@ -199,12 +241,14 @@ def products():
     words = q.split()
     keys = {"brand", "color", "fast", "in_stock", "seller_type"}
     wanted = {
-        k: set(args.getlist(k)) for k in args if k in keys or k.startswith("attr.")
+        k: set(args.getlist(k)) for k in args if k in keys or k.startswith(("attr.", "spec."))
     }
+    with_specs = bool(args.get("category")) or any(k.startswith("spec.") for k in wanted)
     facets = {}
     matches = []
     schemas = {}
     with get_db().read_transaction() as c:
+        tests = test_catalog.rows(c)
         extra = {
             r["product_id"]: dict(r)
             for r in c.execute("SELECT * FROM public_listing_details")
@@ -215,6 +259,10 @@ def products():
                 "SELECT i.product_id,SUM(i.quantity) AS qty FROM order_items i JOIN orders o ON o.id=i.order_id WHERE o.status IN ('paid','fulfilling','delivered') GROUP BY i.product_id"
             )
         }
+        specs = {
+            r["id"]: r["specifications_json"]
+            for r in (c.execute("SELECT id,specifications_json FROM master_products WHERE status='active'") if with_specs else ())
+        }
         dates = {
             r["id"]: str(r["created_at"])
             for r in c.execute(
@@ -223,7 +271,12 @@ def products():
         }
         for p in items:
             pid = p["id"]
+            test = tests.get(p["master_product_id"])
             price = p["price_minor"]
+            if test and price is None:  # a real price always wins
+                # Labelled test price: shown, sorted and filtered like a price, but the product stays unpurchasable.
+                p = dict(p, test_price_minor=test["price_minor"], test_good=test["kind"] == "good")
+                price = test["price_minor"]
             title = text_norm.normalize(p["title_fa"])
             brand = p["brand_fa"] or ""
             if p["category_slug"] not in allowed:
@@ -254,6 +307,10 @@ def products():
                 for k, v in cs.get_values(c, p["master_product_id"]).items():
                     if k in schemas[cid]:
                         fields["attr." + k] = v
+            if with_specs:
+                for k, v in product_specs.filter_values(_specs(specs, p, test), p["title_fa"]).items():
+                    if not (k == "spec.وزن" and "attr.weight_g" in fields) and not (k == "spec.حجم" and "attr.volume_ml" in fields):
+                        fields[k] = v
             values = {
                 k: {
                     str(x).lower() if isinstance(x, bool) else str(x)
@@ -286,7 +343,7 @@ def products():
     matches.sort(reverse=True)
     return {
         "items": [x[2] for x in matches[(page - 1) * size : page * size]],
-        "facets": facets,
+        "facets": product_specs.trim(facets, wanted),
         "total": len(matches),
         "page": page,
         "page_size": size,
@@ -296,7 +353,12 @@ def products():
 
 @bp.get("/status/<slug>")
 def status(slug):
-    node = find(tree(publications())[1], slug)
-    return {k: node[k] for k in ("slug", "name_fa", "product_count", "status")}, {
-        "Cache-Control": "no-store"
-    }
+    rows = publications()
+    with get_db().read_transaction() as c:
+        tests = test_catalog.goods(c)
+    node = find(tree(rows)[1], slug)
+    real = find(tree([r for r in rows if r["id"] not in tests])[1], slug)["product_count"] if tests else node["product_count"]
+    return {
+        **{k: node[k] for k in ("slug", "name_fa", "product_count", "status")},
+        "test_only": bool(node["product_count"]) and not real,
+    }, {"Cache-Control": "no-store"}

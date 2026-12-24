@@ -1,11 +1,11 @@
 "use client";
 // Wishlist tab of Stitch screen 89. The wishlist is stored only in this browser (lib/wishlist.ts, localStorage);
-// each saved slug is resolved through the real catalog API. No backend wishlist exists, so share / "move all to cart" /
-// recurring baskets from Stitch are not rendered (see docs/design/stitch/impl/personal-tools/REPORT.md).
+// each saved slug is resolved through the real catalog API. «افزودن همه به سبد» (Stitch 030) adds every buyable item once and
+// keeps the list. No backend wishlist exists, so share / recurring baskets from Stitch are not rendered (see docs/design/stitch/impl/personal-tools/REPORT.md).
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowUpDown, BadgeCheck, Filter, Heart, Contact, Info, Mail, Phone, User } from "lucide-react";
-import { addresses as addressesApi, catalog } from "@/lib/api";
+import { ArrowUpDown, BadgeCheck, Filter, Heart, Contact, Info, Mail, Phone, ShoppingCart, User } from "lucide-react";
+import { addresses as addressesApi, cart as cartApi, catalog } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { ProductCard } from "@/components/product/ProductCard";
 import { useWishlist } from "@/lib/wishlist";
@@ -65,6 +65,8 @@ export function WishlistView() {
   const [addrCount, setAddrCount] = useState<number | null>(null);
   const [filter, setFilter] = useState<FilterId>("all");
   const [sort, setSort] = useState<"newest" | "oldest">("newest");
+  const [adding, setAdding] = useState(false);
+  const [addMsg, setAddMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const slugKey = wishlist.slugs.join("|");
 
   useEffect(() => {
@@ -94,6 +96,18 @@ export function WishlistView() {
   }, [products, filter, sort, slugKey]);
 
   const counts = useMemo(() => Object.fromEntries(FILTERS.map((f) => [f.id, products ? products.filter(f.test).length : 0])), [products]);
+
+  // Same rule as the product card's own button: a product with several variants must be chosen on its page.
+  const buyable = useMemo(() => (products ?? []).filter((p) => FILTERS[2].test(p) && (p.variant_count ?? 1) <= 1), [products]);
+  const addAll = async () => {
+    if (!token) { window.location.href = "/login?next=/wishlist"; return; }
+    setAdding(true); setAddMsg(null);
+    const failed: string[] = [];
+    for (const p of buyable) { try { await cartApi.add(token, p.id, 1); } catch { failed.push(p.name); } }
+    const done = buyable.length - failed.length;
+    setAddMsg({ ok: !failed.length, text: `${toPersianNum(done)} کالا به سبد اضافه شد.${failed.length ? ` اضافه نشد: ${failed.join("، ")}` : ""}` });
+    setAdding(false);
+  };
 
   return (
     <WishlistAddressFrame active="wishlist" wishlistCount={wishlist.slugs.length} addressCount={addrCount}>
@@ -132,6 +146,13 @@ export function WishlistView() {
             </label>
           </div>
 
+          {buyable.length > 0 && (
+            <div className="mb-4 flex flex-wrap items-center gap-3">
+              <button type="button" onClick={addAll} disabled={adding} className={cn(pBtnPrimary, "disabled:opacity-60")}>
+                <ShoppingCart className="h-4 w-4" aria-hidden />{adding ? "در حال افزودن…" : `افزودن همهٔ موجودها به سبد (${toPersianNum(buyable.length)})`}</button>
+              {addMsg && <p role={addMsg.ok ? "status" : "alert"} className={cn("text-xs font-bold", addMsg.ok ? "text-success-700" : "text-danger-700")}>{addMsg.text} <Link href="/cart" className="underline underline-offset-4">دیدن سبد</Link></p>}
+            </div>
+          )}
           {visible.length ? (
             // Own grid (not ProductGrid): one column below 480px so the shared ProductCard's price + add-to-cart row is not clipped.
             <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 md:grid-cols-3 md:gap-5 lg:grid-cols-4">

@@ -5,6 +5,7 @@ import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { shops, HEALTH_LABEL, type Shop, type ShopBalance } from "@/lib/shops";
 import { formatPrice } from "@/lib/utils";
+import { BoothEditor, PayoutBox } from "@/components/seller/BoothEditor";
 import { SellerTools } from "@/components/seller/SellerTools";
 
 export function MyShop() {
@@ -34,6 +35,7 @@ export function MyShop() {
           {shop.url && <Link className="underline" href={shop.url}>دیدن صفحهٔ غرفه</Link>} ·{" "}
           <Link className="underline" href="/supplier/offers">مدیریت کالاها و قیمت‌ها</Link>
         </p>
+        {shop.onboarding_stage === "approved" && <><PayoutBox token={token} shop={shop} readyMinor={balance.ready_minor} onShop={(next) => setMine({ ...mine, shop: next })} /><BoothEditor token={token} /></>}
         {shop.onboarding_stage === "approved" && <SellerTools token={token} isBrand={shop.kind === "brand"} />}
       </div>
     );

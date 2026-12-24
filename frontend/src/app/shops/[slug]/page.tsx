@@ -1,13 +1,14 @@
 // /shops/[slug] — Stitch 93 brand/shop booth. Server-rendered for SEO (one H1, bio and the first page of products
 // in the HTML, Store JSON-LD). Prices come only from the public endpoint GET /api/v1/shops/:slug, whose
 // backend query (seller_shop_service.public_shop) restricts offers to the RETAIL channel, so organization /
-// wholesale prices (price_entitlement) can never appear here. No ratings/reviews: rating_x10 is an internal
-// admin score, not customer reviews, and is deliberately not shown.
+// wholesale prices (price_entitlement) can never appear here. rating_x10 is an internal
+// admin score and is not shown; the booth's reviews are approved buyer reviews of its products (Stitch 075, migration 0112).
 import { notFound } from "next/navigation";
 import { BadgeCheck, MapPin, Package, Store } from "lucide-react";
-import { serverShop, site } from "@/lib/server-catalog";
+import { serverBooth, serverShop, site } from "@/lib/server-catalog";
 import { KIND_LABEL, safeLogo } from "@/lib/shops";
 import { toPersianNum } from "@/lib/utils";
+import { BoothSections, FollowShop } from "@/components/stitch/shop/BoothSections";
 import { ShopItemCard, ShopMoreItems } from "@/components/stitch/shop/ShopBooth";
 
 export default async function ShopPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -18,6 +19,7 @@ export default async function ShopPage({ params }: { params: Promise<{ slug: str
     return <div className="internal-page container-page py-20 text-center text-neutral-500" role="alert">بارگذاری غرفه ناموفق بود. دوباره تلاش کن.</div>;
   }
   if (!data) notFound();
+  const booth = await serverBooth(slug);
   const { shop, items, total, page_size } = data;
   const logo = safeLogo(shop.logo_url);
   const place = [shop.province, shop.city].filter(Boolean).join("، ");
@@ -54,6 +56,7 @@ export default async function ShopPage({ params }: { params: Promise<{ slug: str
             </div>
           </div>
           {shop.bio && <p id="shop-about" className="mt-4 max-w-3xl scroll-mt-40 border-t border-line pt-4 text-sm leading-8 text-neutral-700">{shop.bio}</p>}
+          {booth && <div className="mt-4"><FollowShop slug={slug} followers={booth.followers} /></div>}
         </header>
 
         {/* Stitch 93 fact row — only facts the public endpoint returns (no invented satisfaction, order or response stats). */}
@@ -70,6 +73,9 @@ export default async function ShopPage({ params }: { params: Promise<{ slug: str
           <a href="#shop-items" aria-current="true" className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-t-xl bg-mm-navy px-4 text-sm font-bold text-white">
             <Package className="h-4 w-4" aria-hidden />همهٔ کالاهای غرفه ({toPersianNum(total)})</a>
           {shop.bio && <a href="#shop-about" className="inline-flex min-h-11 shrink-0 items-center px-4 text-sm font-bold text-neutral-600 hover:text-mm-navy">درباره‌ی غرفه</a>}
+          {!!booth?.packs.length && <a href="#shop-packs" className="inline-flex min-h-11 shrink-0 items-center px-4 text-sm font-bold text-neutral-600 hover:text-mm-navy">پک‌ها</a>}
+          {(booth?.wholesale_terms || booth?.delivery_terms) && <a href="#shop-terms" className="inline-flex min-h-11 shrink-0 items-center px-4 text-sm font-bold text-neutral-600 hover:text-mm-navy">شرایط فروش</a>}
+          {!!booth?.reviews.count && <a href="#shop-reviews" className="inline-flex min-h-11 shrink-0 items-center px-4 text-sm font-bold text-neutral-600 hover:text-mm-navy">نظر خریداران</a>}
         </nav>
 
         <section aria-labelledby="shop-items" className="mt-6">
@@ -84,6 +90,7 @@ export default async function ShopPage({ params }: { params: Promise<{ slug: str
             </ul>
           )}
         </section>
+        {booth && <BoothSections booth={booth} />}
       </div>
     </div>
   );

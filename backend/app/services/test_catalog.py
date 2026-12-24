@@ -1,0 +1,54 @@
+"""Temporary test goods and prices (owner order 2026-12-23), kept apart from the real catalog and switched off in one step.
+
+Two kinds of rows in ``test_catalog``:
+* ``good``  – a product that exists only for the test (provenance 'test', «(تست)» in its name). It is listed and has
+              specs and a test price, but it can never be ordered and is never offered to search engines.
+* ``price`` – a real product that has no price yet: only a labelled test price (and specs, when none are recorded).
+              The product row, its offers and its order rules are not touched.
+Switching off hides every test good and every test price. Nothing is deleted.
+"""
+from __future__ import annotations
+
+import json
+from datetime import datetime, timezone
+
+MESSAGE_FA = "این کالا برای تست سایت است؛ قیمت و مشخصات آن نمونه است و فروخته نمی‌شود."
+
+
+def enabled(conn) -> bool:
+    r = conn.execute("SELECT enabled FROM test_catalog_state WHERE id=1").fetchone()
+    return bool(r and r["enabled"])
+
+
+def rows(conn) -> dict[int, dict]:
+    """{master_product_id: {kind, price_minor, specs}}; empty when the switch is off."""
+    if not enabled(conn):
+        return {}
+    return {r["master_product_id"]: {"kind": r["kind"], "price_minor": r["price_minor"], "specs": json.loads(r["specs_json"] or "{}")}
+            for r in conn.execute("SELECT master_product_id, kind, price_minor, specs_json FROM test_catalog")}
+
+
+def goods(conn) -> set[int]:
+    """Product ids of the test-only goods."""
+    return {r["id"] for r in conn.execute("SELECT p.id FROM products p JOIN test_catalog t ON t.master_product_id=p.master_product_id WHERE t.kind='good'")}
+
+
+def one(conn, master_product_id: int | None) -> dict | None:
+    if not enabled(conn):
+        return None
+    r = conn.execute("SELECT kind, price_minor, specs_json FROM test_catalog WHERE master_product_id=?", (master_product_id,)).fetchone()
+    return {"kind": r["kind"], "price_minor": r["price_minor"], "specs": json.loads(r["specs_json"] or "{}")} if r else None
+
+
+def switch(conn, on: bool) -> dict:
+    now = datetime.now(timezone.utc).isoformat()
+    conn.execute("UPDATE test_catalog_state SET enabled=?, updated_at=? WHERE id=1", (int(on), now))
+    conn.execute("UPDATE products SET is_active=? WHERE master_product_id IN (SELECT master_product_id FROM test_catalog WHERE kind='good')", (int(on),))
+    # The storefront cache is keyed on master_products.updated_at.
+    conn.execute("UPDATE master_products SET updated_at=? WHERE id IN (SELECT master_product_id FROM test_catalog)", (now,))
+    return status(conn)
+
+
+def status(conn) -> dict:
+    n = {r["kind"]: r["n"] for r in conn.execute("SELECT kind, COUNT(*) AS n FROM test_catalog GROUP BY kind")}
+    return {"enabled": enabled(conn), "goods": n.get("good", 0), "prices": n.get("price", 0)}

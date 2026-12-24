@@ -77,7 +77,7 @@ def _quantity(value) -> int | None:
     return q if 1 <= q <= MAX_QTY else None
 
 
-def _rows(filename: str, data: bytes) -> list[list]:
+def _rows(filename: str, data: bytes, limit: int = MAX_LINES + 50) -> list[list]:
     name = (filename or "").lower()
     if name.endswith(".xlsx"):
         try:
@@ -92,7 +92,7 @@ def _rows(filename: str, data: bytes) -> list[list]:
             out = []
             for row in wb.active.iter_rows(values_only=True):
                 out.append(list(row))
-                if len(out) > MAX_LINES + 50:
+                if len(out) > limit:
                     break
             return out
         finally:
@@ -103,7 +103,7 @@ def _rows(filename: str, data: bytes) -> list[list]:
         except UnicodeDecodeError:
             raise ValidationError("فایل CSV باید با کدگذاری UTF-8 ذخیره شده باشد") from None
         dialect = "excel-tab" if "\t" in text.split("\n", 1)[0] else "excel"
-        return [r for r in csv.reader(io.StringIO(text), dialect=dialect)][: MAX_LINES + 50]
+        return [r for r in csv.reader(io.StringIO(text), dialect=dialect)][:limit]
     raise ValidationError("فقط فایل اکسل (.xlsx) یا CSV پذیرفته می‌شود")
 
 

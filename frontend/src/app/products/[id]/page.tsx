@@ -5,7 +5,8 @@ import type { Metadata } from "next";
 // 2026-12-13: Stitch _2/_11 layout; ./ProductDetail.tsx is kept as the previous version.
 import ProductDetail from "./ProductDetailStitch";
 import { metaDescription, serverStorefrontProduct, site } from "@/lib/server-catalog";
-import { serverProductReviews } from "@/lib/reviews";
+import { serverProductInfo, serverProductReviews } from "@/lib/reviews";
+import { ProductInfo } from "@/components/stitch/product/ProductInfo";
 import { ProductReviews } from "@/components/stitch/reviews/ProductReviews";
 export const dynamic = "force-dynamic";
 const publicDetail=cache(async (slug:string)=>{
@@ -48,6 +49,7 @@ async function ProductBody({d}:{d:NonNullable<Awaited<ReturnType<typeof publicDe
   // Approved customer reviews only (Stitch 78). products.rating_x10 is an internal admin score and is never used.
   const reviewProductId = typeof p.sku_id === "number" && p.sku_id > 0 ? p.sku_id : null;
   const reviews = reviewProductId ? await serverProductReviews(p.slug) : null;
+  const info = reviewProductId ? await serverProductInfo(p.slug) : null;
   const rated = reviews && reviews.summary.count > 0 && reviews.summary.average != null ? reviews : null;
   const breadcrumb = {
     "@context": "https://schema.org",
@@ -87,7 +89,7 @@ async function ProductBody({d}:{d:NonNullable<Awaited<ReturnType<typeof publicDe
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, "\\u003c") }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb).replace(/</g, "\\u003c") }} />
       <ProductDetail key={p.slug} initial={d} rating={rated ? { average: rated.summary.average!, count: rated.summary.count } : null}
-        reviews={rated && rated.items.length && reviewProductId ? <ProductReviews key={p.slug} slug={p.slug} productId={reviewProductId} initial={reviews} /> : null} />
+        reviews={<>{info && <ProductInfo key={p.slug} slug={p.slug} title={p.title_fa} data={info} />}{rated && rated.items.length && reviewProductId ? <ProductReviews key={p.slug} slug={p.slug} productId={reviewProductId} initial={reviews} /> : null}</>} />
     </>
   );
 }

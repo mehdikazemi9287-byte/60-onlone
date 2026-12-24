@@ -1,6 +1,5 @@
 import { publicCache } from "@/lib/public-cache";
 import Link from "next/link";
-import Image from "next/image";
 import {
   ChevronLeft,
   LayoutGrid,
@@ -23,6 +22,8 @@ import {
   url,
   sorts,
 } from "./contracts";
+import { ProductPhoto } from "../ProductPhoto";
+import { TestTag } from "../TestTag";
 import s from "./catalog.module.css";
 
 const format = (v: number) => v.toLocaleString("fa-IR");
@@ -72,15 +73,12 @@ function Card({ item: p }: { item: Item }) {
   return (
     <article className={s.card}>
       <div className={s.photo}>
-        {p.image_url && (
-          <Image
-            unoptimized
-            width={300}
-            height={300}
-            src={p.image_url}
-            alt={p.title_fa}
-          />
-        )}
+        <ProductPhoto
+          src={p.image_url}
+          alt={p.title_fa}
+          slug={p.category_slug}
+          category={p.category_name_fa}
+        />
         {discount && <b>{discount}</b>}
       </div>
       <div className={s.info}>
@@ -107,6 +105,11 @@ function Card({ item: p }: { item: Item }) {
               )}
               <strong>{formatPrice(price)}</strong>
             </>
+          ) : p.test_price_minor ? (
+            <strong style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              {formatPrice(p.test_price_minor)}
+              <TestTag label={p.test_good ? "تست" : "قیمت تست"} />
+            </strong>
           ) : inquiry ? (
             <span>استعلام قیمت</span>
           ) : p.in_stock ? (
@@ -218,7 +221,9 @@ export async function Catalog({
   const max =
     data.price_hidden || !data.total
       ? null
-      : (await get<Results>(root + "/products?" + upper)).items[0]?.price_minor;
+      : ((i) => i?.price_minor ?? i?.test_price_minor)(
+          (await get<Results>(root + "/products?" + upper)).items[0],
+        );
   const list = p.get("view") === "list";
   const sort = p.get("sort") || "relevance";
   const pages = Array.from(

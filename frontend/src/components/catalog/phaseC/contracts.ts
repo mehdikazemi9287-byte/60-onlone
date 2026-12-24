@@ -23,6 +23,10 @@ export type Item = {
   color?: string;
   colors?: string[];
   inquiry_only?: boolean;
+  category_slug?: string;
+  category_name_fa?: string;
+  test_price_minor?: number | null;
+  test_good?: boolean;
 };
 export type Results = {
   items: Item[];
@@ -54,7 +58,8 @@ export function query(input: Params) {
       (/^(q|category|brand|color|fast|seller_type|in_stock|sort|view|page|min_price|max_price)$/.test(
         k,
       ) ||
-        k.startsWith("attr."))
+        k.startsWith("attr.") ||
+        k.startsWith("spec."))
     )
       for (const part of Array.isArray(v) ? v : [v])
         if (part) params.append(k, part);

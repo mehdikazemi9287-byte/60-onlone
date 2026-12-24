@@ -14,11 +14,12 @@
 // quote / purchase request instead of any estimated price. Customer reviews come from page.tsx (approved only,
 // wave 3). Stitch elements without an API (discount badges, customization services, seller phone) are intentionally not rendered.
 
+import { IconTile, TestTag } from "@/components/catalog/TestTag";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, BadgeCheck, Star, Building2, CheckCircle2, ChevronLeft, Clock, ImageOff, Layers, PackageCheck, Receipt, ShieldCheck, ShoppingCart, Store, User } from "lucide-react";
+import { AlertTriangle, BadgeCheck, Star, Building2, CheckCircle2, ChevronLeft, Clock, Layers, PackageCheck, Receipt, ShieldCheck, ShoppingCart, Store, User } from "lucide-react";
 import { addProductToOrgDraft } from "@/lib/procurement/draft";
 import { apiRequest, cart as cartApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
@@ -75,7 +76,7 @@ function StockAlert({ slug }: { slug: string }) {
   );
 }
 
-function MiniCard({ c }: { c: Card }) {
+function MiniCard({ c, category }: { c: Card; category?: { slug: string; name_fa: string } }) {
   const [bad, setBad] = useState(false);
   const ref = useRef<HTMLImageElement>(null);
   useEffect(() => { const el = ref.current; if (el?.complete && (el.naturalWidth === 0 || isTinyImage(el))) setBad(true); }, []);
@@ -83,7 +84,7 @@ function MiniCard({ c }: { c: Card }) {
     <Link href={`/products/${c.slug}`} className="flex min-w-0 flex-col gap-2 rounded-2xl border border-neutral-200 bg-white p-3 transition-colors hover:border-ink">
       <span className="flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-mm-bg">
         {c.image_url && !bad ? <Image unoptimized width={300} height={300} ref={ref} src={c.image_url} alt={c.title_fa} className="h-full w-full object-contain p-2"
-          onError={() => setBad(true)} onLoad={(e) => { if (isTinyImage(e.currentTarget)) setBad(true); }} /> : <ImageOff className="h-8 w-8 text-neutral-300" />}
+          onError={() => setBad(true)} onLoad={(e) => { if (isTinyImage(e.currentTarget)) setBad(true); }} /> : <IconTile slug={category?.slug ?? ""} name={category?.name_fa ?? ""} />}
       </span>
       <span className="line-clamp-2 min-h-[40px] text-sm font-bold text-mm-text">{c.title_fa}</span>
       <span className="text-xs text-mm-muted">{c.brand_fa}{c.variant_count > 1 ? ` · ${toPersianNum(c.variant_count)} مدل` : ""}</span>
@@ -226,7 +227,10 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
 
         <section aria-label="مشخصات و خرید کالا" className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] lg:gap-x-8 lg:gap-y-6 lg:rounded-[18px] lg:border lg:border-[#E4E2DD] lg:bg-white lg:p-8 xl:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(300px,3fr)] xl:items-start">
           {/* Stitch _11 mobile order: gallery → info → buy box; _2 desktop: three columns in one card. */}
-          <ProductGallery images={p.images} title={p.title_fa} className="lg:col-start-1 lg:row-start-1" />
+          {!p.images.length
+            ? <div className="relative aspect-square lg:col-start-1 lg:row-start-1"><IconTile slug={d.breadcrumbs.at(-1)?.slug ?? ""} name={d.breadcrumbs.at(-1)?.name_fa ?? ""} />
+                <span className="absolute inset-x-0 bottom-4 text-center text-xs text-[#304A59]">عکس این کالا هنوز ثبت نشده است</span></div>
+            : <ProductGallery images={p.images} title={p.title_fa} className="lg:col-start-1 lg:row-start-1" />}
 
           <div className={cn(card, "min-w-0 space-y-4 p-4 lg:col-start-1 lg:row-start-2 lg:border-0 lg:p-0 xl:col-start-2 xl:row-start-1")}>
             <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -241,6 +245,7 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
             <div>
               <h1 className="text-balance text-[24px] font-bold leading-[34px] text-[#0A2735]">{p.title_fa}</h1>
               {p.variant_label && <p className="mt-1 text-sm text-mm-muted">{p.variant_label}</p>}
+              {d.test_price_minor ? <p className="mt-3 flex items-center gap-2 text-lg font-black text-[#0A2735]">{formatPrice(d.test_price_minor)}<TestTag label="قیمت تست" /></p> : null}
               <p className="mt-2 text-xs text-mm-muted">کد کالا: <span dir="ltr" className="font-bold">{p.sku}</span></p>
             </div>
             {p.description_fa && (
@@ -290,7 +295,7 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
 
                 {comingSoon ? (
                   <div className="space-y-2">
-                    <p className="rounded-xl bg-honey-tint px-3 py-3 text-center text-base font-black text-ink ring-1 ring-honey/50">به‌زودی</p>
+                    <p className="rounded-xl bg-honey-tint px-3 py-3 text-center text-base font-black text-ink ring-1 ring-honey/50">{d.test_good ? "کالای تست" : "به‌زودی"}</p>
                     {d.sale_blocker && SALE_BLOCKER_FA[d.sale_blocker] && <p className="text-xs leading-6 text-mm-muted">{SALE_BLOCKER_FA[d.sale_blocker]}</p>}
                   </div>
                 ) : (
@@ -371,12 +376,12 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
                 )}
 
                 {seller&&<p className="mt-3 rounded-lg bg-slate-50 p-3 text-sm">{STOCK_FA[seller.stock_state]}{seller.available!=null&&seller.available>0&&seller.available<=5&&` · تنها ${toPersianNum(seller.available)} عدد باقی مانده`}</p>}
-                <ul className="mt-5 space-y-2 border-t border-warm-beige pt-4 text-xs leading-6 text-mm-muted">
+                {!d.test_good && <ul className="mt-5 space-y-2 border-t border-warm-beige pt-4 text-xs leading-6 text-mm-muted">
                   <li>گارانتی · {warranty||"اطلاعاتی ثبت نشده است"}</li>
                   <li>ارسال · {seller?.lead_time_days!=null?`زمان تأمین ${toPersianNum(seller.lead_time_days)} روز`:"بررسی روش ارسال در سبد خرید"}</li>
                   <li className="flex gap-2"><ShieldCheck className="mt-0.5 h-4 w-4 flex-none text-ink" aria-hidden="true" />مشخصات کالا از منبع رسمی برند ثبت شده است. قیمتی که می‌بینید همیشه قیمت تأییدشده فروشنده است، نه قیمت تخمینی.</li>
                   {showOrg && <li className="flex gap-2"><Building2 className="mt-0.5 h-4 w-4 flex-none text-ink" aria-hidden="true" />خرید سازمانی از مسیر میز سفارش سازمان ثبت و پیگیری می‌شود.</li>}
-                </ul>
+                </ul>}
               </div>
             </div>
           </aside>
@@ -393,7 +398,7 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
             <SpecPanel description={p.description_fa} groups={specGroups} specs={p.specs} />
           </div>
           <div className="min-w-0 space-y-4 lg:col-span-5 xl:col-span-4">
-              <section aria-label="فروشندگان" className={cn(card, "p-4 sm:p-5")}>
+              {!d.test_good && <section aria-label="فروشندگان" className={cn(card, "p-4 sm:p-5")}>
                 <h2 className="mb-3 flex items-center gap-2 text-base font-black text-mm-text"><Store className="h-5 w-5" aria-hidden="true" /> فروشندگان این کالا</h2>
                 {!d.offers.length ? (
                   <p className="text-sm leading-7 text-neutral-600">با ثبت استعلام، درخواست شما برای تأمین‌کنندگان این کالا ارسال می‌شود و قیمت روز، موجودی و زمان تحویل به شما اعلام می‌شود.</p>
@@ -421,7 +426,7 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
                 )}
                 {!d.sales_enabled && d.offers.some((o) => o.price_minor != null) && (
                   <p className="mt-2 flex items-start gap-1 text-xs text-amber-800"><AlertTriangle className="h-4 w-4 flex-none" /> خرید آنلاین تا اتصال درگاه پرداخت فعال نیست؛ از «درخواست خرید» استفاده کنید.</p>)}
-              </section>
+              </section>}
 
           </div>
         </div>
@@ -430,9 +435,9 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
         {reviews}
 
         {d.alternatives.length > 0 && <section className="mt-8"><h2 className="mb-3 flex items-center gap-2 text-lg font-black text-mm-text md:text-[22px]"><BadgeCheck className="h-5 w-5 text-honey" aria-hidden="true" />جایگزین‌های هم‌نوع</h2>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{d.alternatives.slice(0, 8).map((c) => <MiniCard key={c.slug} c={c} />)}</div></section>}
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{d.alternatives.slice(0, 8).map((c) => <MiniCard key={c.slug} c={c} category={d.breadcrumbs.at(-1)} />)}</div></section>}
         {d.related.length > 0 && <section className="mt-8"><h2 className="mb-3 text-lg font-black text-mm-text md:text-[22px]">کالاهای مرتبط</h2>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{d.related.slice(0, 8).map((c) => <MiniCard key={c.slug} c={c} />)}</div></section>}
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{d.related.slice(0, 8).map((c) => <MiniCard key={c.slug} c={c} category={d.breadcrumbs.at(-1)} />)}</div></section>}
       </div>
 
       {cartBar && (
