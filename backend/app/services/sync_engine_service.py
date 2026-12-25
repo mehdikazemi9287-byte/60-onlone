@@ -435,16 +435,16 @@ def run_full_sync(
                          source_ref, synced_at, created_at, updated_at)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(inventory_source_id, offer_id) DO UPDATE SET
-                        quantity   = CASE WHEN excluded.version > version
-                                         THEN excluded.quantity ELSE quantity END,
-                        version    = CASE WHEN excluded.version > version
-                                         THEN excluded.version ELSE version END,
-                        source_ref = CASE WHEN excluded.version > version
-                                         THEN excluded.source_ref ELSE source_ref END,
-                        synced_at  = CASE WHEN excluded.version > version
-                                         THEN excluded.synced_at ELSE synced_at END,
-                        updated_at = CASE WHEN excluded.version > version
-                                         THEN excluded.updated_at ELSE updated_at END
+                        quantity   = CASE WHEN excluded.version > inventory_source_stock.version
+                                         THEN excluded.quantity ELSE inventory_source_stock.quantity END,
+                        version    = CASE WHEN excluded.version > inventory_source_stock.version
+                                         THEN excluded.version ELSE inventory_source_stock.version END,
+                        source_ref = CASE WHEN excluded.version > inventory_source_stock.version
+                                         THEN excluded.source_ref ELSE inventory_source_stock.source_ref END,
+                        synced_at  = CASE WHEN excluded.version > inventory_source_stock.version
+                                         THEN excluded.synced_at ELSE inventory_source_stock.synced_at END,
+                        updated_at = CASE WHEN excluded.version > inventory_source_stock.version
+                                         THEN excluded.updated_at ELSE inventory_source_stock.updated_at END
                     """,
                     (source_id, offer_id, quantity, version, source_ref,
                      now_ts, now_ts, now_ts),
@@ -474,18 +474,18 @@ def run_full_sync(
                          source_ref, synced_at, created_at, updated_at)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(price_source_id, offer_id) DO UPDATE SET
-                        price_minor = CASE WHEN excluded.version > version
-                                          THEN excluded.price_minor ELSE price_minor END,
-                        currency    = CASE WHEN excluded.version > version
-                                          THEN excluded.currency ELSE currency END,
-                        version     = CASE WHEN excluded.version > version
-                                          THEN excluded.version ELSE version END,
-                        source_ref  = CASE WHEN excluded.version > version
-                                          THEN excluded.source_ref ELSE source_ref END,
-                        synced_at   = CASE WHEN excluded.version > version
-                                          THEN excluded.synced_at ELSE synced_at END,
-                        updated_at  = CASE WHEN excluded.version > version
-                                          THEN excluded.updated_at ELSE updated_at END
+                        price_minor = CASE WHEN excluded.version > price_source_entries.version
+                                          THEN excluded.price_minor ELSE price_source_entries.price_minor END,
+                        currency    = CASE WHEN excluded.version > price_source_entries.version
+                                          THEN excluded.currency ELSE price_source_entries.currency END,
+                        version     = CASE WHEN excluded.version > price_source_entries.version
+                                          THEN excluded.version ELSE price_source_entries.version END,
+                        source_ref  = CASE WHEN excluded.version > price_source_entries.version
+                                          THEN excluded.source_ref ELSE price_source_entries.source_ref END,
+                        synced_at   = CASE WHEN excluded.version > price_source_entries.version
+                                          THEN excluded.synced_at ELSE price_source_entries.synced_at END,
+                        updated_at  = CASE WHEN excluded.version > price_source_entries.version
+                                          THEN excluded.updated_at ELSE price_source_entries.updated_at END
                     """,
                     (source_id, offer_id, price_minor, currency, version,
                      source_ref, now_ts, now_ts, now_ts),

@@ -40,8 +40,8 @@ CREATE TABLE IF NOT EXISTS bulk_order_lines (
     price_kind TEXT NOT NULL CHECK (price_kind IN ('priced', 'tiered', 'inquiry')),
     price_source TEXT CHECK (price_source IS NULL OR price_source IN ('buy_box', 'staff')),
     offer_id INTEGER,
-    unit_price_minor INTEGER CHECK (unit_price_minor IS NULL OR unit_price_minor >= 0),
-    line_total_minor INTEGER CHECK (line_total_minor IS NULL OR line_total_minor >= 0),
+    unit_price_minor BIGINT CHECK (unit_price_minor IS NULL OR unit_price_minor >= 0),
+    line_total_minor BIGINT CHECK (line_total_minor IS NULL OR line_total_minor >= 0),
     lead_time_days INTEGER,
     UNIQUE (bulk_order_id, line_no)
 );

@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS logistics_discrepancy_lines (
     ordered_qty          INTEGER NOT NULL CHECK (ordered_qty > 0),
     delivered_qty        INTEGER NOT NULL CHECK (delivered_qty >= 0),
     damaged_qty          INTEGER NOT NULL DEFAULT 0 CHECK (damaged_qty >= 0),
-    unit_price_minor     INTEGER NOT NULL CHECK (unit_price_minor >= 0),
+    unit_price_minor     BIGINT NOT NULL CHECK (unit_price_minor >= 0),
     reason               TEXT    NOT NULL CHECK (reason IN ('none','shortage','damaged','wrong_item','overage')),
     note                 TEXT    NOT NULL DEFAULT '',
     UNIQUE (report_id, fo_item_id)

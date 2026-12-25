@@ -170,18 +170,22 @@ def _persist_field_provenance(
 ) -> None:
     """Persist field-level provenance for enriched fields. BLOCKER 8 FIX.
 
-    Uses INSERT OR REPLACE so re-running is idempotent.
+    Uses an upsert so re-running is idempotent.
     """
     now = _now()
     for field_name, field_value in fields.items():
         if field_value is None:
             continue
         conn.execute(
-            """INSERT OR REPLACE INTO field_provenance
+            """INSERT INTO field_provenance
                (entity_type, entity_id, field_name, field_value,
                 source_type, source_id, external_ref, confidence_bps,
                 retrieved_at, last_verified_at)
-               VALUES (?,?,?,?,?,?,?,?,?,?)""",
+               VALUES (?,?,?,?,?,?,?,?,?,?)
+               ON CONFLICT (entity_type, entity_id, field_name, source_type, source_id) DO UPDATE SET
+                 field_value=excluded.field_value, external_ref=excluded.external_ref,
+                 confidence_bps=excluded.confidence_bps, retrieved_at=excluded.retrieved_at,
+                 last_verified_at=excluded.last_verified_at""",
             (
                 entity_type, entity_id, field_name, str(field_value),
                 source_type, source_id, None, confidence_bps,
@@ -483,10 +487,14 @@ def _auto_create_canonical(
     if erp_code and connector_account_id:
         try:
             conn.execute(
-                """INSERT OR REPLACE INTO erp_product_mappings
+                """INSERT INTO erp_product_mappings
                    (connector_account_id, erp_product_code, product_id, supplier_id,
                     confidence_score_bps, match_method, status, created_at, updated_at)
-                   VALUES (?,?,?,?,?,?,?,?,?)""",
+                   VALUES (?,?,?,?,?,?,?,?,?)
+                   ON CONFLICT (connector_account_id, erp_product_code) DO UPDATE SET
+                     product_id=excluded.product_id, supplier_id=excluded.supplier_id,
+                     confidence_score_bps=excluded.confidence_score_bps, match_method=excluded.match_method,
+                     status=excluded.status, updated_at=excluded.updated_at""",
                 (connector_account_id, erp_code, product_id, supplier_id,
                  10000, "auto_created", "active", _now(), _now()),
             )
