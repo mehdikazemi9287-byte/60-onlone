@@ -14,7 +14,7 @@
 // quote / purchase request instead of any estimated price. Customer reviews come from page.tsx (approved only,
 // wave 3). Stitch elements without an API (discount badges, customization services, seller phone) are intentionally not rendered.
 
-import { IconTile, TestTag } from "@/components/catalog/TestTag";
+import { IconTile, TEST_COLOR, TestTag } from "@/components/catalog/TestTag";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -228,7 +228,7 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
         <section aria-label="مشخصات و خرید کالا" className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] lg:gap-x-8 lg:gap-y-6 lg:rounded-[18px] lg:border lg:border-[#E4E2DD] lg:bg-white lg:p-8 xl:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(300px,3fr)] xl:items-start">
           {/* Stitch _11 mobile order: gallery → info → buy box; _2 desktop: three columns in one card. */}
           {!p.images.length
-            ? <div className="relative aspect-square lg:col-start-1 lg:row-start-1"><IconTile slug={d.breadcrumbs.at(-1)?.slug ?? ""} name={d.breadcrumbs.at(-1)?.name_fa ?? ""} />
+            ? <div className="relative aspect-square lg:col-start-1 lg:row-start-1"><IconTile slug={d.breadcrumbs.at(-1)?.slug ?? ""} name={d.breadcrumbs.at(-1)?.name_fa ?? ""} color={d.test_good ? TEST_COLOR : undefined} />
                 <span className="absolute inset-x-0 bottom-4 text-center text-xs text-[#304A59]">عکس این کالا هنوز ثبت نشده است</span></div>
             : <ProductGallery images={p.images} title={p.title_fa} className="lg:col-start-1 lg:row-start-1" />}
 
@@ -245,7 +245,7 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
             <div>
               <h1 className="text-balance text-[24px] font-bold leading-[34px] text-[#0A2735]">{p.title_fa}</h1>
               {p.variant_label && <p className="mt-1 text-sm text-mm-muted">{p.variant_label}</p>}
-              {d.test_price_minor ? <p className="mt-3 flex items-center gap-2 text-lg font-black text-[#0A2735]">{formatPrice(d.test_price_minor)}<TestTag label="قیمت تست" /></p> : null}
+              {d.test_price_minor ? <p className="mt-3 flex items-center gap-2 text-lg font-black text-[#0A2735]">{formatPrice(d.test_price_minor)}<TestTag good={d.test_good} label={d.test_good ? "کالای تست" : "قیمت تست"} /></p> : null}
               <p className="mt-2 text-xs text-mm-muted">کد کالا: <span dir="ltr" className="font-bold">{p.sku}</span></p>
             </div>
             {p.description_fa && (

@@ -5,7 +5,9 @@ from flask import Blueprint, jsonify, request
 
 from app.core.deps import current_user, get_db, get_settings, require_auth, still_authorized
 from app.core.errors import PermissionError_, ValidationError
+from app.services import club_reward_service as club
 from app.services import fleet_service as fleet
+from app.services import group_discount_service as gd
 from app.services import product_info_service as info
 from app.services import site_ops_service as ops
 
@@ -210,3 +212,125 @@ def frame_set(pid: int, position: int):
     data = _body()
     _write(lambda c: info.set_frame(c, pid, position, data, _uid()))
     return _read(lambda c: info.staff_view(c, pid))
+
+
+@bp.get("/admin/group-discounts")
+@require_auth("admin")
+def group_discounts():
+    return _read(gd.admin_view)
+
+
+@bp.post("/admin/group-discounts/tiers")
+@require_auth("admin")
+def gd_tier_new():
+    data = _body()
+    _write(lambda c: gd.save_tier(c, data, _uid()))
+    return _read(gd.admin_view)
+
+
+@bp.put("/admin/group-discounts/tiers/<int:tid>")
+@require_auth("admin")
+def gd_tier_edit(tid: int):
+    data = _body()
+    _write(lambda c: gd.save_tier(c, data, _uid(), tid))
+    return _read(gd.admin_view)
+
+
+@bp.post("/admin/group-discounts/payers")
+@require_auth("admin")
+def gd_payer_new():
+    data = _body()
+    _write(lambda c: gd.save_payer(c, data, _uid()))
+    return _read(gd.admin_view)
+
+
+@bp.put("/admin/group-discounts/payers/<int:pid>")
+@require_auth("admin")
+def gd_payer_edit(pid: int):
+    data = _body()
+    _write(lambda c: gd.save_payer(c, data, _uid(), pid))
+    return _read(gd.admin_view)
+
+
+@bp.get("/admin/club")
+@require_auth("admin")
+def club_admin():
+    return _read(club.admin_view)
+
+
+@bp.put("/admin/club/settings")
+@require_auth("admin")
+def club_settings():
+    data = _body()
+    _write(lambda c: club.save_settings(c, data, _uid()))
+    return _read(club.admin_view)
+
+
+@bp.post("/admin/club/rewards")
+@require_auth("admin")
+def club_reward_new():
+    data = _body()
+    _write(lambda c: club.save_reward(c, data, _uid()))
+    return _read(club.admin_view)
+
+
+@bp.put("/admin/club/rewards/<int:rid>")
+@require_auth("admin")
+def club_reward_edit(rid: int):
+    data = _body()
+    _write(lambda c: club.save_reward(c, data, _uid(), rid))
+    return _read(club.admin_view)
+
+
+@bp.post("/admin/club/missions")
+@require_auth("admin")
+def club_mission_new():
+    data = _body()
+    _write(lambda c: club.save_mission(c, data, _uid()))
+    return _read(club.admin_view)
+
+
+@bp.put("/admin/club/missions/<int:mid>")
+@require_auth("admin")
+def club_mission_edit(mid: int):
+    data = _body()
+    _write(lambda c: club.save_mission(c, data, _uid(), mid))
+    return _read(club.admin_view)
+
+
+@bp.post("/admin/club/wins/<int:wid>")
+@require_auth("admin")
+def club_win(wid: int):
+    data = _body()
+    _write(lambda c: club.handle_win(c, wid, data, _uid()))
+    return _read(club.admin_view)
+
+
+@bp.get("/me/club")
+@require_auth()
+def my_club():
+    return _read(lambda c: club.my_view(c, _uid()))
+
+
+@bp.post("/me/club/rewards/<int:rid>/redeem")
+@require_auth()
+def my_club_redeem(rid: int):
+    data = _body()
+    _write(lambda c: club.redeem(c, _uid(), rid, data), staff=False)
+    return _read(lambda c: club.my_view(c, _uid()))
+
+
+@bp.post("/me/club/missions/<int:mid>/claim")
+@require_auth()
+def my_club_claim(mid: int):
+    data = _body()
+    _write(lambda c: club.claim(c, _uid(), mid), staff=False)
+    return _read(lambda c: club.my_view(c, _uid()))
+
+
+@bp.post("/me/club/spin")
+@require_auth()
+def my_club_spin():
+    won = _write(lambda c: club.spin(c, _uid()), staff=False)
+    with get_db().read_transaction() as conn:
+        return jsonify({"won": won, "club": club.my_view(conn, _uid())})

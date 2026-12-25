@@ -23,7 +23,7 @@ import {
   sorts,
 } from "./contracts";
 import { ProductPhoto } from "../ProductPhoto";
-import { TestTag } from "../TestTag";
+import { TEST_COLOR, TestTag } from "../TestTag";
 import s from "./catalog.module.css";
 
 const format = (v: number) => v.toLocaleString("fa-IR");
@@ -71,13 +71,17 @@ function Card({ item: p }: { item: Item }) {
       : null;
   const inquiry = p.inquiry_only || p.price_status === "pending" || p.id < 0;
   return (
-    <article className={s.card}>
+    <article
+      className={s.card}
+      style={p.test_good ? { border: `1.5px dashed ${TEST_COLOR}` } : undefined}
+    >
       <div className={s.photo}>
         <ProductPhoto
           src={p.image_url}
           alt={p.title_fa}
           slug={p.category_slug}
           category={p.category_name_fa}
+          color={p.test_good ? TEST_COLOR : undefined}
         />
         {discount && <b>{discount}</b>}
       </div>
@@ -108,7 +112,10 @@ function Card({ item: p }: { item: Item }) {
           ) : p.test_price_minor ? (
             <strong style={{ display: "flex", alignItems: "center", gap: 6 }}>
               {formatPrice(p.test_price_minor)}
-              <TestTag label={p.test_good ? "تست" : "قیمت تست"} />
+              <TestTag
+                good={p.test_good}
+                label={p.test_good ? "تست" : "قیمت تست"}
+              />
             </strong>
           ) : inquiry ? (
             <span>استعلام قیمت</span>

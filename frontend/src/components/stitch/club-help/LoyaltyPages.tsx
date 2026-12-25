@@ -8,7 +8,8 @@ import { useAuth } from "@/lib/auth-context";
 import { OrgInvitations } from "@/components/account/OrgInvitations";
 import { cn } from "@/lib/utils";
 import { PAGE_SIZE, fa, useLoyalty } from "./useLoyalty";
-import { BalanceCard, CARD, EntryLedger, GuestGate, HowCoinsWork, MoreLink, PRIMARY, SECONDARY, SectionTitle, SpinSoon, TierLadder, TierProgress } from "./LoyaltyParts";
+import { ClubPlay } from "./ClubPlay";
+import { BalanceCard, CARD, EntryLedger, GuestGate, HowCoinsWork, MoreLink, PRIMARY, SECONDARY, SectionTitle, TierLadder, TierProgress } from "./LoyaltyParts";
 
 type Section = "60club" | "60coin";
 const TITLES: Record<string, string> = { account: "حساب من", wallet: "اعتبار سازمانی", "60coin": "60Coin", "60club": "60Club" };
@@ -42,7 +43,7 @@ function AccountNav({ section, role }: { section: Section; role?: string }) {
 
 function LoyaltyBody({ section }: { section: Section }) {
   const { user, token, loading } = useAuth();
-  const { loyalty, tiers, entries, page, setPage, total, error } = useLoyalty(token, section === "60coin");
+  const { loyalty, tiers, entries, page, setPage, total, error, reload } = useLoyalty(token, section === "60coin");
 
   if (loading) return <p className="p-8" role="status">در حال بررسی ورود…</p>;
   if (!user) return <GuestGate section={section} title={section === "60club" ? "باشگاه مشتریان ۶۰کلاب" : "۶۰کوین"} />;
@@ -87,11 +88,8 @@ function LoyaltyBody({ section }: { section: Section }) {
             )}
           </div>
 
-          {/* Row 2 — Stitch: wheel + missions. Wheel has no API (به‌زودی); missions replaced by the real rules. */}
-          <div className="grid gap-5 lg:grid-cols-[1fr_1.6fr]">
-            <SpinSoon />
-            <div className={cn(CARD, "p-5 md:p-6")}><HowCoinsWork /></div>
-          </div>
+          {token && <ClubPlay token={token} onChange={reload} />}
+          <div className={cn(CARD, "p-5 md:p-6")}><HowCoinsWork /></div>
 
           <TierLadder tiers={tiers} currentId={loyalty?.tier?.id} />
 
@@ -124,7 +122,6 @@ function LoyaltyBody({ section }: { section: Section }) {
                 <Link href="/60club" className="inline-flex min-h-11 min-w-[140px] flex-1 items-center whitespace-nowrap justify-center rounded-xl bg-white/10 px-4 text-sm font-bold text-white hover:bg-white/20">مزایای سطح‌ها</Link>
               </BalanceCard>
             ) : !error && <p role="status" className={cn(CARD, "p-5 text-sm text-mm-muted")}>در حال دریافت موجودی…</p>}
-            <SpinSoon />
           </div>
           <section aria-labelledby="coin-history">
             <SectionTitle icon={Receipt} id="coin-history" title="گردش امتیازات" sub={total ? `${fa(total)} تراکنش ثبت‌شده` : undefined} />
