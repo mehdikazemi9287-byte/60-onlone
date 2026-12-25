@@ -115,21 +115,47 @@ def eligible_offer_db(db, product_id: int):
 
 
 def eligible_offers_db(db, product_ids) -> dict:
-    """Resolve many catalog offers in ONE read transaction (perf, PR #21).
+    """Resolve many catalog offers in ONE read transaction and a fixed number of queries.
 
-    Deliberately calls eligible_offer_conn per product so the launch scope, supplier allowlist,
-    category lock and channel policy stay byte-for-byte identical to the single-product path.
+    Same rules as eligible_offer_conn (launch scope, inquiry-only categories, supplier allowlist, category lock and
+    channel policy come from the same SQL); tests/test_catalog_performance.py compares the two paths.
     No cache: price and stock remain authoritative on every request.
     """
     ids = list(dict.fromkeys(int(pid) for pid in product_ids))
     result: dict = {}
     if not ids:
         return result
+    override = _test_override_enabled()
+    if not sales_enabled() and not override:
+        return result
+    from app.services import inquiry_category_policy as inquiry
     with db.read_transaction() as conn:
-        for pid in ids:
-            offer = eligible_offer_conn(conn, pid)
-            if offer is not None:
-                result[pid] = offer
+        categories = launch_policy.category_ids(conn)
+        if categories is not None:  # same check as launch_policy.product_allowed
+            allowed: set[int] = set()
+            for chunk in (ids[i:i + 900] for i in range(0, len(ids), 900)):
+                marks = ",".join("?" * len(chunk))
+                allowed |= {int(r["id"]) for r in conn.execute(
+                    f"SELECT id, category_id FROM products WHERE id IN ({marks})", chunk) if r["category_id"] in categories}
+            ids = [pid for pid in ids if pid in allowed]
+        blocked = inquiry.inquiry_product_ids(conn, ids)
+        ids = [pid for pid in ids if pid not in blocked]
+        scope = launch_policy.read(conn)
+        in_scope = ""
+        if scope.get("enabled") is not False:
+            suppliers = scope.get("supplier_ids", [])
+            safe = suppliers if isinstance(suppliers, list) and all(type(i) is int and i > 0 for i in suppliers) else []
+            in_scope = " AND so.supplier_id IN (" + (",".join(str(i) for i in safe) or "NULL") + ")"
+        base = _sql().replace("SELECT so.id,", "SELECT so.product_id, so.id,", 1).replace("\nLIMIT 1", "")
+        for chunk in (ids[i:i + 900] for i in range(0, len(ids), 900)):
+            marks = ",".join("?" * len(chunk))
+            sql = base.replace("WHERE so.product_id = ?", f"WHERE so.product_id IN ({marks}){in_scope}")
+            for offer in conn.execute(sql, chunk).fetchall():
+                result.setdefault(int(offer["product_id"]), offer)  # cheapest first, then lowest id
+        if override:  # unit-test harness only: legacy base price
+            for pid in ids:
+                if pid not in result and (offer := eligible_offer_conn(conn, pid)) is not None:
+                    result[pid] = offer
     return result
 
 

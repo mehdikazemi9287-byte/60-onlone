@@ -726,6 +726,15 @@ def _pg_adapt_migration(sql: str) -> str:
     return sql
 
 
+def _number(text: str | None) -> int | float | None:
+    if text is None:
+        return None
+    try:
+        return int(text)
+    except ValueError:
+        return float(text)
+
+
 class PostgreSQLBackend(DatabaseBackend):
     """PostgreSQL backend via psycopg2.
 
@@ -772,6 +781,10 @@ class PostgreSQLBackend(DatabaseBackend):
                 return backend.execute(sql, params)
 
         conn = psycopg2.connect(self._dsn, connection_factory=Connection)
+        # SUM() of whole numbers is NUMERIC on PostgreSQL. SQLite gives int (or float for AVG); without this it
+        # would arrive as Decimal and leave the API as text ("1000" instead of 1000).
+        from psycopg2.extensions import new_type, register_type
+        register_type(new_type((1700,), "SQLITE_NUMBER", lambda value, _cur: _number(value)), conn)
         conn.autocommit = False
         return conn
 

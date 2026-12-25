@@ -7,7 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.core.migrator import current_version, discover, upgrade  # noqa: E402
-from tests.base import AppTestCase  # noqa: E402
+from tests.base import AppTestCase, sqlite_only  # noqa: E402
 
 
 class CorsTest(AppTestCase):
@@ -70,6 +70,7 @@ class MigrationTest(AppTestCase):
                     offenders.append(f"{table}.{column['name']} {declared}")
         self.assertEqual(offenders, [], f"floating-point money columns found: {offenders}")
 
+    @sqlite_only
     def test_money_columns_are_integers(self):
         expected = {
             "products": ["base_price_minor"],

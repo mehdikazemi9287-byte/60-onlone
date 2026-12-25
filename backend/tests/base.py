@@ -55,6 +55,10 @@ def _pg_database(seeded: bool):
     return name, make_backend(f"{base}/{name}")
 
 
+# For the few tests about SQLite itself (PRAGMA, .backup, SQLite trigger text, statement tracing).
+sqlite_only = unittest.skipIf(bool(PG_TEST_URL), "about SQLite itself")
+
+
 class AppTestCase(unittest.TestCase):
     """Boots the real app against a throwaway on-disk SQLite database."""
 
@@ -104,6 +108,12 @@ class AppTestCase(unittest.TestCase):
         return bool(PG_TEST_URL)  # the PostgreSQL copy is already migrated (and seeded)
 
     # -- helpers -----------------------------------------------------------
+    def foreign_keys(self, on: bool) -> None:
+        """Synthetic rows without a parent: switch the check on this test's own throwaway database."""
+        self.db.connection.execute(
+            f"SET session_replication_role = {'origin' if on else 'replica'}" if PG_TEST_URL
+            else f"PRAGMA foreign_keys={'ON' if on else 'OFF'}")
+
     def register(self, email: str | None = None, password: str = "Passw0rd!23", **extra):
         email = email or f"u{uuid.uuid4().hex[:10]}@example.com"
         response = self.client.post(

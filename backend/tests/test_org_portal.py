@@ -67,19 +67,19 @@ class Portal(AppTestCase):
             "2/1/1",
         ]:
             self.check(path, self.employee, 403)
-        for change in [
-            "UPDATE buying_grants SET enabled=0",
-            "UPDATE buying_access SET enabled=0 WHERE level_id=1",
-            "UPDATE organizations SET status='inactive' WHERE id=1",
-            "UPDATE organization_memberships SET status='inactive' WHERE id=1",
+        for change, undo in [
+            ("UPDATE buying_grants SET enabled=0", "UPDATE buying_grants SET enabled=1"),
+            ("UPDATE buying_access SET enabled=0 WHERE level_id=1", "UPDATE buying_access SET enabled=1 WHERE level_id=1"),
+            ("UPDATE organizations SET status='inactive' WHERE id=1", "UPDATE organizations SET status='active' WHERE id=1"),
+            ("UPDATE organization_memberships SET status='inactive' WHERE id=1",
+             "UPDATE organization_memberships SET status='active' WHERE id=1"),
         ]:
-            self.c.execute("SAVEPOINT scenario")
             self.c.execute(change)
             self.check("1/orders", self.employee, 403 if "inactive" in change else 200)
             for path in ["me", "1/1/products", "1/1/1"]:
                 self.check(path, self.employee, 403)
-            self.c.execute("ROLLBACK TO scenario")
-            self.c.execute("RELEASE scenario")
+            self.c.execute(undo)
+            self.check("1/1/products", self.employee)  # access is back, so the next refusal has its own cause
 
     def test_grants_and_pages(self):
         for h, n in [(self.employee, 1), (self.manager, 2)]:
@@ -126,8 +126,8 @@ class Portal(AppTestCase):
         other = self.new_customer()[1]
         self.check("1/orders", other, 403)
         self.c.execute(
-            "INSERT INTO organization_memberships(user_id,organization_id,role) "
-            "VALUES(3,1,'employee')"
+            "INSERT INTO organization_memberships(id,user_id,organization_id,role) "
+            "VALUES(50,3,1,'employee')"
         )
         assert self.check("1/orders", other)["total"] == 0
         self.c.execute("UPDATE organization_memberships SET role='organization_admin' WHERE user_id=3")
