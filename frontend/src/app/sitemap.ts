@@ -8,6 +8,7 @@ import {
 } from "@/lib/server-catalog";
 import { publishedContent } from "@/lib/published-content";
 import { LEGAL_PAGES } from "@/lib/legal-pages";
+import { brandUrl, serverBrandProducts, serverBrands } from "@/lib/server-brands";
 export const dynamic = "force-dynamic";
 
 // CMS-backed help pages: listed only once their official text is published (otherwise they are noindex).
@@ -40,6 +41,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .then((r) => (r.ok ? r.json() : { provinces: [] }))
       .then((d: { provinces?: { slug: string; branches: number }[] }) => (d.provinces ?? []).filter((p) => p.branches > 0).map((p) => p.slug)),
     [], "provinces");
+  // Brand pages: only brands with at least one real, on-sale product; the others are noindex on their page.
+  const brands: string[] = await safe((async () => {
+    const names = (await serverBrands()).map((b) => b.name), out: string[] = [];
+    for (let i = 0; i < names.length; i += 8) {
+      const part = await Promise.all(names.slice(i, i + 8).map(async (n) => ((await serverBrandProducts(n, "", 1)).indexable ? n : null)));
+      out.push(...part.filter((n): n is string => n !== null));
+    }
+    return out;
+  })(), [], "brands");
   const extra = [...new Set([...help, ...legal].filter((u): u is string => Boolean(u)))];
   return [
     { url: site + "/" },
@@ -49,6 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: site + "/pack-builder" },
     { url: site + "/shops" },
     { url: site + "/brands" },
+    { url: site + "/brand" },
     { url: site + "/stores" },
     { url: site + "/network" },
     { url: site + "/sell" },
@@ -68,6 +79,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...shops.flatMap((s) => (s.slug ? [{ url: site + "/shops/" + encodeURIComponent(s.slug) }] : [])),
     ...packs.map((p) => ({ url: site + "/packs/" + encodeURIComponent(p.slug) })),
     ...provinces.map((slug) => ({ url: site + "/network/" + encodeURIComponent(slug) })),
+    ...brands.map((n) => ({ url: brandUrl(n) })),
     ...extra.map((u) => ({ url: site + u })),
     // "coming_soon" products are noindex on their page (outside the launch sale categories): not listed.
     ...products.filter((p) => p.availability !== "coming_soon").map((p) => ({

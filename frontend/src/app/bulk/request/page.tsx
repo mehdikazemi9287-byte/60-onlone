@@ -1,10 +1,13 @@
 "use client";
 import { HydrationNotice } from "@/components/HydrationNotice";
-import { useState, type FormEvent } from "react";
+import { use, useState, type FormEvent } from "react";
 import { apiRequest } from "@/lib/api";
 import { jalaliToIso } from "@/lib/jalali";
 import s from "../../org/portal.module.css";
-export default function Request() {
+export default function Request({ searchParams }: { searchParams: Promise<{ wanted?: string | string[] }> }) {
+  // Prefill only (brand pages, 2026-12-25); the visitor can edit it and the server validates it as before.
+  const raw = use(searchParams).wanted;
+  const wanted = (typeof raw === "string" ? raw : "").slice(0, 120);
   const [sent, setSent] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
@@ -82,7 +85,7 @@ export default function Request() {
               </label>
               <label>
                 کالا یا بسته مورد نیاز
-                <input name="wanted" required />
+                <input name="wanted" defaultValue={wanted} required />
               </label>
               <label>
                 تعداد
