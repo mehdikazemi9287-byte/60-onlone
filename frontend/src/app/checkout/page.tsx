@@ -620,7 +620,7 @@ function ConfirmStep({
             value={`−${formatPrice(quote.redeem_discount_minor)}`} />
         )}
         {!!quote.code_discount_minor && (
-          <TotalsRow tone="success" label={`کد تخفیف ${quote.discount_code?.code ?? ""} (اعمال‌شده در جمع کالاها)`}
+          <TotalsRow tone="success" label={quote.group_discount ? `تخفیف خرید گروهی ${toPersianNum(quote.group_discount.percent_bps / 100)}٪ (اعمال‌شده در جمع کالاها)` : `کد تخفیف ${quote.discount_code?.code ?? ""} (اعمال‌شده در جمع کالاها)`}
             value={`−${formatPrice(quote.code_discount_minor)}`} />
         )}
         {!!quote.recurring_discount_minor && (

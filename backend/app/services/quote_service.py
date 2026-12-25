@@ -146,6 +146,14 @@ def build_quote(
     from app.services import discount_code_service
     applied_code = discount_code_service.for_cart(conn, user_id=user_id, mode=mode, base_minor=subtotal_minor, now=now)
     code_discount_minor = int(applied_code["discount_minor"]) if applied_code else 0
+    # Group-purchase discount: staff mode only, so it never meets a discount code. Same place in the equation.
+    group_discount = None
+    if mode == shopping_mode.STAFF and cart["items"]:
+        from app.services import group_discount_service
+        group_discount = group_discount_service.for_cart(
+            conn, user_id=user_id, organization_id=shopping_mode.require(conn, user_id, mode)["organization_id"], lines=cart["items"])
+        if group_discount:
+            code_discount_minor = min(int(group_discount["amount_minor"]), max(0, subtotal_minor))
     subtotal_minor -= code_discount_minor
 
     # ── VAT calculation ────────────────────────────────────────────────────────
@@ -200,6 +208,7 @@ def build_quote(
         "discount_codes_enabled": discount_code_service.enabled() and mode == shopping_mode.PERSONAL,
         "discount_code": applied_code,
         "code_discount_minor": code_discount_minor,
+        "group_discount": {"percent_bps": group_discount["percent_bps"], "member_id": group_discount["member_id"]} if group_discount and code_discount_minor else None,
         "code_discount": format_minor(code_discount_minor, exponent),
         # credit / cash split
         "has_organization_credit": False,

@@ -319,6 +319,8 @@ function GroupDetail({ token, id }: { token: string; id: number }) {
             <div className="grid gap-4 md:grid-cols-2">
               <dl className="space-y-2 rounded-xl bg-[#F3F7FC] p-4 text-sm">
                 <Row label={`ارزش سبد گروه (${toPersianNum(g.merged.units)} بسته)`} value={g.merged.units ? price(g.merged.total_minor) : "—"} />
+                {!!g.discount?.percent_bps && <Row label="تخفیف خرید گروهی" value={`${toPersianNum(g.discount.percent_bps / 100)}٪ در پرداخت`} strong />}
+                {!!g.discount?.tiers.length && <p className="text-xs leading-6 text-neutral-500">{g.discount.tiers.map((t) => `از ${toPersianNum(t.min_units)} پک: ${toPersianNum(t.percent_bps / 100)}٪`).join("، ")}</p>}
                 <Row label={`ارزش سهم من (${toPersianNum(g.me?.units ?? 0)} بسته)`} value={g.me?.units ? price(g.me.total_minor) : "—"} strong />
                 <p className="border-t border-line pt-2 text-[11px] leading-6 text-neutral-500">
                   سهم اعتبار سازمان، کیف پول رفاهی و هزینهٔ ارسال در صفحهٔ پرداخت سبد پرسنلی شما محاسبه می‌شود.
