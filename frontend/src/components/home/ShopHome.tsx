@@ -17,6 +17,7 @@ import type { publicHome } from "@/lib/public-home";
 import { SHELVES, type HomeShelves, type ShelfItem, type ShelfKey } from "@/lib/home-shelves";
 import { AddRetail, RetryHome } from "./AddRetail";
 import { PARTNER_BRANDS } from "./homeMerch";
+import { orderBrand } from "@/lib/order-brands";
 import { ShopSlider, ShopTrack, type ShopSlide } from "./ShopHomeClient";
 
 const IMG = "/stitch/home";
@@ -73,6 +74,10 @@ const CAMPAIGNS = [
   { slug: "supermarket", img: "campaign-grocery", title: "تأمین مایحتاج ماهانه" },
   { slug: "beauty-health", img: "campaign-skin", title: "مراقبت روزانه پوست" },
 ];
+
+/** Brand tile → the brand's own page (owner 2026-12-25). A name without a page yet keeps the search link, never a 404. */
+const brandHref = (name: string, live: { name: string }[]) =>
+  (live.some((b) => b.name === name) || orderBrand(name) ? "/brand/" : "/search?brand=") + encodeURIComponent(name);
 
 export function ShopHome({ initial, data }: { initial: Awaited<ReturnType<typeof publicHome>>; data: HomeShelves }) {
   const { departments, shelves, deals, best } = data;
@@ -144,7 +149,7 @@ export function ShopHome({ initial, data }: { initial: Awaited<ReturnType<typeof
           <h2 id="partners-title" className="text-st-h-md">برندها و فروشگاه‌های همکار</h2>
           <div className="flex items-stretch gap-2 overflow-x-auto [scrollbar-width:none] md:grid md:grid-cols-7">
             {PARTNER_BRANDS.map((name) => { const logo = brandLogo(name)?.src ?? data.brands.find((b) => b.name === name)?.logo_url; return (
-              <Link key={name} href={`/search?brand=${encodeURIComponent(name)}`} title={`کالاهای ${name}`} className="flex min-h-14 shrink-0 items-center justify-center rounded-st border border-st-border bg-st-bg px-6 py-3 hover:border-st-navy md:px-4">
+              <Link key={name} href={brandHref(name, data.brands)} title={`کالاهای ${name}`} className="flex min-h-14 shrink-0 items-center justify-center rounded-st border border-st-border bg-st-bg px-6 py-3 hover:border-st-navy md:px-4">
                 {logo
                   // eslint-disable-next-line @next/next/no-img-element
                   ? <img src={logo} alt={`لوگوی ${name}`} className="h-7 max-w-[96px] object-contain" />
