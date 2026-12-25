@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {publicHome} from "@/lib/public-home";
-import {Market} from "@/components/home/Market";
-import { TestShelf } from "@/components/home/TestShelf";
+import { homeShelves } from "@/lib/home-shelves";
+import { ShopHome, ShopBrands } from "@/components/home/ShopHome";
 import { toPersianNum } from "@/lib/utils";
 import { BRAND_FA, LEGAL_NAME } from "@/lib/org-identity";
 
@@ -24,12 +24,12 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const initial = await publicHome();
+  const [initial, data] = await Promise.all([publicHome(), homeShelves()]);
   const topCats = (initial.cats ?? []).slice().sort((a, b) => b.product_count - a.product_count).slice(0, 10);
   return (
     <>
-      <Market initial={initial} />
-      <TestShelf />
+      <ShopHome initial={initial} data={data} />
+      <ShopBrands brands={data.brands} />
       {/* Server-rendered intro: the page's single H1 and plain-text description of the store. */}
       <section className="bg-mm-bg" aria-labelledby="home-h1" dir="rtl">
         <div className="mx-auto w-full max-w-[1280px] px-4 pb-8 sm:px-6 md:pb-12 lg:px-8">
