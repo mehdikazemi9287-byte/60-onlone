@@ -28,7 +28,8 @@ export type HomeShelves = {
 
 export const SHELVES = {
   supermarket: "سوپرمارکت",
-  mobile: "موبایل و لوازم جانبی",
+  mobile: "کالای دیجیتال و موبایل",
+  laptop: "لپ‌تاپ و لوازم آن",
   "nuts-local": "آجیل و خشکبار",
   "small-appliances": "لوازم خانگی برقی",
   "beauty-health": "زیبایی و بهداشت",
@@ -116,6 +117,10 @@ export async function homeShelves(): Promise<HomeShelves> {
   ]);
   const all = {} as Record<ShelfKey, ShelfItem[]>;
   KEYS.forEach((k, i) => { all[k] = arrange((rows[i]?.items ?? []).flatMap((p) => item(p) ?? []), 48); });
+
+  // The design has one digital shelf: phones and laptops together.
+  all.mobile = arrange([...all.mobile, ...all.laptop], 48);
+  all.laptop = [];
 
   const everything = KEYS.flatMap((k) => all[k]);
   const realDeals = everything.filter((p) => p.buyable && p.old);

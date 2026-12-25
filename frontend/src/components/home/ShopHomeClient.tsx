@@ -6,15 +6,14 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn, toPersianNum } from "@/lib/utils";
 
 export type ShopSlide = {
-  key: string; title: string; body: string; label: string; link: string;
-  /** background and text colour classes */
-  tone: string;
-  /** product photos, or one wide picture */
-  photos: { src: string; alt: string }[]; wide?: string;
+  key: string; badge: string; title: string; body: string; label: string; link: string;
+  /** one wide picture, or product photos */
+  image?: string; photos: { src: string; alt: string }[];
 };
 
-const ARROW = "absolute top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 place-content-center rounded-full border border-[#E1E5EA] bg-white text-st-navy shadow-md hover:bg-st-bg md:grid";
+const ARROW = "absolute top-1/2 z-10 hidden h-8 w-8 -translate-y-1/2 place-content-center rounded-full border border-st-border bg-white text-st-navy hover:border-st-navy md:grid";
 
+/** Main slider: geometry, colours and type sizes of the approved Stitch home (navy text half, picture half). */
 export function ShopSlider({ slides }: { slides: ShopSlide[] }) {
   const [i, setI] = useState(0);
   const [hold, setHold] = useState(false);
@@ -26,39 +25,36 @@ export function ShopSlider({ slides }: { slides: ShopSlide[] }) {
   }, [n, hold]);
   if (!n) return null;
   return (
-    <section aria-label="پیشنهادهای اصلی" aria-roledescription="اسلایدر" className="relative overflow-hidden" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}>
+    <section aria-label="پیشنهادهای اصلی" aria-roledescription="اسلایدر" className="relative overflow-hidden rounded-st-lg bg-st-navy text-white" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}>
       <div className="grid">
         {slides.map((s, k) => (
-          <div key={s.key} aria-hidden={k !== i} inert={k !== i} className={cn("col-start-1 row-start-1 transition-opacity duration-500", s.tone, k === i ? "opacity-100" : "pointer-events-none opacity-0")}>
-            <div className="mx-auto flex h-full w-full max-w-[1280px] flex-col items-center gap-5 px-4 pb-10 pt-6 sm:px-6 md:h-[300px] md:flex-row md:justify-between md:py-6 lg:px-8">
-              <div className="flex w-full flex-col items-start gap-2 md:w-[42%] md:gap-3 md:pr-8">
-                <p className="text-balance text-[26px] font-black leading-[1.45] md:text-[38px]">{s.title}</p>
-                {s.body && <p className="text-[14px] leading-7 md:text-[16px]">{s.body}</p>}
-                <Link href={s.link} className="mt-1 inline-flex min-h-11 items-center gap-1 rounded-full bg-st-navy px-6 text-[14px] font-bold text-white hover:opacity-90">{s.label}<ChevronLeft className="h-4 w-4" /></Link>
-              </div>
-              {s.wide
+          <div key={s.key} aria-hidden={k !== i} inert={k !== i} className={cn("col-start-1 row-start-1 flex flex-col transition-opacity duration-500 md:grid md:min-h-[340px] md:grid-cols-2", k === i ? "opacity-100" : "pointer-events-none opacity-0")}>
+            <div className="relative h-44 w-full bg-st-bg md:order-2 md:h-auto">
+              {s.image
                 // eslint-disable-next-line @next/next/no-img-element
-                ? <img src={s.wide} alt="" loading={k ? "lazy" : "eager"} className="h-36 w-full rounded-3xl object-cover md:h-[231px] md:w-[438px] md:ml-8" />
-                : <div className="flex w-full justify-center gap-3 md:w-auto md:gap-4 md:pl-8">
-                  {s.photos.map((p, j) => (
-                    <span key={p.src} className={cn("grid h-[104px] w-[104px] place-content-center overflow-hidden rounded-3xl bg-white p-2 shadow-lg md:h-[200px] md:w-[200px] md:p-4", j === 1 && "md:-translate-y-3")}>
+                ? <img src={s.image} alt="" loading={k ? "lazy" : "eager"} className="absolute inset-0 h-full w-full object-cover" />
+                : <div className="flex h-full items-center justify-center gap-3 md:gap-4">
+                  {s.photos.map((p) => (
+                    <span key={p.src} className="grid h-[104px] w-[104px] place-content-center overflow-hidden rounded-st-md bg-white p-2 md:h-[176px] md:w-[176px]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={p.src} alt={p.alt} loading={k ? "lazy" : "eager"} className="h-[88px] w-[88px] object-contain md:h-[168px] md:w-[168px]" />
+                      <img src={p.src} alt={p.alt} loading={k ? "lazy" : "eager"} className="h-[88px] w-[88px] object-contain md:h-40 md:w-40" />
                     </span>))}
                 </div>}
             </div>
+            <div className="flex flex-1 flex-col justify-center gap-2 bg-st-navy p-4 pb-12 md:order-1 md:gap-4 md:p-8">
+              <div><span className="rounded-full bg-st-yellow px-3 py-1 text-st-label-sm text-st-navy md:px-4">{s.badge}</span></div>
+              <p className="text-balance text-st-display-m text-white md:text-st-display">{s.title}</p>
+              {s.body && <p className="max-w-md text-st-body text-white/80">{s.body}</p>}
+              <div><Link href={s.link} className="inline-flex min-h-11 items-center justify-center rounded-st bg-st-orange px-6 py-2 text-st-label-lg text-st-navy hover:opacity-90 md:px-8">{s.label}</Link></div>
+            </div>
           </div>))}
       </div>
-      {n > 1 && <>
-        <button type="button" aria-label="اسلاید قبلی" onClick={() => setI((i + n - 1) % n)} className={cn(ARROW, "right-4")}><ChevronRight className="h-5 w-5" /></button>
-        <button type="button" aria-label="اسلاید بعدی" onClick={() => setI((i + 1) % n)} className={cn(ARROW, "left-4")}><ChevronLeft className="h-5 w-5" /></button>
-        <div className="absolute inset-x-0 bottom-1 flex justify-center">
-          {slides.map((s, k) => (
-            <button key={s.key} type="button" onClick={() => setI(k)} aria-label={`اسلاید ${toPersianNum(k + 1)}`} aria-current={k === i} className="grid h-8 min-w-6 place-content-center px-1">
-              <span className={cn("block h-2 rounded-full bg-st-navy transition-all", k === i ? "w-6" : "w-2 opacity-35")} />
-            </button>))}
-        </div>
-      </>}
+      {n > 1 && <div className="absolute bottom-2 left-1/2 flex -translate-x-1/2 rounded-full bg-st-navy px-1 md:bottom-4">
+        {slides.map((s, k) => (
+          <button key={s.key} type="button" onClick={() => setI(k)} aria-label={`اسلاید ${toPersianNum(k + 1)}`} aria-current={k === i} className="grid h-6 min-w-6 place-content-center">
+            <span className={cn("block h-2 rounded-full transition-all", k === i ? "w-6 bg-st-orange" : "w-2 bg-st-border opacity-70")} />
+          </button>))}
+      </div>}
     </section>);
 }
 
@@ -71,8 +67,8 @@ export function ShopTrack({ children, label }: { children: ReactNode; label: str
   const move = (d: 1 | -1) => ref.current?.scrollBy({ left: d * ref.current.clientWidth * 0.8, behavior: "smooth" });
   return (
     <div className="relative min-w-0 flex-1">
-      <ul ref={ref} onScroll={check} aria-label={label} className="flex snap-x items-stretch gap-2 overflow-x-auto [scrollbar-width:none] md:gap-3 [&::-webkit-scrollbar]:hidden">{children}</ul>
-      {!at.start && <button type="button" onClick={() => move(1)} aria-label={`${label}: قبلی`} className={cn(ARROW, "right-1")}><ChevronRight className="h-5 w-5" /></button>}
-      {!at.end && <button type="button" onClick={() => move(-1)} aria-label={`${label}: بعدی`} className={cn(ARROW, "left-1")}><ChevronLeft className="h-5 w-5" /></button>}
+      <ul ref={ref} onScroll={check} aria-label={label} className="flex snap-x items-stretch gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{children}</ul>
+      {!at.start && <button type="button" onClick={() => move(1)} aria-label={`${label}: قبلی`} className={cn(ARROW, "-right-3")}><ChevronRight className="h-5 w-5" /></button>}
+      {!at.end && <button type="button" onClick={() => move(-1)} aria-label={`${label}: بعدی`} className={cn(ARROW, "-left-3")}><ChevronLeft className="h-5 w-5" /></button>}
     </div>);
 }
