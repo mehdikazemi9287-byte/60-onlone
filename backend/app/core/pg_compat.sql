@@ -20,6 +20,15 @@ CREATE OR REPLACE FUNCTION json_each(doc text) RETURNS TABLE(key text, value tex
 
 CREATE OR REPLACE FUNCTION instr(hay text, needle text) RETURNS integer LANGUAGE sql IMMUTABLE AS $$ SELECT strpos(hay, needle) $$;
 
+-- SQLite's datetime(base, modifier) and strftime(format, base, modifier), e.g. ('now', '-5 minutes'): UTC text, SQLite shape.
+CREATE OR REPLACE FUNCTION sq_moment(base text, shift text) RETURNS timestamp LANGUAGE sql STABLE AS $$
+  SELECT (CASE WHEN base = 'now' THEN timezone('UTC', now()) ELSE base::timestamp END) + shift::interval $$;
+CREATE OR REPLACE FUNCTION datetime(base text, shift text) RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT to_char(sq_moment(base, shift), 'YYYY-MM-DD HH24:MI:SS') $$;
+CREATE OR REPLACE FUNCTION strftime(fmt text, base text, shift text) RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT to_char(sq_moment(base, shift), replace(replace(replace(replace(replace(replace(replace(replace(replace(fmt,
+    'T', '"T"'), 'Z', '"Z"'), '%Y', 'YYYY'), '%m', 'MM'), '%d', 'DD'), '%H', 'HH24'), '%M', 'MI'), '%S', 'SS'), '%f', 'SS.MS')) $$;
+
 -- 2) Default timestamps in exactly the text SQLite writes: these columns are compared as text, and rows copied from
 --    SQLite keep the SQLite shape ("2026-12-23 14:05:09" or "2026-12-23T14:05:09.123Z").
 ALTER TABLE accounting_connector_accounts ALTER COLUMN created_at SET DEFAULT to_char(timezone('UTC', now()), 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"');

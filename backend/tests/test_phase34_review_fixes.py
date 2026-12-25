@@ -19,6 +19,7 @@ from app.services import credit_contract_service as cc
 from app.services import org_order_service as svc
 from app.services import procurement_service as pr_svc
 from app.services import seller_advance_service as adv
+from tests.base import PG_TEST_URL
 from tests.test_phase3_org_orders import PRICE, Phase3Base
 from tests.test_phase4_credit_platform import Phase4Base, utc
 
@@ -262,8 +263,7 @@ class CreditReviewFixTests(Phase4Base):
     def test_settlement_fully_absorbed_by_advance_completes(self):
         sup = self.create_test_supplier()
         sid = sup["supplier_id"]
-        conn = self.db.connection
-        conn.execute("PRAGMA foreign_keys=OFF")
+        self.foreign_keys(False)
         try:
             with self.db.write_transaction() as c:
                 for gross in (10_000_000, 5_000_000):
@@ -271,7 +271,8 @@ class CreditReviewFixTests(Phase4Base):
                               "idempotency_key, status, commission_minor) VALUES (?,?,?,?, 'unbatched', 0)",
                               (sid, 999_999, gross, uuid.uuid4().hex))
         finally:
-            conn.execute("PRAGMA foreign_keys=ON")
+            if not PG_TEST_URL:  # PostgreSQL checks these orphan rows again when one transaction updates them twice
+                self.foreign_keys(True)
         with self.db.write_transaction() as c:
             adv.request_advance(c, supplier_id=sid, idempotency_key="adv1", actor_user_id=None, amount_minor=5_000_000)
             small = c.execute("SELECT id FROM supplier_payable_entries WHERE supplier_id=? AND gross_minor=5000000",

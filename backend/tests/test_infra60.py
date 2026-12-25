@@ -3,7 +3,7 @@
 import base64
 from pathlib import Path
 from unittest.mock import patch
-from tests.base import AppTestCase
+from tests.base import AppTestCase, sqlite_only
 from app.api.v1.infra import seed_categories
 import json
 from app.services import buying_levels
@@ -112,6 +112,7 @@ class Infra(AppTestCase):
         for name in ("بیسکویت 50 گرم 12 عددی", "پک 250 گرم و 1 لیتر", "چای سیلان"):
             assert from_title(name) == {}, name
 
+    @sqlite_only
     def test_departments_menu_lists_every_group_and_marks_empty_ones(self):
         import re
         from app.core import migrator
@@ -403,6 +404,7 @@ class Infra(AppTestCase):
             == 3
         )
 
+    @sqlite_only
     def test_archive_on_synthetic_copy(self):
         import sqlite3
 

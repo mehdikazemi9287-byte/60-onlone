@@ -4,7 +4,7 @@ import random
 import threading
 
 from app.services import launch_policy, storefront_service as sf
-from tests.base import AppTestCase
+from tests.base import AppTestCase, sqlite_only
 
 
 class SearchScaleTest(AppTestCase):
@@ -57,6 +57,7 @@ class SearchScaleTest(AppTestCase):
                     rows = [o for o in sf.offers_for(c, pid, viewer=viewer) if o["list_price_minor"] is not None]
                     self.assertEqual(prices.get(pid, {}).get("price"), min((o["list_price_minor"] for o in rows), default=None), (wholesale, pid))
 
+    @sqlite_only
     def test_query_count_does_not_grow_with_products(self):
         with self.app.app_context(), self.db.read_transaction() as c:
             def count(ids):
