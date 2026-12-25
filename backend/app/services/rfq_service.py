@@ -551,7 +551,7 @@ def submit_supplier_quote(
         quote_id = cur.lastrowid
         conn.execute("UPDATE supplier_quotes SET warranty_terms=? WHERE id=?", (warranty_terms, quote_id))
     for item in prepared_items:
-        conn.execute(
+        line = conn.execute(
             """INSERT INTO supplier_quote_items
                (supplier_quote_id, rfq_item_id, unit_price_minor, quantity_available,
                 vat_rate_bps, vat_amount_minor, discount_minor, total_minor, notes)
@@ -561,8 +561,8 @@ def submit_supplier_quote(
              item["discount_minor"], item["total_minor"], item["notes"]),
         )
         conn.execute(
-            "UPDATE supplier_quote_items SET alternative_description=?, delivery_date=? WHERE id=last_insert_rowid()",
-            (item["alternative_description"], item["delivery_date"]),
+            "UPDATE supplier_quote_items SET alternative_description=?, delivery_date=? WHERE id=?",
+            (item["alternative_description"], item["delivery_date"], line.lastrowid),
         )
 
     _snapshot_quote_revision(conn, quote_id)
