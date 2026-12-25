@@ -5,17 +5,26 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ClipboardList } from "lucide-react";
 import { SearchProductCard } from "@/components/stitch/search/SearchProductCard";
+import { OrderBrandView } from "@/components/brand/OrderBrandView";
 import { brandLogo } from "@/lib/brand-logos";
+import { orderBrand } from "@/lib/order-brands";
 import { brandPath, brandUrl, serverBrand, serverBrandProducts } from "@/lib/server-brands";
 
 export const dynamic = "force-dynamic";
 const fa = (n: number) => n.toLocaleString("fa-IR");
 type Props = { params: Promise<{ name: string }>; searchParams: Promise<{ category?: string | string[]; page?: string | string[] }> };
+const decode = (s: string) => { try { return decodeURIComponent(s); } catch { return ""; } };
 const one = (v?: string | string[]) => (Array.isArray(v) ? v[0] : v) ?? "";
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const b = await serverBrand((await params).name);
-  if (!b) return { title: "برند یافت نشد", robots: { index: false } };
+  if (!b) {
+    const o = orderBrand(decode((await params).name));
+    if (!o) return { title: "برند یافت نشد", robots: { index: false } };
+    // No goods yet: reachable and linked, but too thin for search engines until real goods are listed.
+    return { title: `سفارش محصولات ${o.name}`, description: `${o.goods.join("، ")} از ${o.name}؛ سفارش بدهید تا شصت‌آنلاین برایتان تهیه کند.`,
+      alternates: { canonical: brandUrl(o.name) }, robots: { index: false, follow: true } };
+  }
   const q = await searchParams;
   const first = await serverBrandProducts(b.name, "", 1);
   const title = `محصولات ${b.name}؛ قیمت و خرید تکی و عمده`;
@@ -29,14 +38,18 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 
 export default async function BrandPage({ params, searchParams }: Props) {
   const b = await serverBrand((await params).name);
-  if (!b) notFound();
+  if (!b) {
+    const o = orderBrand(decode((await params).name));
+    if (!o) notFound();
+    return <OrderBrandView brand={o} />;
+  }
   const q = await searchParams;
   const category = one(q.category), page = Math.min(500, Math.max(1, Number.parseInt(one(q.page), 10) || 1));
   const [all, list] = await Promise.all([serverBrandProducts(b.name, "", 1), serverBrandProducts(b.name, category, page)]);
   // The facet lists every level; a category that holds all of the brand's goods filters nothing, so it is not offered.
   const cats = (all.facets?.categories ?? []).filter((c) => c.count < all.total || c.slug === category).slice(0, 12);
   const current = (all.facets?.categories ?? []).find((c) => c.slug === category);
-  const logo = brandLogo(b.name)?.src ?? b.logo_url ?? null;
+  const logo = brandLogo(b.name)?.src ?? b.logo_url ?? orderBrand(b.name)?.logo ?? null;
   const base = brandPath(b.name);
   const href = (c: string, p = 1) => {
     const s = new URLSearchParams();
@@ -55,7 +68,7 @@ export default async function BrandPage({ params, searchParams }: Props) {
     <div className="internal-page container-page py-5 md:py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
       <nav aria-label="مسیر صفحه" className="mb-3 text-xs text-mm-muted">
-        <Link href="/" className="hover:text-mm-navy">خانه</Link> / <Link href="/search" className="hover:text-mm-navy">کالاها</Link> / <span aria-current="page">{b.name}</span>
+        <Link href="/" className="hover:text-mm-navy">خانه</Link> / <Link href="/brand" className="hover:text-mm-navy">برندها</Link> / <span aria-current="page">{b.name}</span>
       </nav>
 
       <header className="flex flex-wrap items-center gap-4 rounded-2xl bg-white p-4 ring-1 ring-[#E9EDF2] md:p-6">

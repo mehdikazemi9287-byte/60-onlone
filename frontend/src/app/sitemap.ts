@@ -59,6 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: site + "/pack-builder" },
     { url: site + "/shops" },
     { url: site + "/brands" },
+    { url: site + "/brand" },
     { url: site + "/stores" },
     { url: site + "/network" },
     { url: site + "/sell" },
