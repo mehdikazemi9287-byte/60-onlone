@@ -127,6 +127,9 @@ _RULES: tuple[tuple[str, frozenset[str] | None, frozenset[str]], ...] = (
     ("/api/v1/admin/media/<aid>/<action>", None, frozenset({C, T, A})),  # publish/archive: never the uploader
     ("/api/v1/admin/media", None, frozenset({T, C, U, A})),
     ("/api/v1/admin/site-campaigns", None, frozenset({T, M})),
+    ("/api/v1/admin/group-discounts", READ, frozenset({M, F})),
+    ("/api/v1/admin/club/wins", None, frozenset({M, S})),
+    ("/api/v1/admin/club", READ, frozenset({M, S})),
     ("/api/v1/admin/product-questions", None, frozenset({S, T, C})),
     ("/api/v1/admin/product-info", None, frozenset({C, A})),
     # Logistics
@@ -264,7 +267,7 @@ AREAS: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {
     "media": ("کتابخانهٔ عکس", ("/admin/media",), ("/media",)),
     "suppliers": ("تأمین‌کننده و قیمت", ("/admin/suppliers", "/admin/offers"), ("/suppliers", "/offers", "/offer-review")),
     "packs": ("پک‌ها", ("/admin/packs",), ("/packs", "/pack-catalogs", "/pack-catalog-requests")),
-    "discounts": ("کد تخفیف", ("/admin/discount-codes",), ("/discount-codes",)),
+    "discounts": ("کد تخفیف", ("/admin/discount-codes", "/admin/group-discounts"), ("/discount-codes", "/group-discounts")),
     "orders": ("سفارش‌های شخصی", ("/admin/orders",), ("/orders",)),
     "shipping": ("ارسال", ("/admin/logistics",), ("/fulfillment-orders", "/routing", "/routing-exceptions", "/carriers", "/logistics", "/locations")),
     "returns": ("مرجوعی", ("/admin/returns",), ("/returns",)),

@@ -35,6 +35,7 @@ export function useLoyalty(token: string | null, withHistory: boolean) {
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [error, setError] = useState("");
+  const [round, setRound] = useState(0);
 
   useEffect(() => {
     if (!token) return;
@@ -43,7 +44,7 @@ export function useLoyalty(token: string | null, withHistory: boolean) {
     apiRequest<{ items: Tier[] }>("/loyalty/tiers", { token })
       .then((r) => setTiers(r.items))
       .catch((e) => { setTiers([]); setError(e.message); });
-  }, [token]);
+  }, [token, round]);
 
   useEffect(() => {
     if (!token || !withHistory) return;
@@ -52,7 +53,7 @@ export function useLoyalty(token: string | null, withHistory: boolean) {
       .catch((e) => { setEntries([]); setError(e.message); });
   }, [token, withHistory, page]);
 
-  return { loyalty, tiers, entries, page, setPage, total, error };
+  return { loyalty, tiers, entries, page, setPage, total, error, reload: () => setRound((n) => n + 1) };
 }
 
 export const fa = (n: number) => n.toLocaleString("fa-IR");
