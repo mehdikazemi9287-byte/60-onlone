@@ -30,7 +30,7 @@ def sources(spec):
   result.append(item)
  return result
 
-ROWS="""FROM master_products m JOIN json_each(CASE WHEN json_valid(m.specifications_json) THEN CASE WHEN json_type(m.specifications_json,'$.pdf_catalog.sources')='array' THEN json_extract(m.specifications_json,'$.pdf_catalog.sources') ELSE '[]' END ELSE '[]' END) src WHERE m.provenance='real' AND m.status<>'merged' AND src.type='object' AND CASE WHEN src.type='object' THEN json_type(src.value,'$.supplier') ELSE NULL END='text'"""
+ROWS="""FROM master_products m JOIN json_each(CASE WHEN json_valid(m.specifications_json) THEN CASE WHEN json_type(m.specifications_json,'$.pdf_catalog.sources')='array' THEN json_extract(m.specifications_json,'$.pdf_catalog.sources') ELSE '[]' END ELSE '[]' END) src ON 1=1 WHERE m.provenance='real' AND m.status<>'merged' AND src.type='object' AND CASE WHEN src.type='object' THEN json_type(src.value,'$.supplier') ELSE NULL END='text'"""
 @bp.get('/sources')
 @require_auth('admin')
 def directory():

@@ -1,6 +1,6 @@
 """Performance regressions with isolated synthetic AppTestCase data only."""
 from unittest.mock import patch
-from tests.base import AppTestCase
+from tests.base import AppTestCase, sqlite_only
 from app.services import sale_eligibility as eligibility
 
 
@@ -9,16 +9,50 @@ class CatalogPerformanceTest(AppTestCase):
         ids = [r['id'] for r in self.db.query('SELECT id FROM products')]
         with self.app.app_context():
             expected = {pid: eligibility.eligible_offer_db(self.db, pid) for pid in ids}
-            with patch.object(self.db, 'read_transaction', wraps=self.db.read_transaction) as tx, \
-                 patch.object(eligibility, 'eligible_offer_conn', wraps=eligibility.eligible_offer_conn) as one:
+            with patch.object(self.db, 'read_transaction', wraps=self.db.read_transaction) as tx:
                 actual = eligibility.eligible_offers_db(self.db, ids + ids)
             self.assertEqual(tx.call_count, 1)          # one transaction for the whole page
-            self.assertEqual(one.call_count, len(ids))  # duplicates resolved once, same policy path
             for pid, row in expected.items():
                 if row is None:
                     self.assertNotIn(pid, actual)
                     continue
                 self.assertEqual({k: actual[pid][k] for k in row.keys()}, dict(row))
+
+    def test_batch_equals_single_path_with_real_sales_rules(self):
+        """Many offers, launch scope off / on / wrong supplier: the batch gives exactly the single-product answer,
+        and never falls back to one lookup per product."""
+        from app.services import launch_policy
+        suppliers = [self.create_test_supplier() for _ in range(3)]
+        made = [self.create_test_product_with_offer(s['supplier_id'], s['location_id'], price_minor=100_000 + 1_000 * n)
+                for n, s in enumerate(suppliers * 3)]
+        first = made[0]['product_id']
+        with self.db.write_transaction() as c:
+            c.execute("UPDATE suppliers SET provenance='test'")
+            c.execute("UPDATE seller_offers SET provenance='test',channel='both',pricing_mode='fixed',"
+                      "last_price_confirmed_at=CURRENT_TIMESTAMP,last_inventory_confirmed_at=CURRENT_TIMESTAMP")
+            c.execute("UPDATE seller_offers SET product_id=? WHERE id IN (?,?)", (first, made[1]['offer_id'], made[2]['offer_id']))
+            c.execute("UPDATE seller_offers SET selling_price_minor=100000 WHERE id=?", (made[2]['offer_id'],))  # tie on price
+            c.execute("UPDATE seller_offers SET stock_quantity=0 WHERE id=?", (made[3]['offer_id'],))
+        ids = [r['id'] for r in self.db.query('SELECT id FROM products')]
+        slug = self.db.query_one('SELECT c.slug FROM products p JOIN categories c ON c.id=p.category_id WHERE p.id=?', (first,))['slug']
+        self.app.config.update(TEST_SALES_OVERRIDE=False, COMMERCE_TEST_MODE=True)
+        scopes = [None, {"enabled": False, "category_slugs": [], "supplier_ids": []},
+                  {"enabled": True, "category_slugs": [slug], "supplier_ids": [suppliers[1]['supplier_id']]},
+                  {"enabled": True, "category_slugs": [slug], "supplier_ids": [999999]},
+                  {"enabled": True, "category_slugs": ["no-such"], "supplier_ids": [suppliers[0]['supplier_id']]}]
+        sizes = []
+        for scope in scopes:
+            real = launch_policy.read
+            with self.app.app_context(), patch.object(launch_policy, 'read', (lambda conn, s=scope: s) if scope else real):
+                single = {pid: dict(o) for pid in ids if (o := eligibility.eligible_offer_db(self.db, pid)) is not None}
+                with patch.object(eligibility, 'eligible_offer_conn', side_effect=AssertionError('N+1 regression')):
+                    batch = eligibility.eligible_offers_db(self.db, ids)
+            self.assertEqual({p: {k: v for k, v in dict(o).items() if k != 'product_id'} for p, o in batch.items()}, single)
+            sizes.append(len(batch))
+        self.assertGreater(sizes[0], 3)
+        self.assertGreater(sizes[2], 0)
+        self.assertLess(sizes[2], sizes[0])
+        self.assertEqual(sizes[3:], [0, 0])
 
     def test_disabled_sales_does_not_query_offers(self):
         self.app.config.update(TEST_SALES_OVERRIDE=False, STOREFRONT_SALES_ENABLED=False, COMMERCE_TEST_MODE=False)
@@ -54,6 +88,7 @@ class CatalogPerformanceTest(AppTestCase):
                 self.assertIsNone(eligibility.eligible_offer_db(self.db, pid))
                 self.assertEqual(eligibility.eligible_offers_db(self.db, [pid]), {})
 
+    @sqlite_only
     def test_storefront_tiers_are_batched_and_org_prices_stay_private(self):
         from app.services import storefront_service as storefront
         from app.services import product_channel_policy as policy

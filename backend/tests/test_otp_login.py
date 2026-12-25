@@ -4,7 +4,7 @@ from __future__ import annotations
 from app.adapters.sms import ConsoleSms
 from app.services import otp_service as otp
 from app.core.errors import ValidationError
-from tests.base import AppTestCase
+from tests.base import AppTestCase, sqlite_only
 
 
 class OtpTest(AppTestCase):
@@ -136,6 +136,7 @@ class OtpTest(AppTestCase):
             plan = otp.reserve_code(conn, phone=self.N, secret="s" * 40, app_env="development")
         self.assertEqual(otp.deliver_code(plan)["sent"], True)
 
+    @sqlite_only
     def test_sms_provider_called_after_commit_and_failure_is_not_sent(self):
         import os, sqlite3
         from unittest import mock

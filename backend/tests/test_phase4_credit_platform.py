@@ -227,15 +227,14 @@ class InstallmentTests(Phase4Base):
 
 class SellerAdvanceTests(Phase4Base):
     def _payable(self, supplier_id: int, gross: int, commission: int | None, status: str = "unbatched") -> None:
-        conn = self.db.connection
-        conn.execute("PRAGMA foreign_keys=OFF")
+        self.foreign_keys(False)
         try:
             with self.db.write_transaction() as c:
                 c.execute("INSERT INTO supplier_payable_entries (supplier_id, fulfillment_order_id, gross_minor, "
                           "idempotency_key, status, commission_minor) VALUES (?,?,?,?,?,?)",
                           (supplier_id, 999_999, gross, uuid.uuid4().hex, status, commission))
         finally:
-            conn.execute("PRAGMA foreign_keys=ON")
+            self.foreign_keys(True)
 
     def test_cap_outstanding_and_recovery(self):
         sup = self.create_test_supplier()

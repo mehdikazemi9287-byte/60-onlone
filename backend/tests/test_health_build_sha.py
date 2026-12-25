@@ -37,7 +37,7 @@ class HealthBuildShaTest(AppTestCase):
         body = self._health({"GIT_SHA": SHA})
         self.assertEqual(
             set(body),
-            {"status", "database", "schema_version", "environment", "payment", "mock_carrier", "build_sha"},
+            {"status", "database", "database_engine", "schema_version", "environment", "payment", "mock_carrier", "build_sha"},
         )
         self.assertEqual(body["status"], "ok")
         self.assertEqual(body["database"], "reachable")

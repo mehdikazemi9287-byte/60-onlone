@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from tests.base import AppTestCase  # noqa: E402
+from tests.base import AppTestCase, sqlite_only  # noqa: E402
 
 
 class TwoOrganizations(AppTestCase):
@@ -301,6 +301,7 @@ class SecretsAndPasswordsTest(AppTestCase):
                     offenders.append(f"{path.name}:{lineno}: {stripped}")
         self.assertEqual(offenders, [], f"hard-coded secrets: {offenders}")
 
+    @sqlite_only
     def test_credit_money_columns_are_integers(self):
         expected = {
             "organizations": ["credit_limit_minor"],

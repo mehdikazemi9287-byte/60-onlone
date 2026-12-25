@@ -174,13 +174,22 @@ retention() {  # owner rule 2026-12-03: after a successful live switch keep only
 
 case "${1:-status}" in
   stage)
-    preflight; do_stage ;;
+    preflight; do_stage
+    # PostgreSQL move, rehearsal on the stage COPY only (owner approval 2026-12-24); its result never fails the stage
+    bash "$NEW/deploy/pg-rehearsal.sh" || echo "  !! PostgreSQL rehearsal did not pass (live site and stage untouched)" ;;
   full)
     preflight; do_stage
     echo "== 4. record live, switch (fresh backup first, then migrations on the live DB)"
     record_live
     # owner's VandaPay test gateway (approved 2026-12-23); a failure here never blocks the release
     bash "$NEW/deploy/vandapay/connect.sh" || echo "  !! vandapay test gateway not configured; release continues without it"
+    # owner-approved move to PostgreSQL: rehearsal on the stage copy must pass first, otherwise the release goes on with SQLite
+    export PG_MOVE=0
+    if bash "$NEW/deploy/pg-live.sh" wanted; then
+      echo "== 4b. PostgreSQL: rehearsal on the copy, then the server"
+      if bash "$NEW/deploy/pg-rehearsal.sh" && bash "$NEW/deploy/pg-live.sh" install; then PG_MOVE=1
+      else echo "  !! PostgreSQL not ready: this release stays on SQLite"; fi
+    fi
     if ! bash "$UP" switch; then rollback_block; die "switch failed"; fi
     echo "== 5. live checks"
     if ! live_checks; then rollback_block; die "live check failed (site switched to $GIT_SHA)"; fi
@@ -203,6 +212,8 @@ case "${1:-status}" in
       [ -f "$NEW_DIR/deploy/.compose-sixty.yml" ] && docker compose -f "$NEW_DIR/deploy/.compose-sixty.yml" down || true
     fi
     args=(); IFS=',' read -r -a cf <<<"$PREV_CONFIG"; for x in "${cf[@]}"; do args+=(-f "$x"); done
+    # going back across the PostgreSQL move: the previous stack reads the SQLite file, so the marker goes off too
+    if bash "$NEW/deploy/pg-live.sh" enabled && grep -q 'sqlite:////data' "${cf[@]}"; then bash "$NEW/deploy/pg-live.sh" off; fi
     (cd "${PREV_WORKDIR:-/}" && docker compose -p "$PREV_PROJECT" "${args[@]}" up -d)
     wait_up http://127.0.0.1:8000/api/v1/health
     echo "  live build_sha now: $(health_field 8000 build_sha) (was $NEW_SHA)"

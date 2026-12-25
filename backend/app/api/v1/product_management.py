@@ -34,8 +34,8 @@ def safe_numbers(value):
  return value
 def history(c,mid,page=1):
  sql="""SELECT 'audit-'||a.id AS id,a.action,a.created_at,a.actor_user_id,a.metadata_json FROM audit_logs a WHERE a.entity_type='master_product' AND a.entity_id=?
- UNION ALL SELECT 'media-'||e.id,'media.'||e.action,e.created_at,e.actor_user_id,json_object('reason',e.reason,'asset_id',e.asset_id) FROM media_events e WHERE e.master_product_id=?
- UNION ALL SELECT 'offer-'||e.id,'offer.'||e.action,e.created_at,e.actor_user_id,json_object('offer_id',e.offer_id,'before',json(e.before_json),'after',json(e.after_json)) FROM offer_events e JOIN seller_offers o ON o.id=e.offer_id JOIN products p ON p.id=o.product_id WHERE p.master_product_id=?"""
+ UNION ALL SELECT 'media-'||e.id,'media.'||e.action,e.created_at,e.actor_user_id,CAST(json_object('reason',e.reason,'asset_id',e.asset_id) AS TEXT) FROM media_events e WHERE e.master_product_id=?
+ UNION ALL SELECT 'offer-'||e.id,'offer.'||e.action,e.created_at,e.actor_user_id,CAST(json_object('offer_id',e.offer_id,'before',json(e.before_json),'after',json(e.after_json)) AS TEXT) FROM offer_events e JOIN seller_offers o ON o.id=e.offer_id JOIN products p ON p.id=o.product_id WHERE p.master_product_id=?"""
  args=(str(mid),mid,mid);total=c.execute('SELECT COUNT(*) FROM ('+sql+')',args).fetchone()[0]
  items=[]
  for r in c.execute('SELECT e.*,u.full_name FROM ('+sql+') e LEFT JOIN users u ON u.id=e.actor_user_id ORDER BY e.created_at DESC,e.id DESC LIMIT 40 OFFSET ?',(*args,(page-1)*40)):

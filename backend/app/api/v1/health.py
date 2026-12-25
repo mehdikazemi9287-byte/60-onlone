@@ -66,6 +66,22 @@ def _build_sha() -> str:
     return value if _SHA_RE.match(value) else "unknown"
 
 
+_REHEARSAL_RE = re.compile(r"^(passed|failed-[a-z]{1,12})-\d{8}$")
+
+
+def _database_facts(db) -> dict:
+    """Engine name and the one-word result of the last PostgreSQL rehearsal (deploy/pg-rehearsal.sh)."""
+    facts = {"database_engine": "postgresql" if type(db).__name__ == "PostgreSQLBackend" else "sqlite"}
+    try:
+        with open(os.environ.get("PG_REHEARSAL_STATUS", "/data/ops/pg-rehearsal.status"), encoding="ascii") as f:
+            word = f.read(64).strip()
+        if _REHEARSAL_RE.match(word):
+            facts["pg_rehearsal"] = word
+    except (OSError, ValueError):
+        pass
+    return facts
+
+
 @bp.get("/health")
 def health():
     """Combined health check — backward compatible."""
@@ -78,6 +94,7 @@ def health():
                 "status": "ok",
                 "database": "reachable",
                 "schema_version": schema_version,
+                **_database_facts(db),
                 **_runtime_modes(),
                 "build_sha": _build_sha(),
             }

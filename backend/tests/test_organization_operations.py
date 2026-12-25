@@ -2,7 +2,7 @@
 import sqlite3
 import uuid
 
-from tests.base import AppTestCase
+from tests.base import AppTestCase, sqlite_only
 from tests.test_procurement import _create_pr_direct, _register_member
 
 
@@ -102,6 +102,7 @@ class OperationsCaseTests(AppTestCase):
         self.post(f"/{case['id']}/assign", {'assignee_user_id': self.agent, 'expected_version': 1, 'reason': 'test'}, expected=422)
         self.post(f"/{case['id']}/transition", {'status': 'closed', 'expected_version': 1, 'reason': 'test'}, expected=409)
 
+    @sqlite_only
     def test_audit_append_only_validation_and_transaction_rollback(self):
         case = self.create()
         for reason in ['', ' ' * 5, 'x' * 1001]:

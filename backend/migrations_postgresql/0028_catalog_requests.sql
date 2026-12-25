@@ -2,7 +2,7 @@ CREATE TABLE catalog_publications (
  master_product_id INTEGER PRIMARY KEY REFERENCES master_products(id),
  slug TEXT NOT NULL UNIQUE,
  category_slug TEXT NOT NULL REFERENCES categories(slug),
- verified_price_minor INTEGER CHECK (verified_price_minor IS NULL OR verified_price_minor > 0),
+ verified_price_minor BIGINT CHECK (verified_price_minor IS NULL OR verified_price_minor > 0),
  currency TEXT NOT NULL DEFAULT 'IRR',
  is_visible INTEGER NOT NULL DEFAULT 1 CHECK (is_visible IN (0,1)),
  is_purchasable INTEGER NOT NULL DEFAULT 0 CHECK (is_purchasable=0),
