@@ -112,8 +112,9 @@ class LoginLockoutRaceTests(_Helpers):
             ok = real_verify(pw, hashed)
             # Another request locks the account while this password check is running.
             with self.db.write_transaction() as conn:
-                conn.execute("INSERT OR REPLACE INTO login_lockouts (user_id, failed_count, lock_level, locked_until) "
-                             "VALUES (?, 0, 1, ?)", (uid, int(time.time()) + 900))
+                conn.execute("INSERT INTO login_lockouts (user_id, failed_count, lock_level, locked_until) "
+                             "VALUES (?, 0, 1, ?) ON CONFLICT(user_id) DO UPDATE SET failed_count=0, lock_level=1, "
+                             "locked_until=excluded.locked_until", (uid, int(time.time()) + 900))
             return ok
 
         with mock.patch.object(auth_service, "verify_password", side_effect=slow_verify):

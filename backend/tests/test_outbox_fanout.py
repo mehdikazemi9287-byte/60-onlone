@@ -23,7 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from tests.base import AppTestCase
+from tests.base import AppTestCase, sqlite_only
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -287,6 +287,7 @@ class TestOutboxFanOut(AppTestCase):
             self.assertNotEqual(row["status"], "delivered",
                                 "Unknown event type must not be silently marked delivered")
 
+    @sqlite_only
     def test_business_rollback_removes_fan_out_events(self):
         """When the enclosing transaction rolls back, fan-out events are also removed."""
         with self.app.app_context():

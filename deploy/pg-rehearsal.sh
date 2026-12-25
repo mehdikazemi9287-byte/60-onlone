@@ -18,9 +18,14 @@ mkdir -p "$(dirname "$OUT")"
 [ ! -e "$OUT" ] || mv "$OUT" "$OUT.prev-$TS"   # older result kept
 exec > >(tee "$OUT") 2>&1
 echo "== PostgreSQL rehearsal $TS (copy only)"
+# One coarse word for /api/v1/health (no detail): passed-<date> or failed-<step>-<date>
+STATUS="${PGTEST_STATUS:-/srv/60online/data/ops/pg-rehearsal.status}"
+STEP=start
 stop() { echo "!! STOP: $*"; exit 1; }
 finish() {
-  local rc=$?
+  local rc=$? word
+  [ "$rc" = 0 ] && word=passed || word="failed-$STEP"
+  mkdir -p "$(dirname "$STATUS")" 2>/dev/null && echo "$word-${TS%%-*}" >"$STATUS" && chmod 755 "$(dirname "$STATUS")" && chmod 644 "$STATUS" || true
   docker stop -t 10 "$APP" "$DB" >/dev/null 2>&1 || true
   echo "== containers stopped, live untouched, exit $rc"
   sleep 1
@@ -31,10 +36,10 @@ trap finish EXIT
 docker image inspect "$APP_IMAGE" >/dev/null 2>&1 || stop "image $APP_IMAGE missing"
 free_mb=$(df -Pm "$(dirname "$ROOT")" | awk 'NR==2{print $4}'); mem_mb=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo)
 echo "  free disk ${free_mb} MB, available memory ${mem_mb} MB, cpus $(nproc)"
-[ "$free_mb" -ge 3000 ] || stop "less than 3 GB of disk free"
-[ "$mem_mb" -ge 1100 ] || stop "less than 1.1 GB of memory available"
+STEP=disk; [ "$free_mb" -ge 3000 ] || stop "less than 3 GB of disk free"
+STEP=memory; [ "$mem_mb" -ge 1100 ] || stop "less than 1.1 GB of memory available"
 
-PG_IMAGE="${PG_IMAGE:-}"
+STEP=image; PG_IMAGE="${PG_IMAGE:-}"
 if [ -z "$PG_IMAGE" ]; then
   for i in postgres:16-alpine docker.arvancloud.ir/postgres:16-alpine; do   # second: ArvanCloud's mirror of Docker Hub
     if docker image inspect "$i" >/dev/null 2>&1 || timeout 600 docker pull -q "$i" >/dev/null 2>&1; then PG_IMAGE=$i; break; fi
@@ -44,7 +49,7 @@ fi
 [ -n "$PG_IMAGE" ] || stop "no PostgreSQL image reachable from this server"
 echo "  database image $PG_IMAGE"
 
-umask 077
+STEP=server; umask 077
 mkdir -p "$W/app" "$W/pg"
 python3 - "$STAGE/60online.db" "$W/app/copy.db" <<'PY'
 import sqlite3, sys
@@ -71,14 +76,14 @@ done
 [ "$ok" = 1 ] || stop "PostgreSQL did not start: $(docker logs --tail 5 "$DB" 2>&1)"
 
 in_app() { docker exec "$APP" sh -c "$1"; }
-echo "== 1. schema"
+STEP=schema; echo "== 1. schema"
 in_app 'DATABASE_URL=$PG_URL python -m scripts.migrate' | tail -n 2
-echo "== 2. data: check, then copy"
+STEP=data; echo "== 2. data: check, then copy"
 t0=$(date +%s)
 in_app 'python scripts/sqlite_to_pg_data.py --sqlite /t/copy.db --pg "$PG_URL" --check'
 in_app 'python scripts/sqlite_to_pg_data.py --sqlite /t/copy.db --pg "$PG_URL"'
 echo "  check and copy took $(( $(date +%s) - t0 )) s; PostgreSQL folder $(du -sm "$W/pg" | cut -f1) MB"
-echo "== 3. same questions to both databases, one after the other"
+STEP=answers; echo "== 3. same questions to both databases, one after the other"
 for k in sqlite pg; do
   url='sqlite:////t/copy.db'; [ "$k" = sqlite ] || url='$PG_URL'
   docker exec -d "$APP" sh -c "DATABASE_URL=\"$url\" exec gunicorn app.wsgi:app --bind 127.0.0.1:8000 --workers 1 --threads 8 --timeout 60 --log-level error --error-logfile /t/$k.log --pid /t/$k.pid"
