@@ -208,6 +208,7 @@ def products():
     from flask import g
     from app.api.v1.infra_admin import number
     from app.services import catalog_schema_service as cs
+    from app.services import storefront_service
 
     args = request.args
     page = number(args.get("page", 1))
@@ -249,6 +250,9 @@ def products():
     schemas = {}
     with get_db().read_transaction() as c:
         tests = test_catalog.rows(c)
+        # Pouya Protein (owner decisions 2026-12-26): the brand's own list price, otherwise by inquiry — never «ناموجود».
+        source = storefront_service.source_price_map(c, [p["id"] for p in items])
+        by_inquiry = test_catalog.brand_priced_ids(c)
         extra = {
             r["product_id"]: dict(r)
             for r in c.execute("SELECT * FROM public_listing_details")
@@ -272,7 +276,12 @@ def products():
         for p in items:
             pid = p["id"]
             test = tests.get(p["master_product_id"])
-            price = p["price_minor"] if p["price_minor"] is not None else p.get("source_price_minor")
+            price = p["price_minor"]
+            if price is None and pid in source:
+                price = source[pid]["price"]
+                p = dict(p, source_price_minor=price)
+            elif price is None and p["master_product_id"] in by_inquiry:
+                p = dict(p, inquiry_only=True)
             if test and price is None:  # a real price always wins
                 # Labelled test price: shown, sorted and filtered like a price, but the product stays unpurchasable.
                 p = dict(p, test_price_minor=test["price_minor"], test_good=test["kind"] == "good")

@@ -320,13 +320,13 @@ def list_price_map(conn, sku_ids, *, include_wholesale: bool = False) -> dict[in
     out = _list_price_map(conn, sku_ids, include_wholesale=include_wholesale)
     for pid in inquiry.inquiry_product_ids(conn, list(out)):
         out.pop(pid, None)
-    return {**_source_price_map(conn, sku_ids), **out}  # a real offer price always wins
+    return {**source_price_map(conn, sku_ids), **out}  # a real offer price always wins
 
 
 SOURCE_PRICE_DAYS = 3
 
 
-def _source_price_map(conn, ids) -> dict[int, dict]:
+def source_price_map(conn, ids) -> dict[int, dict]:
     """Prices read from the brand's own site (scripts/sync_pooya_protein.py) for goods with a sale SKU (positive ids)
     and for inquiry-only publications (negative ids).
     Informational only, and hidden once the reading is older than SOURCE_PRICE_DAYS."""
