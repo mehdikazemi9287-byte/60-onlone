@@ -230,12 +230,69 @@ def run(sqlite_path: str, dsn: str, *, commit: bool, say=print) -> dict:
         src.close()
 
 
+def diagnose(sqlite_path: str, dsn: str) -> list[str]:
+    """Every reason the copy would be refused, not only the first: "kind:table.column:rows". Names and counts only,
+    never a value from the data, so the list may be shown in /api/v1/health. Neither database is changed."""
+    import psycopg2
+
+    found: list[str] = []
+    src = sqlite3.connect(f"file:{sqlite_path}?mode=ro", uri=True)
+    pg = psycopg2.connect(dsn)
+    try:
+        src.execute("BEGIN")
+        cur = pg.cursor()
+        columns: dict[str, dict[str, str]] = {}
+        for table, column, dtype in fetch(cur, "SELECT table_name, column_name, data_type FROM information_schema.columns "
+                                               "WHERE table_schema='public' AND is_generated='NEVER'"):
+            columns.setdefault(table, {})[column] = dtype
+        have = {r[0] for r in src.execute("SELECT version FROM schema_migrations")}
+        want = {r[0] for r in fetch(cur, "SELECT version FROM schema_migrations")}
+        found += [f"version-only-in-sqlite:{v}:1" for v in sorted(have - want)] + [f"version-only-in-pg:{v}:1" for v in sorted(want - have)]
+        for (table,) in src.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\'").fetchall():
+            if table not in columns:
+                rows = src.execute(f"SELECT count(*) FROM {q(table)}").fetchone()[0]
+                if rows and "_v0" not in table and not table.startswith("_rollback"):
+                    found.append(f"table-without-twin:{table}:{rows}")
+                continue
+            names = [r[1] for r in src.execute(f"PRAGMA table_info({q(table)})")]
+            found += [f"column-without-twin:{table}.{c}:1" for c in names if c not in columns[table]]
+            names = [c for c in names if c in columns[table]]
+            bad: dict[str, int] = {}
+            for raw in src.execute(f"SELECT {', '.join(q(c) for c in names)} FROM {q(table)}"):
+                for value, c in zip(raw, names):
+                    try:
+                        convert(value, columns[table][c], "x")
+                    except CopyError:
+                        bad[c] = bad.get(c, 0) + 1
+            found += [f"value-does-not-fit-{columns[table][c].split()[0]}:{table}.{c}:{n}" for c, n in bad.items()]
+        orphans: dict[str, int] = {}
+        for table, _rowid, parent, _fk in src.execute("PRAGMA foreign_key_check"):
+            if table in columns:
+                orphans[f"{table}>{parent}"] = orphans.get(f"{table}>{parent}", 0) + 1
+        found += [f"missing-parent:{k}:{n}" for k, n in orphans.items()]
+    finally:
+        pg.close()
+        src.close()
+    if not found:  # rules that only PostgreSQL itself checks
+        try:
+            run(sqlite_path, dsn, commit=False, say=lambda *_: None)
+        except CopyError as exc:
+            found.append(f"other:{str(exc).split(':')[0].replace(' ', '-')}:1")
+        except psycopg2.Error as exc:
+            found.append(f"postgresql-{type(exc).__name__}:{exc.diag.table_name or '-'}.{exc.diag.constraint_name or exc.diag.column_name or '-'}:1")
+    return found
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--sqlite", required=True)
     ap.add_argument("--pg", required=True)
     ap.add_argument("--check", action="store_true", help="verify everything, then roll back")
+    ap.add_argument("--diagnose", action="store_true", help="list every problem as names and counts, change nothing")
     a = ap.parse_args()
+    if a.diagnose:
+        print("; ".join(diagnose(a.sqlite, a.pg)) or "none")
+        return 0
     try:
         r = run(a.sqlite, a.pg, commit=not a.check)
     except CopyError as exc:
