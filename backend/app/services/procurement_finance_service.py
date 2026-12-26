@@ -310,7 +310,7 @@ def summary(conn, *, org: int, actor: int) -> dict:
         """SELECT pp.*, o.po_number, p.environment FROM procurement_payment_parts pp
            JOIN procurement_payment_plans p ON p.id=pp.plan_id JOIN purchase_orders o ON o.id=p.purchase_order_id
            WHERE o.organization_id=? AND pp.method IN ('cheque','bill') AND pp.status IN ('pending','received')
-           ORDER BY pp.due_date""", (org,))]
+           ORDER BY pp.due_date NULLS FIRST""", (org,))]
     receivable = sum(p["amount_minor"] for p in conn.execute(
         """SELECT pp.amount_minor FROM procurement_payment_parts pp JOIN procurement_payment_plans p ON p.id=pp.plan_id
            JOIN purchase_orders o ON o.id=p.purchase_order_id
@@ -325,7 +325,7 @@ def summary(conn, *, org: int, actor: int) -> dict:
     parts = [dict(r) for r in conn.execute(
         """SELECT pp.*, o.po_number, o.purchase_request_id, p.environment, p.status AS plan_status
            FROM procurement_payment_parts pp JOIN procurement_payment_plans p ON p.id=pp.plan_id
-           JOIN purchase_orders o ON o.id=p.purchase_order_id WHERE o.organization_id=? ORDER BY pp.due_date, pp.id""", (org,))]
+           JOIN purchase_orders o ON o.id=p.purchase_order_id WHERE o.organization_id=? ORDER BY pp.due_date NULLS FIRST, pp.id""", (org,))]
     for x in parts:
         x["overdue"] = bool(x["due_date"] and x["due_date"] < today and x["status"] in ("pending", "received")
                             and x["plan_status"] == "approved"

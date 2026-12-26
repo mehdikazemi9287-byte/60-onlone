@@ -74,6 +74,14 @@ _REHEARSAL_RE = re.compile(r"^(passed|failed-[a-z]{1,12})-\d{8}$")
 def _database_facts(db) -> dict:
     """Engine name and the one-word result of the last PostgreSQL rehearsal (deploy/pg-rehearsal.sh)."""
     facts = {"database_engine": "postgresql" if type(db).__name__ == "PostgreSQLBackend" else "sqlite"}
+    if facts["database_engine"] == "postgresql":  # last nightly dump: "ok-<date>" or "failed-<date>" (deploy/pg-live.sh nightly); absent before the first one
+        try:
+            with open(os.environ.get("PG_BACKUP_STATUS", "/data/ops/pg-backup.status"), encoding="ascii") as f:
+                word = f.read(32).strip()
+            if re.fullmatch(r"(ok|failed)-\d{8}", word):
+                facts["pg_backup"] = word
+        except (OSError, ValueError):
+            pass
     try:
         with open(os.environ.get("PG_REHEARSAL_STATUS", "/data/ops/pg-rehearsal.status"), encoding="ascii") as f:
             word = f.read(64).strip()

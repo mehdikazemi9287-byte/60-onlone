@@ -570,7 +570,7 @@ def fetch_pending_events(*, limit: int = 50) -> list[dict]:
         FROM integration_events
         WHERE status = 'pending'
           AND (next_attempt_at IS NULL OR next_attempt_at <= ?)
-        ORDER BY next_attempt_at ASC
+        ORDER BY next_attempt_at ASC NULLS FIRST
         LIMIT ?
         """,
         (now, limit),

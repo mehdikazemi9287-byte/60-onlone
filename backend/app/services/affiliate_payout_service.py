@@ -249,7 +249,7 @@ def unverified(conn) -> list[dict]:
             for r in conn.execute("SELECT a.id, a.code, a.sheba, a.sheba_holder, a.payee_national_id, a.sheba_updated_at, u.full_name "
                                   "FROM affiliates a "
                                   "JOIN users u ON u.id=a.user_id WHERE a.sheba IS NOT NULL AND a.sheba_verified_at IS NULL "
-                                  "AND a.status='active' ORDER BY a.sheba_updated_at")]
+                                  "AND a.status='active' ORDER BY a.sheba_updated_at NULLS FIRST")]
 
 
 def my_payouts(conn, *, user_id: int) -> dict:

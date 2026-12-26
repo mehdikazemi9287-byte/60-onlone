@@ -337,7 +337,7 @@ def category_attributes(cid: int):
     with get_db().read_transaction() as conn:
         _category(conn, cid)
         own = [dict(r) for r in conn.execute("""SELECT ca.*, a.code FROM category_attributes ca JOIN attribute_definitions a ON a.id=ca.attribute_id
-                                                 WHERE ca.category_id=? ORDER BY ca.sort, ca.id""", (cid,))]
+                                                 WHERE ca.category_id=? ORDER BY ca.sort NULLS FIRST, ca.id""", (cid,))]
         return jsonify({"own": own, "effective": cs.effective_schema(conn, cid)})
 
 
