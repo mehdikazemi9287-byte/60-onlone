@@ -138,3 +138,13 @@ class PooyaSyncTests(AppTestCase):
             priced, call = get("ران گوسفندی دستی"), get("نیم شقه آزمون")
         self.assertEqual((priced["source_price_minor"], priced["price_minor"], priced["purchasable"]), (29_000_000, None, False))
         self.assertEqual((call.get("source_price_minor"), call["inquiry_only"], call.get("test_price_minor")), (None, True, None))
+
+    def test_brand_filter_finds_older_goods_without_a_brand_name(self):
+        with self.db.write_transaction() as c:
+            cat = c.execute("SELECT id FROM categories WHERE slug='protein-fresh'").fetchone()[0]
+            for sku, title, master in (("60-T1", "ران گوسفندی دستی", self.mid), ("60-T2", "کالای بی‌برند دیگر", None)):
+                c.execute("INSERT INTO products (sku, slug, title_fa, category_id, base_price_minor, master_product_id, is_active, provenance) VALUES (?,?,?,?,0,?,1,'real')", (sku, sku.lower(), title, cat, master))
+        with mock.patch("app.services.launch_policy.category_ids", return_value=None):
+            r = self.client.get("/api/v1/catalog/infra/products?category=protein-fresh&brand=" + ps.BRAND).get_json()
+        self.assertEqual([(i["sku"], i["brand_fa"]) for i in r["items"]], [("60-T1", ps.BRAND)])
+        self.assertEqual(r["facets"]["brand"], {ps.BRAND: 1})
