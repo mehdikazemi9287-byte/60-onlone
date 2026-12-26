@@ -6,7 +6,7 @@ import shutil
 import tempfile
 import unittest
 
-from scripts.sqlite_to_pg_data import CopyError, convert, copy_field, run
+from scripts.sqlite_to_pg_data import CopyError, convert, copy_field, diagnose, run
 from tests.base import PG_TEST_URL, _pg_admin, _pg_database
 
 
@@ -64,6 +64,14 @@ class CopyTest(unittest.TestCase):
         import sqlite3
         raw = sqlite3.connect(self.path)  # foreign keys are off on a plain connection
         raw.execute("UPDATE products SET category_id=999999 WHERE id=(SELECT min(id) FROM products)")
+        raw.execute("UPDATE products SET base_price_minor='12.5' WHERE id=(SELECT max(id) FROM products)")
+        raw.commit()
+        raw.close()
+        found = diagnose(self.path, self.dsn)  # all problems at once, names and counts only
+        self.assertIn("missing-parent:products>categories:1", found)
+        self.assertTrue(any(x.startswith("value-does-not-fit-bigint:products.base_price_minor:1") for x in found), found)
+        raw = sqlite3.connect(self.path)
+        raw.execute("UPDATE products SET base_price_minor=1 WHERE id=(SELECT max(id) FROM products)")
         raw.commit()
         raw.close()
         with self.assertRaisesRegex(CopyError, "missing parents.*products"):
