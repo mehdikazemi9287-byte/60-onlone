@@ -246,6 +246,7 @@ export default function ProductDetailStitch({ initial, reviews, rating }: { init
               <h1 className="text-balance text-[24px] font-bold leading-[34px] text-[#0A2735]">{p.title_fa}</h1>
               {p.variant_label && <p className="mt-1 text-sm text-mm-muted">{p.variant_label}</p>}
               {d.test_price_minor ? <p className="mt-3 flex items-center gap-2 text-lg font-black text-[#0A2735]">{formatPrice(d.test_price_minor)}<TestTag good={d.test_good} label={d.test_good ? "کالای تست" : "قیمت تست"} /></p> : null}
+              {d.source_price_minor && d.price_minor == null ? <p className="mt-3 flex items-baseline gap-2 text-lg font-black tabular-nums text-[#0A2735]">{formatPrice(d.source_price_minor)}<span className="text-xs font-bold text-mm-muted">قیمت فهرست {p.brand_fa ?? "تأمین‌کننده"}</span></p> : null}
               <p className="mt-2 text-xs text-mm-muted">کد کالا: <span dir="ltr" className="font-bold">{p.sku}</span></p>
             </div>
             {p.description_fa && (

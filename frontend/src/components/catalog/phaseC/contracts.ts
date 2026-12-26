@@ -25,6 +25,8 @@ export type Item = {
   inquiry_only?: boolean;
   category_slug?: string;
   category_name_fa?: string;
+  /** The brand's own published price; shown, never sold at. */
+  source_price_minor?: number | null;
   test_price_minor?: number | null;
   test_good?: boolean;
 };
