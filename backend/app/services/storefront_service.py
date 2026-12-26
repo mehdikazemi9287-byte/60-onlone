@@ -345,7 +345,7 @@ def _source_price_map(conn, ids) -> dict[int, dict]:
         key = r["sku_id"] or -r["mid"]
         if key not in wanted or r["channel"] == "organization" or (scope is not None and r["cat"] not in scope) or r["cat"] in closed:
             continue
-        out[key] = {"price": int(r["price"]), "at": r["at"], "org_only": False}
+        out[key] = {"price": int(r["price"]), "at": r["at"], "org_only": False, "source": True}
     return out
 
 
@@ -435,6 +435,8 @@ def _card(conn, group: list[Sku], cats: dict, avail: dict | None = None, lists: 
         # Latest known supplier/list price — informational, not a sale price (see list_price_map).
         "list_price_minor": min(k["price"] for k in known) if known else None,
         "list_price_at": max(k["at"] for k in known) if known else None,
+        # The brand's own published price (sync_pooya_protein), so pages may show it where other list prices stay hidden.
+        "source_price_minor": min((k["price"] for k in known if k.get("source")), default=None),
         "org_only": all(s.supply_channel=="organization" for s in group),
         "allowed_channels":sorted({ch for item in group for ch in policy.channels(item.supply_channel)}),
         "supply_channel":rep.supply_channel,
@@ -716,7 +718,7 @@ def product(conn, slug: str, *, viewer_org_ids: tuple = (), viewer=None) -> dict
     from app.services import product_specs
     test = test_catalog.one(conn, s.variant_id)
     specs = [{"label": k, "value": v} for k, v in product_specs.merged(s.specs or (test or {}).get("specs"), s.title).items()
-             if not product_specs.for_staff_only(k)]
+             if v is not None and not product_specs.for_staff_only(k)]
     known = {x["label"] for x in specs}
     if s.brand and "برند" not in known:
         specs.append({"label": "برند", "value": s.brand})
@@ -740,6 +742,7 @@ def product(conn, slug: str, *, viewer_org_ids: tuple = (), viewer=None) -> dict
         # Outside the launch category allowlist: page stays reachable (links/SEO) but should be noindex.
         "noindex": state == "coming_soon",
         "list_price_minor": lp["price"] if lp else None, "list_price_at": lp["at"] if lp else None,
+        "source_price_minor": lp["price"] if lp and lp.get("source") else None,
         "org_only": s.supply_channel=="organization", "supply_channel":s.supply_channel,"allowed_channels":list(policy.channels(s.supply_channel)),
         "related": cards([x for x in related if in_scope is None or x.id in in_scope]), "alternatives": cards([x for x in alternatives if in_scope is None or x.id in in_scope]),
     }

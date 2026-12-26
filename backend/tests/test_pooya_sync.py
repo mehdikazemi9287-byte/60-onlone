@@ -111,3 +111,17 @@ class PooyaSyncTests(AppTestCase):
         self.assertEqual((health()["ok"], health()["error"]), (False, "TimeoutError"))
         ps.apply(self.db, goods())
         self.assertEqual((health()["ok"], health()["site"], health()["priced"]), (True, 100, 100))
+
+    def test_product_page_hides_notes_and_test_price(self):
+        with self.db.write_transaction() as c:
+            c.execute("UPDATE test_catalog_state SET enabled=1 WHERE id=1")
+            c.execute("INSERT INTO test_catalog (master_product_id, kind, price_minor) VALUES (?,'price',7000000)", (self.mid,))
+            c.execute("UPDATE master_products SET specifications_json=? WHERE id=?", (json.dumps({"stock": None, "pooyapro": {"price": 1}}), self.mid))
+        self.assertEqual(self.client.get("/api/v1/storefront/products/pp-1").get_json()["test_price_minor"], 7_000_000)
+        with mock.patch("app.services.launch_policy.category_ids", return_value=None):
+            held = goods(card("Lamb", 80102296, "ران"))
+            ps.apply(self.db, held); ps.apply(self.db, held)
+            d = self.shown()[0]
+        self.assertEqual((d["test_price_minor"], d["source_price_minor"]), (None, 29_000_000))
+        self.assertFalse({"stock", "pooyapro", ps.NOTE} & {x["label"] for x in d["product"]["specs"]})
+        self.assertNotIn("pooyapro", json.loads(self.row("80102296")["specifications_json"]))

@@ -10,9 +10,18 @@ Switching off hides every test good and every test price. Nothing is deleted.
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 MESSAGE_FA = "این کالا برای تست سایت است؛ قیمت و مشخصات آن نمونه است و فروخته نمی‌شود."
+
+
+# A test price disappears as soon as the brand's own price is known (scripts/sync_pooya_protein.py) and still fresh.
+_NO_REAL_PRICE = """ WHERE NOT (kind='price' AND master_product_id IN (SELECT cp.master_product_id FROM catalog_publications cp
+    WHERE cp.price_status='verified' AND cp.verified_price_minor IS NOT NULL AND cp.updated_at >= ?))"""
+
+
+def _since() -> str:
+    return (datetime.now(timezone.utc) - timedelta(days=3)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def enabled(conn) -> bool:
@@ -25,7 +34,7 @@ def rows(conn) -> dict[int, dict]:
     if not enabled(conn):
         return {}
     return {r["master_product_id"]: {"kind": r["kind"], "price_minor": r["price_minor"], "specs": json.loads(r["specs_json"] or "{}")}
-            for r in conn.execute("SELECT master_product_id, kind, price_minor, specs_json FROM test_catalog")}
+            for r in conn.execute("SELECT master_product_id, kind, price_minor, specs_json FROM test_catalog" + _NO_REAL_PRICE, (_since(),))}
 
 
 def goods(conn) -> set[int]:
@@ -36,7 +45,7 @@ def goods(conn) -> set[int]:
 def one(conn, master_product_id: int | None) -> dict | None:
     if not enabled(conn):
         return None
-    r = conn.execute("SELECT kind, price_minor, specs_json FROM test_catalog WHERE master_product_id=?", (master_product_id,)).fetchone()
+    r = conn.execute("SELECT kind, price_minor, specs_json FROM test_catalog" + _NO_REAL_PRICE + " AND master_product_id=?", (_since(), master_product_id)).fetchone()
     return {"kind": r["kind"], "price_minor": r["price_minor"], "specs": json.loads(r["specs_json"] or "{}")} if r else None
 
 

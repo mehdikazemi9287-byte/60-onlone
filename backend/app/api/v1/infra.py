@@ -272,7 +272,7 @@ def products():
         for p in items:
             pid = p["id"]
             test = tests.get(p["master_product_id"])
-            price = p["price_minor"]
+            price = p["price_minor"] if p["price_minor"] is not None else p.get("source_price_minor")
             if test and price is None:  # a real price always wins
                 # Labelled test price: shown, sorted and filtered like a price, but the product stays unpurchasable.
                 p = dict(p, test_price_minor=test["price_minor"], test_good=test["kind"] == "good")

@@ -117,6 +117,11 @@ function Card({ item: p }: { item: Item }) {
                 label={p.test_good ? "تست" : "قیمت تست"}
               />
             </strong>
+          ) : p.source_price_minor ? (
+            <>
+              <small style={{ display: "block" }}>قیمت فهرست تأمین‌کننده</small>
+              <strong>{formatPrice(p.source_price_minor)}</strong>
+            </>
           ) : inquiry ? (
             <span>استعلام قیمت</span>
           ) : p.in_stock ? (

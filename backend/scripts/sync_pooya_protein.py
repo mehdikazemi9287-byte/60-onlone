@@ -31,6 +31,7 @@ BASE = "https://pooyapro.com"
 BRAND = "پویا پروتئین"
 ACTION = "catalog.pooya_sync"
 SECTIONS = ("Lamb", "Lamb-Bulk", "Veal", "Veal-Bulk", "Chicken", "Chicken-Bulk", "Offal", "Minced-Meat", "Minced-Meat-Bulk", "Wholesale")
+NOTE = "pooyapro_sync"  # key in specifications_json; product_specs hides such field names from shoppers
 MIN_GOODS = 100      # the site had 145 goods on 2026-12-26; fewer than this means a broken read
 MAX_PAGES = 20
 MAX_JUMP = 3         # a price more than 3 times higher or lower than the last one is held back and reported
@@ -174,7 +175,7 @@ def apply(db, goods: dict[str, dict]) -> dict:
                 out["skipped"].append(code)
                 continue
             specs = json.loads(m["specifications_json"] or "{}")
-            last = specs.get("pooyapro") or {}
+            last = specs.pop("pooyapro", None) or specs.get(NOTE) or {}
             price = g["price"] if g["stock"] else None
             before = m["price"] or last.get("price")
             if price and before and not before / MAX_JUMP <= price <= before * MAX_JUMP and last.get("held") != price:
@@ -189,7 +190,7 @@ def apply(db, goods: dict[str, dict]) -> dict:
                 images = [mine["image"]]
             text = mine["description"] if not m["description_fa"] or m["description_fa"] == last.get("description") else m["description_fa"]
             pack = mine["pack"] if not m["net_quantity"] or m["net_quantity"] == last.get("pack") else m["net_quantity"]
-            specs["pooyapro"] = {**mine, "url": f"{BASE}/fa/products/{g['section']}/{code}/x", "price": price or before, "held": held, "vat": g["vat"], "stock": g["stock"], "seen_at": now}
+            specs[NOTE] = {**mine, "url": f"{BASE}/fa/products/{g['section']}/{code}/x", "price": price or before, "held": held, "vat": g["vat"], "stock": g["stock"], "seen_at": now}
             conn.execute("UPDATE master_products SET description_fa=?, net_quantity=?, image_urls_json=?, specifications_json=?, updated_at=? WHERE id=?",
                          (text, pack, json.dumps(images, ensure_ascii=False), json.dumps(specs, ensure_ascii=False), now, m["id"]))
             conn.execute("UPDATE catalog_publications SET verified_price_minor=?, price_status=?, updated_at=? WHERE master_product_id=?",
@@ -197,7 +198,7 @@ def apply(db, goods: dict[str, dict]) -> dict:
             out["priced"] += bool(price)
             out["price_changed"] += price != m["price"]
         for code, m in known.items():
-            if code not in goods and m["pub"] is not None and m["price"] and "pooyapro" in json.loads(m["specifications_json"] or "{}"):
+            if code not in goods and m["pub"] is not None and m["price"] and {NOTE, "pooyapro"} & set(json.loads(m["specifications_json"] or "{}")):
                 conn.execute("UPDATE catalog_publications SET verified_price_minor=NULL, price_status='pending', updated_at=? WHERE master_product_id=?", (now, m["id"]))
                 out["unlisted"] += 1
         conn.execute("INSERT INTO audit_logs (actor_user_id, action, entity_type, entity_id, metadata_json, created_at) VALUES (NULL,?,'master_product','run',?,?)",
