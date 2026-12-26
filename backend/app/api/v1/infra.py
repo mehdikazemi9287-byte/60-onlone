@@ -287,6 +287,8 @@ def products():
                 p = dict(p, test_price_minor=test["price_minor"], test_good=test["kind"] == "good")
                 price = test["price_minor"]
             title = text_norm.normalize(p["title_fa"])
+            if not p["brand_fa"] and p["master_product_id"] in by_inquiry:
+                p = dict(p, brand_fa=test_catalog.SITE_PRICED_BRAND)  # older sale SKUs were stored without the brand name
             brand = p["brand_fa"] or ""
             if p["category_slug"] not in allowed:
                 continue
