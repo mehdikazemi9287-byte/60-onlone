@@ -51,7 +51,7 @@ def _pg_database(seeded: bool):
         tpl.close()
         _PG_TEMPLATES[seeded] = name
     name = f"t60_{uuid.uuid4().hex[:16]}"
-    _pg_admin(f"CREATE DATABASE {name} TEMPLATE {_PG_TEMPLATES[seeded]}")
+    _pg_admin(f"CREATE DATABASE {name} TEMPLATE {_PG_TEMPLATES[seeded]} STRATEGY FILE_COPY")
     return name, make_backend(f"{base}/{name}")
 
 

@@ -192,7 +192,7 @@ def offers_for_product(conn, product_id: int, *, prov: tuple, vat_bps: int, now:
                 prices.append(_price_row("wholesale", "organization", net=o["selling_price_minor"], vat_bps=vat_bps,
                                          min_qty=moq, max_qty=None, confirmed=confirmed))
         for t in conn.execute("""SELECT channel, organization_id, min_qty, max_qty, unit_price_minor, confirmed_at
-                                 FROM offer_price_tiers WHERE offer_id = ? ORDER BY channel, organization_id, min_qty""",
+                                 FROM offer_price_tiers WHERE offer_id = ? ORDER BY channel, organization_id NULLS FIRST, min_qty""",
                               (o["id"],)):
             tc = parse_ts(t["confirmed_at"])
             if tc is None or now - tc > FRESH or t["channel"] not in allowed:

@@ -178,7 +178,7 @@ def _claim_batch_sqlite(now: str, batch_size: int) -> list[int]:
             WHERE status = 'pending'
               AND (next_attempt_at IS NULL
                    OR datetime(next_attempt_at) <= datetime(?))
-            ORDER BY next_attempt_at ASC
+            ORDER BY next_attempt_at ASC NULLS FIRST
             LIMIT ?
             """,
             (now, batch_size),
