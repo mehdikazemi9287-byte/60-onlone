@@ -117,7 +117,12 @@ class PooyaSyncTests(AppTestCase):
             c.execute("UPDATE test_catalog_state SET enabled=1 WHERE id=1")
             c.execute("INSERT INTO test_catalog (master_product_id, kind, price_minor) VALUES (?,'price',7000000)", (self.mid,))
             c.execute("UPDATE master_products SET specifications_json=? WHERE id=?", (json.dumps({"stock": None, "pooyapro": {"price": 1}}), self.mid))
-        self.assertEqual(self.client.get("/api/v1/storefront/products/pp-1").get_json()["test_price_minor"], 7_000_000)
+            other = c.execute("INSERT INTO master_products (public_product_id, canonical_name_fa, brand, category, status, provenance) VALUES ('ot-1','کالای برند دیگر','برند دیگر','protein-fresh','active','real')").lastrowid
+            c.execute("INSERT INTO catalog_publications (master_product_id, slug, category_slug, publication_reason, created_at, updated_at) VALUES (?,'ot-1','protein-fresh','t','2026-01-01','2026-01-01')", (other,))
+            c.execute("INSERT INTO test_catalog (master_product_id, kind, price_minor) VALUES (?,'price',5000000)", (other,))
+        # Unpriced Pouya goods are by inquiry; other brands keep their labelled test price.
+        self.assertIsNone(self.client.get("/api/v1/storefront/products/pp-1").get_json()["test_price_minor"])
+        self.assertEqual(self.client.get("/api/v1/storefront/products/ot-1").get_json()["test_price_minor"], 5_000_000)
         with mock.patch("app.services.launch_policy.category_ids", return_value=None):
             held = goods(card("Lamb", 80102296, "ران"))
             ps.apply(self.db, held); ps.apply(self.db, held)
