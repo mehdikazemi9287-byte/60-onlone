@@ -179,6 +179,11 @@ case "${1:-status}" in
     bash "$NEW/deploy/pg-rehearsal.sh" || echo "  !! PostgreSQL rehearsal did not pass (live site and stage untouched)" ;;
   full)
     preflight; do_stage
+    # PostgreSQL rehearsal on the stage copy (owner approval 2026-12-24 and 25), until it has passed once; the server may not
+    # follow deploy/stage, so it also runs here. It never changes the live database and never stops the release.
+    if ! grep -qs '^passed-' /srv/60online/data/ops/pg-rehearsal.status && ! bash "$NEW/deploy/pg-live.sh" wanted; then
+      bash "$NEW/deploy/pg-rehearsal.sh" || echo "  !! PostgreSQL rehearsal did not pass; the release goes on with SQLite"
+    fi
     echo "== 4. record live, switch (fresh backup first, then migrations on the live DB)"
     record_live
     # owner's VandaPay test gateway (approved 2026-12-23); a failure here never blocks the release
