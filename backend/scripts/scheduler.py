@@ -27,6 +27,7 @@ JOBS = [
     ("run_partner_webhooks", 60, None),
     ("release_abandoned_payments", 300, None),
     ("check_system_alerts", 300, None),
+    ("sync_pooya_protein", 21_600, None),  # prices and goods from pooyapro.com, also right after every release
     ("run_recurring", 86_400, 3),        # 06:30 Tehran
     ("run_credit_cycle", 86_400, 1),
     ("expire_loyalty_coins", 86_400, 2),
