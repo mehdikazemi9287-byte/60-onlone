@@ -26,6 +26,11 @@ def _since() -> str:
     return (datetime.now(timezone.utc) - timedelta(days=3)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def brand_priced_ids(conn) -> set[int]:
+    """Goods priced only from their brand's own site; without such a price they are by inquiry."""
+    return {r["id"] for r in conn.execute("SELECT id FROM master_products WHERE brand='پویا پروتئین'")}
+
+
 def enabled(conn) -> bool:
     r = conn.execute("SELECT enabled FROM test_catalog_state WHERE id=1").fetchone()
     return bool(r and r["enabled"])
