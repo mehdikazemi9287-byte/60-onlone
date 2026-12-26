@@ -51,3 +51,19 @@ class BrandCompletionTests(AppTestCase):
         with self.db.read_transaction() as c:
             self.assertEqual(c.execute("SELECT category_slug FROM catalog_publications WHERE master_product_id=9001").fetchone()[0], "supermarket")
 
+
+    def test_easypick_creates_its_shelf_once(self):
+        action, path = bc.RUNS[1]
+        data = json.loads(path.read_text(encoding="utf-8"))
+        with self.db.write_transaction() as c:
+            c.execute("DELETE FROM categories WHERE slug='home-kitchen--paper'")
+            if not c.execute("SELECT 1 FROM categories WHERE slug='home-kitchen'").fetchone():
+                self.assertEqual(data["categories"][0]["parent"], "home-kitchen")
+                c.execute("INSERT INTO categories (slug, name_fa) VALUES ('home-kitchen','[TEST ONLY]')")
+        self.assertEqual(bc.load(self.db, data, action), {"moved": 0, "added": 11, "skipped": []})
+        with self.db.read_transaction() as c:
+            shelf = c.execute("SELECT c.level, p.slug FROM categories c JOIN categories p ON p.id=c.parent_id WHERE c.slug='home-kitchen--paper'").fetchone()
+            self.assertEqual(tuple(shelf), ("subcategory", "home-kitchen"))
+            priced = c.execute("SELECT COUNT(*) FROM catalog_publications WHERE category_slug='home-kitchen--paper' AND (verified_price_minor IS NOT NULL OR is_purchasable=1)").fetchone()[0]
+            self.assertEqual(priced, 0)
+        self.assertIsNone(bc.load(self.db, data, action))
