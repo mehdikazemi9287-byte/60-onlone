@@ -77,14 +77,14 @@ def parse(html: str) -> list[dict]:
         if code not in texts:
             continue
         at = texts.index(code)
-        name = next((t for t in c["texts"][:at] if len(t) > 2), None)
-        stock = next((re.search(r"\d+", t) for t in texts if "موجودی" in t), None)
+        name = c["texts"][at - 1] if at else None  # a badge may come first; the name is right before the code
+        stock = next((m for t in texts if (m := re.search(r"موجودی\D*(\d+)", t))), None)  # not the «اتمام موجودی» badge
         price = next((int(t.replace(",", "")) for t in texts[at + 1:] if re.fullmatch(r"\d{1,3}(,\d{3})+", t)), None)
         pack = c["texts"][at + 1] if at + 1 < len(texts) and "موجودی" not in texts[at + 1] else None
         if not name or stock is None:
             continue
         img = c["img"]
-        out.append({"code": code, "section": section, "name": name, "pack": pack, "stock": int(stock.group()),
+        out.append({"code": code, "section": section, "name": name, "pack": pack, "stock": int(stock.group(1)),
                     "price": price, "vat": any("مالیات" in t for t in texts),
                     "image": (BASE + img if img.startswith("/") else img) if img and img.startswith(("/", BASE + "/")) else None})
     return out
