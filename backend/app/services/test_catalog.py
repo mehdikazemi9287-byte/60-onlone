@@ -16,8 +16,10 @@ MESSAGE_FA = "این کالا برای تست سایت است؛ قیمت و مش
 
 
 # A test price disappears as soon as the brand's own price is known (scripts/sync_pooya_protein.py) and still fresh.
-_NO_REAL_PRICE = """ WHERE NOT (kind='price' AND master_product_id IN (SELECT cp.master_product_id FROM catalog_publications cp
-    WHERE cp.price_status='verified' AND cp.verified_price_minor IS NOT NULL AND cp.updated_at >= ?))"""
+# Pouya Protein never shows one (owner decision 2026-12-26): its goods have the brand's price or are by inquiry. Rows stay stored.
+_NO_REAL_PRICE = """ WHERE NOT (kind='price' AND (master_product_id IN (SELECT id FROM master_products WHERE brand='پویا پروتئین')
+    OR master_product_id IN (SELECT cp.master_product_id FROM catalog_publications cp
+    WHERE cp.price_status='verified' AND cp.verified_price_minor IS NOT NULL AND cp.updated_at >= ?)))"""
 
 
 def _since() -> str:
