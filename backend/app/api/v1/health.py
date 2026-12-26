@@ -15,6 +15,7 @@ Readiness correctness (Blocker 5):
 """
 from __future__ import annotations
 
+import json
 import logging
 import os
 import re
@@ -88,6 +89,15 @@ def _database_facts(db) -> dict:
     return facts
 
 
+def _pooya_sync(db) -> dict:
+    """Last pooyapro.com run (scripts/sync_pooya_protein.py): when, and either its counts or the kind of error. Absent until a run is recorded."""
+    r = db.query_one("SELECT entity_id, metadata_json, created_at FROM audit_logs WHERE action='catalog.pooya_sync' ORDER BY id DESC LIMIT 1")
+    if not r:
+        return {}
+    meta = json.loads(r["metadata_json"] or "{}")
+    return {"pooya_sync": {"at": r["created_at"], "ok": r["entity_id"] == "run", **{k: meta[k] for k in ("site", "added", "priced", "error") if k in meta}}}
+
+
 @bp.get("/health")
 def health():
     """Combined health check — backward compatible."""
@@ -103,6 +113,7 @@ def health():
                 **_database_facts(db),
                 **_runtime_modes(),
                 "build_sha": _build_sha(),
+                **_pooya_sync(db),
             }
         )
     except Exception:

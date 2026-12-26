@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Keep Pouya Protein goods equal to the brand's own site, https://pooyapro.com/fa (owner request 2026-12-26).
 
-Runs in the worker every 6 hours; by hand: python -m scripts.sync_pooya_protein [--dry-run]
+Started by entrypoint.sh 45 seconds after the site and then every 6 hours; /api/v1/health shows the last run; by hand: python -m scripts.sync_pooya_protein [--dry-run]
 
 * Goods are matched by Pouya's own code (SUPPLIER_SKU, issuer «پویا پروتئین»); an unknown code becomes a new inquiry good.
 * The site's rial price goes to catalog_publications.verified_price_minor. It is shown as the supplier's list price and is
@@ -205,12 +205,26 @@ def apply(db, goods: dict[str, dict]) -> dict:
     return out
 
 
+def record_failure(db, exc: Exception) -> None:
+    with db.write_transaction() as conn:
+        conn.execute("INSERT INTO audit_logs (actor_user_id, action, entity_type, entity_id, metadata_json, created_at) VALUES (NULL,?,'master_product','failed',?,?)",
+                     (ACTION, json.dumps({"error": type(exc).__name__, "detail": str(exc)[:300]}, ensure_ascii=False), datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")))
+
+
 def main() -> int:
-    goods = read_site()
-    if "--dry-run" in sys.argv:
+    dry = "--dry-run" in sys.argv
+    db = None if dry else make_backend(load_settings().database_url)
+    try:
+        goods = read_site()
+        result = None if dry else apply(db, goods)
+    except Exception as exc:
+        if db is not None:
+            record_failure(db, exc)
+        raise
+    if dry:
         print(json.dumps({"site": len(goods), "priced": sum(bool(g["price"] and g["stock"]) for g in goods.values())}))
         return 0
-    print("pooya sync:", json.dumps(apply(make_backend(load_settings().database_url), goods), ensure_ascii=False))
+    print("pooya sync:", json.dumps(result, ensure_ascii=False))
     return 0
 
 
