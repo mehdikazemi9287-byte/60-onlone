@@ -32,7 +32,7 @@ fi
 # Labelled test goods (owner order 2026-12-23): loaded once, never in production. A failure must not stop the site.
 python -m scripts.load_test_catalog || echo "→ test catalog not loaded"
 
-# Golestan and Tabiat brands completed once (owner approval 2026-12-26). A failure must not stop the site.
+# Brands completed one by one, each once (Golestan, Tabiat, Easypick; owner request 2026-12-26). A failure must not stop the site.
 python -m scripts.load_brand_completion || echo "→ brand completion not loaded"
 
 echo "→ starting API on :${PORT:-8000}"

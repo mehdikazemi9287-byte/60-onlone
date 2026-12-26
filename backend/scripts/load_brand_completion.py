@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Complete the Golestan and Tabiat brands once (owner approval 2026-12-26, docs/catalog/GOLESTAN-TABIAT-COMPLETE-2026-12-26-FA.md).
+"""Complete brands one by one, each file once: Golestan and Tabiat (docs/catalog/GOLESTAN-TABIAT-COMPLETE-2026-12-26-FA.md), Easypick.
 
+* categories – a shelf the shop does not have yet; an existing slug is left as it is.
 * new  – inquiry-only goods (no price, stock or offer is invented); a name that already exists for the brand is skipped.
 * move – the shelf of an existing good; name and brand must match exactly. Old values go to audit_logs, so it can be undone.
 
@@ -24,27 +25,35 @@ from app.services import test_catalog, text_norm as tn  # noqa: E402
 
 DATA = Path(test_catalog.__file__).with_name("brand_completion_20261226.json")
 ACTION = "catalog.brand_completion_20261226"
+# A new brand = a new file and a new action; a file that already ran is never edited.
+RUNS = [(ACTION, DATA), ("catalog.brand_completion_easypick", DATA.with_name("brand_completion_easypick.json"))]
 
 
 def _key(name: str, brand: str | None) -> tuple:
     return tn.compact(name), tn.canonical_brand(brand) if brand else None
 
 
-def _audit(conn, entity_id, meta: dict, now: str) -> None:
+def _audit(conn, action: str, entity_id, meta: dict, now: str, entity: str = "master_product") -> None:
     conn.execute("INSERT INTO audit_logs (actor_user_id, action, entity_type, entity_id, metadata_json, created_at) VALUES (NULL,?,?,?,?,?)",
-                 (ACTION, "master_product", str(entity_id), json.dumps(meta, ensure_ascii=False), now))
+                 (action, entity, str(entity_id), json.dumps(meta, ensure_ascii=False), now))
 
 
-def load(db, data: dict | None = None) -> dict | None:
+def load(db, data: dict | None = None, action: str = ACTION) -> dict | None:
     data = data or json.loads(DATA.read_text(encoding="utf-8"))
     now = datetime.now(timezone.utc).isoformat()
     with db.write_transaction() as conn:
-        if conn.execute("SELECT 1 FROM audit_logs WHERE action=?", (ACTION,)).fetchone():
+        if conn.execute("SELECT 1 FROM audit_logs WHERE action=?", (action,)).fetchone():
             return None
         cats = {r["slug"]: r["id"] for r in conn.execute("SELECT id, slug FROM categories")}
-        missing = sorted({i["category"] for i in data["new"] + data["move"]} - set(cats))
+        shelves = [c for c in data.get("categories", []) if c["slug"] not in cats]
+        wanted = {i["category"] for i in data["new"] + data["move"]} | {c["parent"] for c in shelves}
+        missing = sorted(wanted - set(cats) - {c["slug"] for c in shelves})
         if missing:  # all or nothing: nothing is written or recorded, so the next start tries again
             return {"error": "missing categories", "missing": missing}
+        for c in shelves:
+            conn.execute("INSERT INTO categories (slug, name_fa, parent_id, sort_order, level) VALUES (?,?,?,0,'subcategory')", (c["slug"], c["name"], cats[c["parent"]]))
+            cats[c["slug"]] = conn.execute("SELECT id FROM categories WHERE slug=?", (c["slug"],)).fetchone()["id"]
+            _audit(conn, action, cats[c["slug"]], {"kind": "category", "slug": c["slug"]}, now, "category")
         slug_of = {v: k for k, v in cats.items()}
         masters: dict[tuple, list] = {}
         for r in conn.execute("SELECT id, canonical_name_fa, brand, category, family_id FROM master_products WHERE provenance='real' AND status='active'"):
@@ -63,7 +72,7 @@ def load(db, data: dict | None = None) -> dict | None:
             if family and conn.execute("SELECT COUNT(*) AS n FROM master_products WHERE family_id=?", (m["family_id"],)).fetchone()["n"] > 1:
                 out["skipped"].append("move (shared family): " + item["name"])
                 continue
-            _audit(conn, m["id"], {"kind": "move", "to": slug, "from_master": m["category"], "from_publication": pub["category_slug"] if pub else None,
+            _audit(conn, action, m["id"], {"kind": "move", "to": slug, "from_master": m["category"], "from_publication": pub["category_slug"] if pub else None,
                                    "from_products": {str(p["id"]): slug_of.get(p["category_id"]) for p in products},
                                    "from_family": slug_of.get(family["category_id"]) if family else None}, now)
             conn.execute("UPDATE master_products SET category=?, updated_at=? WHERE id=?", (slug, now, m["id"]))
@@ -80,18 +89,18 @@ def load(db, data: dict | None = None) -> dict | None:
                 continue
             public_id = str(uuid.uuid5(uuid.NAMESPACE_URL, "60online/brand-completion/" + item["name"]))
             conn.execute(
-                "INSERT INTO master_products (public_product_id, canonical_name_fa, brand, category, specifications_json, image_urls_json, status, provenance) "
-                "VALUES (?,?,?,?,?,?,'active','real')",
-                (public_id, item["name"], item["brand"], slug, json.dumps({"official_source": item["source"]}, ensure_ascii=False),
+                "INSERT INTO master_products (public_product_id, canonical_name_fa, brand, category, description_fa, specifications_json, image_urls_json, status, provenance) "
+                "VALUES (?,?,?,?,?,?,?,'active','real')",
+                (public_id, item["name"], item["brand"], slug, item.get("description") or None, json.dumps({"official_source": item["source"]}, ensure_ascii=False),
                  json.dumps([item["image"]] if item["image"] else [])))
             mid = conn.execute("SELECT id FROM master_products WHERE public_product_id=?", (public_id,)).fetchone()["id"]
             conn.execute(
                 "INSERT INTO catalog_publications (master_product_id, slug, category_slug, currency, is_visible, is_purchasable, price_status, publication_reason, created_at, updated_at) "
                 "VALUES (?,?,?,'IRR',1,0,'pending','owner brand completion 2026-12-26; price by inquiry',?,?)", (mid, "catalog-" + public_id, slug, now, now))
-            _audit(conn, mid, {"kind": "new", "category": slug, "source": item["source"]}, now)
+            _audit(conn, action, mid, {"kind": "new", "category": slug, "source": item["source"]}, now)
             masters[key] = [{"id": mid}]
             out["added"] += 1
-        _audit(conn, "run", {"kind": "run", **out}, now)
+        _audit(conn, action, "run", {"kind": "run", **out}, now)
         return out
 
 
@@ -99,8 +108,10 @@ def main() -> int:
     if os.environ.get("APP_ENV") not in ("staging", "production") and "--force" not in sys.argv:
         print("brand completion: skipped (only on the live site)")
         return 0
-    result = load(make_backend(load_settings().database_url))
-    print("brand completion:", json.dumps(result, ensure_ascii=False) if result else "already loaded")
+    db = make_backend(load_settings().database_url)
+    for action, path in RUNS:
+        result = load(db, json.loads(path.read_text(encoding="utf-8")), action)
+        print(action + ":", json.dumps(result, ensure_ascii=False) if result else "already loaded")
     return 0
 
 

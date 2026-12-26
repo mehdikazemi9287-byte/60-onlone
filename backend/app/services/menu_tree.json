@@ -155,6 +155,10 @@
       "slug": "home-kitchen--surface-cleaners"
      },
      {
+      "name": "دستمال و محصولات سلولزی",
+      "slug": "home-kitchen--paper"
+     },
+     {
       "name": "مایع و پودر لباسشویی",
       "slug": "home-kitchen--laundry"
      },
@@ -563,6 +567,10 @@
      {
       "name": "پاک‌کننده و شیشه‌شوی",
       "slug": "home-kitchen--surface-cleaners"
+     },
+     {
+      "name": "دستمال و محصولات سلولزی",
+      "slug": "home-kitchen--paper"
      },
      {
       "name": "کالای خواب",
