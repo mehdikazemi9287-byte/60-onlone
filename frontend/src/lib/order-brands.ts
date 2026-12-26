@@ -14,6 +14,7 @@ export const ORDER_BRANDS: OrderBrand[] = [
   { name: "تک نان", latin: "Tak Nan", group: "food", goods: ["نان تست", "نان همبرگر", "نان لواش", "آرد"], logo: "/brands/order/taknan.webp" },
   { name: "نان رضوی", latin: "Nane Razavi", group: "food", goods: ["نان", "شیرینی", "تنقلات"], logo: "/brands/order/nane-razavi.webp" },
   { name: "گلها", latin: "Golha", group: "food", goods: ["ادویه", "حبوبات", "تخمه", "کنسرو"], logo: "/brands/order/golha.webp" },
+  { name: "گلستان", latin: "Golestan", group: "food", goods: ["چای", "برنج", "ادویه", "دمنوش", "حبوبات", "قند و شکر"], logo: "/brands/order/golestan.webp" },
   { name: "طبیعت", latin: "Tabiat", group: "food", goods: ["حبوبات", "چای", "کنسرو", "ادویه"], logo: "/brands/logos/tabiat.svg" },
   { name: "آدلی", latin: "Adli", group: "food", goods: ["آرد", "کنسرو", "غذای آماده"], logo: "/brands/order/adli.webp" },
   { name: "آیدا", latin: "Aida", group: "food", goods: ["آرد", "کنسرو", "غذای آماده"], logo: "/brands/order/aida.webp" },
