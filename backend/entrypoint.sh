@@ -35,6 +35,12 @@ python -m scripts.load_test_catalog || echo "→ test catalog not loaded"
 # Brands completed one by one, each once (Golestan, Tabiat, Easypick; owner request 2026-12-26). A failure must not stop the site.
 python -m scripts.load_brand_completion || echo "→ brand completion not loaded"
 
+# Pouya Protein from pooyapro.com, every 6 hours (owner request 2026-12-26). It runs here because the live server has no
+# worker container. In the background and time-limited: a failure is recorded and never touches the site.
+if [ "${_APP_ENV}" = "production" ] || [ "${_APP_ENV}" = "staging" ]; then
+  (sleep 45; while :; do timeout 1800 python -m scripts.sync_pooya_protein || echo "→ pooya sync failed"; sleep 21600; done) &
+fi
+
 echo "→ starting API on :${PORT:-8000}"
 if [ "${_APP_ENV}" = "production" ] || [ "${_APP_ENV}" = "staging" ]; then
   # One process + threads: the in-memory rate limiter and OTP counters stay exact. Scale threads, not workers,
