@@ -66,6 +66,7 @@ def _build_sha() -> str:
     return value if _SHA_RE.match(value) else "unknown"
 
 
+_REASON_RE = re.compile(r"^[A-Za-z0-9_.:;> -]{1,900}$")
 _REHEARSAL_RE = re.compile(r"^(passed|failed-[a-z]{1,12})-\d{8}$")
 
 
@@ -77,6 +78,11 @@ def _database_facts(db) -> dict:
             word = f.read(64).strip()
         if _REHEARSAL_RE.match(word):
             facts["pg_rehearsal"] = word
+        if word.startswith("failed-data-"):
+            with open(f.name + ".reason", encoding="ascii") as f:  # names and counts only, see sqlite_to_pg_data.diagnose
+                reason = f.read(1000).strip()
+            if _REASON_RE.match(reason):
+                facts["pg_rehearsal_reason"] = reason
     except (OSError, ValueError):
         pass
     return facts
