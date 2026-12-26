@@ -130,3 +130,11 @@ class PooyaSyncTests(AppTestCase):
         self.assertEqual((d["test_price_minor"], d["source_price_minor"]), (None, 29_000_000))
         self.assertFalse({"stock", "pooyapro", ps.NOTE} & {x["label"] for x in d["product"]["specs"]})
         self.assertNotIn("pooyapro", json.loads(self.row("80102296")["specifications_json"]))
+
+    def test_category_page_shows_price_or_inquiry(self):
+        ps.apply(self.db, goods(card("Lamb", 80102296, "ران"), card("Lamb-Bulk", 80102021, "نیم شقه آزمون", price=None)))
+        with mock.patch("app.services.launch_policy.category_ids", return_value=None):
+            get = lambda q: self.client.get("/api/v1/catalog/infra/products?q=" + q).get_json()["items"][0]
+            priced, call = get("ران گوسفندی دستی"), get("نیم شقه آزمون")
+        self.assertEqual((priced["source_price_minor"], priced["price_minor"], priced["purchasable"]), (29_000_000, None, False))
+        self.assertEqual((call.get("source_price_minor"), call["inquiry_only"], call.get("test_price_minor")), (None, True, None))
