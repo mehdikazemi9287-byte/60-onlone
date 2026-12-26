@@ -42,6 +42,24 @@ class PooyaSyncTests(AppTestCase):
         self.assertIsNone(b["price"])
         self.assertEqual((c["price"], c["vat"], c["image"]), (9_684_000, True, None))
 
+    def test_sold_out_badge_is_not_the_stock(self):
+        # Exact card of the live site, 2026-12-26: the badge «اتمام موجودی» comes before the name.
+        html = ('<article><span></span><a href="https://pooyapro.com/fa/products/Offal/10501006/x"><img src="https://pooyapro.com/image/products/k.png"></a>'
+                '<span>اتمام موجودی</span><div><a>كله و پاچه گوسفندي یک دست</a><div><span>10501006</span><span>1بسته</span><span>موجودی: 0</span></div>'
+                '<div><div><span><b>27,500,000</b><svg><title>ریال</title></svg></span></div><div><button></button><span>0</span></div></div></div></article>')
+        g, = ps.parse(html)
+        self.assertEqual((g["name"], g["pack"], g["stock"], g["price"]), ("كله و پاچه گوسفندي یک دست", "1بسته", 0, 27_500_000))
+
+    def test_good_with_a_sale_sku_shows_the_price(self):
+        with self.db.write_transaction() as c:
+            cat = c.execute("SELECT id FROM categories WHERE slug='protein-fresh'").fetchone()[0]
+            c.execute("INSERT INTO products (sku, slug, title_fa, category_id, base_price_minor, master_product_id, is_active, provenance) VALUES ('60-T1','sku-pp-1','ران گوسفندی دستی',?,0,?,1,'real')", (cat, self.mid))
+        ps.apply(self.db, goods(card("Lamb", 80102296, "ران")))
+        with mock.patch("app.services.launch_policy.category_ids", return_value=None):
+            d = self.client.get("/api/v1/storefront/products/sku-pp-1").get_json()
+            item = self.client.get("/api/v1/storefront/products?q=ران گوسفندی دستی").get_json()["items"][0]
+        self.assertEqual((d["list_price_minor"], d["price_minor"], item["list_price_minor"], item["purchasable"]), (29_000_000, None, 29_000_000, False))
+
     def test_reads_pages_until_nothing_new(self):
         page = {"Lamb?page=1": card("Lamb", 80102296, "ران"), "Lamb?page=2": card("Lamb", 80102297, "ماهیچه")}
         got = ps.read_site(lambda u: page.get(u.rsplit("/", 1)[1], ""), pause=0)
