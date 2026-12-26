@@ -85,3 +85,11 @@ class PooyaSyncTests(AppTestCase):
             ps.apply(self.db, dict(list(goods().items())[:5]))
         self.assertIsNone(self.row("80102296")["price"])
         self.assertIsNone(self.db.query_one("SELECT 1 FROM audit_logs WHERE action=?", (ps.ACTION,)))
+
+    def test_health_shows_last_run(self):
+        health = lambda: self.client.get("/api/v1/health").get_json().get("pooya_sync")
+        self.assertIsNone(health())
+        ps.record_failure(self.db, TimeoutError("x"))
+        self.assertEqual((health()["ok"], health()["error"]), (False, "TimeoutError"))
+        ps.apply(self.db, goods())
+        self.assertEqual((health()["ok"], health()["site"], health()["priced"]), (True, 100, 100))
