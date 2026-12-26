@@ -7,6 +7,7 @@ product is shown with a quote/purchase-request call to action, never a guessed p
 from __future__ import annotations
 
 import json
+from datetime import datetime, timedelta, timezone
 from app.services import test_catalog
 from app.services import launch_policy
 import threading
@@ -319,6 +320,29 @@ def list_price_map(conn, sku_ids, *, include_wholesale: bool = False) -> dict[in
     out = _list_price_map(conn, sku_ids, include_wholesale=include_wholesale)
     for pid in inquiry.inquiry_product_ids(conn, list(out)):
         out.pop(pid, None)
+    out.update(_source_price_map(conn, [i for i in sku_ids if i < 0]))
+    return out
+
+
+SOURCE_PRICE_DAYS = 3
+
+
+def _source_price_map(conn, ids: list[int]) -> dict[int, dict]:
+    """Prices read from the brand's own site (scripts/sync_pooya_protein.py) for inquiry-only publications (negative ids).
+    Informational only, and hidden once the reading is older than SOURCE_PRICE_DAYS."""
+    if not ids:
+        return {}
+    from app.services import inquiry_category_policy as inquiry
+    since = (datetime.now(timezone.utc) - timedelta(days=SOURCE_PRICE_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    wanted, scope, closed = set(ids), launch_policy.category_ids(conn), inquiry.category_ids(conn)
+    out: dict[int, dict] = {}
+    for r in conn.execute("""SELECT cp.master_product_id AS mid, cp.verified_price_minor AS price, cp.updated_at AS at, c.id AS cat, dp.supply_channel AS channel
+                             FROM catalog_publications cp LEFT JOIN categories c ON c.slug=cp.category_slug
+                             LEFT JOIN direct_product_profiles dp ON dp.master_product_id=cp.master_product_id
+                             WHERE cp.price_status='verified' AND cp.verified_price_minor IS NOT NULL AND cp.updated_at >= ?""", (since,)):
+        if -r["mid"] not in wanted or r["channel"] == "organization" or (scope is not None and r["cat"] not in scope) or r["cat"] in closed:
+            continue
+        out[-r["mid"]] = {"price": int(r["price"]), "at": r["at"], "org_only": False}
     return out
 
 
