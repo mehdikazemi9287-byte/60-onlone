@@ -26,6 +26,11 @@ finish() {
   local rc=$? word
   [ "$rc" = 0 ] && word=passed || word="failed-$STEP"
   mkdir -p "$(dirname "$STATUS")" 2>/dev/null && echo "$word-${TS%%-*}" >"$STATUS" && chmod 755 "$(dirname "$STATUS")" && chmod 644 "$STATUS" || true
+  # why the data step failed: table and column names with counts, no data (shown in /api/v1/health)
+  if [ "$rc" != 0 ] && [ "$STEP" = data ]; then
+    docker exec "$APP" sh -c 'python scripts/sqlite_to_pg_data.py --sqlite /t/copy.db --pg "$PG_URL" --diagnose' 2>/dev/null | tail -n 1 | cut -c1-900 >"$STATUS.reason" || true
+    chmod 644 "$STATUS.reason" 2>/dev/null || true; echo "  reason: $(cat "$STATUS.reason" 2>/dev/null)"
+  elif [ -e "$STATUS.reason" ]; then echo none >"$STATUS.reason"; fi
   docker stop -t 10 "$APP" "$DB" >/dev/null 2>&1 || true
   echo "== containers stopped, live untouched, exit $rc"
   sleep 1
