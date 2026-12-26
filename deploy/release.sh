@@ -199,7 +199,8 @@ case "${1:-status}" in
     echo "== 5. live checks"
     if ! live_checks; then rollback_block; die "live check failed (site switched to $GIT_SHA)"; fi
     echo "== live OK: $GIT_SHA"; rollback_block
-    echo "== 6. retention (keep 2 newest rollback points)"; retention || true ;;
+    echo "== 6. retention (keep 2 newest rollback points)"; retention || true
+    echo "== 7. cleanup of old test copies and build cache (owner request 2026-12-26)"; bash "$NEW/deploy/cleanup.sh" || true ;;
   rollback)
     [ "$(id -u)" = 0 ] || die "run as root"
     f="${2:-$HIST/last.env}"; [ -f "$f" ] || die "no release record $f"
