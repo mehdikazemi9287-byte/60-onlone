@@ -114,7 +114,7 @@ def admin_health(supplier_id: int):
 @require_auth("admin")
 def admin_rules():
     with get_db().read_transaction() as conn:
-        rows = conn.execute("SELECT * FROM commission_rules ORDER BY seller_kind, category_id, channel").fetchall()
+        rows = conn.execute("SELECT * FROM commission_rules ORDER BY seller_kind NULLS FIRST, category_id NULLS FIRST, channel").fetchall()
         return jsonify({"items": [dict(r) for r in rows]})
 
 

@@ -156,12 +156,22 @@ case "${1:-status}" in
     if [ "${PG_MOVE:-0}" = 1 ]; then   # approved move, rehearsed minutes ago on a copy; any failure keeps the site on SQLite
       docker ps -q --filter label=com.docker.compose.project=sixty | xargs -r docker stop -t 20 >/dev/null
       echo "== 3b. move to PostgreSQL (site paused)"
-      if bash "$PGL" move "$BK/$TS"; then F=$(write_compose sixty "$LIVE" 8000 3000)
+      if bash "$PGL" move "$BK/$TS"; then MOVED=1; F=$(write_compose sixty "$LIVE" 8000 3000)
       else echo "!! move did not finish: the site starts on SQLite as before"; fi
     fi
     echo "== 4. start new code on live DB (8000/3000)"
-    docker compose -f "$F" up -d
-    wait_health 8000 || { echo "!! failed — run: bash $0 rollback"; exit 1; }
+    # "up" itself fails when the backend stays unhealthy (the frontend waits for it): that must reach the fallback below
+    up=1; docker compose -f "$F" up -d || up=0
+    if [ "$up" = 0 ] || ! wait_health 8000; then
+      if [ "${MOVED:-0}" = 1 ]; then   # nobody could write yet, so the SQLite file is still complete: go back at once
+        echo "!! the site did not start on PostgreSQL: back to SQLite now"
+        docker compose -f "$F" logs --tail 40 backend || true
+        docker compose -f "$F" stop backend || true
+        bash "$PGL" off; F=$(write_compose sixty "$LIVE" 8000 3000)
+        docker compose -f "$F" up -d
+        wait_health 8000 || { echo "!! failed — run: bash $0 rollback"; exit 1; }
+      else echo "!! failed — run: bash $0 rollback"; exit 1; fi
+    fi
     if pg_on; then bash "$PGL" counts; else counts "$LIVE/60online.db"; fi
     echo "$TS" > "$BK/last-switch"
     echo "$TS $GIT_SHA $NEW" >> "$BK/switch-history"

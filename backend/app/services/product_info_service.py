@@ -39,7 +39,7 @@ def _spin(conn, pid: int) -> list[str]:
 def public(conn, slug: str) -> dict:
     pid, frames = _product(conn, slug), None
     frames = _spin(conn, pid)
-    return {"questions": [dict(r) for r in conn.execute("SELECT id, body, answer, answered_at FROM product_questions WHERE product_id=? AND status='answered' ORDER BY answered_at DESC, id DESC LIMIT 30", (pid,))],
+    return {"questions": [dict(r) for r in conn.execute("SELECT id, body, answer, answered_at FROM product_questions WHERE product_id=? AND status='answered' ORDER BY answered_at DESC NULLS LAST, id DESC LIMIT 30", (pid,))],
             "certificates": [{k: v for k, v in c.items() if k != "is_shown"} for c in _certs(conn, pid, staff=False)], "spin": frames if len(frames) >= MIN_FRAMES else []}
 
 

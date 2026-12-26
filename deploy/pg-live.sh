@@ -107,12 +107,18 @@ U
     echo "  pg: server ready (internal network $NET, data $PGROOT)" ;;
   nightly)
     enabled || { echo "  pg: site not on PostgreSQL, no dump"; exit 0; }
+    # one word for /api/v1/health (pg_backup): a night without a backup must be seen
+    word=failed; note() { mkdir -p "$LIVE/ops" && echo "$word-${TS%%-*}" >"$LIVE/ops/pg-backup.status" && chmod 755 "$LIVE/ops" && chmod 644 "$LIVE/ops/pg-backup.status"; }
+    trap note EXIT
+    mkdir -p "$BK"
     [ "$(df -Pm "$BK" | awk 'NR==2{print $4}')" -ge 1500 ] || stop "less than 1.5 GB of disk free: no dump tonight"
-    dump "$BK/pg-nightly/sixty-$TS.dump" ;;
+    dump "$BK/pg-nightly/sixty-$TS.dump"; word=ok ;;
   move)
     D="${2:?backup dir}"
     enabled && stop "already on PostgreSQL"
     [ -f "$APPROVAL" ] || stop "no owner approval in this release"
+    # used up by the attempt, not by its success: a failed move must not pause the site again at every later release
+    sha256sum "$APPROVAL" | cut -c1-64 >>"$USED"
     W="$D/pg-move"; mkdir -p "$W"
     python3 - "$LIVE/60online.db" "$W/final.db" <<'PY'
 import sqlite3, sys
@@ -127,7 +133,6 @@ PY
     in_app "$SEC/pg-live.env" --entrypoint python "$IMG" -m scripts.migrate | tail -n 1
     in_app "$SEC/pg-live.env" -v "$W:/t" --entrypoint sh "$IMG" -c \
       'python scripts/sqlite_to_pg_data.py --sqlite /t/final.db --pg "$DATABASE_URL"'
-    sha256sum "$APPROVAL" | cut -c1-64 >>"$USED"
     date -u +%FT%TZ >"$MARK"
     echo "  pg: MOVED. SQLite file left as it is: $LIVE/60online.db" ;;
   dump) dump "${2:?file}" ;;

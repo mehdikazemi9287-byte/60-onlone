@@ -629,6 +629,10 @@ def _translate_pg_sql(sql: str, params: Any) -> str:
         sql, flags=_re.IGNORECASE,
     )
 
+    # SQLite's LIKE ignores the case of Latin letters and has no escape character unless ESCAPE names one.
+    sql = _re.sub(r"\bLIKE\s+(%s|'(?:[^']|'')*')(?!\s*(?:\|\||ESCAPE\b))", r"ILIKE \1 ESCAPE ''", sql, flags=_re.IGNORECASE)
+    sql = _re.sub(r"\bLIKE\b", "ILIKE", sql, flags=_re.IGNORECASE)
+
     # NULL-safe comparison with a parameter: x IS ? / x IS NOT ?
     sql = _re.sub(r"\bIS\s+NOT\s+%s", "IS DISTINCT FROM %s", sql, flags=_re.IGNORECASE)
     sql = _re.sub(r"\bIS\s+%s", "IS NOT DISTINCT FROM %s", sql, flags=_re.IGNORECASE)
@@ -780,7 +784,10 @@ class PostgreSQLBackend(DatabaseBackend):
             def execute(self, sql: str, params: Sequence[Any] = ()):
                 return backend.execute(sql, params)
 
-        conn = psycopg2.connect(self._dsn, connection_factory=Connection)
+        # A stuck writer must not hold the others for ever: like SQLite's busy_timeout, waiting ends with an error after
+        # 10 s, and a transaction that was left open is closed by the server.
+        conn = psycopg2.connect(self._dsn, connection_factory=Connection, connect_timeout=10, keepalives_idle=30,
+                                options=f"-c lock_timeout={BUSY_TIMEOUT_MS} -c idle_in_transaction_session_timeout=120000")
         # SUM() of whole numbers is NUMERIC on PostgreSQL. SQLite gives int (or float for AVG); without this it
         # would arrive as Decimal and leave the API as text ("1000" instead of 1000).
         from psycopg2.extensions import new_type, register_type
@@ -801,6 +808,24 @@ class PostgreSQLBackend(DatabaseBackend):
         if conn is not None and not conn.closed:
             conn.close()
         self._local.conn = None
+
+    def _fresh(self, first):
+        """Run *first(conn)*, the first statement of a unit of work. When the server was restarted since the last request
+        the connection is dead; nothing has been done yet, so connect again and run it once more."""
+        import psycopg2
+
+        conn = self.connection
+        try:
+            return first(conn)
+        except (psycopg2.OperationalError, psycopg2.InterfaceError):
+            if not conn.closed:
+                raise
+            return first(self.connection)
+
+    def _lock_writes(self, conn):
+        with conn.cursor() as cur:
+            cur.execute("SELECT pg_advisory_xact_lock(%s)", (self.WRITE_LOCK_KEY,))
+        return conn
 
     def _rows(self, cursor) -> list[_PgRow]:
         if cursor.description is None:
@@ -825,10 +850,9 @@ class PostgreSQLBackend(DatabaseBackend):
     @contextmanager
     def write_transaction(self) -> Iterator[Any]:
         """Serialised read-write transaction; nested use joins the outer one (the outermost commits)."""
-        conn = self.connection
-        shim = _PgConnectionShim(conn)
         depth = getattr(self._local, "write_depth", 0)
         if depth:
+            shim = _PgConnectionShim(self.connection)
             self._local.write_depth = depth + 1
             try:
                 yield shim
@@ -836,14 +860,14 @@ class PostgreSQLBackend(DatabaseBackend):
                 self._local.write_depth = depth
             return
         self._local.write_depth = 1
+        conn = None
         try:
-            with conn.cursor() as cur:
-                cur.execute("SELECT pg_advisory_xact_lock(%s)", (self.WRITE_LOCK_KEY,))
-            yield shim
+            conn = self._fresh(self._lock_writes)
+            yield _PgConnectionShim(conn)
             conn.commit()
         except Exception:
             try:
-                conn.rollback()
+                (conn or self.connection).rollback()
             except Exception:
                 pass
             raise
@@ -853,13 +877,12 @@ class PostgreSQLBackend(DatabaseBackend):
     @contextmanager
     def read_transaction(self) -> Iterator[Any]:
         """Yield a ``_PgConnectionShim`` for read operations."""
-        conn = self.connection
-        shim = _PgConnectionShim(conn)
         if getattr(self._local, "write_depth", 0):
-            yield shim  # inside a write transaction: never commit (or unlock) it early
+            yield _PgConnectionShim(self.connection)  # inside a write transaction: never commit (or unlock) it early
             return
+        conn = self._fresh(self._begin)
         try:
-            yield shim
+            yield _PgConnectionShim(conn)
             conn.commit()
         except Exception:
             try:
@@ -884,6 +907,22 @@ class PostgreSQLBackend(DatabaseBackend):
                 conn.rollback()
             raise
 
+    @staticmethod
+    def _begin(conn):
+        with conn.cursor() as cur:
+            cur.execute("SELECT 1")
+        return conn
+
+    def _read(self, sql: str, params, take):
+        """One statement on its own; a read is repeated once on a new connection if the server was restarted."""
+        def once(_conn=None):
+            with self._single() as conn, conn.cursor() as cur:
+                cur.execute(_adapt_pg_sql(sql, params or None), params or None)
+                return take(cur)
+        if getattr(self._local, "write_depth", 0) or not re.match(r"\s*SELECT\b", sql, re.IGNORECASE):
+            return once()
+        return self._fresh(once)
+
     @contextmanager
     def _single(self) -> Iterator[Any]:
         """One read on its own: true autocommit, so no extra BEGIN and COMMIT round trips."""
@@ -900,16 +939,15 @@ class PostgreSQLBackend(DatabaseBackend):
                 conn.autocommit = False
 
     def query(self, sql: str, params: Sequence[Any] = ()) -> list[_PgRow]:
-        with self._single() as conn, conn.cursor() as cur:
-            cur.execute(_adapt_pg_sql(sql, params or None), params or None)
-            return self._rows(cur)
+        return self._read(sql, params, self._rows)
 
     def query_one(self, sql: str, params: Sequence[Any] = ()) -> _PgRow | None:
-        with self._single() as conn, conn.cursor() as cur:
-            cur.execute(_adapt_pg_sql(sql, params or None), params or None)
-            return self._one(cur)
+        return self._read(sql, params, self._one)
 
     def execute(self, sql: str, params: Sequence[Any] = ()):
+        if _DML_RE.match(sql) and not getattr(self._local, "write_depth", 0):
+            with self.write_transaction() as conn:  # a write on its own waits its turn too; lastrowid relies on it
+                return conn.execute(sql, params)
         with self._autocommit() as conn:
             return _PgConnectionShim(conn).execute(sql, params)
 
