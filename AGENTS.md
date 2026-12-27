@@ -63,3 +63,10 @@ approval. Do not commit, push or deploy merely because a task passed QA.
 
 The bootstrap is documentation-only. It does not authorize changes to application
 code, DBs, services or Production, or changes to either protected area's UI/UX.
+
+<!-- work-tracking-rule -->
+## قانون اصلی کار (دستور مالک، ۲۷ دسامبر ۲۰۲۶ — برای Claude، Codex و هر عامل)
+- [ ] پیش از هر کار، قدم‌ها به صورت چک‌لیست Markdown نوشته می‌شود.
+- [ ] بعد از هر قدم تیک می‌خورد و گفته می‌شود چه انجام شد، چه نشد و چه مانده.
+- [ ] پیش از مرحلهٔ بعد، تابلوی پروژه در `holding-knowledge/00-group/portfolio-status.json` به‌روز و `TRACKING.md` دوباره ساخته می‌شود.
+- [ ] «انجام شد» یعنی ساخته، آزموده و روی سایت دیده شده. هیچ ردیفی پاک نمی‌شود.
