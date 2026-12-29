@@ -3,7 +3,7 @@
   --muted: #546771;
   --line: #e1e7ea;
   --accent: #ff6d41;
-  max-width: 1280px;
+  max-width: 1336px;
   margin: auto;
   padding: 20px 32px 64px;
   color: var(--ink);
@@ -40,29 +40,61 @@
   color: #b63612;
 }
 .banner {
-  background: linear-gradient(110deg, #12495c, #0a2735);
-  border-radius: 18px;
-  padding: 20px 24px;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 220px;
+  border-radius: 20px;
+  padding-inline: 40px;
   color: white;
-  gap: 14px;
   margin-bottom: 20px;
+  overflow: hidden;
+}
+.banner > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  padding-block: 24px;
+}
+.banner h1 {
+  font-size: 36px;
+  font-weight: 900;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.banner p {
+  font-size: 15px;
+  color: #ffffffe6;
+}
+.banner img {
+  width: min(50%, 420px);
+  height: 220px;
+  object-fit: contain;
+  object-position: bottom;
+  align-self: flex-end;
 }
 .banner svg {
-  color: #f2c14e;
-  flex: none;
+  width: 110px;
+  height: 110px;
+  align-self: center;
+  color: #ffffff40;
 }
-.banner h1,
+.banner span {
+  border-radius: 20px;
+  background: white;
+  color: var(--ink);
+  font-weight: 700;
+  padding: 6px 16px;
+  white-space: nowrap;
+}
 .soon h1 {
   font-size: 23px;
   font-weight: 900;
   overflow-wrap: anywhere;
-}
-.banner span {
-  margin-inline-start: auto;
-  border-radius: 20px;
-  background: #ffffff1a;
-  padding: 6px 15px;
-  white-space: nowrap;
 }
 .layout {
   display: grid;
@@ -123,7 +155,15 @@
 }
 .sidebar small {
   margin-inline-start: auto;
-  color: var(--muted);
+  flex: none;
+  min-width: 34px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  background: #eef2f4;
+  border-radius: 20px;
+  padding: 2px 8px;
 }
 .sidebar a,
 .empty a,
@@ -170,10 +210,12 @@
 .options {
   display: grid;
   gap: 5px;
-  max-height: 190px;
-  overflow: auto;
+  max-height: 320px;
+  overflow: hidden auto;
   overflow-wrap: anywhere;
   padding-block: 5px;
+  padding-inline-end: 10px;
+  scrollbar-width: thin;
 }
 .submit,
 .mobile {
@@ -442,4 +484,11 @@
   .soon {
     padding: 42px 18px;
   }
+}
+
+@media (max-width: 640px) {
+  .banner { min-height: 150px; padding-inline: 18px; }
+  .banner h1 { font-size: 23px; }
+  .banner img { width: 42%; height: 130px; }
+  .banner svg { width: 60px; height: 60px; }
 }
