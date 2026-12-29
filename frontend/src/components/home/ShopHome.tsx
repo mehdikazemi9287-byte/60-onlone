@@ -96,8 +96,11 @@ export function ShopHome({ initial, data }: { initial: Awaited<ReturnType<typeof
 
   return (
     <div dir="rtl" className="bg-white text-st-navy">
-      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-4 py-4 sm:px-6 lg:px-8">
+      {/* Owner 2026-12-29: from lg up the banner runs edge to edge (like Digikala); phones keep the boxed card. */}
+      <div className="mx-auto w-full max-w-[1336px] px-4 pt-4 sm:px-6 lg:max-w-none lg:px-0 lg:pt-0">
         <ShopSlider slides={slides} />
+      </div>
+      <div className="mx-auto flex w-full max-w-[1336px] flex-col gap-6 px-4 pb-4 pt-6 sm:px-6 lg:px-8">
 
         {departments.length > 0 && <nav aria-label="دسته‌های کالا" className="-mx-4 flex items-start gap-4 overflow-x-auto px-4 py-1 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-12 md:gap-2 md:px-0 md:py-2">
           {departments.slice(0, 11).map((d) => { const Icon = categoryIcon(d.slug, d.name); return (
