@@ -26,7 +26,8 @@ from app.services import test_catalog, text_norm as tn  # noqa: E402
 DATA = Path(test_catalog.__file__).with_name("brand_completion_20261226.json")
 ACTION = "catalog.brand_completion_20261226"
 # A new brand = a new file and a new action; a file that already ran is never edited.
-RUNS = [(ACTION, DATA), ("catalog.brand_completion_easypick", DATA.with_name("brand_completion_easypick.json"))]
+RUNS = [(ACTION, DATA), ("catalog.brand_completion_easypick", DATA.with_name("brand_completion_easypick.json")),
+        ("catalog.brand_completion_novitex_easyland", DATA.with_name("brand_completion_novitex_easyland.json"))]
 
 
 def _key(name: str, brand: str | None) -> tuple:

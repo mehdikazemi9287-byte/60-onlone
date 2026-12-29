@@ -52,6 +52,19 @@ class BrandCompletionTests(AppTestCase):
             self.assertEqual(c.execute("SELECT category_slug FROM catalog_publications WHERE master_product_id=9001").fetchone()[0], "supermarket")
 
 
+    def test_novitex_easyland_inquiry_only_once(self):
+        action, path = bc.RUNS[2]
+        data = json.loads(path.read_text(encoding="utf-8"))
+        with self.db.write_transaction() as c:
+            for s in sorted({i["category"] for i in data["new"]} | {"home-kitchen"}):
+                if not c.execute("SELECT 1 FROM categories WHERE slug=?", (s,)).fetchone():
+                    c.execute("INSERT INTO categories (slug, name_fa) VALUES (?,'[TEST ONLY]')", (s,))
+        self.assertEqual(bc.load(self.db, data, action), {"moved": 0, "added": 32, "skipped": []})
+        with self.db.read_transaction() as c:
+            priced = c.execute("SELECT COUNT(*) FROM catalog_publications c JOIN master_products m ON m.id=c.master_product_id WHERE m.brand IN ('نوویتکس','ایزی لند') AND (c.verified_price_minor IS NOT NULL OR c.is_purchasable=1)").fetchone()[0]
+            self.assertEqual(priced, 0)
+        self.assertIsNone(bc.load(self.db, data, action))
+
     def test_easypick_creates_its_shelf_once(self):
         action, path = bc.RUNS[1]
         data = json.loads(path.read_text(encoding="utf-8"))
