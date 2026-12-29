@@ -16,7 +16,7 @@ import { useModeAccess, useShoppingMode } from "@/lib/shopping-mode";
 import { basket } from "@/lib/guest-basket";
 
 // Public retail navigation. Other routes retain their shopping mode switch.
-// Links whose own page does not exist go to the nearest real page: «شگفت‌انگیزها» → /search?availability=purchasable,
+// Links whose own page does not exist go to the nearest real page: «شگفت‌انگیزها» → /amazing (same look as the homepage, owner 2026-12-29),
 // «پرفروش‌ترین‌ها» → /search?sort=bestselling (backend orders by real units sold in paid/fulfilling/delivered orders).
 // layout-review 2026-12-13: one content width for header, pages and footer (Stitch _5 max-w-[1336px]; same gutters as .container-page).
 const W = "mx-auto w-full max-w-[1336px] px-4 sm:px-6 lg:px-8";
@@ -50,7 +50,7 @@ function SearchBar({ className, id = "site-search" }: { className?: string; id?:
 
 /** Desktop nav row (Stitch _5). */
 const QUICK: [string, string, typeof Flame][] = [
-  ["شگفت‌انگیزها", "/search?availability=purchasable", Flame],
+  ["شگفت‌انگیزها", "/amazing", Flame],
   ["پرفروش‌ترین‌ها", "/search?sort=bestselling", TrendingUp],
 
 ];
@@ -158,7 +158,7 @@ export function SiteHeader() {
         <nav className="mt-4 space-y-1">
           <Link href="/" onClick={close} className="mobile-menu-link"><Home />خانه</Link>
           <Link href="/category" onClick={close} className="mobile-menu-link"><LayoutGrid />همه دسته‌بندی‌ها</Link>
-          <Link href="/search?availability=purchasable" onClick={close} className="mobile-menu-link"><Flame />شگفت‌انگیزها</Link>
+          <Link href="/amazing" onClick={close} className="mobile-menu-link"><Flame />شگفت‌انگیزها</Link>
           <Link href="/search?sort=bestselling" onClick={close} className="mobile-menu-link"><TrendingUp />پرفروش‌ترین‌ها</Link>
 
           <Link href="/shops" onClick={close} className="mobile-menu-link"><Store />غرفه‌ها</Link>

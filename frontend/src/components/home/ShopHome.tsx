@@ -52,10 +52,10 @@ function Photo({ p, className }: { p: ShelfItem; className: string }) {
     : <IconTile slug={p.category} name="" className={className} />;
 }
 
-function Card({ p, cols, deal = false }: { p: ShelfItem; cols: 6 | 7; deal?: boolean }) {
+export function Card({ p, cols, deal = false, fill = false }: { p: ShelfItem; cols: 6 | 7; deal?: boolean; fill?: boolean }) {
   const pct = p.old && p.price ? Math.round((1 - p.price / p.old) * 100) : 0;
   return (
-    <li className={cn("flex w-[148px] shrink-0 snap-start flex-col rounded-st bg-white p-2 text-st-navy", !deal && "border border-st-border", cols === 7 ? "md:w-[calc((100%-48px)/7)]" : "md:w-[calc((100%-40px)/6)]")}>
+    <li className={cn("flex w-[148px] shrink-0 snap-start flex-col rounded-st bg-white p-2 text-st-navy", !deal && "border border-st-border", cols === 7 ? "md:w-[calc((100%-48px)/7)]" : "md:w-[calc((100%-40px)/6)]", fill && "w-full md:w-full")}>
       <Link href={`/products/${encodeURIComponent(p.slug)}`} rel={p.test && p.slug.startsWith("test-") ? "nofollow" : undefined} className="flex flex-1 flex-col gap-1">
         <span className="relative flex aspect-square items-center justify-center overflow-hidden rounded-st-sm bg-st-bg p-1">
           <Photo p={p} className="h-full w-full mix-blend-multiply" />
