@@ -1,0 +1,268 @@
+{
+ "categories": [
+  {
+   "slug": "home-kitchen--paper",
+   "name": "دستمال و محصولات سلولزی",
+   "parent": "home-kitchen"
+  }
+ ],
+ "new": [
+  {
+   "name": "مایع ظرفشویی گلد ۷۵۰ گرم نوویتکس",
+   "brand": "نوویتکس",
+   "category": "cleaning-hygiene--detergents--dishwashing",
+   "description": "وزن/حجم: ۷۵۰ گرم. تعداد در کارتن: ۱۲ عدد.",
+   "image": "/images/catalog/brand-novitex-gold-750.webp",
+   "source": "کاتالوگ فارسی نوویتکس (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "مایع ظرفشویی گلیسیرین لیمو ۷۵۰ گرم نوویتکس",
+   "brand": "نوویتکس",
+   "category": "cleaning-hygiene--detergents--dishwashing",
+   "description": "وزن/حجم: ۷۵۰ گرم. تعداد در کارتن: ۱۲ عدد.",
+   "image": "/images/catalog/brand-novitex-glycerin-750.webp",
+   "source": "کاتالوگ فارسی نوویتکس (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "مایع ظرفشویی (گریپ‌فروت، لیمو، تمشک) ۷۵۰ گرم نوویتکس",
+   "brand": "نوویتکس",
+   "category": "cleaning-hygiene--detergents--dishwashing",
+   "description": "وزن/حجم: ۷۵۰ گرم. تعداد در کارتن: ۱۲ عدد.",
+   "image": "/images/catalog/brand-novitex-dish-750.webp",
+   "source": "کاتالوگ فارسی نوویتکس (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "مایع ظرفشویی (گریپ‌فروت، لیمو، تمشک) ۱۰۰۰ گرم نوویتکس",
+   "brand": "نوویتکس",
+   "category": "cleaning-hygiene--detergents--dishwashing",
+   "description": "وزن/حجم: ۱۰۰۰ گرم. تعداد در کارتن: ۱۲ عدد.",
+   "image": "/images/catalog/brand-novitex-dish-1000.webp",
+   "source": "کاتالوگ فارسی نوویتکس (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "مایع ظرفشویی (گریپ‌فروت، لیمو، تمشک) ۳۶۰۰ گرم نوویتکس",
+   "brand": "نوویتکس",
+   "category": "cleaning-hygiene--detergents--dishwashing",
+   "description": "وزن/حجم: ۳۶۰۰ گرم. تعداد در کارتن: ۴ عدد.",
+   "image": "/images/catalog/brand-novitex-dish-3600.webp",
+   "source": "کاتالوگ فارسی نوویتکس (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "ژل ماشین ظرفشویی ۱۰۰۰ گرم نوویتکس",
+   "brand": "نوویتکس",
+   "category": "cleaning-hygiene--detergents--dishwashing",
+   "description": "وزن/حجم: ۱۰۰۰ گرم. تعداد در کارتن: ۹ عدد.",
+   "image": "/images/catalog/brand-novitex-dishwasher-gel-1000.webp",
+   "source": "کاتالوگ فارسی نوویتکس (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "مایع لباسشویی جنرال ۱۳۵۰ گرم نوویتکس",
+   "brand": "نوویتکس",
+   "category": "cleaning-hygiene--detergents--laundry",
+   "description": "وزن/حجم: ۱۳۵۰ گرم. تعداد در کارتن: ۹ عدد.",
+   "image": "/images/catalog/brand-novitex-laundry-general-1350.webp",
+   "source": "کاتالوگ فارسی نوویتکس (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "مایع لباسشویی جنرال ۲۷۰۰ گرم نوویتکس",
+   "brand": "نوویتکس",
+   "category": "cleaning-hygiene--detergents--laundry",
+   "description": "وزن/حجم: ۲۷۰۰ گرم. تعداد در کارتن: ۴ عدد.",
+   "image": "/images/catalog/brand-novitex-laundry-general-2700.webp",
+   "source": "کاتالوگ فارسی نوویتکس (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "مایع لباسشویی تیره‌شوی ۱۳۵۰ گرم نوویتکس",
+   "brand": "نوویتکس",
+   "category": "cleaning-hygiene--detergents--laundry",
+   "description": "وزن/حجم: ۱۳۵۰ گرم. تعداد در کارتن: ۹ عدد.",
+   "image": "/images/catalog/brand-novitex-laundry-dark-1350.webp",
+   "source": "کاتالوگ فارسی نوویتکس (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "مایع لباسشویی تیره‌شوی ۲۷۰۰ گرم نوویتکس",
+   "brand": "نوویتکس",
+   "category": "cleaning-hygiene--detergents--laundry",
+   "description": "وزن/حجم: ۲۷۰۰ گرم. تعداد در کارتن: ۴ عدد.",
+   "image": "/images/catalog/brand-novitex-laundry-dark-2700.webp",
+   "source": "کاتالوگ فارسی نوویتکس (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "نرم‌کننده حوله و لباس ۱۳۵۰ گرم نوویتکس",
+   "brand": "نوویتکس",
+   "category": "cleaning-hygiene--detergents--laundry",
+   "description": "وزن/حجم: ۱۳۵۰ گرم. تعداد در کارتن: ۹ عدد.",
+   "image": "/images/catalog/brand-novitex-softener-1350.webp",
+   "source": "کاتالوگ فارسی نوویتکس (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "مایع شیشه‌شوی ۵۰۰ میلی‌لیتر نوویتکس",
+   "brand": "نوویتکس",
+   "category": "cleaning-hygiene--detergents--surface-cleaner",
+   "description": "وزن/حجم: ۵۰۰ میلی‌لیتر. تعداد در کارتن: ۱۲ عدد.",
+   "image": "/images/catalog/brand-novitex-glass-500.webp",
+   "source": "کاتالوگ فارسی نوویتکس (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "پاک‌کننده چندمنظوره ۷۰۰ میلی‌لیتر نوویتکس",
+   "brand": "نوویتکس",
+   "category": "cleaning-hygiene--detergents--surface-cleaner",
+   "description": "وزن/حجم: ۷۰۰ میلی‌لیتر. تعداد در کارتن: ۱۲ عدد.",
+   "image": "/images/catalog/brand-novitex-multi-700.webp",
+   "source": "کاتالوگ فارسی نوویتکس (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "سفیدکننده غلیظ ۷۵۰ گرم نوویتکس",
+   "brand": "نوویتکس",
+   "category": "cleaning-hygiene--detergents--surface-cleaner",
+   "description": "وزن/حجم: ۷۵۰ گرم. تعداد در کارتن: ۱۲ عدد.",
+   "image": "/images/catalog/brand-novitex-bleach-thick-750.webp",
+   "source": "کاتالوگ فارسی نوویتکس (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "جرم‌گیر غلیظ ۷۵۰ گرم نوویتکس",
+   "brand": "نوویتکس",
+   "category": "cleaning-hygiene--detergents--surface-cleaner",
+   "description": "وزن/حجم: ۷۵۰ گرم. تعداد در کارتن: ۱۲ عدد.",
+   "image": "/images/catalog/brand-novitex-descaler-thick-750.webp",
+   "source": "کاتالوگ فارسی نوویتکس (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "مایع سفیدکننده ۱۰۰۰ گرم نوویتکس",
+   "brand": "نوویتکس",
+   "category": "cleaning-hygiene--detergents--surface-cleaner",
+   "description": "وزن/حجم: ۱۰۰۰ گرم. تعداد در کارتن: ۱۲ عدد.",
+   "image": "/images/catalog/brand-novitex-bleach-liquid-1000.webp",
+   "source": "کاتالوگ فارسی نوویتکس (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "مایع سفیدکننده ۴۰۰۰ گرم نوویتکس",
+   "brand": "نوویتکس",
+   "category": "cleaning-hygiene--detergents--surface-cleaner",
+   "description": "وزن/حجم: ۴۰۰۰ گرم. تعداد در کارتن: ۴ عدد.",
+   "image": "/images/catalog/brand-novitex-bleach-liquid-4000.webp",
+   "source": "کاتالوگ فارسی نوویتکس (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "مایع جرم‌گیر ۱۰۰۰ گرم نوویتکس",
+   "brand": "نوویتکس",
+   "category": "cleaning-hygiene--detergents--surface-cleaner",
+   "description": "وزن/حجم: ۱۰۰۰ گرم. تعداد در کارتن: ۱۲ عدد.",
+   "image": "/images/catalog/brand-novitex-descaler-liquid-1000.webp",
+   "source": "کاتالوگ فارسی نوویتکس (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "مایع جرم‌گیر ۴۰۰۰ گرم نوویتکس",
+   "brand": "نوویتکس",
+   "category": "cleaning-hygiene--detergents--surface-cleaner",
+   "description": "وزن/حجم: ۴۰۰۰ گرم. تعداد در کارتن: ۴ عدد.",
+   "image": "/images/catalog/brand-novitex-descaler-liquid-4000.webp",
+   "source": "کاتالوگ فارسی نوویتکس (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "مایع دستشویی صدفی ۴۵۰ گرم نوویتکس",
+   "brand": "نوویتکس",
+   "category": "cleaning-hygiene--personal--soap",
+   "description": "وزن/حجم: ۴۵۰ گرم. تعداد در کارتن: ۱۲ عدد.",
+   "image": "/images/catalog/brand-novitex-hand-pearly-450.webp",
+   "source": "کاتالوگ فارسی نوویتکس (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "مایع دستشویی صدفی ۱۸۰۰ گرم نوویتکس",
+   "brand": "نوویتکس",
+   "category": "cleaning-hygiene--personal--soap",
+   "description": "وزن/حجم: ۱۸۰۰ گرم. تعداد در کارتن: ۶ عدد.",
+   "image": "/images/catalog/brand-novitex-hand-pearly-1800.webp",
+   "source": "کاتالوگ فارسی نوویتکس (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "مایع دستشویی صدفی ۳۵۰۰ گرم نوویتکس",
+   "brand": "نوویتکس",
+   "category": "cleaning-hygiene--personal--soap",
+   "description": "وزن/حجم: ۳۵۰۰ گرم. تعداد در کارتن: ۴ عدد.",
+   "image": "/images/catalog/brand-novitex-hand-pearly-3500.webp",
+   "source": "کاتالوگ فارسی نوویتکس (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "مایع دستشویی فوم ۵۰۰ گرم نوویتکس",
+   "brand": "نوویتکس",
+   "category": "cleaning-hygiene--personal--soap",
+   "description": "وزن/حجم: ۵۰۰ گرم. تعداد در کارتن: ۱۲ عدد.",
+   "image": "/images/catalog/brand-novitex-hand-foam-500.webp",
+   "source": "کاتالوگ فارسی نوویتکس (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "مایع دستشویی کرمی ۵۰۰ گرم نوویتکس",
+   "brand": "نوویتکس",
+   "category": "cleaning-hygiene--personal--soap",
+   "description": "وزن/حجم: ۵۰۰ گرم. تعداد در کارتن: ۱۲ عدد.",
+   "image": "/images/catalog/brand-novitex-hand-creamy-500.webp",
+   "source": "کاتالوگ فارسی نوویتکس (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "دستمال کاغذی جعبه‌ای 200 برگ ایزی لند",
+   "brand": "ایزی لند",
+   "category": "home-kitchen--paper",
+   "description": "۱۰۰ برگ دولایه. تعداد در کارتن: ۶۴ عدد.",
+   "image": "/images/catalog/brand-easyland-box-200.webp",
+   "source": "کاتالوگ دستمال ایزی پیک و ایزی لند (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "دستمال کاغذی جعبه‌ای 300 برگ طرح خوشنویسی ایزی لند",
+   "brand": "ایزی لند",
+   "category": "home-kitchen--paper",
+   "description": "۱۵۰ برگ دولایه. تعداد در کارتن: ۳۶ عدد.",
+   "image": "/images/catalog/brand-easyland-calligraphy-300.webp",
+   "source": "کاتالوگ دستمال ایزی پیک و ایزی لند (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "دستمال کاغذی اقتصادی 200 برگ ایزی لند",
+   "brand": "ایزی لند",
+   "category": "home-kitchen--paper",
+   "description": "طرح گلبرگ، بستهٔ ۴ و ۱۰ عددی.",
+   "image": "/images/catalog/brand-easyland-economy-200.webp",
+   "source": "کاتالوگ دستمال ایزی پیک و ایزی لند (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "دستمال کاغذی اقتصادی 400 برگ ایزی لند",
+   "brand": "ایزی لند",
+   "category": "home-kitchen--paper",
+   "description": "طرح ویولت. تعداد در نایلون مادر: ۳۵ عدد.",
+   "image": "/images/catalog/brand-easyland-economy-400.webp",
+   "source": "کاتالوگ دستمال ایزی پیک و ایزی لند (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "دستمال کاغذی اقتصادی 500 برگ ایزی لند",
+   "brand": "ایزی لند",
+   "category": "home-kitchen--paper",
+   "description": "طرح رضوان. تعداد در نایلون مادر: ۲۸ عدد.",
+   "image": "/images/catalog/brand-easyland-economy-500.webp",
+   "source": "کاتالوگ دستمال ایزی پیک و ایزی لند (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "دستمال توالت هنگردار ایزی لند",
+   "brand": "ایزی لند",
+   "category": "home-kitchen--paper",
+   "description": "تاخورده سه‌لایه، ۲۲۵ برگ، بستهٔ ۴ عددی.",
+   "image": "/images/catalog/brand-easyland-toilet-folded.webp",
+   "source": "کاتالوگ دستمال ایزی پیک و ایزی لند (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "دستمال توالت رولی 150 برگ ایزی لند",
+   "brand": "ایزی لند",
+   "category": "home-kitchen--paper",
+   "description": "سه‌لایه، بسته‌های ۲، ۴، ۸ و ۱۲ رولی.",
+   "image": "/images/catalog/brand-easyland-toilet-roll.webp",
+   "source": "کاتالوگ دستمال ایزی پیک و ایزی لند (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  },
+  {
+   "name": "دستمال حوله کاغذی 130 برگ ایزی لند",
+   "brand": "ایزی لند",
+   "category": "home-kitchen--paper",
+   "description": "سه‌لایه، بسته‌های ۲ و ۴ رولی.",
+   "image": "/images/catalog/brand-easyland-towel-roll.webp",
+   "source": "کاتالوگ دستمال ایزی پیک و ایزی لند (دریافتی از مالک، ۲۰۲۶-۱۲-۲۹)"
+  }
+ ],
+ "move": []
+}
