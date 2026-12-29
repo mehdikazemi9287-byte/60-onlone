@@ -6,7 +6,7 @@
 //  * supermarket and nuts shelves are added below the digital shelf (owner approval 2026-12-25).
 // Data rules: lib/home-shelves.ts.
 import Link from "next/link";
-import { ChevronLeft, Flame, LayoutGrid, TrendingUp } from "lucide-react";
+import { Car, ChevronLeft, CookingPot, Flame, Headphones, Laptop, LayoutGrid, MapPin, Shirt, ShoppingBasket, Smartphone, Sparkles, TrendingUp, WashingMachine, Wrench, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { IconTile, TestTag } from "@/components/catalog/TestTag";
 import { categoryIcon } from "@/components/layout/categoryIcon";
@@ -21,6 +21,20 @@ import { orderBrand } from "@/lib/order-brands";
 import { ShopSlider, ShopTrack, type ShopSlide } from "./ShopHomeClient";
 
 const IMG = "/stitch/home";
+// Owner 2026-12-29: the department shortcuts are colourful, each with its own icon (our own palette, soft squircles).
+const DEPT_LOOK: Record<string, [LucideIcon, string]> = {
+  "dept-supermarket": [ShoppingBasket, "from-[#FF8A5B] to-[#F2602F]"],
+  "dept-local": [MapPin, "from-[#4FBF8A] to-[#1F9464]"],
+  mobile: [Smartphone, "from-[#5AA9F0] to-[#2474C8]"],
+  laptop: [Laptop, "from-[#8E8CF0] to-[#5A55C8]"],
+  "dept-digital": [Headphones, "from-[#35C2CF] to-[#108C9C]"],
+  "small-appliances": [WashingMachine, "from-[#FFC94D] to-[#E99A0B]"],
+  "home-kitchen": [CookingPot, "from-[#F27C7C] to-[#CF3F52]"],
+  "beauty-health": [Sparkles, "from-[#F58BC0] to-[#D2468E]"],
+  fashion: [Shirt, "from-[#B98AE8] to-[#8550C4]"],
+  "auto-tools": [Car, "from-[#6F8BA6] to-[#3E5A76]"],
+  "dept-tools": [Wrench, "from-[#C9A27A] to-[#96693F]"],
+};
 const cat = (slug: string) => `/category/${encodeURIComponent(slug)}`;
 const ALL = "inline-flex min-h-8 items-center gap-1 text-st-label-sm text-st-blue hover:text-st-navy";
 
@@ -91,21 +105,24 @@ export function ShopHome({ initial, data }: { initial: Awaited<ReturnType<typeof
   ];
   // Banners and timed campaigns set in the admin panel stay in the slider; only the built-in filler slide is dropped.
   for (const [i, s] of initial.slides.entries()) if (s.link !== "/category") slides.push({ key: `cms-${i}`, badge: "خرید روزانه از ۶۰آنلاین", ...s, photos: [] });
-  const round = "inline-flex h-12 w-12 items-center justify-center rounded-full md:h-14 md:w-14";
+  const round = "inline-flex h-14 w-14 items-center justify-center rounded-[20px] bg-gradient-to-br text-white shadow-sm transition-transform group-hover:-translate-y-0.5 md:h-16 md:w-16 md:rounded-[24px]";
   const quick = "group flex w-16 shrink-0 flex-col items-center gap-1 text-center text-st-body-sm md:w-auto";
 
   return (
     <div dir="rtl" className="bg-white text-st-navy">
-      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-4 py-4 sm:px-6 lg:px-8">
+      {/* Owner 2026-12-29: from lg up the banner runs edge to edge (like Digikala); phones keep the boxed card. */}
+      <div className="mx-auto w-full max-w-[1336px] px-4 pt-4 sm:px-6 lg:max-w-none lg:px-0 lg:pt-0">
         <ShopSlider slides={slides} />
+      </div>
+      <div className="mx-auto flex w-full max-w-[1336px] flex-col gap-6 px-4 pb-4 pt-6 sm:px-6 lg:px-8">
 
         {departments.length > 0 && <nav aria-label="دسته‌های کالا" className="-mx-4 flex items-start gap-4 overflow-x-auto px-4 py-1 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-12 md:gap-2 md:px-0 md:py-2">
-          {departments.slice(0, 11).map((d) => { const Icon = categoryIcon(d.slug, d.name); return (
+          {departments.slice(0, 11).map((d) => { const [Icon, tone] = DEPT_LOOK[d.slug] ?? [categoryIcon(d.slug, d.name), "from-[#1E3A52] to-[#0C2538]"]; return (
             <Link key={d.slug} href={cat(d.slug)} className={quick}>
-              <span className={cn(round, "border border-st-border bg-st-bg transition-colors group-hover:border-st-navy")}><Icon className="h-5 w-5 md:h-6 md:w-6" strokeWidth={1.75} aria-hidden /></span>
+              <span className={cn(round, tone)}><Icon className="h-6 w-6 md:h-8 md:w-8" strokeWidth={1.75} aria-hidden /></span>
               <span className="line-clamp-2">{d.name}</span>
             </Link>); })}
-          <Link href="/category" className={quick}><span className={cn(round, "bg-st-navy text-white")}><LayoutGrid className="h-5 w-5 md:h-6 md:w-6" aria-hidden /></span>همه</Link>
+          <Link href="/category" className={quick}><span className={cn(round, "from-[#1E3A52] to-[#0C2538]")}><LayoutGrid className="h-6 w-6 md:h-8 md:w-8" aria-hidden /></span>همه</Link>
         </nav>}
 
         {deals.items.length >= 4 && <section id="amazing-deals" aria-labelledby="amazing-title" className="flex scroll-mt-32 flex-col gap-4 rounded-st-lg bg-st-orange p-4 md:flex-row md:items-stretch">

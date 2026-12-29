@@ -31,7 +31,7 @@ export default async function HomePage() {
       {/* Bottom of the page (owner 2026-12-26): no second category list here, the footer has the only one; the
           organization strip takes its place and wording from the approved Stitch home, right after the brands. */}
       <div dir="rtl" className="bg-white">
-        <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-8 px-4 pb-8 pt-2 sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-[1336px] flex-col gap-8 px-4 pb-8 pt-2 sm:px-6 lg:px-8">
           <section aria-label="خرید سازمانی" className="flex flex-col items-start gap-4 rounded-st-lg bg-st-navy p-4 text-white sm:flex-row sm:items-center sm:justify-between md:px-8 md:py-6">
             <div className="flex items-center gap-3">
               <Building2 className="h-7 w-7 shrink-0 text-st-yellow" aria-hidden />
