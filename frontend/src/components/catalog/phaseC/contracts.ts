@@ -67,6 +67,8 @@ export function query(input: Params) {
         if (part) params.append(k, part);
   if (input.availability === "purchasable") params.set("in_stock", "1");
   if (params.get("sort") === "bestselling") params.set("sort", "best_selling");
+  // Header and homepage links say "bestselling"; without this alias the page silently fell back to the default order.
+  if (params.get("sort") === "bestselling") params.set("sort", "best_selling");
   if (!Object.hasOwn(sorts, params.get("sort") || "")) params.delete("sort");
   if (!/^[1-9]\d{0,7}$/.test(params.get("page") || "")) params.delete("page");
   return params;

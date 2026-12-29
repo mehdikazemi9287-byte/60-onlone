@@ -73,6 +73,8 @@ export function Filters({
     );
     if (!keys.length) return null;
     if (key.startsWith("spec.")) keys.sort(bySize);
+    // Brands with the most goods first; the search box finds the rest.
+    if (key === "brand") keys.sort((a, b) => (values[b] ?? 0) - (values[a] ?? 0));
     return (
       <details key={key} open={!attr && key === "brand"}>
         <summary>{title}</summary>
