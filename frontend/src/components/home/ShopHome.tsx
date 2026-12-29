@@ -90,10 +90,10 @@ function Rail({ id, title, icon, tag, href, items, cols }: { id: string; title: 
 const shelfProps = (k: ShelfKey, items: ShelfItem[]) => ({ id: `shelf-${k}`, title: SHELVES[k], href: k === "mobile" ? cat("dept-digital") : cat(k), items });
 
 const CAMPAIGNS = [
-  { slug: "home-kitchen", img: "campaign-living", title: "چیدمان آرام نشیمن" },
-  { slug: "nuts-local", img: "campaign-yalda", title: "پذیرایی با آجیل و خشکبار" },
-  { slug: "supermarket", img: "campaign-grocery", title: "تأمین مایحتاج ماهانه" },
-  { slug: "beauty-health", img: "campaign-skin", title: "مراقبت روزانه پوست" },
+  { slug: "home-kitchen", img: "card-home", title: "خانه و آشپزخانه" },
+  { slug: "nuts-local", img: "card-nuts", title: "پذیرایی با آجیل و خشکبار" },
+  { slug: "supermarket", img: "card-grocery", title: "تأمین مایحتاج ماهانه" },
+  { slug: "beauty-health", img: "card-skin", title: "مراقبت روزانه پوست" },
 ];
 
 /** Brand tile → the brand's own page (owner 2026-12-25). A name without a page yet keeps the search link, never a 404. */
@@ -153,7 +153,7 @@ export function ShopHome({ initial, data }: { initial: Awaited<ReturnType<typeof
           {CAMPAIGNS.map((c) => (
             <Link key={c.slug} href={cat(c.slug)} className="flex flex-col overflow-hidden rounded-st-md border border-st-border bg-st-bg hover:border-st-navy">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${IMG}/${c.img}.webp`} alt="" loading="lazy" className="h-24 w-full object-cover md:h-40" />
+              <img src={`${IMG}/${c.img}.webp`} alt="" loading="lazy" className="h-24 w-full object-cover object-bottom md:h-40" />
               <span className="flex-1 border-t border-st-border bg-white p-2 text-st-title">{c.title}</span>
             </Link>))}
         </section>
