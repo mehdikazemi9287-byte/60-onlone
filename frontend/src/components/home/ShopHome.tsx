@@ -52,10 +52,10 @@ function Photo({ p, className }: { p: ShelfItem; className: string }) {
     : <IconTile slug={p.category} name="" className={className} />;
 }
 
-function Card({ p, cols, deal = false }: { p: ShelfItem; cols: 6 | 7; deal?: boolean }) {
+export function Card({ p, cols, deal = false, fill = false }: { p: ShelfItem; cols: 6 | 7; deal?: boolean; fill?: boolean }) {
   const pct = p.old && p.price ? Math.round((1 - p.price / p.old) * 100) : 0;
   return (
-    <li className={cn("flex w-[148px] shrink-0 snap-start flex-col rounded-st bg-white p-2 text-st-navy", !deal && "border border-st-border", cols === 7 ? "md:w-[calc((100%-48px)/7)]" : "md:w-[calc((100%-40px)/6)]")}>
+    <li className={cn("flex w-[148px] shrink-0 snap-start flex-col rounded-st bg-white p-2 text-st-navy", !deal && "border border-st-border", cols === 7 ? "md:w-[calc((100%-48px)/7)]" : "md:w-[calc((100%-40px)/6)]", fill && "w-full md:w-full")}>
       <Link href={`/products/${encodeURIComponent(p.slug)}`} rel={p.test && p.slug.startsWith("test-") ? "nofollow" : undefined} className="flex flex-1 flex-col gap-1">
         <span className="relative flex aspect-square items-center justify-center overflow-hidden rounded-st-sm bg-st-bg p-1">
           <Photo p={p} className="h-full w-full mix-blend-multiply" />
@@ -90,10 +90,10 @@ function Rail({ id, title, icon, tag, href, items, cols }: { id: string; title: 
 const shelfProps = (k: ShelfKey, items: ShelfItem[]) => ({ id: `shelf-${k}`, title: SHELVES[k], href: k === "mobile" ? cat("dept-digital") : cat(k), items });
 
 const CAMPAIGNS = [
-  { slug: "home-kitchen", img: "campaign-living", title: "چیدمان آرام نشیمن" },
-  { slug: "nuts-local", img: "campaign-yalda", title: "پذیرایی با آجیل و خشکبار" },
-  { slug: "supermarket", img: "campaign-grocery", title: "تأمین مایحتاج ماهانه" },
-  { slug: "beauty-health", img: "campaign-skin", title: "مراقبت روزانه پوست" },
+  { slug: "home-kitchen", img: "card-home", title: "خانه و آشپزخانه" },
+  { slug: "nuts-local", img: "card-nuts", title: "پذیرایی با آجیل و خشکبار" },
+  { slug: "supermarket", img: "card-grocery", title: "تأمین مایحتاج ماهانه" },
+  { slug: "beauty-health", img: "card-skin", title: "مراقبت روزانه پوست" },
 ];
 
 /** Brand tile → the brand's own page (owner 2026-12-25). A name without a page yet keeps the search link, never a 404. */
@@ -153,7 +153,7 @@ export function ShopHome({ initial, data }: { initial: Awaited<ReturnType<typeof
           {CAMPAIGNS.map((c) => (
             <Link key={c.slug} href={cat(c.slug)} className="flex flex-col overflow-hidden rounded-st-md border border-st-border bg-st-bg hover:border-st-navy">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${IMG}/${c.img}.webp`} alt="" loading="lazy" className="h-24 w-full object-cover md:h-40" />
+              <img src={`${IMG}/${c.img}.webp`} alt="" loading="lazy" className="h-24 w-full object-cover object-bottom md:h-40" />
               <span className="flex-1 border-t border-st-border bg-white p-2 text-st-title">{c.title}</span>
             </Link>))}
         </section>
