@@ -21,6 +21,13 @@ import { orderBrand } from "@/lib/order-brands";
 import { ShopSlider, ShopTrack, type ShopSlide } from "./ShopHomeClient";
 
 const IMG = "/stitch/home";
+/** Slide key or built-in picture -> [product art, background]. Other admin banners keep their own picture. */
+const BANNER_LOOK: Record<string, [string, string]> = {
+  [`${IMG}/hero.webp`]: [`${IMG}/art-main.webp`, "from-[#2455D6] to-[#0B2A7A]"],
+  supermarket: [`${IMG}/art-supermarket.webp`, "from-[#0E9F6E] to-[#04533C]"],
+  nuts: [`${IMG}/art-nuts.webp`, "from-[#E0364F] to-[#8F0F2C]"],
+  [`${IMG}/campaign-grocery.webp`]: [`${IMG}/art-daily.webp`, "from-[#0A93B0] to-[#05506B]"],
+};
 // Owner 2026-12-29: the department shortcuts are colourful, each with its own icon (our own palette, soft squircles).
 const DEPT_LOOK: Record<string, [LucideIcon, string]> = {
   "dept-supermarket": [ShoppingBasket, "from-[#FF8A5B] to-[#F2602F]"],
@@ -107,6 +114,12 @@ export function ShopHome({ initial, data }: { initial: Awaited<ReturnType<typeof
   for (const [i, s] of initial.slides.entries()) if (s.link !== "/category") slides.push({ key: `cms-${i}`, badge: "خرید روزانه از ۶۰آنلاین", ...s, photos: [] });
   const round = "inline-flex h-14 w-14 items-center justify-center rounded-[20px] bg-gradient-to-br text-white shadow-sm transition-transform group-hover:-translate-y-0.5 md:h-16 md:w-16 md:rounded-[24px]";
   const quick = "group flex w-16 shrink-0 flex-col items-center gap-1 text-center text-st-body-sm md:w-auto";
+
+  // Owner 2026-12-29: big sharp banners on full colour, built from real catalogue photos (transparent, 1500x800).
+  for (const s of slides) {
+    const look = BANNER_LOOK[s.key === "supermarket" || s.key === "nuts" ? s.key : s.image ?? ""];
+    if (look) [s.art, s.tone] = look;
+  }
 
   return (
     <div dir="rtl" className="bg-white text-st-navy">
