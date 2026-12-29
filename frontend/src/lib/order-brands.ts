@@ -29,6 +29,8 @@ export const ORDER_BRANDS: OrderBrand[] = [
   { name: "هایپ", latin: "Hype", group: "food", goods: ["نوشیدنی انرژی‌زا"], logo: "/brands/order/hype.webp" },
   { name: "اشی‌مشی", latin: "Ashi Mashi", group: "food", goods: ["تنقلات", "نوشیدنی"], logo: "/brands/order/ashi-mashi.webp" },
   { name: "ایزی پیک", latin: "Easypick", group: "care", goods: ["محصولات سلولزی", "محصولات بهداشتی"], logo: "/brands/order/easypick-official.webp" },
+  { name: "ایزی لند", latin: "Easyland", group: "care", goods: ["محصولات سلولزی", "محصولات بهداشتی"], logo: "/brands/order/easyland.webp" },
+  { name: "نوویتکس", latin: "Novitex", group: "care", goods: ["شوینده", "پاک‌کننده", "مایع دستشویی"], logo: "/brands/order/novitex.webp" },
   { name: "دکتر ژیلا", latin: "Doctor Jila", group: "care", goods: ["بهداشتی", "مراقبت پوست و مو"], logo: "/brands/order/doctor-jila.webp" },
   { name: "ایروکس", latin: "Irox", group: "care", goods: ["مراقبت پوست و مو"], logo: "/brands/order/irox.webp" },
   { name: "بس", latin: "Bath", group: "care", goods: ["شوینده", "پاک‌کننده"], logo: "/brands/order/bath.webp" },
