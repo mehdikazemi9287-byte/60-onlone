@@ -18,8 +18,8 @@ import { basket } from "@/lib/guest-basket";
 // Public retail navigation. Other routes retain their shopping mode switch.
 // Links whose own page does not exist go to the nearest real page: «شگفت‌انگیزها» → /search?availability=purchasable,
 // «پرفروش‌ترین‌ها» → /search?sort=bestselling (backend orders by real units sold in paid/fulfilling/delivered orders).
-// layout-review 2026-12-13: one content width for header, pages and footer (Stitch _5 max-w-[1280px]; same gutters as .container-page).
-const W = "mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8";
+// layout-review 2026-12-13: one content width for header, pages and footer (Stitch _5 max-w-[1336px]; same gutters as .container-page).
+const W = "mx-auto w-full max-w-[1336px] px-4 sm:px-6 lg:px-8";
 const NAVY = "#0A2735", ORANGE = "#FF6D41";
 
 function Logo({ compact = false }: { compact?: boolean }) {

@@ -25,10 +25,10 @@ export function ShopSlider({ slides }: { slides: ShopSlide[] }) {
   }, [n, hold]);
   if (!n) return null;
   return (
-    <section aria-label="پیشنهادهای اصلی" aria-roledescription="اسلایدر" className="relative overflow-hidden rounded-st-lg bg-st-navy text-white" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}>
+    <section aria-label="پیشنهادهای اصلی" aria-roledescription="اسلایدر" className="relative overflow-hidden rounded-st-lg bg-st-navy text-white lg:rounded-none" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}>
       <div className="grid">
         {slides.map((s, k) => (
-          <div key={s.key} aria-hidden={k !== i} inert={k !== i} className={cn("col-start-1 row-start-1 flex flex-col transition-opacity duration-500 md:grid md:min-h-[340px] md:grid-cols-2", k === i ? "opacity-100" : "pointer-events-none opacity-0")}>
+          <div key={s.key} aria-hidden={k !== i} inert={k !== i} className={cn("col-start-1 row-start-1 flex flex-col transition-opacity duration-500 md:grid md:min-h-[340px] md:grid-cols-2 lg:min-h-[400px]", k === i ? "opacity-100" : "pointer-events-none opacity-0")}>
             <div className="relative h-44 w-full bg-st-bg md:order-2 md:h-auto">
               {s.image
                 // eslint-disable-next-line @next/next/no-img-element
@@ -41,7 +41,7 @@ export function ShopSlider({ slides }: { slides: ShopSlide[] }) {
                     </span>))}
                 </div>}
             </div>
-            <div className="flex flex-1 flex-col justify-center gap-2 bg-st-navy p-4 pb-12 md:order-1 md:gap-4 md:p-8">
+            <div className="flex flex-1 flex-col justify-center gap-2 bg-st-navy p-4 pb-12 md:order-1 md:gap-4 md:p-8 lg:pr-[max(2rem,calc((100vw_-_1336px)_/_2_+_2rem))]">
               <div><span className="rounded-full bg-st-yellow px-3 py-1 text-st-label-sm text-st-navy md:px-4">{s.badge}</span></div>
               <p className="text-balance text-st-display-m text-white md:text-st-display">{s.title}</p>
               {s.body && <p className="max-w-md text-st-body text-white/80">{s.body}</p>}
