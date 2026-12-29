@@ -12,6 +12,7 @@ import { formatPrice } from "@/lib/utils";
 import { site } from "@/lib/server-catalog";
 import { Notify } from "./Notify";
 import { Filters } from "./Filters";
+import { hero } from "./hero";
 import {
   type Params,
   type Node,
@@ -252,6 +253,7 @@ export async function Catalog({
       url: site + "/products/" + encodeURIComponent(row.slug),
     })),
   };
+  const top = hero(sort, category, current?.name_fa, p.get("q") || "");
   return (
     <div className={s.shell}>
       {crumbs}
@@ -261,10 +263,17 @@ export async function Catalog({
           __html: JSON.stringify(ld).replace(/</g, "\\u003c"),
         }}
       />
-      <div className={s.banner}>
-        <Boxes aria-hidden />
-        <h1>{name}</h1>
-        <span>{format(data.total)} کالا</span>
+      <div
+        className={s.banner}
+        style={{ background: `linear-gradient(to left, ${top.tone})` }}
+      >
+        <div>
+          <h1>{top.title}</h1>
+          <p>{top.line}</p>
+          <span>{format(data.total)} کالا</span>
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {top.art ? <img src={top.art} alt="" /> : <Boxes aria-hidden />}
       </div>
       <div className={s.layout}>
         <Filters
