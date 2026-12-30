@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Briefcase, Handshake, Megaphone, ShieldCheck } from "lucide-react";
 import { CareersForm } from "@/components/careers/CareersForm";
 import { JOB_CATEGORIES, PARTNER_CATEGORIES } from "@/lib/careers";
+import HamkariLink from "@/components/hamkari/HamkariLink";
 import { StepGuide } from "@/components/guides/StepGuide";
 
 // /careers — «همکاری با ما / استخدام» (2026-12-04). Intro text is server-rendered; the form is a client island that posts
@@ -89,6 +90,7 @@ export default function CareersPage() {
         <p className="mt-4 flex items-center gap-1.5 text-xs leading-6 text-neutral-500"><ShieldCheck className="h-4 w-4" aria-hidden />
           اطلاعات تماس شما فقط برای بررسی و پیگیری همین درخواست استفاده می‌شود.</p>
       </div>
+      <HamkariLink />
     </div>
   );
 }
