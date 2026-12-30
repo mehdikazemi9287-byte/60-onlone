@@ -229,8 +229,14 @@ export default function BulkOrder() {
       {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-800 text-sm">{error}</p>}
 
       <section className={box + " space-y-4"}>
-        <h2 className={h2}>۳. بررسی قیمت و ثبت</h2>
-        {!priced ? (
+        <h2 className={h2}>{buyerKind === "organization" ? "۳. بررسی قیمت و ثبت" : "۳. ثبت درخواست"}</h2>
+        {buyerKind !== "organization" ? (
+          // Outside an organization the server gives no price before staff announce it (spec 2026-12-25, 7-1).
+          <>
+            <p className="text-sm">کارشناس ۶۰آنلاین تماس می‌گیرد و قیمت را در پروندهٔ شما اعلام می‌کند.</p>
+            <button type="button" className={btn} disabled={busy || !occasion} onClick={submit}>{busy ? "در حال ثبت…" : "ثبت درخواست"}</button>
+          </>
+        ) : !priced ? (
           <button type="button" className={btn} disabled={busy || !occasion} onClick={check}>
             {busy ? "در حال بررسی…" : "بررسی قیمت‌ها"}
           </button>

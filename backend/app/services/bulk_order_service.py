@@ -200,10 +200,26 @@ def _decorate(line: dict) -> dict:
             "substitution_fa": SUBSTITUTIONS[line["substitution"]]}
 
 
+# Owner decision 2026-12-20 (spec 2026-12-25, section 7, question 1): outside an organization no price is shown until staff
+# announce it. The snapshot is still stored for staff; only the customer's answer is blanked.
+_ANNOUNCED = ("quoted", "accepted", "closed")
+
+
+def _withheld(buyer_kind: str, status: str | None = None) -> bool:
+    return buyer_kind != "organization" and status not in _ANNOUNCED
+
+
+def _blank(lines: list[dict]) -> list[dict]:
+    return [{**l, **{k: v for k, v in _UNPRICED.items() if k in l}} for l in lines]
+
+
 def preview(conn, *, user_id: int, data) -> dict:
     clean = _clean(conn, data)
     ctx = _context(conn, user_id, clean["organization_id"])
-    lines = [_decorate(_price(conn, ctx, l)) for l in clean["lines"]]
+    lines = [_price(conn, ctx, l) for l in clean["lines"]]
+    if _withheld(clean["buyer_kind"]):
+        lines = _blank(lines)
+    lines = [_decorate(l) for l in lines]
     return {"lines": lines, "summary": _summary(lines)}
 
 
@@ -288,10 +304,15 @@ def _order_view(conn, row, *, staff: bool = False) -> dict:
     events = [dict(e) for e in conn.execute(
         "SELECT event_type,from_status,to_status,message,created_at FROM bulk_order_events "
         "WHERE bulk_order_id=? ORDER BY id", (row["id"],))]
+    withheld = not staff and _withheld(row["buyer_kind"], row["status"])
+    if withheld:
+        lines = [_decorate(l) for l in _blank(lines)]
+        events = [e for e in events if e["event_type"] != "line_priced"]
     out = {k: row[k] for k in ("tracking_code", "buyer_kind", "group_name", "occasion", "need_date", "city", "note",
                                "status", "staff_message", "organization_id", "created_at", "updated_at")}
     out.update({"buyer_kind_fa": BUYER_KINDS[row["buyer_kind"]], "occasion_fa": OCCASIONS.get(row["occasion"]),
                 "shop": _shop(conn, row["shop_supplier_id"]),
+                "prices_withheld": withheld,
                 "status_fa": STATUSES[row["status"]], "lines": lines, "summary": _summary(lines), "events": events})
     if staff:
         u = conn.execute("SELECT phone, full_name FROM users WHERE id=?", (row["user_id"],)).fetchone()

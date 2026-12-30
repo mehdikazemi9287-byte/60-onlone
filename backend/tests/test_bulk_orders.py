@@ -146,28 +146,42 @@ class BulkOrderPricingTests(AppTestCase):
                          "VALUES (?, 'retail', 50, 90_000, ?)".replace("90_000", "90000"),
                          (oid, dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")))
 
-    def preview(self, qty):
+    def case(self, qty):
         body = {"buyer_kind": "person", "occasion": "walimah", "lines": [{"slug": self.slug, "quantity": qty}]}
-        r = self.client.post(URL + "/preview", json=body, headers=self.headers)
-        self.assertEqual(r.status_code, 200, r.get_json())
-        return r.get_json()
+        r = self.client.post(URL, json=body, headers={**self.headers, "Idempotency-Key": f"bulk-kind-{qty:04}"})
+        self.assertEqual(r.status_code, 201, r.get_json())
+        code = r.get_json()["bulk_order"]["tracking_code"]
+        return self.client.get(f"/api/v1/admin/bulk-orders/{code}", headers=self.admin_headers()).get_json()["bulk_order"]
 
     def test_priced_then_tiered(self):
-        small = self.preview(2)
+        small = self.case(2)
         line = small["lines"][0]
         self.assertEqual((line["price_kind"], line["unit_price_minor"]), ("priced", 100_000))
         self.assertTrue(small["summary"]["all_priced"])
         self.assertEqual(small["summary"]["total_minor"], 200_000)
-        big = self.preview(60)["lines"][0]
+        big = self.case(60)["lines"][0]
         self.assertEqual((big["price_kind"], big["unit_price_minor"], big["line_total_minor"]),
                          ("tiered", 90_000, 5_400_000))
+
+    def test_person_sees_no_price_until_staff_announce_it(self):
+        body = {"buyer_kind": "person", "occasion": "walimah", "lines": [{"slug": self.slug, "quantity": 2}]}
+        seen = self.client.post(URL + "/preview", json=body, headers=self.headers).get_json()
+        self.assertEqual((seen["lines"][0]["price_kind"], seen["lines"][0]["unit_price_minor"], seen["summary"]["priced_subtotal_minor"]), ("inquiry", None, 0))
+        code = self.case(2)["tracking_code"]
+        mine = lambda: self.client.get(f"{URL}/{code}", headers=self.headers).get_json()["bulk_order"]
+        before = mine()
+        self.assertTrue(before["prices_withheld"])
+        self.assertNotIn("100000", str(before))
+        r = self.client.patch(f"/api/v1/admin/bulk-orders/{code}", json={"status": "quoted"}, headers=self.admin_headers())
+        self.assertEqual(r.status_code, 200, r.get_json())
+        self.assertEqual(mine()["summary"]["total_minor"], 200_000)
 
     def test_snapshot_kept_and_not_overwritable(self):
         body = {"buyer_kind": "person", "occasion": "walimah", "lines": [{"slug": self.slug, "quantity": 2}]}
         r = self.client.post(URL, json=body, headers={**self.headers, "Idempotency-Key": "bulk-price-0001"})
         self.assertEqual(r.status_code, 201, r.get_json())
         case = r.get_json()["bulk_order"]
-        self.assertEqual(case["summary"]["total_minor"], 200_000)
         u = f"/api/v1/admin/bulk-orders/{case['tracking_code']}"
+        self.assertEqual(self.client.get(u, headers=self.admin_headers()).get_json()["bulk_order"]["summary"]["total_minor"], 200_000)
         r = self.client.patch(u, json={"prices": [{"line_no": 1, "unit_price_minor": 1}]}, headers=self.admin_headers())
         self.assertEqual(r.status_code, 409)

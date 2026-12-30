@@ -11,7 +11,7 @@ import BulkLandingStitch from "@/components/bulk/BulkLandingStitch";
 // the server prices each line after sign-in), «تخفیف پلکانی تا ۱۸٪», «پاسخ در کمتر از ۲ ساعت» and the phone number.
 export const metadata: Metadata = {
   title: { absolute: "سفارش عمده برای مراسم و مجموعه‌ها | شصت‌آنلاین" },
-  description: "خرید عمده برای ولیمه، عروسی، نذری، افطاری، هیئت و بسته‌ی پرسنل: فهرست را بنویسید، قیمت را همان لحظه یا پس از استعلام ببینید و با شماره‌ی پیگیری دنبال کنید.",
+  description: "خرید عمده برای ولیمه، عروسی، نذری، افطاری، هیئت و بسته‌ی پرسنل: فهرست را بنویسید، کارشناس تماس می‌گیرد و قیمت را در پرونده‌تان اعلام می‌کند.",
   alternates: { canonical: "/bulk" },
 };
 
