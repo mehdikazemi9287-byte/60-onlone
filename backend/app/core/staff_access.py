@@ -153,6 +153,10 @@ _RULES: tuple[tuple[str, frozenset[str] | None, frozenset[str]], ...] = (
     ("/api/v1/admin/b2b/applications", None, frozenset({S})),
     ("/api/v1/admin/support", None, frozenset({S})),  # support tickets queue (0088)
     ("/api/v1/admin/careers", None, frozenset({S})),  # careers / partnership applications (0092)
+    # Agency (0121): support follows applications; publishing and joining the network stay with the super-admin.
+    ("/api/v1/admin/agency/applications/<int:app_id>/network", None, frozenset()),
+    ("/api/v1/admin/agency/applications", None, frozenset({S})),
+    ("/api/v1/admin/agency/opportunities", READ, frozenset({S})),
     # Catalog and suppliers. Linking a login to a supplier is access control: super-admin only.
     ("/api/v1/admin/suppliers/<int:supplier_id>/user", None, frozenset()),
     ("/api/v1/admin/suppliers", READ, frozenset({C, S, F, L})),
@@ -271,7 +275,7 @@ AREAS: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {
     "orders": ("سفارش‌های شخصی", ("/admin/orders",), ("/orders",)),
     "shipping": ("ارسال", ("/admin/logistics",), ("/fulfillment-orders", "/routing", "/routing-exceptions", "/carriers", "/logistics", "/locations")),
     "returns": ("مرجوعی", ("/admin/returns",), ("/returns",)),
-    "customers": ("مشتری و پشتیبانی", ("/admin/customers", "/admin/support", "/admin/careers"), ("/customers", "/support", "/careers")),
+    "customers": ("مشتری و پشتیبانی", ("/admin/customers", "/admin/support", "/admin/careers", "/admin/agency"), ("/customers", "/support", "/careers", "/agency")),
     "reviews": ("نظر مشتریان", ("/admin/reviews",), ("/reviews", "/product-questions")),
     "org_sales": ("فروش سازمانی و عمده", ("/admin/bulk", "/admin/leads", "/admin/org-orders", "/admin/b2b", "/admin/cases", "/admin/inquiries"),
                   ("/bulk-orders", "/infra/leads", "/infra/follow", "/infra/buying-orders", "/infra/buying-prices", "/b2b", "/requests", "/procurement")),

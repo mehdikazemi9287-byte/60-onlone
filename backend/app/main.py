@@ -87,6 +87,7 @@ from app.api.v1 import retail_network as retail_network_api
 from app.api.v1 import b2b as b2b_api
 from app.api.v1 import admin_partner_api, finance_exports as finance_exports_api, logistics_v2 as logistics_v2_api
 from app.api.v1 import logistics_docs as logistics_docs_api
+from app.api.v1 import agency as agency_api
 from app.api.v1 import careers as careers_api
 from app.api.v1 import bulk_orders as bulk_orders_api
 from app.api.v1 import org_money as org_money_api
@@ -282,6 +283,7 @@ def create_app(
         orgcat_api.bp,
         retail_network_api.bp,
         careers_api.bp,
+        agency_api.bp,
         bulk_orders_api.bp,
         org_money_api.bp,
         site_ops_api.bp,

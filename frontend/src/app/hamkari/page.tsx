@@ -22,6 +22,7 @@ const DOORS: { id: string; icon: typeof Building2; title: string; text: string; 
   { id: "agent", icon: MapPin, title: "می‌خواهم در شهرم نماینده باشم",
     text: "فروشگاه تحویل‌دهندهٔ سفارش‌ها یا نمایندهٔ فروش سازمانی. شرایط در قرارداد مشخص می‌شود.",
     ways: [
+      { q: "اول شرایط و شهرها را ببینم", label: "فرصت‌های نمایندگی", href: "/hamkari/forsat" },
       { q: "فروشگاه دارم و سفارش تحویل می‌دهم", label: "درخواست همکاری فروشگاه", href: "/careers#partner" },
       { q: "فروشنده‌ام و به سازمان‌ها می‌فروشم", label: "درخواست نمایندگی فروش", href: "/careers#jobs" },
     ] },

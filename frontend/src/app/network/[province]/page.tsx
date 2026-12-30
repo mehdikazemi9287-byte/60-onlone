@@ -4,9 +4,14 @@ import { BranchCard, TruncatedNote } from "@/components/network/BranchList";
 import { groupBy } from "@/lib/network";
 import { toPersianNum } from "@/lib/utils";
 import { provinceDetail } from "./province-data";
+import { serverOpportunities } from "@/lib/agency-server";
+import { OpportunityCard } from "@/components/agency/OpportunityBits";
+import { TellMe } from "@/components/agency/AgencyClient";
 
 export default async function ProvincePage({ params }: { params: Promise<{ province: string }> }) {
-  const data = await provinceDetail((await params).province);
+  const slug = (await params).province, data = await provinceDetail(slug);
+  // A province without an active store shows its open agency opportunities, or «به من خبر بده» (spec 2026-12-25, 9-3).
+  const open = data.branches.length ? null : await serverOpportunities(slug).then((r) => r?.items ?? null).catch(() => null);
   const points = data.branches.filter((b) => b.latitude != null && b.longitude != null)
     .map((b) => ({ lat: b.latitude!, lng: b.longitude!, label: `${b.title} — ${b.city ?? ""}` }));
 
@@ -21,6 +26,11 @@ export default async function ProvincePage({ params }: { params: Promise<{ provi
       {points.length === 0 && data.branches.length > 0 && (
         <p className="mt-2 text-xs text-neutral-500">برای شعبه‌های این استان هنوز مختصات ثبت نشده است.</p>
       )}
+      {open && <section aria-labelledby="agency-h" className="mt-6 rounded-2xl border border-line bg-white p-5">
+        <h2 id="agency-h" className="mb-3 text-lg font-black">{open.length ? `فرصت نمایندگی در استان ${data.name}` : `نمایندهٔ ۶۰آنلاین در استان ${data.name} شوید`}</h2>
+        {open.length ? <ul className="grid gap-3 sm:grid-cols-2">{open.map((o) => <li key={o.id}><OpportunityCard o={o} /></li>)}</ul>
+          : <><p className="mb-3 text-sm text-neutral-600">اکنون فرصت بازی در این استان نیست.</p><TellMe province={{ slug, name: data.name }} /></>}
+      </section>}
       <TruncatedNote truncated={data.truncated} />
       <div className="mt-6 space-y-6">
         {groupBy(data.branches, (b) => b.city ?? "—").map(([city, items]) => (
