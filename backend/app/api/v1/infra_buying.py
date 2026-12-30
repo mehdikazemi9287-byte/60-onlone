@@ -136,6 +136,8 @@ def products(oid, level):
             request.args.get("category", ""),
             number(request.args.get("page", 1)),
             request.args.get("show") or "priced",
+            request.args.get("brand", "")[:120],
+            request.args.get("origin", "")[:60],
         )
 
 

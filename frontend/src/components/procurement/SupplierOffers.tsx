@@ -16,19 +16,23 @@ import s from "./proc.module.css";
 type TierRow = { channel: "retail" | "organization"; min_qty: number; max_qty: number | null; unit_price_minor: number; organization_id?: number | null };
 type Offer = { effective_channel?:string|null;product_supply_channel?:string;product_active?:boolean;allowed_channels?:string[]; id: number; product_id: number; pricing_mode: string; channel: string; selling_price_minor: number; stock_quantity: number;
   stock_reserved: number; min_order_quantity: number; max_order_quantity: number | null; lead_time_days: number | null; valid_until: string | null;
-  supplier_sku: string | null; source_reference:string|null; provenance: string; last_price_confirmed_at: string | null; fresh: boolean; tiers: TierRow[];
+  supplier_sku: string | null; source_reference:string|null; sale_unit: string | null; units_per_pack: number | null; ship_scope: string | null; ship_provinces: string[]; provenance: string; last_price_confirmed_at: string | null; fresh: boolean; tiers: TierRow[];
   product: { slug: string; sku: string; title_fa: string; variant_label: string | null } | null };
 type Sellable = { product_supply_channel?:string;allowed_channels?:string[]; product_id: number; slug: string; sku: string; title_fa: string; variant_label: string | null; brand_fa: string };
+
+type Province = { slug: string; name_fa: string };
+const SALE_UNIT_FA: Record<string, string> = { piece: "عدد", pack: "بسته", carton: "کارتن", kg: "کیلوگرم" };
 
 const toman = (minor: number | null | undefined) => (minor ? `${n(Math.round(minor / 10))} تومان` : "—");
 
 export default function SupplierOffers() {
   const { token, user, loading } = useAuth();
   const [items, setItems] = useState<Offer[] | null>(null), [error, setError] = useState(""), [flash, setFlash] = useState("");
+  const [provinces, setProvinces] = useState<Province[]>([]);
   const [edit, setEdit] = useState<null | { offer?: Offer; product?: Sellable }>(null), [pick, setPick] = useState(false);
   const load = useCallback(() => {
     if (!token) return;
-    apiRequest<{ items: Offer[] }>("/supplier/marketplace/offers", { token }).then((r) => { setItems(r.items); setError(""); }).catch((e) => setError(e.message));
+    apiRequest<{ items: Offer[]; provinces?: Province[] }>("/supplier/marketplace/offers", { token }).then((r) => { setItems(r.items); setProvinces(r.provinces ?? []); setError(""); }).catch((e) => setError(e.message));
   }, [token]);
   useEffect(load, [load]);
   const confirm = async (o: Offer) => {
@@ -69,7 +73,7 @@ export default function SupplierOffers() {
         </table></div>
       )}
       {pick && token && <PickProduct token={token} onClose={() => setPick(false)} onPick={(p) => { setPick(false); setEdit({ product: p }); }} />}
-      {edit && token && <OfferForm token={token} edit={edit} onClose={() => setEdit(null)} onSaved={(m) => { setEdit(null); setFlash(m); load(); }} />}
+      {edit && token && <OfferForm token={token} provinces={provinces} edit={edit} onClose={() => setEdit(null)} onSaved={(m) => { setEdit(null); setFlash(m); load(); }} />}
     </div>
   );
 }
@@ -94,7 +98,7 @@ function PickProduct({ token, onClose, onPick }: { token: string; onClose: () =>
   );
 }
 
-function OfferForm({ token, edit, onClose, onSaved }: { token: string; edit: { offer?: Offer; product?: Sellable }; onClose: () => void; onSaved: (m: string) => void }) {
+function OfferForm({ token, provinces, edit, onClose, onSaved }: { token: string; provinces: Province[]; edit: { offer?: Offer; product?: Sellable }; onClose: () => void; onSaved: (m: string) => void }) {
   const o = edit.offer;
   const [mode, setMode] = useState(o?.pricing_mode ?? "fixed"), [channel, setChannel] = useState(o?.effective_channel ?? o?.product_supply_channel ?? edit.product?.product_supply_channel ?? o?.channel ?? "both");
   const [price, setPrice] = useState(o ? String(o.selling_price_minor / 10) : ""), [stock, setStock] = useState(String(o?.stock_quantity ?? ""));
@@ -102,6 +106,9 @@ function OfferForm({ token, edit, onClose, onSaved }: { token: string; edit: { o
   const [lead, setLead] = useState(o?.lead_time_days != null ? String(o.lead_time_days) : ""), [valid, setValid] = useState(o?.valid_until ?? "");
   const [sku, setSku] = useState(o?.supplier_sku ?? ""), [tiers, setTiers] = useState<TierRow[]>(o?.tiers.map((t) => ({ ...t, unit_price_minor: t.unit_price_minor / 10 })) ?? []);
   const [confirmNow, setConfirmNow] = useState(true), [busy, setBusy] = useState(false), [err, setErr] = useState("");
+  const [unit, setUnit] = useState(o?.sale_unit ?? ""), [perPack, setPerPack] = useState(o?.units_per_pack ? String(o.units_per_pack) : "");
+  const [scope, setScope] = useState(o?.ship_scope ?? ""), [shipTo, setShipTo] = useState<string[]>(o?.ship_provinces ?? []);
+  const packed = unit === "pack" || unit === "carton";
   const [source,setSource]=useState(o?.source_reference??'');
   const [orgs, setOrgs] = useState<{ id: number; display_name: string }[]>([]);
   useEffect(() => { apiRequest<{ items: { id: number; display_name: string }[] }>("/supplier/marketplace/organizations", { token }).then((r) => setOrgs(r.items)).catch(() => {}); }, [token]);
@@ -112,10 +119,12 @@ function OfferForm({ token, edit, onClose, onSaved }: { token: string; edit: { o
   const save = async () => {
     setBusy(true); setErr("");
     if(o?.product_active===false){setErr("کالا در کاتالوگ غیرفعال است؛ ابتدا مدیر کالا باید آن را فعال کند.");setBusy(false);return;}
-    const amount=minor(price),quantity=int(stock),minimum=int(moq),maximum=int(max),days=int(lead);
+    const amount=minor(price),quantity=int(stock),minimum=int(moq),maximum=int(max),days=int(lead),per=packed?int(perPack):null;
     if(amount===null||(amount===0&&o?.selling_price_minor!==0)||quantity===null||minimum===null||![quantity,minimum,maximum,days].every(x=>x===null||Number.isFinite(x))){setErr("قیمت و موجودی معتبر را صریح وارد کنید؛ مقدار نامعلوم صفر نیست. کالای بدون قیمت همچنان در کاتالوگ برای استعلام سازمانی قابل انتخاب است.");setBusy(false);return;}
     if(tiers.some(t=>minor(String(t.unit_price_minor))===null)){setErr("قیمت هر پله باید مبلغ معتبر با حداکثر یک رقم اعشار تومان باشد.");setBusy(false);return;}
-    const body = { product_id: o?.product_id ?? edit.product!.product_id, pricing_mode: mode, channel, selling_price_minor: amount,
+    if(per!==null&&!(per>=1)){setErr("تعداد در بسته باید عدد صحیح ۱ یا بیشتر باشد.");setBusy(false);return;}
+    if(scope==="provinces"&&!shipTo.length){setErr("دست‌کم یک استان را برای ارسال انتخاب کنید.");setBusy(false);return;}
+    const body = { sale_unit: unit || null, units_per_pack: per, ship_scope: scope || null, ship_provinces: scope === "provinces" ? shipTo : [], product_id: o?.product_id ?? edit.product!.product_id, pricing_mode: mode, channel, selling_price_minor: amount,
       stock_quantity: quantity, min_order_quantity: minimum, max_order_quantity: maximum, lead_time_days: days,
       valid_until: valid || null, supplier_sku: sku || null, source_reference:source.trim()||null, confirm: confirmNow,
       tiers: tiers.map((t) => ({ ...t, unit_price_minor: minor(String(t.unit_price_minor)) })) };
@@ -141,7 +150,14 @@ function OfferForm({ token, edit, onClose, onSaved }: { token: string; edit: { o
           <label className={s.field}>اعتبار تا (اختیاری)<input className={s.input} type="date" value={valid} onChange={(e) => setValid(e.target.value)} /></label>
           <label className={s.field}>کد کالای شما (اختیاری)<input className={s.input} value={sku} onChange={(e) => setSku(e.target.value)} /></label>
           <label className={s.field}>مرجع قیمت و موجودی تأمین‌کننده<input className={s.input} maxLength={200} value={source} onChange={e=>setSource(e.target.value)}/></label>
+          <label className={s.field}>واحد فروش (اختیاری)<select className={s.select} value={unit} onChange={(e) => setUnit(e.target.value)}><option value="">اعلام نشده</option>{Object.entries(SALE_UNIT_FA).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+          {packed && <label className={s.field}>تعداد در هر {SALE_UNIT_FA[unit]}<input className={s.input} inputMode="numeric" value={perPack} onChange={(e) => setPerPack(e.target.value)} placeholder="مثلاً ۱۲" /></label>}
+          <label className={s.field}>محدودهٔ ارسال (اختیاری)<select className={s.select} value={scope} onChange={(e) => setScope(e.target.value)}><option value="">اعلام نشده</option><option value="country">سراسر کشور</option><option value="provinces">استان‌های انتخابی</option></select></label>
         </div>
+        {packed && <p className={s.small} style={{ color: "var(--muted)" }}>قیمت، موجودی و حداقل سفارش همچنان برای هر عدد است؛ تعداد در بسته فقط نمایش داده می‌شود و سفارش سازمان باید مضرب آن باشد.</p>}
+        {scope === "provinces" && <fieldset className={s.field}><legend>استان‌های ارسال</legend>
+          <div className={s.grid3}>{provinces.map((p) => <label key={p.slug} className={s.row}><input type="checkbox" checked={shipTo.includes(p.slug)}
+            onChange={(e) => setShipTo((x) => e.target.checked ? [...x, p.slug] : x.filter((y) => y !== p.slug))} /> {p.name_fa}</label>)}</div></fieldset>}
         <div>
           <div className={s.row} style={{ justifyContent: "space-between" }}><b className={s.small}>پله‌های قیمت عمده</b>
             <button type="button" className={cx(s.btn, s.sm)} onClick={() => setTiers((t) => [...t, { channel: "retail", min_qty: 10, max_qty: null, unit_price_minor: 0 }])}><Plus /> پله</button></div>
