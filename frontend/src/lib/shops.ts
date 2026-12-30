@@ -55,7 +55,20 @@ export interface ShopApplication {
 
 export interface BoothLicence { id: number; title: string; number: string; status: "pending" | "approved" | "rejected"; note: string | null }
 export interface BoothDetails<L = { title: string; number: string }> { wholesale_terms: string | null; delivery_terms: string | null; licences: L[]; followers: number }
+export interface ShopFile { id: number; kind: "catalog" | "gallery"; title: string; content_type: string; size_bytes: number; status?: "pending" | "approved" | "rejected"; note?: string | null }
+/** Private preview of a file that is not public yet: images as a data URL (CSP has no blob:), PDF as a download. */
+export async function previewShopFile(path: string, token: string, f: ShopFile): Promise<string | null> {
+  const r = await fetch("/api/v1" + path, { headers: { Authorization: "Bearer " + token }, cache: "no-store" });
+  if (!r.ok) throw new Error("فایل باز نشد.");
+  const blob = await r.blob();
+  if (f.kind === "gallery") return new Promise((done, fail) => { const x = new FileReader(); x.onload = () => done(String(x.result)); x.onerror = () => fail(new Error("فایل باز نشد.")); x.readAsDataURL(blob); });
+  const a = document.createElement("a"), href = URL.createObjectURL(blob);
+  a.href = href; a.download = f.title + ".pdf"; a.click(); setTimeout(() => URL.revokeObjectURL(href), 10_000);
+  return null;
+}
 export interface Booth extends BoothDetails {
+  /** Approved catalogue PDFs and gallery photos (backend 0120). */
+  files?: ShopFile[];
   /** Recorded shipping range of the live offers; null = nothing recorded. */
   shipping?: { country: boolean; provinces: string[]; all_goods: boolean } | null;
   packs: { slug: string; title_fa: string; image_url: string | null }[];

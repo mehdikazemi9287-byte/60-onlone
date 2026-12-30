@@ -1,10 +1,11 @@
 """Phase 1 — seller shops: public shop pages, self-registration, seller panel, admin review."""
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request, send_file
 
 from app.core.deps import client_ip, current_user, get_db, require_auth, still_authorized
 from app.core.errors import PermissionError_, ValidationError
 from app.services import seller_shop_service as shops
 from app.services import shop_booth_service as booth
+from app.services import shop_file_service as files
 from app.services.access_admin_service import current_supplier_id
 
 bp = Blueprint("seller_shops", __name__)
@@ -213,6 +214,79 @@ def my_licence_add():
 def my_licence_withdraw(licence_id: int):
     with get_db().write_transaction() as conn:
         return jsonify(booth.withdraw_licence(conn, supplier_id=_my_supplier(conn), licence_id=licence_id))
+
+
+# ── booth catalogue and gallery (0120): private until an admin approves ───────
+def _send(found, *, private: bool):
+    row, path = found
+    pdf = row["content_type"] == "application/pdf"
+    r = send_file(path, mimetype=row["content_type"], as_attachment=pdf, download_name=f"{row['title']}.pdf" if pdf else None)
+    # Short public cache: a withdrawn or replaced file must stop opening soon.
+    r.headers["Cache-Control"] = "private, no-store" if private else "public, max-age=300"
+    return r
+
+
+@bp.get("/api/v1/shops/<slug>/files/<int:file_id>")
+def shop_file(slug: str, file_id: int):
+    with get_db().read_transaction() as conn:
+        return _send(files.open_file(conn, file_id, shop_slug=slug), private=False)
+
+
+@bp.get("/api/v1/supplier/shop/documents")
+@require_auth()
+def my_files():
+    with get_db().read_transaction() as conn:
+        return jsonify({"items": files.mine(conn, _my_supplier(conn))})
+
+
+@bp.post("/api/v1/supplier/shop/documents")
+@require_auth()
+def my_file_add():
+    upload = request.files.get("file")
+    if upload is None:
+        raise ValidationError("فایل را انتخاب کنید")
+    data = upload.read(files.MAX_PDF + 1)
+    with get_db().write_transaction() as conn:
+        return jsonify({"items": files.add(conn, supplier_id=_my_supplier(conn), actor=current_user()["id"], kind=request.form.get("kind"),
+                                           title=request.form.get("title"), data=data)}), 201
+
+
+@bp.post("/api/v1/supplier/shop/documents/<int:file_id>/withdraw")
+@require_auth()
+def my_file_withdraw(file_id: int):
+    with get_db().write_transaction() as conn:
+        return jsonify({"items": files.withdraw(conn, supplier_id=_my_supplier(conn), file_id=file_id)})
+
+
+@bp.get("/api/v1/supplier/shop/documents/<int:file_id>")
+@require_auth()
+def my_file(file_id: int):
+    with get_db().read_transaction() as conn:
+        return _send(files.open_file(conn, file_id, supplier_id=_my_supplier(conn)), private=True)
+
+
+@bp.get("/api/v1/admin/shop-applications/files")
+@require_auth("admin")
+def admin_files():
+    with get_db().read_transaction() as conn:
+        return jsonify({"items": files.pending(conn)})
+
+
+@bp.get("/api/v1/admin/shop-applications/files/<int:file_id>")
+@require_auth("admin")
+def admin_file(file_id: int):
+    with get_db().read_transaction() as conn:
+        return _send(files.open_file(conn, file_id), private=True)
+
+
+@bp.post("/api/v1/admin/shop-applications/files/<int:file_id>/decide")
+@require_auth("admin")
+def admin_file_decide(file_id: int):
+    with get_db().write_transaction() as conn:
+        if not still_authorized(conn):
+            raise PermissionError_("مجوز مدیریت دیگر فعال نیست")
+        files.decide(conn, file_id=file_id, actor=current_user()["id"], data=_body(), ip=client_ip())
+        return jsonify({"items": files.pending(conn)})
 
 
 @bp.get("/api/v1/supplier/settlement-requests")
