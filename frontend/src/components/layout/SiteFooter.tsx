@@ -27,6 +27,7 @@ const GUIDE: [string, string][] = [
   ["بازگشت کالا", "/help/returns"],
 ];
 const WORK: [string, string][] = [
+  ["راه‌های همکاری", "/hamkari"],
   ["استخدام", "/careers"],
   ["فروشنده شوید", "/sell"],
   ["پورتال تأمین‌کننده", "/supplier"],
