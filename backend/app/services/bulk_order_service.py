@@ -136,7 +136,16 @@ def _clean(conn, data) -> dict:
             title = _text(raw.get("title"), "نام کالا", 160, required=True)
             lines.append({"product_id": None, "product_slug": None, "title_fa": title,
                           "brand_preference": brand, "substitution": subst, "quantity": qty, "unit": unit})
+    # Only present when the request came from a booth, so older requests keep their idempotency hash.
+    shop = {}
+    if data.get("shop") not in (None, ""):
+        row = conn.execute("SELECT id FROM suppliers WHERE shop_slug=? AND status='active' AND onboarding_stage='approved'",
+                           (str(data["shop"])[:200],)).fetchone()
+        if row is None:
+            raise NotFoundError("غرفه یافت نشد")
+        shop = {"shop_supplier_id": int(row["id"])}
     return {
+        **shop,
         "buyer_kind": buyer_kind, "organization_id": org_id if buyer_kind == "organization" else None,
         "group_name": group_name, "occasion": occasion, "need_date": _date(data.get("need_date")),
         "city": _text(data.get("city"), "شهر", 60), "note": _text(data.get("note"), "توضیحات", 2000),
@@ -211,6 +220,21 @@ def _event(conn, order_id: int, actor: int, kind: str, frm, to, message, now: st
                  "message,created_at) VALUES (?,?,?,?,?,?,?)", (order_id, actor, kind, frm, to, message, now))
 
 
+def _tell_shop(conn, supplier_id: int, line_count: int) -> None:
+    """The booth learns that a request came, never who the buyer is; 60Online staff follow the case."""
+    from app.services.commerce_ops_service import notify
+    for r in conn.execute("SELECT user_id FROM supplier_users WHERE supplier_id=? AND status='active' AND role='owner' "
+                          "UNION SELECT user_id FROM suppliers WHERE id=? AND user_id IS NOT NULL", (supplier_id, supplier_id)).fetchall():
+        notify(conn, r["user_id"], "shop_bulk_request", "یک درخواست خرید عمده از غرفهٔ شما ثبت شد",
+               f"{line_count} ردیف کالا؛ کارشناس ۶۰آنلاین پیگیری می‌کند و در صورت نیاز با شما هماهنگ می‌شود.", "/supplier/shop")
+
+
+def _shop(conn, supplier_id) -> dict | None:
+    r = conn.execute("SELECT shop_slug AS slug, COALESCE(shop_title, display_name) AS title FROM suppliers WHERE id=?",
+                     (supplier_id,)).fetchone() if supplier_id else None
+    return dict(r) if r else None
+
+
 def create(conn, *, user_id: int, data, idempotency_key, org_inquiry: bool = False) -> tuple[dict, bool]:
     """``org_inquiry``: opened from /org by a caller whose access buying_levels has already checked. Every line stays
     «استعلامی» for staff to price; the retail buy box is never consulted."""
@@ -236,9 +260,11 @@ def create(conn, *, user_id: int, data, idempotency_key, org_inquiry: bool = Fal
     now, code = _now(), _code(conn)
     cur = conn.execute(
         "INSERT INTO bulk_orders(tracking_code,user_id,organization_id,buyer_kind,group_name,occasion,need_date,city,"
-        "note,status,idempotency_key,payload_hash,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        "note,status,idempotency_key,payload_hash,created_at,updated_at,shop_supplier_id) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         (code, user_id, clean["organization_id"], clean["buyer_kind"], clean["group_name"], clean["occasion"],
-         clean["need_date"], clean["city"], clean["note"], "submitted", idempotency_key, digest, now, now))
+         clean["need_date"], clean["city"], clean["note"], "submitted", idempotency_key, digest, now, now,
+         clean.get("shop_supplier_id")))
     oid = cur.lastrowid
     for n, l in enumerate(lines, 1):
         conn.execute(
@@ -249,6 +275,8 @@ def create(conn, *, user_id: int, data, idempotency_key, org_inquiry: bool = Fal
              l["quantity"], l["unit"], l["price_kind"], l["price_source"], l["offer_id"], l["unit_price_minor"],
              l["line_total_minor"], l["lead_time_days"]))
     _event(conn, oid, user_id, "created", None, "submitted", "درخواست ثبت شد", now)
+    if clean.get("shop_supplier_id"):
+        _tell_shop(conn, clean["shop_supplier_id"], len(lines))
     return detail(conn, tracking_code=code, user_id=user_id), True
 
 
@@ -263,6 +291,7 @@ def _order_view(conn, row, *, staff: bool = False) -> dict:
     out = {k: row[k] for k in ("tracking_code", "buyer_kind", "group_name", "occasion", "need_date", "city", "note",
                                "status", "staff_message", "organization_id", "created_at", "updated_at")}
     out.update({"buyer_kind_fa": BUYER_KINDS[row["buyer_kind"]], "occasion_fa": OCCASIONS.get(row["occasion"]),
+                "shop": _shop(conn, row["shop_supplier_id"]),
                 "status_fa": STATUSES[row["status"]], "lines": lines, "summary": _summary(lines), "events": events})
     if staff:
         u = conn.execute("SELECT phone, full_name FROM users WHERE id=?", (row["user_id"],)).fetchone()
@@ -348,8 +377,10 @@ def queue(conn, *, status: str | None = None) -> list[dict]:
     for r in conn.execute(q + " ORDER BY id DESC LIMIT 200", (status,) if status else ()):
         n = conn.execute("SELECT COUNT(*), SUM(CASE WHEN unit_price_minor IS NULL THEN 1 ELSE 0 END) FROM bulk_order_lines WHERE bulk_order_id=?",
                          (r["id"],)).fetchone()
+        shop = _shop(conn, r["shop_supplier_id"])
         out.append({"source": "bulk", "source_fa": "سفارش عمده", "ref": r["tracking_code"],
-                    "title": OCCASIONS.get(r["occasion"], r["occasion"]) + (f" — {r['group_name']}" if r["group_name"] else ""),
+                    "title": OCCASIONS.get(r["occasion"], r["occasion"]) + (f" — {r['group_name']}" if r["group_name"] else "")
+                    + (f" — غرفهٔ {shop['title']}" if shop else ""),
                     "status": r["status"], "status_fa": STATUSES[r["status"]], "lines": n[0], "unpriced": n[1] or 0,
                     "need_date": r["need_date"], "created_at": r["created_at"],
                     "href": f"/admin/bulk/{r['tracking_code']}"})

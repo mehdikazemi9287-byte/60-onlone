@@ -3,12 +3,13 @@
 // backend query (seller_shop_service.public_shop) restricts offers to the RETAIL channel, so organization /
 // wholesale prices (price_entitlement) can never appear here. rating_x10 is an internal
 // admin score and is not shown; the booth's reviews are approved buyer reviews of its products (Stitch 075, migration 0112).
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BadgeCheck, MapPin, Package, Store } from "lucide-react";
 import { serverBooth, serverShop, site } from "@/lib/server-catalog";
 import { KIND_LABEL, safeLogo } from "@/lib/shops";
 import { toPersianNum } from "@/lib/utils";
-import { BoothSections, FollowShop } from "@/components/stitch/shop/BoothSections";
+import { BoothSections, CheckedDocuments, FollowShop } from "@/components/stitch/shop/BoothSections";
 import { ShopItemCard, ShopMoreItems } from "@/components/stitch/shop/ShopBooth";
 
 export default async function ShopPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -48,6 +49,7 @@ export default async function ShopPage({ params }: { params: Promise<{ slug: str
                 {shop.official && <span className="inline-flex items-center gap-1 rounded-full bg-mm-blue/10 px-2.5 py-0.5 text-[11px] font-bold text-mm-blue">
                   <BadgeCheck className="h-3.5 w-3.5" aria-hidden />برند رسمی تأییدشده</span>}
                 {!shop.official && <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-[11px] font-bold text-neutral-600">{KIND_LABEL[shop.kind]}</span>}
+                {booth && <CheckedDocuments booth={booth} />}
               </div>
               <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-neutral-500">
                 {place && <span className="inline-flex items-center gap-1"><MapPin className="h-4 w-4" aria-hidden />{place}</span>}
@@ -56,7 +58,9 @@ export default async function ShopPage({ params }: { params: Promise<{ slug: str
             </div>
           </div>
           {shop.bio && <p id="shop-about" className="mt-4 max-w-3xl scroll-mt-40 border-t border-line pt-4 text-sm leading-8 text-neutral-700">{shop.bio}</p>}
-          {booth && <div className="mt-4"><FollowShop slug={slug} followers={booth.followers} /></div>}
+          {booth && <div className="mt-4 flex flex-wrap items-center gap-3"><FollowShop slug={slug} followers={booth.followers} />
+            {/* Goes to 60Online's own staff, not to the booth (spec 2026-12-25, section 5). */}
+            <Link href={`/bulk?shop=${encodeURIComponent(slug)}#bulk-form`} className="inline-flex min-h-11 items-center rounded-xl border border-mm-navy px-4 text-sm font-bold text-mm-navy">درخواست خرید عمده از این غرفه</Link></div>}
         </header>
 
         {/* Stitch 93 fact row — only facts the public endpoint returns (no invented satisfaction, order or response stats). */}

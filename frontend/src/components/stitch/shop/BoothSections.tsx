@@ -28,6 +28,15 @@ export function FollowShop({ slug, followers }: { slug: string; followers: numbe
   </div>;
 }
 
+/** Separate from «برند رسمی»: shown only when an admin checked at least one licence; opens to the licence titles. */
+export function CheckedDocuments({ booth }: { booth: Booth }) {
+  if (!booth.licences.length) return null;
+  return <details>
+    <summary className="inline-flex min-h-8 cursor-pointer list-none items-center gap-1 rounded-full bg-mm-mint px-2.5 text-[11px] font-bold text-success-700"><BadgeCheck className="h-3.5 w-3.5" aria-hidden />مدارک بررسی‌شده</summary>
+    <ul className="mt-1 text-xs leading-6 text-neutral-700">{booth.licences.map((l) => <li key={l.title + l.number}>{l.title}</li>)}</ul>
+  </details>;
+}
+
 const H = "mb-3 flex items-center gap-2 text-base font-black text-neutral-900 md:text-lg", card = "rounded-2xl border border-line bg-white p-4 md:p-5";
 export function BoothSections({ booth }: { booth: Booth }) {
   const terms = [["شرایط فروش عمده", booth.wholesale_terms, ScrollText], ["ارسال و تحویل", booth.delivery_terms, Truck]] as const;
@@ -37,6 +46,8 @@ export function BoothSections({ booth }: { booth: Booth }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {p.image_url && <img src={p.image_url} alt="" loading="lazy" className="mb-2 aspect-square w-full rounded-xl object-contain" />}{p.title_fa}</Link></li>)}</ul></section>}
     {terms.some(([, t]) => t) && <section aria-label="شرایط غرفه" id="shop-terms" className="mt-10 grid scroll-mt-40 gap-4 md:grid-cols-2">{terms.map(([title, text, Icon]) => text && <div key={title} className={card}><h2 className={H}><Icon className="h-5 w-5" aria-hidden />{title}</h2><p className="whitespace-pre-line text-sm leading-7 text-neutral-700">{text}</p></div>)}</section>}
+    {booth.shipping && <section aria-labelledby="shop-ship" className={`mt-6 ${card}`}><h2 id="shop-ship" className={H}><Truck className="h-5 w-5" aria-hidden />محدودهٔ ارسال</h2>
+      <p className="text-sm leading-7 text-neutral-700">{booth.shipping.all_goods ? "" : "بسته به کالا: "}{[booth.shipping.country && "سراسر کشور", booth.shipping.provinces.join("، ")].filter(Boolean).join("؛ ")}</p></section>}
     {booth.licences.length > 0 && <section aria-labelledby="shop-lic" className={`mt-6 ${card}`}><h2 id="shop-lic" className={H}><BadgeCheck className="h-5 w-5" aria-hidden />مجوزهای بررسی‌شده</h2>
       <ul className="grid gap-2 text-sm sm:grid-cols-2">{booth.licences.map((l) => <li key={l.title + l.number}><b>{l.title}</b> · شماره <span dir="ltr">{l.number}</span></li>)}</ul></section>}
     {booth.reviews.count > 0 && <section aria-labelledby="shop-reviews" className="mt-10"><h2 id="shop-reviews" className={`${H} scroll-mt-40`}>نظر خریداران کالاهای غرفه</h2>
