@@ -2,7 +2,7 @@
 // The seller's own side of Stitch 075 (booth text, licences) and 007 (Sheba, request to be paid).
 import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "@/lib/api";
-import { latinDigits, shops, type BoothDetails, type BoothLicence, type SettlementRequest, type Shop } from "@/lib/shops";
+import { latinDigits, previewShopFile, shops, type ShopFile, type BoothDetails, type BoothLicence, type SettlementRequest, type Shop } from "@/lib/shops";
 import { faDate, formatPrice, toPersianNum } from "@/lib/utils";
 
 const box = "rounded-2xl border border-neutral-200 bg-white p-4 md:p-5", field = "mt-1 w-full rounded-xl border border-line bg-white px-3 text-sm";
@@ -36,6 +36,33 @@ export function PayoutBox({ token, shop, readyMinor, onShop }: { token: string; 
   </section>;
 }
 
+/** Catalogue PDFs and gallery photos; an admin approves each one before buyers see it. */
+function BoothFiles({ token }: { token: string }) {
+  const [items, setItems] = useState<ShopFile[]>([]), [kind, setKind] = useState<ShopFile["kind"]>("catalog"), [busy, setBusy] = useState(false), [msg, setMsg] = useState<Msg>(null), [seen, setSeen] = useState<{ id: number; src: string } | null>(null);
+  const path = "/supplier/shop/documents";
+  useEffect(() => { apiRequest<{ items: ShopFile[] }>(path, { token, cache: "no-store" }).then((r) => setItems(r.items)).catch((e: Error) => setMsg({ ok: false, text: e.message })); }, [token]);
+  const run = async (fn: () => Promise<void>, ok?: string) => { setBusy(true); setMsg(null); try { await fn(); if (ok) setMsg({ ok: true, text: ok }); } catch (e) { setMsg({ ok: false, text: (e as Error).message }); } finally { setBusy(false); } };
+  const add = (e: React.FormEvent<HTMLFormElement>) => { e.preventDefault(); const form = e.currentTarget, body = new FormData(form); void run(async () => {
+    const r = await fetch("/api/v1" + path, { method: "POST", headers: { Authorization: "Bearer " + token }, body }), j = await r.json().catch(() => null);
+    if (!r.ok) throw new Error(j?.error?.message ?? "بارگذاری انجام نشد.");
+    setItems(j.items); form.reset(); setKind("catalog"); }, "فایل رسید و بعد از تأیید مدیر در غرفه دیده می‌شود."); };
+  return <>
+    <h3 className="mt-5 text-sm font-black">کاتالوگ و گالری</h3>
+    <p className="mt-1 text-xs leading-6 text-neutral-600">کاتالوگ PDF تا ۵ مگابایت، عکس کارگاه و محصول تا ۲ مگابایت. قیمت سازمانی و شمارهٔ تماس در فایل نباشد.</p>
+    <ul className="mt-2 divide-y divide-line text-sm">{items.map((f) => <li key={f.id} className="py-2"><div className="flex flex-wrap items-center justify-between gap-2"><span><b>{f.title}</b> · {f.kind === "catalog" ? "کاتالوگ" : "عکس"} · {LIC[f.status!]}{f.note ? `: ${f.note}` : ""}</span>
+      <span className="flex gap-3"><button type="button" className="min-h-10 text-xs font-bold text-petrol" disabled={busy} onClick={() => void run(async () => { const src = await previewShopFile(`${path}/${f.id}`, token, f); setSeen(src ? { id: f.id, src } : null); })}>دیدن</button>
+        <button type="button" className="min-h-10 text-xs font-bold text-danger-700" disabled={busy} onClick={() => { if (window.confirm(`«${f.title}» از غرفه برداشته شود؟`)) void run(async () => setItems((await apiRequest<{ items: ShopFile[] }>(`${path}/${f.id}/withdraw`, { token, method: "POST", body: "{}" })).items), "فایل برداشته شد."); }}>برداشتن</button></span></div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {seen?.id === f.id && <img src={seen.src} alt={f.title} className="mt-2 max-h-72 rounded-xl" />}</li>)}</ul>
+    <form className="mt-3 grid gap-3 md:grid-cols-[1fr_2fr_2fr_auto] md:items-end" onSubmit={add}>
+      <label className="text-sm font-bold">نوع<select name="kind" value={kind} onChange={(e) => setKind(e.target.value as ShopFile["kind"])} className={`${field} h-11`}><option value="catalog">کاتالوگ PDF</option><option value="gallery">عکس گالری</option></select></label>
+      <label className="text-sm font-bold">عنوان<input name="title" required minLength={3} maxLength={120} className={`${field} h-11`} /></label>
+      <label className="text-sm font-bold">فایل<input key={kind} name="file" type="file" required accept={kind === "catalog" ? "application/pdf" : "image/png,image/jpeg,image/webp"} className={`${field} h-11 py-2`} /></label>
+      <button className={plain} disabled={busy}>{busy ? "در حال ارسال…" : "ارسال"}</button></form>
+    <Note m={msg} />
+  </>;
+}
+
 export function BoothEditor({ token }: { token: string }) {
   type D = BoothDetails<BoothLicence>;
   const [d, setD] = useState<D | null>(null), [w, setW] = useState(""), [v, setV] = useState(""), [title, setTitle] = useState(""), [number, setNumber] = useState(""), [busy, setBusy] = useState(false), [msg, setMsg] = useState<Msg>(null);
@@ -58,5 +85,6 @@ export function BoothEditor({ token }: { token: string }) {
       <label className="text-sm font-bold">شماره<input required minLength={2} maxLength={60} dir="ltr" value={number} onChange={(e) => setNumber(e.target.value)} className={`${field} h-11`} /></label>
       <button className={plain} disabled={busy}>افزودن مجوز</button></form>
     <Note m={msg} />
+    <BoothFiles token={token} />
   </section>;
 }

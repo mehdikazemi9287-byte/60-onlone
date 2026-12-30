@@ -79,6 +79,8 @@ export default async function ShopPage({ params }: { params: Promise<{ slug: str
           {shop.bio && <a href="#shop-about" className="inline-flex min-h-11 shrink-0 items-center px-4 text-sm font-bold text-neutral-600 hover:text-mm-navy">درباره‌ی غرفه</a>}
           {!!booth?.packs.length && <a href="#shop-packs" className="inline-flex min-h-11 shrink-0 items-center px-4 text-sm font-bold text-neutral-600 hover:text-mm-navy">پک‌ها</a>}
           {(booth?.wholesale_terms || booth?.delivery_terms) && <a href="#shop-terms" className="inline-flex min-h-11 shrink-0 items-center px-4 text-sm font-bold text-neutral-600 hover:text-mm-navy">شرایط فروش</a>}
+          {([["catalog", "#shop-catalog", "کاتالوگ"], ["gallery", "#shop-gallery", "گالری"]] as const).map(([kind, href, label]) => booth?.files?.some((f) => f.kind === kind)
+            && <a key={kind} href={href} className="inline-flex min-h-11 shrink-0 items-center px-4 text-sm font-bold text-neutral-600 hover:text-mm-navy">{label}</a>)}
           {!!booth?.reviews.count && <a href="#shop-reviews" className="inline-flex min-h-11 shrink-0 items-center px-4 text-sm font-bold text-neutral-600 hover:text-mm-navy">نظر خریداران</a>}
         </nav>
 
@@ -94,7 +96,7 @@ export default async function ShopPage({ params }: { params: Promise<{ slug: str
             </ul>
           )}
         </section>
-        {booth && <BoothSections booth={booth} />}
+        {booth && <BoothSections booth={booth} slug={slug} />}
       </div>
     </div>
   );

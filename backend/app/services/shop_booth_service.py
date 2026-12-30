@@ -6,7 +6,7 @@ and the payout still goes through settlement batches (two people, bank reference
 from __future__ import annotations
 
 from app.core.errors import ConflictError, NotFoundError, ValidationError
-from app.services import audit_service, seller_shop_service as shops
+from app.services import audit_service, seller_shop_service as shops, shop_file_service
 
 TERMS_MAX, MAX_LICENCES = 2000, 10
 _NOW = "strftime('%Y-%m-%dT%H:%M:%fZ','now')"
@@ -87,7 +87,7 @@ def booth(conn, slug: str) -> dict:
                         f"JOIN products p ON p.id=r.product_id WHERE r.status='approved' AND r.product_id IN ({products}) ORDER BY r.id DESC LIMIT 6", (sid,)).fetchall()
     packs = conn.execute(f"SELECT DISTINCT k.slug, k.title_fa, k.image_url FROM packs k JOIN pack_items i ON i.pack_id=k.id JOIN products p ON p.master_product_id=i.master_product_id "
                          f"WHERE k.status='published' AND k.provenance IN ({prov}) AND p.id IN ({products}) ORDER BY k.title_fa LIMIT 8", (sid,)).fetchall()
-    return {**details(conn, sid), "shipping": shipping(conn, sid), "packs": [dict(r) for r in packs],
+    return {**details(conn, sid), "shipping": shipping(conn, sid), "files": shop_file_service.public(conn, sid), "packs": [dict(r) for r in packs],
             "reviews": {"count": int(agg["n"]), "average": round(int(agg["s"]) / int(agg["n"]), 1) if agg["n"] else None,
                         "items": [{"id": r["id"], "rating": r["rating"], "body": r["body"], "created_at": r["created_at"], "product_title": r["title_fa"], "product_slug": r["slug"],
                                    "author": reviews.ANONYMOUS_FA if reviews._extras(conn, r["id"])["anonymous"] else reviews.display_name(r["full_name"])} for r in rows]}}

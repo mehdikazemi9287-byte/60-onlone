@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BadgeCheck, Heart, Package, ScrollText, Truck } from "lucide-react";
+import { BadgeCheck, FileText, Heart, Images, Package, ScrollText, Truck } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import type { Booth } from "@/lib/shops";
@@ -38,7 +38,10 @@ export function CheckedDocuments({ booth }: { booth: Booth }) {
 }
 
 const H = "mb-3 flex items-center gap-2 text-base font-black text-neutral-900 md:text-lg", card = "rounded-2xl border border-line bg-white p-4 md:p-5";
-export function BoothSections({ booth }: { booth: Booth }) {
+const mb = (n: number) => toPersianNum(Math.max(0.1, Math.round(n / 104857.6) / 10)).replace(".", "٫");
+export function BoothSections({ booth, slug }: { booth: Booth; slug: string }) {
+  const fileUrl = (id: number) => `/api/v1/shops/${encodeURIComponent(slug)}/files/${id}`;
+  const pdfs = (booth.files ?? []).filter((f) => f.kind === "catalog"), photos = (booth.files ?? []).filter((f) => f.kind === "gallery");
   const terms = [["شرایط فروش عمده", booth.wholesale_terms, ScrollText], ["ارسال و تحویل", booth.delivery_terms, Truck]] as const;
   return <>
     {booth.packs.length > 0 && <section aria-labelledby="shop-packs" className="mt-10"><h2 id="shop-packs" className={`${H} scroll-mt-40`}><Package className="h-5 w-5" aria-hidden />پک‌هایی با کالای این غرفه</h2>
@@ -46,6 +49,12 @@ export function BoothSections({ booth }: { booth: Booth }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {p.image_url && <img src={p.image_url} alt="" loading="lazy" className="mb-2 aspect-square w-full rounded-xl object-contain" />}{p.title_fa}</Link></li>)}</ul></section>}
     {terms.some(([, t]) => t) && <section aria-label="شرایط غرفه" id="shop-terms" className="mt-10 grid scroll-mt-40 gap-4 md:grid-cols-2">{terms.map(([title, text, Icon]) => text && <div key={title} className={card}><h2 className={H}><Icon className="h-5 w-5" aria-hidden />{title}</h2><p className="whitespace-pre-line text-sm leading-7 text-neutral-700">{text}</p></div>)}</section>}
+    {pdfs.length > 0 && <section aria-labelledby="shop-catalog" className={`mt-6 ${card}`}><h2 id="shop-catalog" className={`${H} scroll-mt-40`}><FileText className="h-5 w-5" aria-hidden />کاتالوگ</h2>
+      <ul className="grid gap-2 text-sm">{pdfs.map((f) => <li key={f.id}><a href={fileUrl(f.id)} className="inline-flex min-h-11 items-center gap-2 font-bold text-mm-blue underline">{f.title}<span className="text-xs font-normal text-neutral-500">PDF، {mb(f.size_bytes)} مگابایت</span></a></li>)}</ul></section>}
+    {photos.length > 0 && <section aria-labelledby="shop-gallery" className="mt-10"><h2 id="shop-gallery" className={`${H} scroll-mt-40`}><Images className="h-5 w-5" aria-hidden />گالری</h2>
+      <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">{photos.map((f) => <li key={f.id}><a href={fileUrl(f.id)} className="block overflow-hidden rounded-2xl border border-line bg-white">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={fileUrl(f.id)} alt={f.title} loading="lazy" className="aspect-square w-full object-cover" /><span className="block truncate p-2 text-xs">{f.title}</span></a></li>)}</ul></section>}
     {booth.shipping && <section aria-labelledby="shop-ship" className={`mt-6 ${card}`}><h2 id="shop-ship" className={H}><Truck className="h-5 w-5" aria-hidden />محدودهٔ ارسال</h2>
       <p className="text-sm leading-7 text-neutral-700">{booth.shipping.all_goods ? "" : "بسته به کالا: "}{[booth.shipping.country && "سراسر کشور", booth.shipping.provinces.join("، ")].filter(Boolean).join("؛ ")}</p></section>}
     {booth.licences.length > 0 && <section aria-labelledby="shop-lic" className={`mt-6 ${card}`}><h2 id="shop-lic" className={H}><BadgeCheck className="h-5 w-5" aria-hidden />مجوزهای بررسی‌شده</h2>
