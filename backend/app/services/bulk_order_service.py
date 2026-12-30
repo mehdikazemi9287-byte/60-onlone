@@ -149,10 +149,13 @@ def _context(conn, user_id: int, organization_id: int | None) -> dict:
     return cashier_service.buyer_context(conn, user_id=user_id, organization_id=organization_id, use_credit=False)
 
 
+_UNPRICED = {"price_kind": "inquiry", "price_source": None, "offer_id": None,
+             "unit_price_minor": None, "line_total_minor": None, "lead_time_days": None}
+
+
 def _price(conn, ctx: dict, line: dict) -> dict:
     """Attach the server-side price classification to one line (read-only)."""
-    out = {**line, "price_kind": "inquiry", "price_source": None, "offer_id": None,
-           "unit_price_minor": None, "line_total_minor": None, "lead_time_days": None}
+    out = {**line, **_UNPRICED}
     if line["product_id"] is None or line["quantity"] > cashier_service.MAX_QTY:
         return out
     box = cashier_service.buy_box(conn, line["product_id"], ctx, quantity=line["quantity"])
@@ -208,7 +211,9 @@ def _event(conn, order_id: int, actor: int, kind: str, frm, to, message, now: st
                  "message,created_at) VALUES (?,?,?,?,?,?,?)", (order_id, actor, kind, frm, to, message, now))
 
 
-def create(conn, *, user_id: int, data, idempotency_key) -> tuple[dict, bool]:
+def create(conn, *, user_id: int, data, idempotency_key, org_inquiry: bool = False) -> tuple[dict, bool]:
+    """``org_inquiry``: opened from /org by a caller whose access buying_levels has already checked. Every line stays
+    «استعلامی» for staff to price; the retail buy box is never consulted."""
     if not isinstance(idempotency_key, str) or not 8 <= len(idempotency_key) <= 128:
         raise ValidationError("شناسه‌ی درخواست نامعتبر است")
     clean = _clean(conn, data)
@@ -223,8 +228,11 @@ def create(conn, *, user_id: int, data, idempotency_key) -> tuple[dict, bool]:
     if conn.execute("SELECT COUNT(*) FROM bulk_orders WHERE user_id=? AND created_at>?",
                     (user_id, since)).fetchone()[0] >= DAILY_LIMIT:
         raise ConflictError("تعداد درخواست‌های امروز به سقف رسیده است؛ فردا دوباره تلاش کنید", code="rate_limited")
-    ctx = _context(conn, user_id, clean["organization_id"])
-    lines = [_price(conn, ctx, l) for l in clean["lines"]]
+    if org_inquiry:
+        lines = [{**l, **_UNPRICED} for l in clean["lines"]]
+    else:
+        ctx = _context(conn, user_id, clean["organization_id"])
+        lines = [_price(conn, ctx, l) for l in clean["lines"]]
     now, code = _now(), _code(conn)
     cur = conn.execute(
         "INSERT INTO bulk_orders(tracking_code,user_id,organization_id,buyer_kind,group_name,occasion,need_date,city,"

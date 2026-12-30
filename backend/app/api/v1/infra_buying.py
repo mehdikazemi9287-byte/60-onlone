@@ -135,7 +135,32 @@ def products(oid, level):
             request.args.get("q", "").strip()[:150],
             request.args.get("category", ""),
             number(request.args.get("page", 1)),
+            request.args.get("show") or "priced",
         )
+
+
+@buying.post("/<int:oid>/inquiries")
+@require_auth()
+def inquire(oid):
+    with get_db().write_transaction() as c:
+        result = buying_levels.inquire(
+            c, current_user()["id"], oid, body(), request.headers.get("Idempotency-Key", "")
+        )
+    return result, 201 if result["created"] else 200
+
+
+@buying.get("/<int:oid>/inquiry-good/<path:slug>")
+@require_auth()
+def inquiry_good(oid, slug):
+    with get_db().read_transaction() as c:
+        return buying_levels.inquiry_good(c, current_user()["id"], oid, slug)
+
+
+@buying.get("/<int:oid>/requests")
+@require_auth()
+def my_requests(oid):
+    with get_db().read_transaction() as c:
+        return buying_levels.requests(c, current_user()["id"], oid)
 
 
 @buying.get("/<int:oid>/orders")
