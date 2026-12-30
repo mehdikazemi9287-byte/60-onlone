@@ -10,7 +10,7 @@ import datetime
 import json
 
 from app.core.errors import ConflictError, NotFoundError, ValidationError
-from app.services import product_channel_policy as policy
+from app.services import offer_supply, product_channel_policy as policy
 
 MODES = ("fixed", "bulk", "contract", "rfq_only", "out_of_stock", "unavailable")
 CHANNELS = ("retail", "organization", "both")
@@ -93,6 +93,7 @@ def _snapshot(conn, offer_id: int) -> dict:
     o["tiers"] = [dict(t) for t in conn.execute(
         "SELECT channel, organization_id, min_qty, max_qty, unit_price_minor, confirmed_at FROM offer_price_tiers WHERE offer_id=? ORDER BY channel, min_qty",
         (offer_id,))]
+    o["ship_provinces"] = offer_supply.of_offer(conn, offer_id)
     o.update(policy.offer_fields(conn,o["product_id"],o["channel"]))
     return o
 
@@ -128,6 +129,7 @@ def create(conn, *, supplier_id: int, actor: int, data: dict) -> dict:
                     (sku_id, supplier_id, loc_row["id"])).fetchone():
         raise ConflictError("برای این کالا و انبار قبلاً پیشنهاد ثبت کرده‌اید", code="offer_exists")
     c = _clean(data)
+    supply = offer_supply.clean(data)
     if c['selling_price_minor'] <= 0:
         raise ValidationError('برای ایجاد پیشنهاد، قیمت واقعی تأمین‌کننده لازم است؛ کالای بدون قیمت در کاتالوگ برای استعلام باقی می‌ماند')
     _scope(conn,sku_id,c)
@@ -144,6 +146,7 @@ def create(conn, *, supplier_id: int, actor: int, data: dict) -> dict:
          c["max_order_quantity"], c["lead_time_days"], c["pricing_mode"], c["channel"], c["valid_until"], c["source_reference"],
          sup["provenance"], stamp, stamp)).lastrowid
     _write_tiers(conn, offer_id, c["tiers"], actor, stamp or _now())
+    offer_supply.save(conn, offer_id, supply)
     after = _snapshot(conn, offer_id)
     _event(conn, offer_id, actor, "created", None, after)
     _fire(conn, sku_id)
@@ -168,6 +171,8 @@ def update(conn, *, supplier_id: int, offer_id: int, actor: int, data: dict) -> 
     _own(conn, supplier_id, offer_id)
     before = _snapshot(conn, offer_id)
     c = _clean({**data,'source_reference':data.get('source_reference',before['source_reference'])})
+    # An older client that does not send these fields keeps what is recorded.
+    supply = offer_supply.clean({k: data.get(k, before[k]) for k in offer_supply.FIELDS})
     _scope(conn,before["product_id"],c)
     if c["stock_quantity"] < before["stock_reserved"]:
         raise ConflictError("موجودی نمی‌تواند کمتر از مقدار رزروشده سفارش‌های باز باشد")
@@ -180,6 +185,7 @@ def update(conn, *, supplier_id: int, offer_id: int, actor: int, data: dict) -> 
                updated_at=datetime('now') WHERE id=?""",
         (c["supplier_sku"], c["selling_price_minor"], c["stock_quantity"], c["min_order_quantity"], c["max_order_quantity"],
          c["lead_time_days"], c["pricing_mode"], c["channel"], c["valid_until"], c["source_reference"], stamp, stamp, offer_id))
+    offer_supply.save(conn, offer_id, supply)
     _write_tiers(conn, offer_id, c["tiers"], actor, stamp or (before["tiers"][0]["confirmed_at"] if before["tiers"] else _now()))
     after = _snapshot(conn, offer_id)
     _event(conn, offer_id, actor, "updated", before, after)

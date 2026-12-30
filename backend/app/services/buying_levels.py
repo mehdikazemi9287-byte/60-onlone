@@ -4,7 +4,7 @@ from app.core.errors import PermissionError_, ValidationError, ConflictError
 from datetime import datetime, timezone
 
 
-from app.services import bulk_order_service, sale_eligibility
+from app.services import bulk_order_service, offer_supply, sale_eligibility
 from app.services.catalog_service import _image_url
 from app.services.commerce_ops_service import notify
 
@@ -131,10 +131,10 @@ def quote(c, uid, oid, level, product):
     return dict(row)
 
 
-def listing(c, uid, oid, level, q, category, page, show="priced"):
+def listing(c, uid, oid, level, q, category, page, show="priced", brand="", origin=""):
     permitted(c, uid, oid, level)
     if level is None:
-        return catalog(c, uid, oid, q, category, page, show)
+        return catalog(c, uid, oid, q, category, page, show, brand, origin)
     base = f""" FROM ({ACCESS}) x JOIN buying_prices bp ON bp.level_id=x.lid
     JOIN products p ON p.id=bp.product_id AND p.is_active=1
     JOIN categories cat ON cat.id=p.category_id
@@ -178,7 +178,14 @@ def listing(c, uid, oid, level, q, category, page, show="priced"):
 SHOW = ("priced", "inquiry", "all")
 
 
-def catalog(c, uid, oid, q, category, page, show="priced"):
+def _has_credit(c, uid, oid):
+    from app.services.cashier_service import _credit_available
+    from app.services.credit_service import organization_credit_frozen
+
+    return not organization_credit_frozen(c, oid) and _credit_available(c, user_id=uid, organization_id=oid) > 0
+
+
+def catalog(c, uid, oid, q, category, page, show="priced", brand="", origin=""):
     """Products the viewer has any price for, each once, with every quantity step.
 
     ``show``: "inquiry" = goods the viewer has no price for (tiers is empty), "all" = both, priced goods first.
@@ -203,6 +210,23 @@ def catalog(c, uid, oid, q, category, page, show="priced"):
     cats = c.execute(
         "SELECT DISTINCT cat.slug,cat.name_fa" + base + " ORDER BY cat.name_fa", args
     ).fetchall()
+    brands = [
+        r[0]
+        for r in c.execute("SELECT DISTINCT p.brand_fa" + base + " AND COALESCE(p.brand_fa,'')<>'' ORDER BY p.brand_fa", args)
+    ]
+    origins = [
+        r[0]
+        for r in c.execute(
+            f"SELECT DISTINCT sl.province FROM {offer_supply.organization_offers_sql()} AND so.product_id IN (SELECT p.id{base}) ORDER BY sl.province",
+            args,
+        )
+    ]
+    if brand:
+        base += " AND p.brand_fa=?"
+        args += (brand,)
+    if origin:
+        base += f" AND p.id IN (SELECT so.product_id FROM {offer_supply.organization_offers_sql()} AND sl.province=?)"
+        args += (origin,)
     if category:
         base += " AND cat.slug=?"
         args += (category,)
@@ -212,23 +236,29 @@ def catalog(c, uid, oid, q, category, page, show="priced"):
         args += (pattern, pattern)
     total = c.execute("SELECT COUNT(*)" + base, args).fetchone()[0]
     rows = c.execute(
-        "SELECT p.id,p.slug,p.title_fa,p.sku,p.currency,mp.image_urls_json,inv.quantity_available"
+        "SELECT p.id,p.slug,p.title_fa,p.brand_fa,p.sku,p.currency,mp.image_urls_json,inv.quantity_available"
         + base
         + (f" ORDER BY CASE WHEN {priced} THEN 0 ELSE 1 END,p.id" if show == "all" else " ORDER BY p.id")
         + " LIMIT ? OFFSET ?",
         args + ((uid, oid) if show == "all" else ()) + (SIZE, (page - 1) * SIZE),
     ).fetchall()
     steps = tiers(c, uid, oid, [r["id"] for r in rows])
+    supply = offer_supply.for_products(c, [r["id"] for r in rows])
     items = []
     for r in rows:
         item = dict(r)
         item["image_url"] = _image_url(r)
         item.pop("image_urls_json")
         item["tiers"] = steps.get(r["id"], [])
+        item["supply"] = supply.get(r["id"])
         items.append(item)
     return {
         "items": items,
         "categories": [dict(r) for r in cats],
+        "brands": brands,
+        "origins": origins,
+        # Shown only when this buyer really has usable organization credit; never an amount.
+        "credit": _has_credit(c, uid, oid),
         "page": page,
         "total": total,
         "pages": (total + SIZE - 1) // SIZE,
@@ -513,6 +543,8 @@ def order(c, uid, oid, level, product, qty, key):
     info = quote(c, uid, oid, level, product)
     if qty < info["min_qty"]:
         raise ValidationError(f"این قیمت از {info['min_qty']} عدد به بالاست")
+    if not earlier:
+        offer_supply.check_multiple(c, product, qty)
     c.execute(
         """INSERT INTO buying_orders(organization_id,organization_name,user_id,level_id,level_name,product_id,amount_minor,quantity,created_at,request_key)
     VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(user_id,request_key) DO NOTHING""",

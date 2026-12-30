@@ -125,7 +125,7 @@ def supplier_catalog():
 @require_auth()
 def supplier_offers():
     with get_db().read_transaction() as conn:
-        return jsonify({"items": offers.list_mine(conn, supplier_id=_supplier(conn))})
+        return jsonify({"items": offers.list_mine(conn, supplier_id=_supplier(conn)), "provinces": offers.offer_supply.provinces(conn)})
 
 
 @bp.post("/supplier/marketplace/offers")

@@ -309,3 +309,22 @@
 .tiers tr[data-active] > * {
   font-weight: 800;
 }
+.facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 12px;
+  font-size: 13px;
+}
+.facts dt {
+  color: #55707b;
+}
+.badge {
+  display: inline-block;
+  width: fit-content;
+  padding: 0 10px;
+  border-radius: 99px;
+  background: #e4f7ed;
+  color: #145c44;
+  font-size: 12px;
+  font-weight: 700;
+}

@@ -18,13 +18,27 @@ type Org = Named & {
   levels: (Named & { min_qty: number })[];
 };
 type Tier = { level: number; name: string; min_qty: number; amount_minor: number };
+type Supply = {
+  supplier_name: string;
+  documents_checked: boolean;
+  sale_unit: string | null;
+  sale_unit_fa: string | null;
+  units_per_pack: number | null;
+  ship_scope: "country" | "provinces" | null;
+  ship_provinces: string[];
+  origin_province: string;
+  origin_city: string;
+  lead_time_days: number | null;
+};
 type Product = {
   id: number;
   slug: string;
   title_fa: string;
   image_url: string | null;
   sku: string;
+  brand_fa: string | null;
   tiers: Tier[];
+  supply: Supply | null;
   currency: string;
   quantity_available: number | null;
 };
@@ -321,14 +335,21 @@ function Products(ctx: Context) {
   const [page, go] = useState(1),
     [q, search] = useState(""),
     [category, choose] = useState(""),
-    [show, setShow] = useState("all");
+    [show, setShow] = useState("all"),
+    [brand, setBrand] = useState(""),
+    [origin, setOrigin] = useState("");
   const { data, message } = usePrivate<
-    Paged<Product> & { categories: { slug: string; name_fa: string }[] }
+    Paged<Product> & {
+      categories: { slug: string; name_fa: string }[];
+      brands: string[];
+      origins: string[];
+      credit: boolean;
+    }
   >(
     ctx.token,
     ctx.oid +
       "/products?" +
-      new URLSearchParams({ q, category, show, page: String(page) }),
+      new URLSearchParams({ q, category, show, brand, origin, page: String(page) }),
   );
   return (
     <>
@@ -357,6 +378,8 @@ function Products(ctx: Context) {
               value={category}
               onChange={(e) => {
                 choose(e.target.value);
+                setBrand("");
+                setOrigin("");
                 go(1);
               }}
             >
@@ -368,6 +391,8 @@ function Products(ctx: Context) {
               ))}
             </select>
           </label>
+          <Filter label="برند" all="همه برندها" value={brand} items={data?.brands} set={(v) => { setBrand(v); go(1); }} />
+          <Filter label="استان مبدأ" all="همه استان‌ها" value={origin} items={data?.origins} set={(v) => { setOrigin(v); go(1); }} />
           <label>
             نمایش
             <select
@@ -375,6 +400,8 @@ function Products(ctx: Context) {
               onChange={(e) => {
                 setShow(e.target.value);
                 choose("");
+                setBrand("");
+                setOrigin("");
                 go(1);
               }}
             >
@@ -394,7 +421,7 @@ function Products(ctx: Context) {
           <div className={s.grid}>
             {data.items.map((p) => (
               p.tiers.length ? (
-                <Purchase key={p.id} {...ctx} p={p} />
+                <Purchase key={p.id} {...ctx} p={p} credit={data.credit} />
               ) : (
                 <Inquiry key={p.id} oid={ctx.oid} p={p} />
               )
@@ -406,16 +433,57 @@ function Products(ctx: Context) {
     </>
   );
 }
+function Filter({ label, all, value, items, set }: { label: string; all: string; value: string; items?: string[]; set: (v: string) => void }) {
+  return (
+    <label>
+      {label}
+      <select disabled={!items} value={value} onChange={(e) => set(e.target.value)}>
+        <option value="">{all}</option>
+        {items?.map((x) => <option key={x}>{x}</option>)}
+      </select>
+    </label>
+  );
+}
+/** Name, brand and supplier; never the supplier's phone. */
+function Title({ p }: { p: Product }) {
+  return (
+    <>
+      {p.image_url && (
+        <Image unoptimized width={300} height={180} src={p.image_url} alt={p.title_fa} />
+      )}
+      <h3>{p.title_fa}</h3>
+      <span>{[p.brand_fa, p.sku].filter(Boolean).join(" · ")}</span>
+      {p.supply && (
+        <span>
+          تأمین‌کننده: {p.supply.supplier_name}{" "}
+          {p.supply.documents_checked && <b className={s.badge}>مدارک بررسی‌شده</b>}
+        </span>
+      )}
+    </>
+  );
+}
+/** What the supplier recorded; anything missing is said to be missing. */
+function Delivery({ p }: { p: Product }) {
+  const x = p.supply;
+  const ship = !x?.ship_scope ? "اعلام نشده" : x.ship_scope === "country" ? "سراسر کشور" : x.ship_provinces.join("، ");
+  return (
+    <dl className={s.facts}>
+      <dt>مبدأ</dt>
+      <dd>{x ? [...new Set([x.origin_province, x.origin_city])].join("، ") : "اعلام نشده"}</dd>
+      <dt>محدودهٔ ارسال</dt>
+      <dd>{ship}</dd>
+      <dt>مهلت تأمین</dt>
+      <dd>{x?.lead_time_days != null ? (x.lead_time_days ? fa(x.lead_time_days) + " روز" : "همان روز") : "اعلام نشده"}</dd>
+    </dl>
+  );
+}
 /** No price for this organization: the button opens the request form with the good, quantity and organization filled in. */
 function Inquiry({ p, oid }: { p: Product; oid: number }) {
   const router = useRouter();
   return (
     <article className={s.item}>
-      {p.image_url && (
-        <Image unoptimized width={300} height={180} src={p.image_url} alt={p.title_fa} />
-      )}
-      <h3>{p.title_fa}</h3>
-      <span>{p.sku}</span>
+      <Title p={p} />
+      <Delivery p={p} />
       <strong>قیمت پس از استعلام</strong>
       <form
         onSubmit={(e) => {
@@ -433,8 +501,11 @@ function Inquiry({ p, oid }: { p: Product; oid: number }) {
     </article>
   );
 }
-function Purchase({ p, oid, token, receipt }: Context & { p: Product }) {
-  const least = p.tiers[0]?.min_qty ?? 1;
+function Purchase({ p, oid, token, receipt, credit }: Context & { p: Product; credit: boolean }) {
+  // Price and quantity are per base unit; a pack size only rounds the quantity to whole packs.
+  const base = p.supply?.sale_unit === "kg" ? "کیلوگرم" : "عدد";
+  const per = p.supply?.units_per_pack || 1;
+  const least = Math.ceil((p.tiers[0]?.min_qty ?? 1) / per) * per;
   const [qty, setQty] = useState(String(least));
   // Shown only as a preview: the server works out the price from the quantity again.
   const active = [...p.tiers].reverse().find((t) => t.min_qty <= Number(qty));
@@ -473,18 +544,16 @@ function Purchase({ p, oid, token, receipt }: Context & { p: Product }) {
   }
   return (
     <article className={s.item}>
-      {p.image_url && (
-        <Image
-          unoptimized
-          width={300}
-          height={180}
-          src={p.image_url}
-          alt={p.title_fa}
-        />
+      <Title p={p} />
+      <strong>
+        هر {base} {formatPrice((active ?? p.tiers[0]).amount_minor, p.currency)}
+      </strong>
+      {per > 1 && (
+        <span>
+          هر {p.supply?.sale_unit_fa} {fa(per)} {base}
+        </span>
       )}
-      <h3>{p.title_fa}</h3>
       <span>
-        {p.sku} ·{" "}
         {p.quantity_available == null
           ? "موجودی اعلام نشده"
           : p.quantity_available
@@ -492,7 +561,7 @@ function Purchase({ p, oid, token, receipt }: Context & { p: Product }) {
             : "تأمین پس از سفارش"}
       </span>
       <table className={s.tiers}>
-        <caption>قیمت هر عدد بر اساس تعداد</caption>
+        <caption>قیمت هر {base} بر اساس تعداد</caption>
         <tbody>
           {p.tiers.map((t, i) => (
             <tr key={t.level} data-active={t === active || undefined}>
@@ -506,10 +575,12 @@ function Purchase({ p, oid, token, receipt }: Context & { p: Product }) {
           ))}
         </tbody>
       </table>
+      <Delivery p={p} />
+      {credit && <span className={s.badge}>خرید اعتباری</span>}
       <strong>
         {active && Number.isInteger(Number(qty))
           ? "جمع: " + formatPrice(active.amount_minor * Number(qty), p.currency)
-          : "حداقل سفارش: " + fa(least) + " عدد"}
+          : `حداقل سفارش: ${fa(least)} ${base}`}
       </strong>
       <form onSubmit={submit}>
         <label>
@@ -519,6 +590,7 @@ function Purchase({ p, oid, token, receipt }: Context & { p: Product }) {
             type="number"
             name="quantity"
             min={least}
+            step={per}
             max={1000000}
             value={qty}
             onChange={(e) => setQty(e.target.value)}
