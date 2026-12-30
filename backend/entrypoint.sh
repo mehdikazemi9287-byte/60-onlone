@@ -35,6 +35,9 @@ python -m scripts.load_test_catalog || echo "→ test catalog not loaded"
 # Brands completed one by one, each once (Golestan, Tabiat, Easypick; owner request 2026-12-26). A failure must not stop the site.
 python -m scripts.load_brand_completion || echo "→ brand completion not loaded"
 
+# Official brand pictures for goods that have none, once (owner request 2026-12-30). A failure must not stop the site.
+python -m scripts.load_official_images || echo "→ official images not loaded"
+
 # Pouya Protein from pooyapro.com, every 6 hours (owner request 2026-12-26). It runs here because the live server has no
 # worker container. In the background and time-limited: a failure is recorded and never touches the site.
 if [ "${_APP_ENV}" = "production" ] || [ "${_APP_ENV}" = "staging" ]; then
