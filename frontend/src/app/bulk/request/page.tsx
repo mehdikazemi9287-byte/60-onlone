@@ -4,9 +4,17 @@ import { use, useState, type FormEvent } from "react";
 import { apiRequest } from "@/lib/api";
 import { jalaliToIso } from "@/lib/jalali";
 import s from "../../org/portal.module.css";
-export default function Request({ searchParams }: { searchParams: Promise<{ wanted?: string | string[] }> }) {
+import OrgInquiry from "./OrgInquiry";
+type Params = Record<"wanted" | "org" | "item" | "qty", string | string[] | undefined>;
+export default function Page({ searchParams }: { searchParams: Promise<Params> }) {
+  const params = use(searchParams);
+  // Opened from /org («استعلام قیمت»): the signed-in form; everyone else gets the form below unchanged.
+  if (typeof params.org === "string" && /^[1-9]\d{0,14}$/.test(params.org))
+    return <OrgInquiry oid={Number(params.org)} slug={String(params.item ?? "")} qty={Number(params.qty) || 1} />;
+  return <Request raw={params.wanted} />;
+}
+function Request({ raw }: { raw?: string | string[] }) {
   // Prefill only (brand pages, 2026-12-25); the visitor can edit it and the server validates it as before.
-  const raw = use(searchParams).wanted;
   const wanted = (typeof raw === "string" ? raw : "").slice(0, 120);
   const [sent, setSent] = useState(""),
     [busy, setBusy] = useState(false),

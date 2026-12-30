@@ -3,6 +3,7 @@ import { HydrationNotice } from "@/components/HydrationNotice";
 import { useEffect, useState, useRef, type FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { Building2, PackageCheck, Search } from "lucide-react";
 import { OtpForm } from "@/components/stitch/auth/LoginForms";
 import { useAuth } from "@/lib/auth-context";
@@ -19,6 +20,7 @@ type Org = Named & {
 type Tier = { level: number; name: string; min_qty: number; amount_minor: number };
 type Product = {
   id: number;
+  slug: string;
   title_fa: string;
   image_url: string | null;
   sku: string;
@@ -32,6 +34,17 @@ type Order = Pick<Product, "id" | "title_fa" | "currency"> & {
   staff_note: string | null;
   quantity: number;
   level_name: string;
+  created_at: string;
+};
+type Mine = {
+  kind: "order" | "inquiry";
+  kind_fa: string;
+  ref: string;
+  title: string;
+  quantity: number;
+  line_count: number;
+  status_fa: string;
+  note: string | null;
   created_at: string;
 };
 type Paged<T> = { items: T[]; page: number; total: number; pages: number };
@@ -181,28 +194,33 @@ function Account({ token }: { token: string }) {
   );
 }
 function Workspace({ org, token }: { org: Org; token: string }) {
-  const [orders, tab] = useState(false);
+  const [view, tab] = useState<"goods" | "orders" | "mine">("goods");
   const [receipt, save] = useState<number>();
   return (
     <>
       <div className={s.tabs}>
-        <button aria-pressed={!orders} onClick={() => tab(false)}>
+        <button aria-pressed={view === "goods"} onClick={() => tab("goods")}>
           کالاها
         </button>
-        <button aria-pressed={orders} onClick={() => tab(true)}>
+        <button aria-pressed={view === "orders"} onClick={() => tab("orders")}>
           سفارش‌ها
+        </button>
+        <button aria-pressed={view === "mine"} onClick={() => tab("mine")}>
+          درخواست‌های من
         </button>
       </div>
       {receipt && (
         <div role="status" className={s.success}>
           <PackageCheck className="inline" /> سفارش شماره {fa(receipt)} ثبت شد.{" "}
-          <button className="underline" onClick={() => tab(true)}>
+          <button className="underline" onClick={() => tab("orders")}>
             مشاهده سفارش‌ها
           </button>
         </div>
       )}
-      {orders ? (
+      {view === "orders" ? (
         <History token={token} oid={org.id} />
+      ) : view === "mine" ? (
+        <Requests token={token} oid={org.id} />
       ) : (
         <Products token={token} oid={org.id} receipt={save} />
       )}
@@ -262,6 +280,38 @@ function History({ token, oid }: { token: string; oid: number }) {
     </div>
   );
 }
+/** The viewer's own purchase orders and price inquiries, each with its kind and status. */
+function Requests({ token, oid }: { token: string; oid: number }) {
+  const { data, message } = usePrivate<{ items: Mine[] }>(token, oid + "/requests");
+  if (!data) return message;
+  return (
+    <div className={s.panel}>
+      {!data.items.length && <p>هنوز درخواستی ثبت نکرده‌اید.</p>}
+      {data.items.map((r) => (
+        <article key={r.kind + r.ref} className={s.row}>
+          <h3>
+            {r.kind_fa}{" "}
+            {r.kind === "inquiry" ? (
+              <Link className="underline" href={"/bulk/" + r.ref}>
+                <bdi>{r.ref}</bdi>
+              </Link>
+            ) : (
+              fa(r.ref)
+            )}{" "}
+            · {r.title}
+            {r.line_count > 1 && ` و ${fa(r.line_count - 1)} کالای دیگر`}
+          </h3>
+          <div className={s.line}>
+            <b>{r.status_fa}</b>
+            {r.line_count === 1 && <span>{fa(r.quantity)} عدد</span>}
+            <time>{new Date(r.created_at).toLocaleDateString("fa-IR")}</time>
+          </div>
+          {r.note && <p>{r.note}</p>}
+        </article>
+      ))}
+    </div>
+  );
+}
 type Context = {
   token: string;
   oid: number;
@@ -270,14 +320,15 @@ type Context = {
 function Products(ctx: Context) {
   const [page, go] = useState(1),
     [q, search] = useState(""),
-    [category, choose] = useState("");
+    [category, choose] = useState(""),
+    [show, setShow] = useState("all");
   const { data, message } = usePrivate<
     Paged<Product> & { categories: { slug: string; name_fa: string }[] }
   >(
     ctx.token,
     ctx.oid +
       "/products?" +
-      new URLSearchParams({ q, category, page: String(page) }),
+      new URLSearchParams({ q, category, show, page: String(page) }),
   );
   return (
     <>
@@ -317,6 +368,21 @@ function Products(ctx: Context) {
               ))}
             </select>
           </label>
+          <label>
+            نمایش
+            <select
+              value={show}
+              onChange={(e) => {
+                setShow(e.target.value);
+                choose("");
+                go(1);
+              }}
+            >
+              <option value="all">همه کالاها</option>
+              <option value="priced">فقط قیمت‌دار</option>
+              <option value="inquiry">فقط نیازمند استعلام</option>
+            </select>
+          </label>
         </div>
       </form>
       {!data ? (
@@ -327,13 +393,44 @@ function Products(ctx: Context) {
         <>
           <div className={s.grid}>
             {data.items.map((p) => (
-              <Purchase key={p.id} {...ctx} p={p} />
+              p.tiers.length ? (
+                <Purchase key={p.id} {...ctx} p={p} />
+              ) : (
+                <Inquiry key={p.id} oid={ctx.oid} p={p} />
+              )
             ))}
           </div>
           <Pages page={page} pages={data.pages} go={go} />
         </>
       )}
     </>
+  );
+}
+/** No price for this organization: the button opens the request form with the good, quantity and organization filled in. */
+function Inquiry({ p, oid }: { p: Product; oid: number }) {
+  const router = useRouter();
+  return (
+    <article className={s.item}>
+      {p.image_url && (
+        <Image unoptimized width={300} height={180} src={p.image_url} alt={p.title_fa} />
+      )}
+      <h3>{p.title_fa}</h3>
+      <span>{p.sku}</span>
+      <strong>قیمت پس از استعلام</strong>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const qty = String(new FormData(e.currentTarget).get("quantity"));
+          router.push("/bulk/request?" + new URLSearchParams({ org: String(oid), item: p.slug, qty }));
+        }}
+      >
+        <label>
+          تعداد
+          <input required type="number" name="quantity" min={1} max={1000000} defaultValue={1} />
+        </label>
+        <button className={s.primary}>استعلام قیمت</button>
+      </form>
+    </article>
   );
 }
 function Purchase({ p, oid, token, receipt }: Context & { p: Product }) {
@@ -412,7 +509,7 @@ function Purchase({ p, oid, token, receipt }: Context & { p: Product }) {
       <strong>
         {active && Number.isInteger(Number(qty))
           ? "جمع: " + formatPrice(active.amount_minor * Number(qty), p.currency)
-          : "حداقل " + fa(least) + " عدد"}
+          : "حداقل سفارش: " + fa(least) + " عدد"}
       </strong>
       <form onSubmit={submit}>
         <label>
@@ -428,7 +525,7 @@ function Purchase({ p, oid, token, receipt }: Context & { p: Product }) {
           />
         </label>
         <button className={s.primary} disabled={busy || !active}>
-          {busy ? "در حال ثبت…" : "ثبت سفارش"}
+          {busy ? "در حال ثبت…" : "ثبت درخواست خرید"}
         </button>
       </form>
       {error && (

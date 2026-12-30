@@ -4,6 +4,7 @@ from app.core.errors import PermissionError_, ValidationError, ConflictError
 from datetime import datetime, timezone
 
 
+from app.services import bulk_order_service, sale_eligibility
 from app.services.catalog_service import _image_url
 from app.services.commerce_ops_service import notify
 
@@ -130,10 +131,10 @@ def quote(c, uid, oid, level, product):
     return dict(row)
 
 
-def listing(c, uid, oid, level, q, category, page):
+def listing(c, uid, oid, level, q, category, page, show="priced"):
     permitted(c, uid, oid, level)
     if level is None:
-        return catalog(c, uid, oid, q, category, page)
+        return catalog(c, uid, oid, q, category, page, show)
     base = f""" FROM ({ACCESS}) x JOIN buying_prices bp ON bp.level_id=x.lid
     JOIN products p ON p.id=bp.product_id AND p.is_active=1
     JOIN categories cat ON cat.id=p.category_id
@@ -174,13 +175,30 @@ def listing(c, uid, oid, level, q, category, page):
     }
 
 
-def catalog(c, uid, oid, q, category, page):
-    """Products the viewer has any price for, each once, with every quantity step."""
+SHOW = ("priced", "inquiry", "all")
+
+
+def catalog(c, uid, oid, q, category, page, show="priced"):
+    """Products the viewer has any price for, each once, with every quantity step.
+
+    ``show``: "inquiry" = goods the viewer has no price for (tiers is empty), "all" = both, priced goods first.
+    Test goods are never offered for inquiry."""
+    if show not in SHOW:
+        raise ValidationError("نوع نمایش نامعتبر است")
+    priced = f"""p.id IN (SELECT bp.product_id FROM ({ACCESS}) x
+    JOIN buying_prices bp ON bp.level_id=x.lid WHERE x.oid=?)"""
+    marks = ",".join(f"'{p}'" for p in sale_eligibility.allowed_provenance())
+    open_ = f"""p.provenance IN ({marks}) AND NOT EXISTS (SELECT 1 FROM test_catalog t
+    WHERE t.kind='good' AND t.master_product_id=p.master_product_id)"""
+    scope = {
+        "priced": priced,
+        "inquiry": f"NOT ({priced}) AND {open_}",
+        "all": f"({priced} OR ({open_}))",
+    }[show]
     base = f""" FROM products p JOIN categories cat ON cat.id=p.category_id
     LEFT JOIN master_products mp ON mp.id=p.master_product_id
     LEFT JOIN inventory inv ON inv.product_id=p.id
-    WHERE p.is_active=1 AND p.id IN (SELECT bp.product_id FROM ({ACCESS}) x
-    JOIN buying_prices bp ON bp.level_id=x.lid WHERE x.oid=?)"""
+    WHERE p.is_active=1 AND {scope}"""
     args = (uid, oid)
     cats = c.execute(
         "SELECT DISTINCT cat.slug,cat.name_fa" + base + " ORDER BY cat.name_fa", args
@@ -194,10 +212,11 @@ def catalog(c, uid, oid, q, category, page):
         args += (pattern, pattern)
     total = c.execute("SELECT COUNT(*)" + base, args).fetchone()[0]
     rows = c.execute(
-        "SELECT p.id,p.title_fa,p.sku,p.currency,mp.image_urls_json,inv.quantity_available"
+        "SELECT p.id,p.slug,p.title_fa,p.sku,p.currency,mp.image_urls_json,inv.quantity_available"
         + base
-        + " ORDER BY p.id LIMIT ? OFFSET ?",
-        args + (SIZE, (page - 1) * SIZE),
+        + (f" ORDER BY CASE WHEN {priced} THEN 0 ELSE 1 END,p.id" if show == "all" else " ORDER BY p.id")
+        + " LIMIT ? OFFSET ?",
+        args + ((uid, oid) if show == "all" else ()) + (SIZE, (page - 1) * SIZE),
     ).fetchall()
     steps = tiers(c, uid, oid, [r["id"] for r in rows])
     items = []
@@ -360,6 +379,126 @@ def history(c, uid, oid, page):
         "page": page,
         "pages": (total + SIZE - 1) // SIZE,
     }
+
+
+def _inquirable(c, uid, oid, slug):
+    p = c.execute(
+        "SELECT id,slug,title_fa,master_product_id,provenance FROM products WHERE slug=? AND is_active=1",
+        (str(slug),),
+    ).fetchone()
+    if (
+        not p
+        or p["provenance"] not in sale_eligibility.allowed_provenance()
+        or c.execute(
+            "SELECT 1 FROM test_catalog WHERE kind='good' AND master_product_id=?",
+            (p["master_product_id"],),
+        ).fetchone()
+    ):
+        raise ValidationError("یکی از کالاها قابل استعلام نیست")
+    if tiers(c, uid, oid, [p["id"]]):
+        raise ValidationError(f"«{p['title_fa']}» برای سازمان شما قیمت دارد؛ از فهرست کالاها سفارش دهید")
+    return {"slug": p["slug"], "title_fa": p["title_fa"]}
+
+
+def inquiry_good(c, uid, oid, slug):
+    permitted(c, uid, oid)
+    return _inquirable(c, uid, oid, slug)
+
+
+def inquire(c, uid, oid, data, key):
+    """«استعلام قیمت» from /org: one bulk case for goods this viewer has no price for."""
+    permitted(c, uid, oid)
+    data = data if isinstance(data, dict) else {}
+    rows = data.get("lines")
+    if not isinstance(rows, list) or not all(isinstance(r, dict) and r.get("slug") for r in rows):
+        raise ValidationError("کالاهای استعلام را از فهرست سازمان انتخاب کنید")
+    lines = [{"slug": r["slug"], "quantity": r.get("quantity")} for r in rows]
+    known = c.execute(
+        "SELECT 1 FROM bulk_orders WHERE user_id=? AND idempotency_key=?", (uid, key)
+    ).fetchone()
+    if not known:
+        for line in lines:
+            _inquirable(c, uid, oid, line["slug"])
+    case, created = bulk_order_service.create(
+        c,
+        user_id=uid,
+        idempotency_key=key,
+        org_inquiry=True,
+        data={
+            "buyer_kind": "organization",
+            "organization_id": oid,
+            "occasion": data.get("occasion") or "other",
+            "need_date": data.get("need_date"),
+            "city": data.get("city"),
+            "note": data.get("note"),
+            "lines": lines,
+        },
+    )
+    if created:
+        for admin in c.execute(
+            "SELECT id FROM users WHERE role='admin' AND is_active=1"
+        ).fetchall():
+            notify(
+                c,
+                admin["id"],
+                "org_order",
+                "استعلام قیمت سازمانی تازه",
+                f"پروندهٔ {case['tracking_code']}، {len(lines)} کالا",
+                f"/admin/bulk/{case['tracking_code']}",
+            )
+    return {"tracking_code": case["tracking_code"], "created": created}
+
+
+def requests(c, uid, oid):
+    """«درخواست‌های من»: the viewer's own purchase orders and inquiry cases of one organization, newest first.
+    The two tables stay separate; each row carries its kind."""
+    if not c.execute(MEMBERS + " AND o.id=?", (uid, oid)).fetchone():
+        raise PermissionError_(DENIED)
+    items = [
+        {
+            "kind": "order",
+            "kind_fa": "درخواست خرید",
+            "ref": str(r["id"]),
+            "title": r["title_fa"],
+            "quantity": r["quantity"],
+            "line_count": 1,
+            "status": r["status"],
+            "status_fa": STATUS[r["status"]],
+            "note": r["staff_note"],
+            "created_at": r["created_at"],
+        }
+        for r in c.execute(
+            """SELECT b.id,b.quantity,b.status,b.staff_note,b.created_at,p.title_fa FROM buying_orders b
+            JOIN products p ON p.id=b.product_id WHERE b.organization_id=? AND b.user_id=?
+            ORDER BY b.id DESC LIMIT 100""",
+            (oid, uid),
+        )
+    ]
+    for r in c.execute(
+        """SELECT b.id,b.tracking_code,b.status,b.staff_message,b.created_at,
+        (SELECT COUNT(*) FROM bulk_order_lines l WHERE l.bulk_order_id=b.id) AS n,
+        (SELECT l.title_fa FROM bulk_order_lines l WHERE l.bulk_order_id=b.id ORDER BY l.line_no LIMIT 1) AS title_fa,
+        (SELECT l.quantity FROM bulk_order_lines l WHERE l.bulk_order_id=b.id ORDER BY l.line_no LIMIT 1) AS quantity
+        FROM bulk_orders b WHERE b.organization_id=? AND b.user_id=? ORDER BY b.id DESC LIMIT 100""",
+        (oid, uid),
+    ):
+        items.append(
+            {
+                "kind": "inquiry",
+                "kind_fa": "استعلام قیمت",
+                "ref": r["tracking_code"],
+                "title": r["title_fa"],
+                "quantity": r["quantity"],
+                "line_count": r["n"],
+                "status": r["status"],
+                "status_fa": bulk_order_service.STATUSES[r["status"]],
+                "note": r["staff_message"],
+                "created_at": r["created_at"],
+            }
+        )
+    # Seconds only: the two tables store different fractions and zone suffixes (both UTC).
+    items.sort(key=lambda x: str(x["created_at"])[:19], reverse=True)
+    return {"items": items}
 
 
 def order(c, uid, oid, level, product, qty, key):
