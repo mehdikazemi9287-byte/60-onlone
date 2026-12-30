@@ -56,6 +56,8 @@ export interface ShopApplication {
 export interface BoothLicence { id: number; title: string; number: string; status: "pending" | "approved" | "rejected"; note: string | null }
 export interface BoothDetails<L = { title: string; number: string }> { wholesale_terms: string | null; delivery_terms: string | null; licences: L[]; followers: number }
 export interface Booth extends BoothDetails {
+  /** Recorded shipping range of the live offers; null = nothing recorded. */
+  shipping?: { country: boolean; provinces: string[]; all_goods: boolean } | null;
   packs: { slug: string; title_fa: string; image_url: string | null }[];
   reviews: { count: number; average: number | null; items: { id: number; rating: number; body: string; created_at: string; product_title: string; product_slug: string; author: string }[] };
 }

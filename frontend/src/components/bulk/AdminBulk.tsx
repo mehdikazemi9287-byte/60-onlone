@@ -88,6 +88,7 @@ export function AdminBulkCase({ code }: { code: string }) {
       <h1 className="text-xl font-black">پرونده‌ی {c.tracking_code} — {c.status_fa}</h1>
       <div className="card p-4 grid gap-2 sm:grid-cols-2 text-sm">
         <p><b>مشتری:</b> {c.customer?.full_name} {c.customer?.phone ? "· " + c.customer.phone : ""}</p>
+        {c.shop && <p><b>درخواست از غرفهٔ:</b> {c.shop.title}</p>}
         <p><b>خریدار:</b> {c.buyer_kind_fa}{c.group_name ? " — " + c.group_name : ""}</p>
         <p><b>مناسبت:</b> {c.occasion_fa}</p>
         <p><b>تاریخ نیاز:</b> {c.need_date ? faDate(c.need_date) : "—"} · <b>شهر:</b> {c.city || "—"}</p>

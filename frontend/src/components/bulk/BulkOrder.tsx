@@ -44,6 +44,13 @@ export default function BulkOrder() {
   const [mine, setMine] = useState<Mine[]>([]);
   const [error, setError] = useState(""), [busy, setBusy] = useState(false);
   const key = useRef("");
+  // Opened from a booth («درخواست خرید عمده از این غرفه»): the case carries the booth; the server checks it again.
+  const shopSlug = params.get("shop") ?? "";
+  const [shop, setShop] = useState<{ slug: string; title: string } | null>(null);
+  useEffect(() => {
+    if (!shopSlug) { setShop(null); return; }
+    apiRequest<{ shop: { title: string } }>("/shops/" + encodeURIComponent(shopSlug)).then((r) => setShop({ slug: shopSlug, title: r.shop.title })).catch(() => setShop(null));
+  }, [shopSlug]);
 
   useEffect(() => { key.current = newIdempotencyKey(); apiRequest<Meta>("/bulk-orders/meta").then(setMeta).catch((e) => setError(e.message)); }, []);
   useEffect(() => {
@@ -62,14 +69,14 @@ export default function BulkOrder() {
     if (g && orgs.some((x) => String(x.id) === g)) setOrg(g);
   }, [meta, orgs, params]);
   // Any change invalidates the shown prices and the idempotency key (a different request is a different case).
-  useEffect(() => { setPriced(null); key.current = newIdempotencyKey(); }, [buyerKind, groupName, occasion, needDate, city, note, org, rows]);
+  useEffect(() => { setPriced(null); key.current = newIdempotencyKey(); }, [buyerKind, groupName, occasion, needDate, city, note, org, rows, shop]);
 
   if (loading) return <p className="py-8">در حال بررسی ورود…</p>;
   if (!user || !token)
     return (
       <section className={box + " my-6"}>
         <p className="mb-4">برای ثبت سفارش عمده و پیگیری آن، با شماره‌ی موبایل وارد شوید.</p>
-        <Link className={btn} href={"/login?next=" + encodeURIComponent("/bulk")}>ورود با موبایل</Link>
+        <Link className={btn} href={"/login?next=" + encodeURIComponent(shopSlug ? "/bulk?shop=" + encodeURIComponent(shopSlug) : "/bulk")}>ورود با موبایل</Link>
       </section>
     );
 
@@ -77,6 +84,7 @@ export default function BulkOrder() {
   const payload = () => ({
     buyer_kind: buyerKind, occasion, need_date: needDate || null, city: city || null, note: note || null,
     group_name: buyerKind === "group" ? groupName : null,
+    ...(shop ? { shop: shop.slug } : {}),
     organization_id: buyerKind === "organization" && org ? Number(org) : null,
     lines: rows.filter((r) => r.slug || r.title.trim()).map((r) => ({
       ...(r.slug ? { slug: r.slug } : { title: r.title.trim() }), quantity: r.quantity, unit: r.unit || null,
@@ -114,6 +122,7 @@ export default function BulkOrder() {
   const max = meta?.max_lines ?? 60;
   return (
     <div className="space-y-6">
+      {shop && <p className="rounded-xl bg-warm-sage p-3 text-sm text-petrol">درخواست خرید عمده از غرفهٔ <b>{shop.title}</b>؛ کارشناس ۶۰آنلاین آن را پیگیری می‌کند.</p>}
       {mine.length > 0 && (
         <section className={box}>
           <h2 className={h2 + " mb-3"}>پرونده‌های من</h2>

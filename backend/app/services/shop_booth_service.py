@@ -87,10 +87,22 @@ def booth(conn, slug: str) -> dict:
                         f"JOIN products p ON p.id=r.product_id WHERE r.status='approved' AND r.product_id IN ({products}) ORDER BY r.id DESC LIMIT 6", (sid,)).fetchall()
     packs = conn.execute(f"SELECT DISTINCT k.slug, k.title_fa, k.image_url FROM packs k JOIN pack_items i ON i.pack_id=k.id JOIN products p ON p.master_product_id=i.master_product_id "
                          f"WHERE k.status='published' AND k.provenance IN ({prov}) AND p.id IN ({products}) ORDER BY k.title_fa LIMIT 8", (sid,)).fetchall()
-    return {**details(conn, sid), "packs": [dict(r) for r in packs],
+    return {**details(conn, sid), "shipping": shipping(conn, sid), "packs": [dict(r) for r in packs],
             "reviews": {"count": int(agg["n"]), "average": round(int(agg["s"]) / int(agg["n"]), 1) if agg["n"] else None,
                         "items": [{"id": r["id"], "rating": r["rating"], "body": r["body"], "created_at": r["created_at"], "product_title": r["title_fa"], "product_slug": r["slug"],
                                    "author": reviews.ANONYMOUS_FA if reviews._extras(conn, r["id"])["anonymous"] else reviews.display_name(r["full_name"])} for r in rows]}}
+
+
+def shipping(conn, supplier_id: int) -> dict | None:
+    """Where the booth ships, only from what is recorded on its live offers (migration 0118); None = nothing recorded."""
+    rows = conn.execute("SELECT ship_scope, COUNT(*) AS n FROM seller_offers WHERE supplier_id=? AND status='active' GROUP BY ship_scope", (supplier_id,)).fetchall()
+    by = {r["ship_scope"]: r["n"] for r in rows}
+    if not by.get("country") and not by.get("provinces"):
+        return None
+    names = [r["name_fa"] for r in conn.execute(
+        "SELECT DISTINCT p.name_fa, p.sort_order FROM seller_offer_provinces x JOIN seller_offers o ON o.id=x.offer_id JOIN network_provinces p ON p.id=x.province_id "
+        "WHERE o.supplier_id=? AND o.status='active' AND o.ship_scope='provinces' ORDER BY p.sort_order", (supplier_id,))]
+    return {"country": bool(by.get("country")), "provinces": names, "all_goods": len(by) == 1}
 
 
 def follow(conn, *, slug: str, user_id: int, on: bool | None = None) -> dict:

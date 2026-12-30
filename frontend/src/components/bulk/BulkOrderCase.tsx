@@ -13,7 +13,7 @@ export type CaseLine = { line_no: number; title_fa: string; product_slug: string
   price_source: string | null; unit_price_minor: number | null; line_total_minor: number | null };
 export type BulkCase = { tracking_code: string; buyer_kind_fa: string; group_name: string | null; occasion_fa: string;
   need_date: string | null; city: string | null; note: string | null; status: string; status_fa: string;
-  staff_message: string | null; created_at: string; lines: CaseLine[];
+  shop?: { slug: string | null; title: string } | null; staff_message: string | null; created_at: string; lines: CaseLine[];
   summary: { all_priced: boolean; total_minor: number | null; priced_subtotal_minor: number; inquiry_count: number; excludes: string };
   events: { event_type: string; to_status: string | null; message: string | null; created_at: string }[];
   customer?: { phone: string | null; full_name: string | null } };
@@ -65,6 +65,7 @@ export default function BulkOrderCase({ code }: { code: string }) {
         <p><b>وضعیت:</b> {c.status_fa}</p>
         <p><b>مناسبت:</b> {c.occasion_fa}{c.group_name ? " — " + c.group_name : ""}</p>
         <p><b>خریدار:</b> {c.buyer_kind_fa}</p>
+        {c.shop && <p><b>غرفه:</b> {c.shop.title}</p>}
         {c.need_date && <p><b>تاریخ نیاز:</b> {faDate(c.need_date)}</p>}
         {c.city && <p><b>شهر:</b> {c.city}</p>}
         <p><b>ثبت:</b> {faDate(c.created_at)}</p>
