@@ -226,6 +226,12 @@
   padding: 9px 18px;
   font-weight: bold;
 }
+/* The apply button stays in view: long brand lists used to push it far below the fold. */
+.sidebar .submit {
+  position: sticky;
+  bottom: 12px;
+  z-index: 1;
+}
 .mobile {
   display: none;
 }
@@ -440,6 +446,9 @@
   .sidebar .expanded {
     display: grid;
     margin-top: 8px;
+  }
+  .sidebar .submit {
+    bottom: calc(80px + env(safe-area-inset-bottom)); /* above the bottom tab bar */
   }
   .shell {
     padding: 16px 14px 48px;

@@ -178,6 +178,12 @@ export async function Catalog({
           </Link>
         </span>
       ))}
+      {!category && (p.get("sort") || p.get("q")) && (
+        <span>
+          <ChevronLeft size={14} />
+          {hero(p.get("sort") || "relevance", "", undefined, p.get("q") || "").title}
+        </span>
+      )}
     </nav>
   );
   if (current?.status === "coming_soon")
