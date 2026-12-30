@@ -435,3 +435,30 @@ def selection_catalog():
 
 from app.api.v1.direct_product_form import register as register_direct_product_form
 register_direct_product_form(bp)
+
+
+@bp.post("/admin/catalog/price-sheet")
+@require_auth("admin")
+def price_sheet():
+    """JSON {xlsx_base64, supplier_id}: preview. The same body with preview_token records exactly what was previewed."""
+    import base64
+    from app.services import price_sheet_service as sheet
+
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or not isinstance(body.get("xlsx_base64"), str) or not body["xlsx_base64"]:
+        raise ValidationError("فایل اکسل را انتخاب کنید")
+    supplier_id, token = body.get("supplier_id"), body.get("preview_token")
+    if isinstance(supplier_id, bool) or not isinstance(supplier_id, int):
+        raise ValidationError("تأمین‌کننده را انتخاب کنید")
+    if token is not None and not isinstance(token, str):
+        raise ValidationError("تأیید نامعتبر است")
+    try:
+        data = base64.b64decode(body["xlsx_base64"], validate=True)
+    except ValueError:
+        raise ValidationError("فایل اکسل خوانده نشد")
+    if token is not None:
+        with get_db().write_transaction() as conn:
+            return jsonify(sheet.apply(conn, data, supplier_id=supplier_id, actor=current_user()["id"], preview_token=token))
+    rows = sheet.parse(data)
+    with get_db().read_transaction() as conn:
+        return jsonify(sheet.plan(conn, rows, supplier_id))
