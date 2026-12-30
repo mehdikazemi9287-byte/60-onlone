@@ -44,7 +44,7 @@ def ledger_unbalanced():
 
 
 def personal(p):
-    b, ctx, page = browser(p, mobile=True)
+    b, ctx, page = browser(p, mobile=os.environ.get("E2E_DESKTOP") != "1")
     # 1 register
     page.goto(BASE + "/register", wait_until="networkidle")
     try:

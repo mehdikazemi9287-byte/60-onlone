@@ -289,6 +289,16 @@ class Infra(AppTestCase):
                 r = self.client.get(P + "/products?page_size=1&sort=" + sort).get_json()
                 assert r["items"][0]["id"] == first and r["total"] == 2
 
+    def test_equal_rank_puts_pictured_goods_first(self):
+        self.product_row()
+        self.product_row(2)
+        self.c.execute("UPDATE master_products SET image_urls_json='[\"/images/catalog/synthetic.jpg\"]' WHERE id=1")
+        self.c.commit()
+        for sort in ("relevance", "best_selling"):
+            r = self.client.get(P + "/products?sort=" + sort).get_json()
+            assert [i["id"] for i in r["items"]] == [1, 2], (sort, r["items"])
+        assert self.client.get(P + "/products?sort=newest").get_json()["total"] == 2
+
     def test_words_and_shelf(self):
         self.product_row()
         self.c.execute("UPDATE products SET title_fa='سس خردل بطر دایره‌ای 335 گرم', brand_fa='کاله' WHERE id=1")

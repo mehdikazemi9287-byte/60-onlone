@@ -350,10 +350,13 @@ def products():
                 "price_desc": (price is not None, price or 0),
                 "discount": discount,
             }[sort]
-            matches.append((rank, pid, p))
+            # Equal rank (e.g. nothing sold yet): priced, pictured, non-test goods come before empty rows.
+            tie = (price is not None, bool(p.get("image_url")), not (test and test["kind"] == "good")) \
+                if sort in ("relevance", "best_selling", "discount") else ()
+            matches.append((rank, tie, pid, p))
     matches.sort(reverse=True)
     return {
-        "items": [x[2] for x in matches[(page - 1) * size : page * size]],
+        "items": [x[3] for x in matches[(page - 1) * size : page * size]],
         "facets": product_specs.trim(facets, wanted),
         "total": len(matches),
         "page": page,

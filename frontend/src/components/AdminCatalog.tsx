@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import LegacyMatch from "./LegacyMatch";
+import PriceSheetImport from "./admin/PriceSheetImport";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { apiRequest } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
@@ -219,6 +220,7 @@ export default function AdminCatalog() {
       <details className={`${c.panel} ${t.fold}`}><summary>کالاهای قدیمی بدون مرجع</summary>
       {canManage && <LegacyMatch token={token!} masters={rows} />}
       </details>
+      {canManage && token && <PriceSheetImport token={token} />}
       {canManage && <details id="catalog-import" open={importOpen} onToggle={(e) => setImportOpen(e.currentTarget.open)} aria-busy={reading || busy} className={`${c.panel} ${t.fold} space-y-4 scroll-mt-24`}>
         <summary>ورود گروهی کالا از فایل CSV</summary>
         <div className="flex flex-wrap gap-4">
