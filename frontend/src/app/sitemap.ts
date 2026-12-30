@@ -74,6 +74,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: site + "/about" },
     { url: site + "/careers" },
     { url: site + "/hamkari" },
+    { url: site + "/hamkari/forsat" },
     { url: site + "/bulk" },
     { url: site + "/packs/catalogs" },
     { url: site + "/shipping-calculator" },
