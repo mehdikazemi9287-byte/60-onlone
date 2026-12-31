@@ -17,7 +17,7 @@ const QUICK: [string, string, string, typeof Boxes][] = [
 
 export function CartEmptyState({ guest }: { guest: boolean }) {
   const [depts, setDepts] = useState<TaxNode[] | null>(null);
-  useEffect(() => { let off = false; categoriesApi.tree().then((t) => { if (!off) setDepts(t.filter((d) => d.product_count > 0)); }).catch(() => { if (!off) setDepts([]); }); return () => { off = true; }; }, []);
+  useEffect(() => { let off = false; categoriesApi.menu().then((t) => { if (!off) setDepts(t.filter((d) => d.product_count > 0)); }).catch(() => { if (!off) setDepts([]); }); return () => { off = true; }; }, []);
   return (
     <div className="space-y-6">
       <section className="grid items-center gap-6 rounded-2xl border border-warm-beige bg-white p-6 shadow-sm md:grid-cols-[auto_1fr_auto] md:p-8">
