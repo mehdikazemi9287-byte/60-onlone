@@ -6,8 +6,8 @@
 // unread count from GET /me/notifications, panel links from GET /me/contexts. Nothing is invented; when a
 // request fails the item is simply not shown. The shell renders no <h1>: every account page owns its single H1.
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState, Suspense } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   Bell, Building2, FileText, Gift, Headset, Heart, LayoutDashboard, LogOut, MailOpen, MapPin, Package, Repeat, Settings2, Star, Store, Users, type LucideIcon,
 } from "lucide-react";
@@ -30,6 +30,12 @@ const NAV: NavItem[] = [
   { href: "/me/recurring", label: "خرید دوره‌ای", icon: Repeat },
   { href: "/account/invitations", label: "دعوت‌نامه‌ها", icon: Users },
 ];
+
+// The query carries the chosen product and quantity through login (window.location still holds the previous page here).
+function GuestLogin({ path }: { path: string }) {
+  const query = useSearchParams().toString();
+  return <Link href={"/login?next=" + encodeURIComponent(path + (query ? "?" + query : ""))} className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-cta px-6 text-sm font-bold text-white hover:bg-cta-hover">ورود / ثبت‌نام</Link>;
+}
 
 export default function PersonalShell({ children }: { children: React.ReactNode }) {
   const { token } = useAuth();
@@ -81,8 +87,7 @@ function Body({ children }: { children: React.ReactNode }) {
           <div className="w-full max-w-md rounded-2xl border border-warm-beige bg-white p-8 text-center">
             <h1 className="text-xl font-black text-ink">حساب کاربری</h1>
             <p className="mt-2 text-sm leading-7 text-mm-muted">برای دیدن سفارش‌ها، نشانی‌ها و پیام‌های خود وارد حساب شوید.</p>
-            {/* Rendered only in the browser (after `loading`): the query carries the chosen product and quantity. */}
-            <Link href={"/login?next=" + encodeURIComponent(path + window.location.search)} className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-cta px-6 text-sm font-bold text-white hover:bg-cta-hover">ورود / ثبت‌نام</Link>
+            <Suspense fallback={null}><GuestLogin path={path} /></Suspense>
           </div>
         </div>
       </main>

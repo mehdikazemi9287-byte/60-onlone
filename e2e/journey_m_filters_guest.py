@@ -62,6 +62,16 @@ with sync_playwright() as pw:
     p.goto(BASE + "/supplier/shipments", wait_until="networkidle")
     ok("guest shipments: login, not loading", p.locator('a[href="/login?next=/supplier/shipments"]').count() == 1
        and not p.get_by_text("در حال بارگذاری…").count())
+    # The real path: click the inquiry link on the product page (a hard load hides a lost query).
+    p.goto(BASE + "/products/tablet-samsung-tab-a9", wait_until="networkidle")
+    plus = p.get_by_role("button", name="افزایش تعداد")
+    if plus.count():
+        plus.first.click()
+    inquiry = p.locator("a[href^='/requests/new?slug=']").first
+    want = inquiry.get_attribute("href").split("?", 1)[1]
+    inquiry.click(); p.wait_for_url("**/requests/new**"); p.wait_for_timeout(2000)
+    soft = p.locator("main a[href*='login?next']").first.get_attribute("href")
+    ok("clicked from product page: next keeps the choice", want in unquote(soft), f"{want} | {unquote(soft)}")
     p.goto(BASE + "/requests/new?slug=tablet-samsung-tab-a9&quantity=2", wait_until="networkidle")
     login = p.locator("main a[href*='login?next']").first
     ok("next carries slug and quantity", "slug=tablet-samsung-tab-a9&quantity=2" in unquote(login.get_attribute("href")))
