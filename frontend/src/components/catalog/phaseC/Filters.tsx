@@ -1,5 +1,5 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SlidersHorizontal, X } from "lucide-react";
@@ -44,6 +44,7 @@ export function Filters({
 }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [pending, start] = useTransition();
   const [term, setTerm] = useState("");
   const p = new URLSearchParams(encoded);
   const [low, setLow] = useState(
@@ -55,16 +56,24 @@ export function Filters({
   const limit = Math.max(max || 0, Number(high) || 0, Number(low) || 0);
   const reset = new URLSearchParams();
   for (const k of ["q", "category"]) if (p.get(k)) reset.set(k, p.get(k)!);
-  function apply(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  function go(form: HTMLFormElement, scroll: boolean) {
     const next = new URLSearchParams();
     for (const key of ["q", "category", "sort", "view"])
       if (p.get(key)) next.set(key, p.get(key)!);
-    new FormData(e.currentTarget).forEach((v, k) => next.append(k, String(v)));
+    new FormData(form).forEach((v, k) => next.append(k, String(v)));
     if (low) next.set("min_price", String(Math.round(Number(low) * 10)));
     if (high) next.set("max_price", String(Math.round(Number(high) * 10)));
     setOpen(false);
-    router.push(url(path, next, {}));
+    start(() => router.push(url(path, next, {}), { scroll }));
+  }
+  function apply(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    go(e.currentTarget, true);
+  }
+  // Desktop: a tick filters at once. On phones the panel covers the list, so choices wait for the button.
+  function tick(e: FormEvent<HTMLFormElement>) {
+    const box = e.target as HTMLInputElement;
+    if (box.type === "checkbox" && !open) go(e.currentTarget, false);
   }
   function group(key: string, title: string, attr?: Attribute) {
     const values = facets[key] || {};
@@ -76,7 +85,7 @@ export function Filters({
     // Brands with the most goods first; the search box finds the rest.
     if (key === "brand") keys.sort((a, b) => (values[b] ?? 0) - (values[a] ?? 0));
     return (
-      <details key={key} open={!attr && key === "brand"}>
+      <details key={key} open={key === "brand" || p.has(key)}>
         <summary>{title}</summary>
         {key === "brand" && (
           <input
@@ -119,7 +128,7 @@ export function Filters({
       >
         <SlidersHorizontal size={17} /> فیلترها
       </button>
-      <form onSubmit={apply} className={open ? s.expanded : ""}>
+      <form onSubmit={apply} onChange={tick} aria-busy={pending} className={open ? s.expanded : ""}>
         <div className={s.line}>
           <strong>فیلترها</strong>
           <Link href={url(path, reset, {})}>حذف همه</Link>
@@ -210,6 +219,7 @@ export function Filters({
                 value="1"
               />
               {label}
+              <small>{(facets[k]?.["1"] ?? 0).toLocaleString("fa-IR")}</small>
             </label>
           ),
         )}
@@ -222,7 +232,7 @@ export function Filters({
           .filter((k) => k.startsWith("spec."))
           .sort((a, b) => rank(a) - rank(b))
           .map((k) => group(k, k.slice(5)))}
-        <button className={s.submit}>اعمال فیلترها</button>
+        <button className={s.submit}>{pending ? "در حال اعمال…" : "اعمال فیلترها"}</button>
       </form>
     </aside>
   );
