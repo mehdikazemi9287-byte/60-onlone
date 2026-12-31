@@ -351,9 +351,28 @@ export async function Catalog({
           ) : (
             <div role="status" className={s.empty}>
               <SearchX size={38} />
-              <h2>کالایی پیدا نشد</h2>
-              <p>عبارت جستجو یا فیلترها را تغییر دهید.</p>
-              <Link href={path}>حذف فیلترها</Link>
+              {p.get("in_stock") === "1" ? (
+                <>
+                  <h2>فعلاً کالای آمادهٔ خرید نداریم</h2>
+                  <p>
+                    در این فهرست هنوز کالایی با قیمت و موجودی تأییدشده نیست.
+                    فیلتر «فقط موجود» را بردارید تا کالاهای همین فهرست را ببینید
+                    و استعلام بگیرید.
+                  </p>
+                  <Link href={url(path, p, { in_stock: "" })}>
+                    دیدن کالاهای قابل استعلام
+                  </Link>
+                  <Link href="/requests/new">ثبت درخواست تأمین</Link>
+                </>
+              ) : (
+                <>
+                  <h2>کالایی پیدا نشد</h2>
+                  <p>عبارت جستجو یا فیلترها را تغییر دهید.</p>
+                </>
+              )}
+              <Link href={url(path, new URLSearchParams(p.get("sort") ? { sort: p.get("sort")! } : {}), {})}>
+                حذف فیلترها
+              </Link>
             </div>
           )}
           {data.total_pages > 1 && (
