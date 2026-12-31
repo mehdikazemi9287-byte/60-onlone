@@ -20,7 +20,7 @@ export function PartnerBrands({ title = "برندهای موجود در شصت�
           const logo = b.logo_url || b.image_url;
           return (
             <li key={b.name}>
-              <Link href={`/search?brand=${encodeURIComponent(b.name)}`} className="flex h-full flex-col items-center gap-2 rounded-xl border border-warm-beige bg-warm-cream p-3 text-center transition hover:border-brand-navy">
+              <Link href={`/brand/${encodeURIComponent(b.name)}`} className="flex h-full flex-col items-center gap-2 rounded-xl border border-warm-beige bg-warm-cream p-3 text-center transition hover:border-brand-navy">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {logo ? <img src={logo} alt={b.name} loading="lazy" referrerPolicy="no-referrer" className="h-10 w-full object-contain" />
                   : <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-sm font-black text-brand-navy ring-1 ring-warm-beige" aria-hidden>{b.name.slice(0, 1)}</span>}
