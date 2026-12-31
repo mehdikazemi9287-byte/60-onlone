@@ -81,7 +81,8 @@ function Body({ children }: { children: React.ReactNode }) {
           <div className="w-full max-w-md rounded-2xl border border-warm-beige bg-white p-8 text-center">
             <h1 className="text-xl font-black text-ink">حساب کاربری</h1>
             <p className="mt-2 text-sm leading-7 text-mm-muted">برای دیدن سفارش‌ها، نشانی‌ها و پیام‌های خود وارد حساب شوید.</p>
-            <Link href={"/login?next=" + encodeURIComponent(path)} className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-cta px-6 text-sm font-bold text-white hover:bg-cta-hover">ورود / ثبت‌نام</Link>
+            {/* Rendered only in the browser (after `loading`): the query carries the chosen product and quantity. */}
+            <Link href={"/login?next=" + encodeURIComponent(path + window.location.search)} className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-cta px-6 text-sm font-bold text-white hover:bg-cta-hover">ورود / ثبت‌نام</Link>
           </div>
         </div>
       </main>

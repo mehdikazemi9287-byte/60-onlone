@@ -89,6 +89,21 @@ def _load(conn) -> dict:
         _BUILD.release()
 
 
+def openable_ids(conn) -> set[int]:
+    """Ids whose product page answers: the same provenance rule as _build, publications negative.
+
+    Any list that links to /products/<slug> must stay inside this set, otherwise its cards end in 404."""
+    prov = _prov_sql()
+    return {r["id"] for r in conn.execute(f"""
+        SELECT p.id FROM products p JOIN master_products m ON m.id=p.master_product_id
+        LEFT JOIN product_families f ON f.id=m.family_id
+        WHERE p.is_active=1 AND m.status='active' AND ((p.provenance IN ({prov}) AND m.provenance IN ({prov}))
+              OR m.id IN (SELECT master_product_id FROM test_catalog WHERE kind='good'))
+          AND (f.id IS NULL OR f.provenance IN ({prov}))
+        UNION ALL SELECT -m.id FROM catalog_publications cp JOIN master_products m ON m.id=cp.master_product_id
+        WHERE cp.is_visible=1 AND m.status='active' AND m.provenance IN ({prov})""")}
+
+
 def _build(conn, sig) -> dict:
     cats = {r["id"]: dict(r) for r in conn.execute("SELECT id, slug, name_fa, parent_id, level, sort_order, image_url FROM categories")}
     prov = _prov_sql()

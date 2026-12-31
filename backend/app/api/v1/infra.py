@@ -57,19 +57,23 @@ def on_shelf(items):
 
 
 def visible():
-    return on_shelf(
-        catalog_service.search_products(
-            get_db(), exponent=get_settings().currency_exponent, _all_visible=True
-        )["items"]
-    )
+    from app.services import storefront_service
+
+    items = catalog_service.search_products(
+        get_db(), exponent=get_settings().currency_exponent, _all_visible=True
+    )["items"]
+    with get_db().read_transaction() as c:
+        openable = storefront_service.openable_ids(c)
+    return on_shelf([p for p in items if p["id"] in openable])
 
 
 def publications():
     """Menu counts never need offer, inventory or price resolution."""
-    from app.services import launch_policy
+    from app.services import launch_policy, storefront_service
 
     with get_db().read_transaction() as c:
         scope = launch_policy.visible_product_ids(c)
+        openable = storefront_service.openable_ids(c)
         rows = c.execute(
             """SELECT p.id,c.slug AS category_slug FROM products p
           JOIN categories c ON c.id=p.category_id
@@ -80,7 +84,7 @@ def publications():
           WHERE cp.is_visible=1 AND m.status='active' AND NOT EXISTS
           (SELECT 1 FROM products p WHERE p.master_product_id=m.id AND p.is_active=1)"""
         )
-        rows = [r for r in rows if scope is None or r["id"] in scope]
+        rows = [r for r in rows if r["id"] in openable and (scope is None or r["id"] in scope)]
     return on_shelf(rows)
 
 
@@ -330,7 +334,12 @@ def products():
                 for k, v in fields.items()
                 if v is not None and v != ""
             }
-            if any(not values.get(k, set()).intersection(v) for k, v in wanted.items()):
+            missed = [k for k, v in wanted.items() if not values.get(k, set()).intersection(v)]
+            if missed:
+                # A filter must not hide its own other choices: a product that fails only «brand»
+                # still counts under brand, so a second brand can be ticked next to the first.
+                if len(missed) == 1 and missed[0] in values:
+                    facets.setdefault(missed[0], Counter()).update(values[missed[0]])
                 continue
             for k, v in values.items():
                 facets.setdefault(k, Counter()).update(v)
