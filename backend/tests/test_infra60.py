@@ -34,6 +34,32 @@ class Infra(AppTestCase):
             (n, str(n), str(n), str(n), self.cid, n),
         )
 
+    def test_every_listed_card_opens(self):
+        """Owner round 2026-12-31, item 04: a demo row was listed while its product page answered 404."""
+        self.product_row(1)
+        self.product_row(2)
+        self.c.execute("UPDATE products SET provenance='real'")
+        self.c.execute("UPDATE master_products SET provenance='real'")
+        self.c.execute("UPDATE products SET provenance='test' WHERE id=2")
+        with patch("app.services.sale_eligibility.allowed_provenance", return_value=("real",)):
+            listed = self.client.get(P + "/products").get_json()
+            assert [i["slug"] for i in listed["items"]] == ["1"], listed["items"]
+            for item in listed["items"]:
+                assert self.client.get("/api/v1/storefront/products/" + item["slug"]).status_code == 200
+            assert self.client.get("/api/v1/storefront/products/2").status_code == 404
+
+    def test_filter_keeps_its_other_choices(self):
+        """Item 29: after ticking one brand the other brands vanished from the list."""
+        self.product_row(1)
+        self.product_row(2)
+        one = self.client.get(P + "/products?sort=best_selling&brand=1").get_json()
+        assert one["total"] == 1 and one["facets"]["brand"] == {"1": 1, "2": 1}, one["facets"]
+        both = self.client.get(P + "/products?sort=best_selling&brand=1&brand=2").get_json()
+        assert both["total"] == 2
+        # Two failed filters: the product counts nowhere.
+        none = self.client.get(P + "/products?brand=1&color=none").get_json()
+        assert none["total"] == 0 and none["facets"] == {}, none["facets"]
+
     def post(self, path, **data):
         r = self.client.post(A + path, json=data, headers=self.h)
         assert r.status_code == 200, r.get_json()
@@ -243,7 +269,7 @@ class Infra(AppTestCase):
         r = self.client.get(P + "/products?attr.width=3").get_json()
         assert (
             r["total"] == 1
-            and r["facets"]["attr.width"] == {"3": 1}
+            and r["facets"]["attr.width"] == {"3": 1, "4": 1}  # the other choice stays offered (item 29)
             and "attr.hidden" not in r["facets"]
         )
         self.c.execute(

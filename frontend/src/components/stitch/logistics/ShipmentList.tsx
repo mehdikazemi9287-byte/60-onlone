@@ -18,7 +18,7 @@ type Row = { id: number; tracking_number: string; status: string; provider_code:
 const STATUS_TONE: Record<string, "navy" | "mint" | "danger" | "honey"> = { delivered: "mint", failed: "danger", returned: "danger", created: "honey" };
 
 export function ShipmentList({ scope }: { scope: Scope }) {
-  const { token } = useAuth();
+  const { token, loading } = useAuth();
   const [rows, setRows] = useState<Row[] | null>(null), [err, setErr] = useState<string | null>(null);
   const [q, setQ] = useState(""), [applied, setApplied] = useState(""), [status, setStatus] = useState("");
   const base = scope === "admin" ? "/admin/logistics/shipments" : "/supplier/shipments";
@@ -60,7 +60,9 @@ export function ShipmentList({ scope }: { scope: Scope }) {
         {proof && <div role="status" className="mb-4 rounded-xl border border-line p-4 text-sm"><b dir="ltr">{proof.tracking}</b> · تحویل به {proof.receiver_name} با {{ code: "کد خریدار", photo: "عکس", signature: "امضا" }[proof.method]} · راننده {proof.recorded_by} · {faDateTime(proof.recorded_at)}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {proof.image && <img src={proof.image} alt="سند تحویل" className="mt-3 max-h-80 rounded-xl border border-line" />}</div>}
-        {rows === null ? <EmptyState>در حال بارگذاری…</EmptyState> : rows.length === 0 ? <EmptyState>مرسوله‌ای ثبت نشده است.</EmptyState> : (
+        {!loading && !token ? <EmptyState>برای دیدن مرسوله‌ها وارد حساب شوید. <Link className="font-bold underline" href={"/login?next=" + base}>ورود به حساب</Link></EmptyState>
+          : err && !rows?.length ? <EmptyState><button type="button" className="font-bold underline" onClick={() => { setRows(null); void load(); }}>تلاش دوباره</button></EmptyState>
+          : rows === null ? <EmptyState>در حال بارگذاری…</EmptyState> : rows.length === 0 ? <EmptyState>مرسوله‌ای ثبت نشده است.</EmptyState> : (
           <div className={T.wrap}><table className={cn(T.table, "min-w-[720px]")}>
             <thead className={T.thead}><tr>{["رهگیری", "سفارش", "حامل", "وضعیت", "مهلت تحویل", ...(scope === "admin" ? ["مقصد", "فروشنده", "مغایرت"] : []), "اسناد"].map((h) =>
               <th key={h} scope="col" className={T.th}>{h}</th>)}</tr></thead>
